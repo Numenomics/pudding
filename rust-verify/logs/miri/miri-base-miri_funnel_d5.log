@@ -1,0 +1,44 @@
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-core/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-core` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-diag/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-diag` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running unittests src/lib.rs (<scratch>/miri-target-base/miri/x86_64-unknown-linux-gnu/debug/build/numenomics-algo/851a2147e49162d1/out/numenomics_algo-851a2147e49162d1)
+
+running 1 test
+test transform::miri_ub::miri_funnel_d5 ... MIRI_PATHS d=5 affine=DenseSpd funnel_identity=false shear_identity=true charts=1
+
+thread 'transform::miri_ub::miri_funnel_d5' (2876167) panicked at crates/numenomics-algo/src/transform.rs:6318:9:
+assertion `left == right` failed
+  left: [-0.36000137752664796, -0.050117736098585705, -3.1026791882238546e-6, 0.05012126090487476, 0.10022884106205891]
+ right: [-0.36000137752664796, -0.05011773609858569, -3.1026791882238575e-6, 0.050121260904874745, 0.10022884106205895]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+note: in Miri, you may have to set `MIRIFLAGS=-Zmiri-env-forward=RUST_BACKTRACE` for the environment variable to have an effect
+FAILED
+
+failures:
+
+failures:
+    transform::miri_ub::miri_funnel_d5
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 69 filtered out; finished in 12.74s
+
+error: test failed, to rerun pass `-p numenomics-algo --lib`

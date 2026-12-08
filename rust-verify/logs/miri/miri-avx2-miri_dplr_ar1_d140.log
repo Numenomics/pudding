@@ -1,0 +1,82 @@
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-core/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-core` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-diag/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-diag` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/lib.rs (<scratch>/miri-target-avx2/miri/x86_64-unknown-linux-gnu/debug/build/numenomics-algo/2d8d9c01002b07a6/out/numenomics_algo-2d8d9c01002b07a6)
+
+running 1 test
+test transform::miri_ub::miri_dplr_ar1_d140 ... error: unsupported operation: inline assembly is not supported
+   --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/private-gemm-x86-0.1.22/src/lib.rs:572:4
+    |
+572 | /             core::arch::asm! {
+573 | |                 "call r10",
+574 | |                 in("r10") pack,
+575 | |                 in("rax") lhs,
+...   |
+615 | |                 out("k4") _,
+616 | |             };
+    | |_____________^ unsupported operation occurred here
+    |
+    = help: this is likely not a bug in the program; it indicates that the program performed an operation that Miri does not support
+    = note: this is on thread `transform::miri`
+    = note: stack backtrace:
+            0: private_gemm_x86::pack_lhs
+                at ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/private-gemm-x86-0.1.22/src/lib.rs:572:4: 616:5
+            1: private_gemm_x86::millikernel_colmajor
+                at ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/private-gemm-x86-0.1.22/src/lib.rs:340:29: 340:86
+            2: private_gemm_x86::gemm::{closure#0}::{closure#0}
+                at ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/private-gemm-x86-0.1.22/src/lib.rs:1390:6: 1410:7
+            3: private_gemm_x86::gemm::{closure#0}
+                at ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/private-gemm-x86-0.1.22/src/lib.rs:1510:4: 1510:7
+            4: std::thread::LocalKey::<std::cell::RefCell<std::vec::Vec<std::mem::MaybeUninit<private_gemm_x86::gemm::Page>>>>::try_with::<{closure@private_gemm_x86::gemm::{closure#0}}, ()>
+                at ~/.rustup/toolchains/nightly-2026-11-25-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs:470:12: 470:27
+            5: std::thread::LocalKey::<std::cell::RefCell<std::vec::Vec<std::mem::MaybeUninit<private_gemm_x86::gemm::Page>>>>::with::<{closure@private_gemm_x86::gemm::{closure#0}}, ()>
+                at ~/.rustup/toolchains/nightly-2026-11-25-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs:434:15: 434:31
+            6: private_gemm_x86::gemm
+                at ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/private-gemm-x86-0.1.22/src/lib.rs:1300:2: 1518:4
+            7: faer::linalg::matmul::triangular::mat_x_mat_into_lower_impl_unchecked::<f64>
+                at ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/faer-0.24.4/src/linalg/matmul/triangular.rs:641:6: 680:7
+            8: faer::linalg::matmul::triangular::matmul_imp::<f64>
+                at ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/faer-0.24.4/src/linalg/matmul/triangular.rs:1435:3: 1445:4
+            9: faer::linalg::householder::upgrade_householder_factor::<f64>
+                at ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/faer-0.24.4/src/linalg/householder.rs:199:3: 209:4
+            10: faer::linalg::evd::tridiag::tridiag_in_place::<f64>
+                at ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/faer-0.24.4/src/linalg/evd/tridiag.rs:519:4: 525:5
+            11: faer::linalg::evd::self_adjoint_evd::<f64>
+                at ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/faer-0.24.4/src/linalg/evd/mod.rs:313:3: 319:4
+            12: transform::build_lanczos_dplr_whitening::<transform::miri_ub::Ar1>
+                at crates/numenomics-algo/src/transform.rs:4159:19: 4159:56
+            13: transform::build_frozen_transform::<transform::miri_ub::Ar1>
+                at crates/numenomics-algo/src/transform.rs:5423:13: 5423:80
+            14: transform::miri_ub::miri_dplr_ar1_d140
+                at crates/numenomics-algo/src/transform.rs:6350:18: 6350:70
+            15: transform::miri_ub::miri_dplr_ar1_d140::{closure#0}
+                at crates/numenomics-algo/src/transform.rs:6347:28: 6347:28
+
+note: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace
+
+error: aborting due to 1 previous error
+
+error: test failed, to rerun pass `-p numenomics-algo --lib`
+
+Caused by:
+  process didn't exit successfully: `~/.rustup/toolchains/nightly-2026-11-25-x86_64-unknown-linux-gnu/bin/cargo-miri runner <scratch>/miri-target-avx2/miri/x86_64-unknown-linux-gnu/debug/build/numenomics-algo/2d8d9c01002b07a6/out/numenomics_algo-2d8d9c01002b07a6 'transform::miri_ub::miri_dplr_ar1_d140' --exact --nocapture` (exit status: 1)

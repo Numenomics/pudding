@@ -176,6 +176,7 @@ from the start (F-4, F-5) or concerns the Rust code or the doc.
 | F-9 | Regularity conditions missing from the doc, now explicit hypotheses: `ℓ_u` measurable (pullback); `Ẑ` jointly a.e.-measurable in (plan, draws) for the tower property (Tonelli). The pullback also needs `det DT(z) ≠ 0` pointwise: a `C²` bijection can have a Jacobian that vanishes on a fat Cantor set. Cascade's `T` satisfies this (`σ_i > 0`, `det S ≠ 0`, `det DT_qtm = 1`), so this is no Rust bug. | informational | `pullback_measure`, `zhat_unbiased_tower` hypotheses |
 | F-10 | The proofs need fewer hypotheses than stated: unbiasedness needs identical marginals, not independence; `π_k ≥ 0.05/K` is not needed (`π_k > 0` suffices); `T_nc` is smooth without validity; `substream_word_stream` holds for every `n`. | informational | proofs |
 | F-11 | `vjp_with_jacobian` never zeroes `adj[i]` after writing `g_u[i]`. This is sound because the reverse sweep never reads it again, and the VJP proof covers it. | none (confirmed sound) | `tnc_vjp` |
+| F-12 | **Bit-exact reproducibility of float results rests on libm, not on Rust.** `cascade.rs:6449` and `CASCADE_DESIGN.md:58` promise bit-identical outputs between `run_cascade_local` and `run_cascade_parallel` (1 vs N threads). The Philox stream is integer-exact, but transform and density values go through `f64::exp`/`ln`. The standard library documents their precision as non-deterministic: it may vary by platform, Rust version, and even between calls in one execution. Under Miri, which models this, `forward_into(z)` and `forward(z)` on the same `z` differed in the last bits. On one machine with the system libm the promise holds in practice. The language does not guarantee it, and it can break across platforms or toolchains. Fix if exact replay matters: route the reproducibility path through a pinned software libm (e.g. the `libm` crate). | low (doc claim) | `rust-verify/logs/miri/miri-*-miri_funnel_d5.log` |
 
 Modelling boundary: Track 1 uses exact real arithmetic. The overflow-proof *formulas*
 (`log_add_exp`, two-branch `sigmoid`, the `B = 0` branch) are proved equal to their textbook
@@ -186,16 +187,16 @@ forms. Rounding, `NaN` and `OutsideSupport` paths for non-finite values are out 
 Full details, verbatim errors and commands are in `rust-verify/NOTES.md` (logs in
 `rust-verify/logs/`).
 
-| | Lean mirror | Aeneas → Lean | Hax → Lean | Verus | Kani |
-|---|---|---|---|---|---|
-| Install | — | 10 s + 91 s toolchain | 1 s standalone; ≈ 12 min with opam | 3 s | 15 s |
-| `round` bijective | ✔ | ✔ on extracted code | ✔ (`legacy-lean`, `mvcgen`) | ✔ | timeout (900–1500 s) |
-| `block` bijective | ✔ | ✔ | not attempted | ✔ | timeout |
-| `stage_chain_id` injective | ✔ | ✔ | — | ✔ | ✔ |
-| collisions, substream stream/period | ✔ | — | — | — | — |
-| validator `Ok ⇒` invariants | — | ✔ on a flat-loop rewrite only | extraction does not typecheck | ✔ (light rewrite; 8/8 mutants caught) | — |
-| Proof LOC | 188 | 218 + 154 | 84 | 187 + 148 | 118 |
-| Check time | 5.6 s | 4–6 s | 1.4 s | 1.0–1.6 s | < 1 s / timeout |
+| | Lean mirror | Aeneas → Lean | Hax → Lean | Verus | Kani | Anneal → Lean |
+|---|---|---|---|---|---|---|
+| Install | — | 10 s + 91 s toolchain | 1 s standalone; ≈ 12 min with opam | 3 s | 15 s | 49 s `cargo install` + 50 s / 822 MB toolchain download, 10 s setup (no Nix) |
+| `round` bijective | ✔ | ✔ on extracted code | ✔ (`legacy-lean`, `mvcgen`) | ✔ | timeout (900–1500 s) | captured verbatim (Profile v2); not proved in the time box |
+| `block` bijective | ✔ | ✔ | not attempted | ✔ | timeout | not attempted |
+| `stage_chain_id` injective | ✔ | ✔ | — | ✔ | ✔ | ✔ verbatim code, official receipt |
+| collisions, substream stream/period | ✔ | — | — | — | — | — |
+| validator `Ok ⇒` invariants | — | ✔ on a flat-loop rewrite only | extraction does not typecheck | ✔ (light rewrite; 8/8 mutants caught) | — | — (floats, `Vec`, `&[T]` outside Profile v1) |
+| Proof LOC | 188 | 218 + 154 | 84 | 187 + 148 | 118 | 21 spec + 165 proof |
+| Check time | 5.6 s | 4–6 s | 1.4 s | 1.0–1.6 s | < 1 s / timeout | 58 s (`cargo anneal verify`, incl. 44 s kernel-replay audit) |
 
 **Verdict.** Use **Verus** for day-to-day CI on integer and control-heavy Rust code: proofs sit
 next to the code, check in about a second, and `by (bit_vector)` makes the Philox algebra nearly
@@ -205,6 +206,69 @@ no `return`/`break` out of nested loops. **Hax** 0.5.0's `into lean` *is* Charon
 older pins. Its `legacy-lean` engine lacks the `Vec`/iterator/`f64` models the validator needs,
 so it adds nothing today. **Kani** cannot bit-blast the inverse of a 32×32 multiply, but finds
 the `stage_chain_id` aliasing counterexample instantly.
+
+**Anneal** (`google/anneal` `0.2.0-alpha.16`, added after the first report; 30-minute time box,
+≈ 20 minutes used). Anneal captures the compiled MIR itself and checks a Lean proof against it
+and against its own MIR semantics. Unlike Aeneas, it proves the absence of undefined behaviour as
+well as the stated spec. Result on the verbatim `stage_chain_id`: `[SCOPED] VERIFIED`, theorem
+`Proof.verify : Expected.claim (UnitTheorem)`, axioms `[Classical.choice, Quot.sound, propext]`,
+4 429 kernel declarations replayed (`rust-verify/logs/anneal-stage-verify.log`). The spec states
+both exact functional equality with a `BitVec 32` model for **all** `u32` inputs and injectivity
+on `stage_tag < 2^12`, `local_id < 2^20`. Its reflective symbolic executor (`symRun`) and
+bit-level checker (`SymScalar.bitsAre`) each closed by `rfl` in under a second. Most of the 165
+proof lines bridge Anneal's 128-bit value encoding to `BitVec 32`. Limits found:
+
+* **Narrow supported subset.** Profile v1 refuses floats, arrays, structs and references. The
+  Philox `round` (`[u32; 4]` arrays) needs the experimental Profile v2. Its capture has 6
+  bounds-checked `index` reads and 2 `sysrootCall`s for `wrapping_mul`, which the v2 symbolic
+  executor does not step through, so each call needs a hand-proved call summary. Not done in the
+  time box.
+* **Strict import policy.** Proof modules must be `prelude` files with pinned, individually
+  named imports; `import Init` is refused.
+* **An audit defect cost ≈ 8 minutes.** A non-module proof that imports
+  `Anneal.MirSymExec.SymTree` fails the audit with `sysroot-named constant List.foldr.eq_def in
+  proof_full differs from clean sysroot definition`, because that prebuilt module carries its
+  own realised copy of `List.foldr.eq_def`. The workaround is the single-frame
+  `symRun_entry_behavior` from `Anneal.MirSymExec`. Worth reporting upstream.
+* **Separate Lean.** It pins Lean `4.35.0` and its own library, not Mathlib, so its proofs cannot
+  import `lean/Cascade` and none of the Mathlib analysis carries over.
+
+Verdict: Anneal is the most promising tool for *code-level* proofs of the integer kernels,
+because one receipt covers no-UB plus a Lean spec against the real compiled MIR. It also needs
+no hand mirror and no rewrite. Today its coverage is too narrow for anything with floats or
+collections, so it complements Verus and Aeneas rather than replacing them. Re-evaluate when
+Profile v2 handles sysroot arithmetic calls.
+
+### 5.1 Undefined-behaviour checking with Miri
+
+Safe Rust is free of undefined behaviour only if every `unsafe` block it reaches is sound.
+`transform.rs` is safe code but calls `faer` (`self_adjoint_eigen`, `matmul`; SIMD and raw
+pointers) and, in the default build, `rayon`. The probe `rust-verify/miri/miri_probe.rs`
+was appended to a **scratch copy** of `transform.rs`, never the production tree. It drives
+`build_frozen_transform` plus every runtime entry point (`forward_into`, `vjp_into`, `forward`,
+`inverse`, `forward_detailed`, `vjp_with_jacobian`, chart `solve_linear`/`apply_linear`/
+`solve_linear_transpose`) and the Philox `Substream`. Each run executed the code paths named in
+its `MIRI_PATHS` line. Miri `nightly-2026-11-25`, `-Zmiri-disable-isolation`:
+
+| Probe | Paths reached | Baseline x86-64 | `+avx2,+fma` |
+|---|---|---|---|
+| Philox `Substream` (all draw methods) | RNG | ✔ no UB (42 s) | ✔ no UB (41 s) |
+| AR(1) Gaussian, `d = 6` | dense SPD whitening (faer eigen + matmul) | ✔ no UB (39 s) | ✔ no UB (40 s) |
+| Neal funnel, `d = 5` | `T_nc` funnel + dense whitening | ✔ no UB (`-Zmiri-deterministic-floats`, 20 s) | ✔ no UB (same, 19 s) |
+| AR(1) Gaussian, `d = 140` | Lanczos DPLR whitening | ✔ no UB (435 s) | **unsupported**: inline assembly in `private-gemm-x86` (faer's x86 GEMM kernel), reached from `faer::linalg::matmul::triangular` |
+
+No undefined behaviour was found on any path Miri could execute. Two caveats:
+
+* **The production SIMD path is outside Miri's reach.** With AVX2 enabled, as on real hardware,
+  faer dispatches to `private-gemm-x86`, which uses inline assembly that Miri cannot interpret.
+  The baseline run only checks faer's portable fallback. The soundness of that assembly
+  remains part of the trusted base.
+* **A clean run is evidence, not proof.** It covers these concrete inputs only, under Miri's
+  Tree/Stacked Borrows model, which is not an official Rust specification.
+
+The funnel probe's first run failed an assertion, not a UB check (see F-12):
+`forward_into` and `forward` returned values differing in the last bits. Miri deliberately
+perturbs `exp`/`ln` results, and the probe passed with `-Zmiri-deterministic-floats`.
 
 The extracted crate (`rust-verify/extracted/`) passes 15 `cargo test` cases, including the three
 Random123 Philox-4x32-10 known-answer vectors. Its `validate_frozen_plan` (~125 LOC) is the
