@@ -141,3 +141,45 @@ Modelling conventions:
 | `daFixedAngleExpect`, `daRandomAngleExpect` | Production loop (`:2876–2896`) | Frozen `final_angle`, random `t` independent of `(z, p)` |
 | `daSeqRun`, `daCommitBatch`, `daSpecRun` | `run_delayed_acceptance_chain_speculative` (`:3041–3123`) | Reject-branch mini-batch `[0..min(b, rem))` from fixed `cur`, committed until first accept |
 | `daSeqRunErr`, `daCommitBatchErr`, `daSpecRunErr` | Error propagation (`:3097–3122`) | Propagates first error strictly in commit order; ignores errors after an earlier accept |
+
+## Milestone 3 (`lean/Cascade/Milestone3Spec.lean`, `mams.rs` & `nuts.rs`)
+
+### Section 1: MAMS Spherical Geometry & Partial Geodesic Refresh (`crates/numenomics-algo/src/mams.rs`)
+
+| Lean item (`Cascade/Milestone3Spec.lean`) | Rust source (`mams.rs`) | Formula / behavior |
+|---|---|---|
+| `radProj`, `sphereUnif` | `draw_unit_sphere` (`:235–256`) | Pushforward of `N(0, I_d)` under `v ↦ v / ‖v‖₂` (`Unif(S^{d-1})`) |
+| `mamsKickDelta`, `mamsUnitForce`, `mamsKickDenom` | `isokinetic_kick_from_stats` (`:459, 526–536`) | `δ = ε ‖f‖ / (d - 1)`, `e = f / ‖f‖`, `D = cosh δ + ⟨e, u⟩ sinh δ` |
+| `mamsKick`, `mamsKickLogJac` | `isokinetic_kick_from_stats` (`:527–566, 690`) | Small-`δ` spherical kick `u'` and exact surface log-Jacobian `-(d - 1) log D` |
+| `mamsKickRapidity` | `isokinetic_kick_from_stats` (`:567–690`) | Overflow-free hyperbolic rapidity branch (`δ > 1.0`): `η' = ½ log(a/b) + δ` |
+| `mamsPartialRefresh` | `partial_spherical_refresh_signed` (`:266–375`) | `c · u + s · ξ_⊥ / ‖ξ_⊥‖` with `c² + s² = 1`, `ξ ~ N(0, I_d)` |
+
+### Section 2: MAMS Omelyan MN2 Trajectory & Skew-Detailed Balance (`crates/numenomics-algo/src/mams.rs`)
+
+| Lean item (`Cascade/Milestone3Spec.lean`) | Rust source (`mams.rs`) | Formula / behavior |
+|---|---|---|
+| `velFlip`, `mamsDrift`, `mamsKickPhase` | `eval_and_kick_prepared` (`:719–758`) | Velocity sign flip `R(x, u) = (x, -u)`, drift `x + h u`, kick + step `log_jac` |
+| `mamsMn2MacroStep`, `mamsMn2Traj` | `integrate_isokinetic_trajectory` (`:794–862`) | `m` palindromic MN2 steps `D(2λε) - K(ε) - D(2(1-2λ)ε) - K(ε) - D(2λε)` |
+| `mamsMhExpect` | `mams_transition` MH step (`:1375–1420`) | Keep `u'` on accept (`min(1, ρ(x') e^{log_jac} / ρ(x))`), flip `u ↦ -u` on reject |
+| `mamsRefreshOp`, `mamsTransitionExpect` | `mams_transition`, `jitter_even_steps` (`:1150–1530`) | State-independent step-count jitter + MN2 MH + partial spherical refresh |
+
+### Section 3: Low-Rank + Block SPD Metric, Omelyan MN2, & WALNUTS (`crates/numenomics-algo/src/nuts.rs`)
+
+| Lean item (`Cascade/Milestone3Spec.lean`) | Rust source (`nuts.rs`) | Formula / behavior |
+|---|---|---|
+| `LowRankMetric`, `LowRankMetric.Valid` | `LowRankDiagMetric::from_blocks_and_low_rank` (`:1060–1140`) | `D_ii > 0`, invertible `L_blk`, orthonormal `{u_m}`, `λ_m > 0` |
+| `LowRankMetric.whitenMat`, `invMassMat` | `apply_whiten_forward` (`:1462–1498`), `apply_inv_mass` (`:1252–1360`) | `S = D^{1/2} L_blk (I + ∑(√λ_m - 1) u_m u_mᵀ)`, `M⁻¹ = S Sᵀ` |
+| `LowRankMetric.kineticEnergy` | `kinetic_energy` (`:1984–2077`) | `½ (‖w‖² + ∑ (λ_m - 1) ⟨u_m, w⟩²)` with `w = L_blkᵀ D^{1/2} p` |
+| `matKick`, `matDrift`, `omelyanMn2Step` | `omelyan_mn2_step_in_place` (`:4292–4445`) | 5-stage symmetric symplectic step `K(λh) - D(h/2) - K((1-2λ)h) - D(h/2) - K(λh)` |
+| `walnutsMicroTraj`, `walnutsSelectLevel`, `walnutsStep` | `walnuts_leapfrog_step` (`:4632–4815`) | Dyadic halvings `k = 0..k_max`, backward coarser-level check `j < k` from `(q', -p')` |
+| `walnutsMhExpect` | `walnuts_step_probe` + MH (`:4593–4625`) | Canonical Boltzmann MH with WALNUTS accepted/rejected macro-step |
+
+### Section 4: Multinomial NUTS Orbit Invariance (`crates/numenomics-algo/src/nuts.rs`)
+
+| Lean item (`Cascade/Milestone3Spec.lean`) | Rust source (`nuts.rs`) | Formula / behavior |
+|---|---|---|
+| `noUTurnRho` | `no_u_turn_rho` (`:3678–3893`) | `⟨ρ, M⁻¹ p_-⟩ ≥ 0 ∧ ⟨ρ, M⁻¹ p_+⟩ ≥ 0` |
+| `mergedNoUTurn`, `SubTreeMom.reverse` | `check_merged_no_u_turn` (`:3899–3932`) | Merged + optional cross-boundary U-turn check (`check_cross` for depth `≥ 1`/`2`) |
+| `orbitEnergyGuard` | `build_tree`, `nuts_transition` (`:4844–4847, 4963–4967, 5088–5096`) | Energy diameter `max H - min H ≤ Δ` & adjacent edge `\|H_{i+1} - H_i\| ≤ Δ` |
+| `buildTreeProb` | `build_tree` (`:4821–4960`) | Recursive dyadic multinomial merge with `W_R / (W_L + W_R)` |
+| `nutsDoublingKernel`, `nutsOrbitExpect`, `nutsMarginalExpect` | `nuts_transition` (`:5019–5175`) | Uniform direction coins + biased progressive `min(1, W_new / W_old)` + momentum refresh |

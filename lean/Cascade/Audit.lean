@@ -7,6 +7,11 @@ import Cascade.TemperedSmc
 import Cascade.SuwaTodo
 import Cascade.DelayedAcceptance
 import Cascade.Milestone2Sanity
+import Cascade.MamsGeometry
+import Cascade.MamsInvariance
+import Cascade.Walnuts
+import Cascade.NutsOrbit
+import Cascade.Milestone3Sanity
 
 /-!
 # Axiom audit
@@ -109,3 +114,45 @@ Each audited theorem has exactly the type of its frozen `Cascade.Spec` statement
 #print axioms Cascade.Milestone2Sanity.suwa_weights_heavy
 #print axioms Cascade.Milestone2Sanity.pool_unbiased_nontrivial
 #print axioms Cascade.Milestone2Sanity.ladder2_valid
+
+-- Milestone 3: MAMS Spherical Geometry & Partial Geodesic Refresh (Cascade/MamsGeometry.lean)
+#print axioms Cascade.MamsGeometry.mamsKickNormOne
+#print axioms Cascade.MamsGeometry.mamsKickBranchEquiv
+#print axioms Cascade.MamsGeometry.mamsKickReversible
+#print axioms Cascade.MamsGeometry.mamsKickSphericalJacobian
+#print axioms Cascade.MamsGeometry.mamsOrthogonalInvariant
+#print axioms Cascade.MamsGeometry.mamsRefreshNormOne
+#print axioms Cascade.MamsGeometry.mamsPartialRefreshInvariant
+
+-- Milestone 3: MAMS Omelyan MN2 Trajectory & Skew-Detailed Balance (Cascade/MamsInvariance.lean)
+#print axioms Cascade.MamsInvariance.mamsMn2NormOne
+#print axioms Cascade.MamsInvariance.mamsMn2Reversible
+#print axioms Cascade.MamsInvariance.mamsMn2PushforwardJacobian
+#print axioms Cascade.MamsInvariance.mamsMhSkewDetailedBalance
+#print axioms Cascade.MamsInvariance.mamsTransitionInvariant
+#print axioms Cascade.MamsInvariance.mamsWhiteningChangeOfVars
+
+-- Milestone 3: Low-Rank Metric, Omelyan MN2, & WALNUTS Micro-Stepping (Cascade/Walnuts.lean)
+#print axioms Cascade.Walnuts.lowRankMetricSpd
+#print axioms Cascade.Walnuts.lowRankMetricLogDet
+#print axioms Cascade.Walnuts.omelyanMn2Reversible
+#print axioms Cascade.Walnuts.omelyanMn2VolumePreserving
+#print axioms Cascade.Walnuts.walnutsForwardBackwardInvolution
+#print axioms Cascade.Walnuts.walnutsVolumePreserving
+#print axioms Cascade.Walnuts.walnutsMhInvariant
+
+-- Milestone 3: Multinomial NUTS Orbit Invariance (Cascade/NutsOrbit.lean)
+#print axioms Cascade.NutsOrbit.noUTurnRhoReversalSym
+#print axioms Cascade.NutsOrbit.mergedNoUTurnReversalSym
+#print axioms Cascade.NutsOrbit.orbitDiameterReversalSym
+#print axioms Cascade.NutsOrbit.buildTreeMultinomialExact
+#print axioms Cascade.NutsOrbit.biasedProgressiveBoltzmannInvariant
+#print axioms Cascade.NutsOrbit.nutsOrbitKernelInvariant
+#print axioms Cascade.NutsOrbit.nutsTransitionMarginalInvariant
+
+-- Milestone 3 Anti-vacuity witnesses (Cascade/Milestone3Sanity.lean)
+#print axioms Cascade.Milestone3Sanity.mams_witness_valid
+#print axioms Cascade.Milestone3Sanity.low_rank_metric_valid
+#print axioms Cascade.Milestone3Sanity.harmH_even
+#print axioms Cascade.Milestone3Sanity.walnuts_witness_accepted
+#print axioms Cascade.Milestone3Sanity.nuts_weights_pos

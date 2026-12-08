@@ -9,4 +9,10 @@ import Cascade.TemperedSmc
 import Cascade.SuwaTodo
 import Cascade.DelayedAcceptance
 import Cascade.Milestone2Sanity
+import Cascade.Milestone3Spec
+import Cascade.MamsGeometry
+import Cascade.MamsInvariance
+import Cascade.Walnuts
+import Cascade.NutsOrbit
+import Cascade.Milestone3Sanity
 import Cascade.Audit
