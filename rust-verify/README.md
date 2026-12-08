@@ -12,6 +12,7 @@ versions, timings and install steps.
 | Lean proofs on the Aeneas output | `cd rust-verify/aeneas && PATH=$HOME/.elan/bin:$PATH lake build CascadeExtracted && lake env lean RoundProof.lean` |
 | Verus | `~/.local/opt/verus-dl/verus-x86-linux/verus rust-verify/verus/philox_verus.rs && ~/.local/opt/verus-dl/verus-x86-linux/verus rust-verify/verus/plan_verus.rs && ~/.local/opt/verus-dl/verus-x86-linux/verus rust-verify/verus/indexed_event_heap_verus.rs` |
 | Kani (fast harnesses) | `cd rust-verify/kani && for h in stage_chain_id_injective_in_range stage_chain_id_not_injective_unbounded bump_key_injective; do cargo kani --harness harnesses::$h --exact; done` |
+| Kani (IEEE-754 `cert.rs` harnesses) | `cd rust-verify/kani && for h in interval_add_sound_and_nan interval_sub_sound_and_nan interval_mul_sound_and_nan interval_sq_sound_and_nan dyadic_trunc_3limb_bounds; do cargo kani --harness cert_kani::harnesses::$h --exact; done` |
 | Hax `into lean` (= Charon + Aeneas, standalone binary) | `cd rust-verify/hax && PATH=$HOME/.local/opt/hax-dl:$PATH cargo hax into lean` |
 | Hax `into legacy-lean` (OCaml engine) | `cd rust-verify/hax && eval $(opam env --switch=hax) && PATH=$HOME/.cargo/bin:$PATH cargo hax into -i '-cascade_extracted::plan::**' legacy-lean` |
 | Lean proof on the hax extraction | `cd rust-verify/hax/proofs/legacy-lean && PATH=$HOME/.elan/bin:$PATH lake build` |

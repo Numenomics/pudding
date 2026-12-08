@@ -138,3 +138,28 @@
 'Cascade.Milestone4Sanity.gaussian_stein_op_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cascade.Milestone4Sanity.dyadic_witness_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cascade.Milestone4Sanity.gram_sos_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.WalnutsNutsBridge.walnutsPartialInvolutionBijection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.WalnutsNutsBridge.partialOrbitStochastic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.WalnutsNutsBridge.partialNutsOrbitInvariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.WalnutsNutsBridge.walnutsNutsCombinedInvariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.WalnutsNutsBridge.rustOrderWalnutsNuts_arbitrary_depth' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Cascade.WalnutsNutsBridge.rustOrderWalnutsNuts_selects_on_merged_turn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Cascade.WalnutsNutsBridge.lowRankMetric_kinetic_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.WalnutsNutsBridge.walnutsNutsTargetMarginalInvariant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Cascade.StickyZigZagCoupled.coupledStickyZigZagGeneratorInvariant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Cascade.CertFloatingPoint.outwardRoundedIntervalSound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.CertFloatingPoint.dyadicWideMantissaTruncSound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.CertFloatingPoint.greedyBspRefinesInductive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.CertFloatingPoint.arbitraryBspCutRefinesInductive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.CertFloatingPoint.refDistTrackerErrorBoundSound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.Milestone5Sanity.outward_round_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.Milestone5Sanity.dyadic_trunc_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.Milestone5Sanity.greedy_bsp_exec_witness' depends on axioms: [propext, Classical.choice, Quot.sound]

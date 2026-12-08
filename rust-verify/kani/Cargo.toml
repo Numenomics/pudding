@@ -10,4 +10,12 @@ cascade-extracted = { path = "../extracted" }
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
 
+# Disable CBMC's C-heritage --nan-check so IEEE-754 NaN-producing operations
+# (e.g. `f64::INFINITY * 0.0` in `Interval::mul` and `inf + (-inf)` in
+# `Interval::add`) can be executed and verified by explicit NaN-propagation
+# assertions. Rust's own `-C overflow-checks=on` integer overflow checks
+# remain active in `kani-compiler`.
+[package.metadata.kani.flags]
+no-overflow-checks = true
+
 [workspace]

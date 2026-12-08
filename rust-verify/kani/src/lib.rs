@@ -1,6 +1,8 @@
 //! Kani harnesses for the extracted Philox / stage_chain_id code (path dependency on
 //! ../extracted, unmodified).
 
+pub mod cert_kani;
+
 use cascade_extracted::rng::{Philox4x32, PHILOX_M4X32_0, PHILOX_M4X32_1, PHILOX_W32_0, PHILOX_W32_1};
 use cascade_extracted::stage::stage_chain_id;
 
