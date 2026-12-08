@@ -1467,15 +1467,14 @@ while `check_merged_no_u_turn` (`turnOk`) is checked *after* proposal selection
 (`nuts.rs:5113–5140`) to halt further doubling at depth `D + 2`.
 
 Instantiating `partialNutsDoublingKernel` with `bridgeOk := diamOk` and putting `turnOk`
-into `valid (d + 1)` establishes the exact arbitrary-depth behavior for every `D : ℕ`:
+into `valid (d + 1)` establishes the exact symmetric arbitrary-depth behavior for every `D : ℕ`:
 1. At depth `D + 1`, when both halves `totL, totR` are valid and `diamOk D totL totR` holds
-   (even when `¬ turnOk D totL totR`), every cross-half transition `i < 2^D ≤ j` receives the
-   exact biased-progressive probability `min 1 (sumR / sumL) * (weight (totR j') / sumR)`.
-2. At depth `D + 2`, for ANY extended orbit `orb2` whose left half equals `orb` (or whose
-   right half equals `orb`), `¬ valid (D + 1) tot` causes `canCross` to fail: every
-   cross-half transition at depth `D + 2` has probability `0`, and every within-half
-   transition preserves the depth `D + 1` kernel verbatim (keeping the proposal selected at
-   depth `D + 1`). -/
+   (even when `¬ turnOk D totL totR`), both cross-half directions (L→R and R→L) receive their
+   exact biased-progressive probabilities.
+2. At depth `D + 2`, for ANY extended orbit `orb2` containing `orb` as EITHER its left half
+   OR its right half, `¬ valid (D + 1)` causes `canCross` to fail: EVERY cross-half transition
+   (both L→R and R→L) has probability `0`, and within-half transitions in BOTH the left half
+   and the right half preserve their depth `D + 1` kernels verbatim. -/
 theorem rustOrderWalnutsNuts_arbitrary_depth {α : Type*}
     (diamOk : ∀ d : ℕ, (Fin (2 ^ d) → α) → (Fin (2 ^ d) → α) → Prop)
     (turnOk : ∀ d : ℕ, (Fin (2 ^ d) → α) → (Fin (2 ^ d) → α) → Prop)
@@ -1492,18 +1491,35 @@ theorem rustOrderWalnutsNuts_arbitrary_depth {α : Type*}
         if hk : k.1 < 2 ^ D then some (totL ⟨k.1, hk⟩) else some (totR ⟨k.1 - 2 ^ D, by omega⟩)
       let sumL : ℝ := ∑ k : Fin (2 ^ D), weight (totL k)
       let sumR : ℝ := ∑ k : Fin (2 ^ D), weight (totR k)
-      -- (1) Depth D+1 selects across the merge with exact biased-progressive probability
-      (∀ (i j : Fin (2 ^ (D + 1))) (hi : i.1 < 2 ^ D) (hj : ¬ j.1 < 2 ^ D),
-        partialNutsDoublingKernel valid diamOk (D + 1) orb weight i j =
-          min 1 (sumR / sumL) * (weight (totR ⟨j.1 - 2 ^ D, by omega⟩) / sumR)) ∧
-      -- (2) Depth D+2 never crosses out of the turned half and preserves the depth D+1 kernel
+      -- (1) Depth D+1 selects across the merge in both directions with exact biased-progressive probs
+      ((∀ (i j : Fin (2 ^ (D + 1))), i.1 < 2 ^ D → ¬ j.1 < 2 ^ D →
+          partialNutsDoublingKernel valid diamOk (D + 1) orb weight i j =
+            min 1 (sumR / sumL) * (weight (totR ⟨j.1 - 2 ^ D, by omega⟩) / sumR)) ∧
+       (∀ (i j : Fin (2 ^ (D + 1))) (hi : ¬ i.1 < 2 ^ D) (hj : j.1 < 2 ^ D),
+          partialNutsDoublingKernel valid diamOk (D + 1) orb weight i j =
+            min 1 (sumL / sumR) * (weight (totL ⟨j.1, hj⟩) / sumL))) ∧
+      -- (2) Depth D+2: for EITHER left-half or right-half embedding of `orb`, both crossing
+      -- directions have probability 0 and both halves preserve their depth D+1 kernels verbatim
       (∀ (orb2 : Fin (2 ^ (D + 2)) → Option α),
-        (∀ k : Fin (2 ^ (D + 1)), orb2 ⟨k.1, by have := k.2; have h2 : 2 ^ (D + 2) = 2 ^ (D + 1) * 2 := Nat.pow_succ 2 (D + 1); omega⟩ = orb k) →
+        ((∀ k : Fin (2 ^ (D + 1)),
+            orb2 ⟨k.1, by have := k.2; have h2 : 2 ^ (D + 2) = 2 ^ (D + 1) * 2 := Nat.pow_succ 2 (D + 1); omega⟩ = orb k) ∨
+         (∀ k : Fin (2 ^ (D + 1)),
+            orb2 ⟨2 ^ (D + 1) + k.1, by have := k.2; have h2 : 2 ^ (D + 2) = 2 ^ (D + 1) * 2 := Nat.pow_succ 2 (D + 1); omega⟩ = orb k)) →
         (∀ (i j : Fin (2 ^ (D + 2))), i.1 < 2 ^ (D + 1) → ¬ j.1 < 2 ^ (D + 1) →
+          partialNutsDoublingKernel valid diamOk (D + 2) orb2 weight i j = 0) ∧
+        (∀ (i j : Fin (2 ^ (D + 2))), ¬ i.1 < 2 ^ (D + 1) → j.1 < 2 ^ (D + 1) →
           partialNutsDoublingKernel valid diamOk (D + 2) orb2 weight i j = 0) ∧
         (∀ (i j : Fin (2 ^ (D + 2))) (hi : i.1 < 2 ^ (D + 1)) (hj : j.1 < 2 ^ (D + 1)),
           partialNutsDoublingKernel valid diamOk (D + 2) orb2 weight i j =
-            partialNutsDoublingKernel valid diamOk (D + 1) orb weight ⟨i.1, hi⟩ ⟨j.1, hj⟩)) := by
+            partialNutsDoublingKernel valid diamOk (D + 1)
+              (fun k => orb2 ⟨k.1, by have := k.2; have h2 : 2 ^ (D + 2) = 2 ^ (D + 1) * 2 := Nat.pow_succ 2 (D + 1); omega⟩)
+              weight ⟨i.1, hi⟩ ⟨j.1, hj⟩) ∧
+        (∀ (i j : Fin (2 ^ (D + 2))) (hi : ¬ i.1 < 2 ^ (D + 1)) (hj : ¬ j.1 < 2 ^ (D + 1)),
+          partialNutsDoublingKernel valid diamOk (D + 2) orb2 weight i j =
+            partialNutsDoublingKernel valid diamOk (D + 1)
+              (fun k => orb2 ⟨2 ^ (D + 1) + k.1, by have := k.2; have h2 : 2 ^ (D + 2) = 2 ^ (D + 1) * 2 := Nat.pow_succ 2 (D + 1); omega⟩)
+              weight ⟨i.1 - 2 ^ (D + 1), by have := i.2; have h2 : 2 ^ (D + 2) = 2 ^ (D + 1) * 2 := Nat.pow_succ 2 (D + 1); omega⟩
+              ⟨j.1 - 2 ^ (D + 1), by have := j.2; have h2 : 2 ^ (D + 2) = 2 ^ (D + 1) * 2 := Nat.pow_succ 2 (D + 1); omega⟩)) := by
   intro valid D totL totR weight hL hR hdiam hnoturn orb sumL sumR
   have horbL : ∀ k : Fin (2 ^ D), orb ⟨k.1, by omega⟩ = some (totL k) := fun k => by
     simp [orb, k.2]
@@ -1536,34 +1552,41 @@ theorem rustOrderWalnutsNuts_arbitrary_depth {α : Type*}
     rw [htL, htR] at hturn
     exact hnoturn hturn
   constructor
-  · intro i j hi hj
-    unfold partialNutsDoublingKernel
-    dsimp only
-    simp only [hi, hj, ↓reduceDIte]
-    rw [ite_eq_left hcan1]
-    have hjEq : orb ⟨2 ^ D + (j.1 - 2 ^ D), by omega⟩ = some (totR ⟨j.1 - 2 ^ D, by omega⟩) := by
-      have hnot : ¬ (2 ^ D + (j.1 - 2 ^ D) < 2 ^ D) := by omega
-      simp only [orb, hnot, ↓reduceDIte]
-      congr 2
-      ext
-      dsimp
-      omega
-    simp only [horbL, horbR, hjEq]
-    rfl
+  · constructor
+    · intro i j hi hj
+      unfold partialNutsDoublingKernel
+      dsimp only
+      simp only [hi, hj, ↓reduceDIte]
+      rw [ite_eq_left hcan1]
+      have hjEq : orb ⟨2 ^ D + (j.1 - 2 ^ D), by omega⟩ = some (totR ⟨j.1 - 2 ^ D, by omega⟩) := by
+        have hnot : ¬ (2 ^ D + (j.1 - 2 ^ D) < 2 ^ D) := by omega
+        simp only [orb, hnot, ↓reduceDIte]
+        congr 2
+        ext
+        dsimp
+        omega
+      simp only [horbL, horbR, hjEq]
+      rfl
+    · intro i j hi hj
+      unfold partialNutsDoublingKernel
+      dsimp only
+      simp only [hi, hj, ↓reduceDIte]
+      rw [ite_eq_left hcan1]
+      have hjEq : orb ⟨j.1, by omega⟩ = some (totL ⟨j.1, hj⟩) := horbL ⟨j.1, hj⟩
+      simp only [horbL, horbR, hjEq]
+      rfl
   · intro orb2 horb2
     have hnoCan2 : ¬ ∃ (tL tR : Fin (2 ^ (D + 1)) → α),
         (∀ k : Fin (2 ^ (D + 1)), orb2 ⟨k.1, by have := k.2; have h2 : 2 ^ (D + 2) = 2 ^ (D + 1) * 2 := Nat.pow_succ 2 (D + 1); omega⟩ = some (tL k)) ∧
         (∀ k : Fin (2 ^ (D + 1)), orb2 ⟨2 ^ (D + 1) + k.1, by have := k.2; have h2 : 2 ^ (D + 2) = 2 ^ (D + 1) * 2 := Nat.pow_succ 2 (D + 1); omega⟩ = some (tR k)) ∧
         valid (D + 1) tL ∧ valid (D + 1) tR ∧ diamOk (D + 1) tL tR := by
-      rintro ⟨tL, _, htL, _, hvL, _, _⟩
-      have htL' : ∀ k : Fin (2 ^ (D + 1)), orb k = some (tL k) := fun k => by
-        rw [← horb2 k, htL k]
-      exact hnotValid1 tL htL' hvL
-    have horb2L : (fun k : Fin (2 ^ (D + 1)) => orb2 ⟨k.1, by have := k.2; have h2 : 2 ^ (D + 2) = 2 ^ (D + 1) * 2 := Nat.pow_succ 2 (D + 1); omega⟩) = orb :=
-      funext horb2
-    constructor
+      rintro ⟨tL, tR, htL, htR, hvL, hvR, _⟩
+      rcases horb2 with horb2L | horb2R
+      · exact hnotValid1 tL (fun k => by rw [← horb2L k, htL k]) hvL
+      · exact hnotValid1 tR (fun k => by rw [← horb2R k, htR k]) hvR
+    refine ⟨?_, ?_, ?_, ?_⟩
     · intro i j hi hj
-      unfold partialNutsDoublingKernel
+      conv_lhs => unfold partialNutsDoublingKernel
       dsimp only
       simp only [hi, hj, ↓reduceDIte]
       rw [ite_eq_right hnoCan2]
@@ -1571,7 +1594,17 @@ theorem rustOrderWalnutsNuts_arbitrary_depth {α : Type*}
       conv_lhs => unfold partialNutsDoublingKernel
       dsimp only
       simp only [hi, hj, ↓reduceDIte]
-      rw [ite_eq_right hnoCan2, horb2L]
+      rw [ite_eq_right hnoCan2]
+    · intro i j hi hj
+      conv_lhs => unfold partialNutsDoublingKernel
+      dsimp only
+      simp only [hi, hj, ↓reduceDIte]
+      rw [ite_eq_right hnoCan2]
+    · intro i j hi hj
+      conv_lhs => unfold partialNutsDoublingKernel
+      dsimp only
+      simp only [hi, hj, ↓reduceDIte]
+      rw [ite_eq_right hnoCan2]
 
 /-- Depth-1 specialization of `rustOrderWalnutsNuts_arbitrary_depth`: with equal weights,
 valid singletons, valid merged energy-diameter, and a failed merged turn check, crossing
