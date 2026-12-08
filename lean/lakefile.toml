@@ -14,3 +14,7 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "Cascade"
+
+[[lean_lib]]
+name = "CascadeVNext"
+allowNonModules = true
