@@ -15,14 +15,20 @@ The spec is pinned to `Numenomics/numenomics@d493d01` (PR #6, `feat/cascade-v5.4
 
 | File | Content |
 |---|---|
-| [`lean/Cascade/Spec.lean`](lean/Cascade/Spec.lean) | Frozen definitions and every target statement, written as a `Prop` |
+| [`lean/Cascade/Spec.lean`](lean/Cascade/Spec.lean) | Frozen Pilot definitions and target statements (43 `Prop`s) |
+| [`lean/Cascade/Milestone2Spec.lean`](lean/Cascade/Milestone2Spec.lean) | Frozen Milestone 2 definitions and target statements (26 `Prop`s) |
 | [`SPEC_MAPPING.md`](SPEC_MAPPING.md) | Each Lean definition mapped to its Rust line and design-doc formula |
 | [`lean/Cascade/Transform.lean`](lean/Cascade/Transform.lean) | Transform theorems (bijection, Jacobians, VJP, pullback measure) |
 | [`lean/Cascade/DefensiveIS.lean`](lean/Cascade/DefensiveIS.lean) | Route A theorems (unbiased `Ẑ`, 0.50 ESS floor, `χ²` finiteness) |
 | [`lean/Cascade/Rng.lean`](lean/Cascade/Rng.lean) | Philox bijectivity, `stage_chain_id` injectivity, substream stream identity |
-| [`lean/Cascade/Audit.lean`](lean/Cascade/Audit.lean) | `#print axioms` for every exported theorem |
+| [`lean/Cascade/Leapfrog.lean`](lean/Cascade/Leapfrog.lean) | `∇ log q_0`, leapfrog volume/reversibility, single- & multi-chart auxiliary HMC invariance |
+| [`lean/Cascade/TemperedSmc.lean`](lean/Cascade/TemperedSmc.lean) | Systematic & chart-sorted resampling, waste-free `P`-step, Feynman–Kac `Ẑ` unbiasedness |
+| [`lean/Cascade/SuwaTodo.lean`](lean/Cascade/SuwaTodo.lean) | Suwa–Todo geometric balance, zero-rejection optimality, Route F Pool-MCMC `π`-invariance |
+| [`lean/Cascade/DelayedAcceptance.lean`](lean/Cascade/DelayedAcceptance.lean) | Harmonic-oscillator pCN invariance, random-angle DA, speculative parallel DA bit-identity |
+| [`lean/Cascade/Audit.lean`](lean/Cascade/Audit.lean) | `#print axioms` for every exported theorem and anti-vacuity witness (80 total) |
 | [`rust-verify/`](rust-verify/) | Extracted Rust, Verus / Aeneas / Hax / Kani attempts, `NOTES.md` |
-| [`REPORT.md`](REPORT.md) | Theorem inventory, axiom audit, spec findings, effort calibration |
+| [`REPORT.md`](REPORT.md) | Pilot theorem inventory, axiom audit, spec findings, effort calibration |
+| [`MILESTONE2_REPORT.md`](MILESTONE2_REPORT.md) | Milestone 2 theorem inventory, spec findings, Colab reproduction, updated calibration |
 
 ## Build
 

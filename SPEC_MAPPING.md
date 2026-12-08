@@ -98,3 +98,46 @@ Modelling conventions:
 | `STAGE_*`, `allStages` | `T.rs:39–65` (14 tags, `STAGE_BASIN = 14` new in v5.4) | D §0.6/§1.2 still say 13 tags (Finding F-3) |
 | `ctrOf` | `refill`: `[subdraw_lane, step_lo, step_hi, chain_id]` | Exact |
 | `Substream`, `fromPhaseKey`, `refill`, `nextU32` | same names | `spare_normal` omitted (does not affect `next_u32`) |
+
+---
+
+## Milestone 2 (`lean/Cascade/Milestone2Spec.lean` ↔ `cascade.rs` @ `29cee04` / `v0.2.0`)
+
+### Slice 1: `∇ log q_0`, Leapfrog, & Single- and Multi-Chart SMC HMC
+
+| Lean | Rust (`cascade.rs`) | Check |
+|---|---|---|
+| `gradLogQ0` | `DefensiveMixture::log_density_and_grad_with_scratch` (`:739–896`) | Exact 5-component responsibility weights `r_0..r_4`, `α_k`, Cauchy `-2 r_4 ε_j / (4 + ε_j²)`, pushed through `L_k⁻¹ᵀ` (`solve_linear_transpose_into`) |
+| `chartRespRaw`, `chartResp` | `chart_log_responsibilities_from_q` (`:924–937`) | Student-`t_3` chart responsibilities `∝ π_k \|det L_k\|⁻¹ (1 + q_k / 3)^{-(d+3)/2}` |
+| `kickMap`, `driftMap`, `leapfrogStep`, `leapfrog` | `smc_hmc_step` single-chart leapfrog (`:1754–1819`) | Half-kick / `n` drifts / full or half kicks with diagonal momentum scale `s` |
+| `temperedDensity` | `smc_hmc_step` (`:1735`) `(1 - β) log q_0 + β lp_target` | Exact `q_0(z)^{1-β} γ(z)^β` |
+| `hmcKernelExpect`, `mhAlpha` | `smc_hmc_step` MH accept/reject (`:1827–1839`) | `min(1, exp((lp_1 - ke_1) - (lp_0 - ke_0)))` with `p ~ N(0, I_d)` |
+| `chartWhitenedLeapfrog`, `multichartAuxHmcExpect` | `smc_hmc_step` multi-chart auxiliary-chart HMC (`:1580–1715`) | Gibbs draw `k ~ r(·\|z)` + whitened leapfrog in `w = L_k⁻¹(z - μ_k)` + MH targeting `ρ(z) r_k(z)` |
+
+### Slice 2: Systematic & Chart-Sorted Resampling, Waste-Free SMC, & Feynman–Kac `Ẑ`
+
+| Lean | Rust (`cascade.rs`) | Check |
+|---|---|---|
+| `prefixSum`, `sysSlotContains`, `sysOffspringCount` | `systematic_resample_n_indices` (`:1844–1879`) | Grid `u_k = u_0 + k / n_out`, `u_0 ~ Unif[0, 1/n_out)` over CDF intervals `[C_i, C_{i+1})` |
+| `sortedOffspringCount` | `chart_sorted_resample_indices_from_positions` (`:1885–1926`) | Deterministic permutation `σ` before systematic resampling, unpermuted via `σ.symm` |
+| `wasteFreeOp` | `mutate_smc_prod_triplet_with_key` (`:2603–2659`) | Retains all `P` states `[X_0, X_1, ..., X_{P-1}]` (`P = 3` in Rust) |
+| `smcIncrWeight` | `smc_reweight_and_select_ancestors` (`:2386`) | `exp((β_t - β_{t-1})(ℓ̃ - log q_0)) = (γ / q_0)^{β_t - β_{t-1}}` |
+| `PoolUnbiased`, `feynman_kac_step_unbiased`, `tempered_smc_zhat_unbiased` | `run_tempered_smc_prod_local` (`:2681–2754`) | Exact `𝔼[Ẑ_T] = ∫ γ` across any frozen monotone ladder `0 = β_0 ≤ ... ≤ β_T = 1` (assuming no early-abort collapse discard) |
+
+### Slice 3: Suwa–Todo (2010) Geometric Allocation & Route F Pool-MCMC
+
+| Lean | Rust (`cascade.rs`) | Check |
+|---|---|---|
+| `wrapUnit`, `stInterval`, `stFlow` | `suwa_todo_select_from_with_tie_break` (`:3440–3473`) | Canonical descending weights `w_0 ≥ ... ≥ w_{p-1}`, `x ~ Unif[S_i, S_{i+1})`, shift `(x + w_0) mod 1` |
+| `stClosedForm` | Suwa–Todo (2010) Eq. (7) | Closed-form wrapped interval intersection on `[0, 1)` |
+| `poolMcmcExpect` | `run_suwa_todo_pool_chain_with_progress` (`:3574–3621`) | `P` candidates (`z_0` + `P - 1` i.i.d. `q_0` draws); permutation-equivariant canonical order via lexicographic position tie-break (`:3606–3614`) |
+
+### Slice 4: Delayed-Acceptance Harmonic-Oscillator pCN & Speculative Parallel DA
+
+| Lean | Rust (`cascade.rs`) | Check |
+|---|---|---|
+| `hoRot` | `run_delayed_acceptance_chain` (`:2839–2843, 2879–2883`) | `z' = c + (z - c) cos t + p sin t`, `p' = -(z - c) sin t + p cos t` |
+| `daLogQTilde`, `daAcceptProb` | `log_q_tilde`, `log_alpha` (`:2814–2821, 2888–2890`) | `log q̃(z) = -½ ‖z - c‖²`, `min(1, exp((ℓ(z') - ℓ(z)) - (log q̃(z') - log q̃(z))))` |
+| `daFixedAngleExpect`, `daRandomAngleExpect` | Production loop (`:2876–2896`) | Frozen `final_angle`, random `t` independent of `(z, p)` |
+| `daSeqRun`, `daCommitBatch`, `daSpecRun` | `run_delayed_acceptance_chain_speculative` (`:3041–3123`) | Reject-branch mini-batch `[0..min(b, rem))` from fixed `cur`, committed until first accept |
+| `daSeqRunErr`, `daCommitBatchErr`, `daSpecRunErr` | Error propagation (`:3097–3122`) | Propagates first error strictly in commit order; ignores errors after an earlier accept |
