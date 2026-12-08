@@ -220,10 +220,10 @@ Modelling conventions:
 
 | Lean / Kani item | Rust source | Formula / behavior |
 |---|---|---|
-| `PartialReversibleMap`, `walnutsPartialInvolutionBijection`, `partialNutsOrbitInvariant`, `walnutsNutsCombinedInvariant` | `nuts.rs` (`walnuts_leapfrog_step` + `build_tree` + `nuts_transition`) | Partial macro-step (`Option`) involution & end-to-end WALNUTS-inside-NUTS `π`-invariance |
-| `coupledStickyZigZagGeneratorInvariant` | `cascade_pdmp.rs` (`schedule_coord`, `run_sticky_zigzag`) | Full coupled `d`-D Sticky Zig-Zag generator invariance against `exp(-U(x)) ∏ (dx_i + κ_i⁻¹ δ_0)` via Fubini disintegration |
-| `outwardRoundedIntervalSound` | `cert.rs` (`Interval::{add, sub, mul, sq}`) | Soundness of outward-rounded interval operations for any `(rd_down, rd_up)` pair |
-| `dyadicWideMantissaTruncSound` | `cert.rs` (`Dyadic::abs_to_f64_{lower, upper}`) | Arbitrary-width base-`2^32` top-3-limb truncation bounds `top_lo · 2^{32 k} ≤ m ≤ (top_lo + dropped) · 2^{32 k}` |
-| `bspVerifyExec`, `greedyBspRefinesInductive` | `cert.rs` (`verify_exact_box_coverage`) | Executable greedy BSP verifier returning `true` implies inductive `BspCovers` |
-| `refDistTrackerErrorBoundSound` | `cascade_pdmp.rs` (`RefDistTracker`) | Higham forward-error envelope for finite-precision quadratic distance tracking |
-| `cert_kani::harnesses::*` | `cert.rs` (`Interval`, `Dyadic`) | Bit-level IEEE-754 Kani/CBMC proofs (`next_down`/`next_up`, `NaN` propagation, 4-limb truncation) |
+| `PartialRevStep`, `walnutsPartialInvolutionBijection`, `partialNutsOrbitInvariant`, `walnutsNutsCombinedInvariant`, `rustOrderWalnutsNuts_selects_on_merged_turn`, `lowRankMetric_kinetic_even`, `walnutsNutsTargetMarginalInvariant` | `nuts.rs` (`walnuts_leapfrog_step` + `build_tree` + `nuts_transition`) | Partial macro-step (`Option`) involution, exact Rust pre-selection energy-diameter (`bridgeOk`) vs post-selection U-turn (`valid (d+1)`) order, and momentum-refresh target-marginal `π`-invariance |
+| `coupledStickyZigZagGeneratorInvariant` | `cascade_pdmp.rs` (`schedule_coord`, `run_sticky_zigzag`) | Full coupled `d`-D Sticky Zig-Zag generator invariance against `exp(-U(x)) ∏ (dx_i + κ_i⁻¹ δ_0)` on smooth compactly supported test functions via Fubini disintegration |
+| `outwardRoundedIntervalSound` | `cert.rs` (`Interval::{add, sub, mul, sq, exp, ln}`) | Soundness of outward-rounded interval operations for any `(rd, ru)` pair with `rd(r) ≤ r ≤ ru(r)` |
+| `dyadicWideMantissaTruncSound` | `cert.rs` (`Dyadic::abs_to_f64_{lower, upper}`) | Arbitrary-width base-`2^32` integer limb-truncation bounds `topVal · (2^32)^drop ≤ m ≤ (topVal + dropped) · (2^32)^drop` (reverse-Horner `f64` assembly, directed steps, and `ldexp` scaling outside scope) |
+| `bspVerifyExec`, `greedyBspRefinesInductive`, `bspVerifyThreaded`, `arbitraryBspCutRefinesInductive` | `cert.rs` (`verify_exact_box_coverage`) | Executable guillotine-first BSP (`bspVerifyExec`) and general arbitrary-legal-cut threaded-budget BSP (`bspVerifyThreaded`) returning success imply inductive `BspCovers` |
+| `refDistTrackerErrorBoundSound` | `cascade_pdmp.rs` (`RefDistTracker::query_upper`) | Conditional real-arithmetic forward-error propagation (given valid per-accumulator and quadratic-eval error bounds; binary64 subnormal underflow outside real-arithmetic hypotheses) |
+| `cert_kani::harnesses::*` | `cert.rs` (`Interval`, `Dyadic`) | Bit-level IEEE-754 Kani/CBMC proofs (`next_down`/`next_up` independent endpoint checks, `NaN` propagation, 4-limb integer decomposition) |

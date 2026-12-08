@@ -232,27 +232,23 @@ pub mod harnesses {
         }
 
         assert!(!res.lo.is_nan() && !res.hi.is_nan());
+        assert!(res.lo.to_bits() == s_lo.next_down().to_bits());
+        assert!(res.hi.to_bits() == s_hi.next_up().to_bits());
         assert!(res.lo <= s_lo);
         assert!(s_hi <= res.hi);
 
-        if a.lo.is_finite()
-            && a.hi.is_finite()
-            && b.lo.is_finite()
-            && b.hi.is_finite()
-            && a.lo <= a.hi
-            && b.lo <= b.hi
-            && res.lo.is_finite()
-            && res.hi.is_finite()
-        {
-            // Strict 1-ULP outward step covers the <= 0.5 ULP RNE rounding error.
+        // Check each endpoint independently (even if the opposite endpoint is ±inf).
+        if s_lo.is_finite() {
             assert!(res.lo < s_lo);
+        }
+        if s_hi.is_finite() {
             assert!(s_hi < res.hi);
+        }
 
-            // Any `sum = x + y` bounded by IEEE-754 monotone endpoint sums is enclosed.
-            let sum: f64 = kani::any();
-            if s_lo <= sum && sum <= s_hi {
-                assert!(res.lo <= sum && sum <= res.hi);
-            }
+        // Any `sum = x + y` bounded by IEEE-754 monotone endpoint sums is enclosed.
+        let sum: f64 = kani::any();
+        if s_lo <= sum && sum <= s_hi {
+            assert!(res.lo <= sum && sum <= res.hi);
         }
     }
 
@@ -287,25 +283,22 @@ pub mod harnesses {
         }
 
         assert!(!res.lo.is_nan() && !res.hi.is_nan());
+        assert!(res.lo.to_bits() == d_lo.next_down().to_bits());
+        assert!(res.hi.to_bits() == d_hi.next_up().to_bits());
         assert!(res.lo <= d_lo);
         assert!(d_hi <= res.hi);
 
-        if a.lo.is_finite()
-            && a.hi.is_finite()
-            && b.lo.is_finite()
-            && b.hi.is_finite()
-            && a.lo <= a.hi
-            && b.lo <= b.hi
-            && res.lo.is_finite()
-            && res.hi.is_finite()
-        {
+        // Check each endpoint independently (even if the opposite endpoint is ±inf).
+        if d_lo.is_finite() {
             assert!(res.lo < d_lo);
+        }
+        if d_hi.is_finite() {
             assert!(d_hi < res.hi);
+        }
 
-            let diff: f64 = kani::any();
-            if d_lo <= diff && diff <= d_hi {
-                assert!(res.lo <= diff && diff <= res.hi);
-            }
+        let diff: f64 = kani::any();
+        if d_lo <= diff && diff <= d_hi {
+            assert!(res.lo <= diff && diff <= res.hi);
         }
     }
 
@@ -334,21 +327,27 @@ pub mod harnesses {
         if p1.is_nan() || p2.is_nan() || p3.is_nan() || p4.is_nan() {
             assert!(combined.lo.is_nan() && combined.hi.is_nan());
         } else {
+            let p_min = p1.min(p2).min(p3).min(p4);
+            let p_max = p1.max(p2).max(p3).max(p4);
             assert!(!combined.lo.is_nan() && !combined.hi.is_nan());
+            assert!(combined.lo.to_bits() == p_min.next_down().to_bits());
+            assert!(combined.hi.to_bits() == p_max.next_up().to_bits());
             assert!(combined.lo <= p1 && p1 <= combined.hi);
             assert!(combined.lo <= p2 && p2 <= combined.hi);
             assert!(combined.lo <= p3 && p3 <= combined.hi);
             assert!(combined.lo <= p4 && p4 <= combined.hi);
-            if combined.lo.is_finite() && combined.hi.is_finite() {
-                let p_min = p1.min(p2).min(p3).min(p4);
-                let p_max = p1.max(p2).max(p3).max(p4);
-                assert!(combined.lo < p_min);
-                assert!(p_max < combined.hi);
 
-                let prod: f64 = kani::any();
-                if p_min <= prod && prod <= p_max {
-                    assert!(combined.lo <= prod && prod <= combined.hi);
-                }
+            // Check each endpoint independently (even when the opposite endpoint is ±inf).
+            if p_min.is_finite() {
+                assert!(combined.lo < p_min);
+            }
+            if p_max.is_finite() {
+                assert!(p_max < combined.hi);
+            }
+
+            let prod: f64 = kani::any();
+            if p_min <= prod && prod <= p_max {
+                assert!(combined.lo <= prod && prod <= combined.hi);
             }
         }
 
@@ -503,29 +502,33 @@ pub mod harnesses {
             assert!(res.lo <= sq_hi && sq_hi <= res.hi);
 
             let straddles_zero = a.lo <= 0.0 && a.hi >= 0.0;
+            let min_sq = if straddles_zero {
+                0.0
+            } else {
+                sq_lo.min(sq_hi)
+            };
+            let max_sq = sq_lo.max(sq_hi);
+            let expected_lo = if straddles_zero {
+                0.0
+            } else {
+                min_sq.next_down().max(0.0)
+            };
+            // Exact clamped outward rounding on both endpoints, checked independently
+            // (including when the opposite endpoint is +inf).
+            assert!(res.lo.to_bits() == expected_lo.to_bits());
+            assert!(res.hi.to_bits() == max_sq.next_up().to_bits());
             if straddles_zero {
                 assert!(res.lo == 0.0);
+            } else if min_sq.is_finite() && min_sq > 0.0 {
+                assert!(res.lo < min_sq);
+            }
+            if max_sq.is_finite() {
+                assert!(max_sq < res.hi);
             }
 
-            if a.lo.is_finite()
-                && a.hi.is_finite()
-                && a.lo <= a.hi
-                && res.lo.is_finite()
-                && res.hi.is_finite()
-            {
-                let min_sq = if straddles_zero {
-                    0.0
-                } else {
-                    sq_lo.min(sq_hi)
-                };
-                let max_sq = sq_lo.max(sq_hi);
-                assert!(res.lo <= min_sq);
-                assert!(max_sq < res.hi);
-
-                let sq: f64 = kani::any();
-                if min_sq <= sq && sq <= max_sq {
-                    assert!(0.0 <= res.lo && res.lo <= sq && sq <= res.hi);
-                }
+            let sq: f64 = kani::any();
+            if min_sq <= sq && sq <= max_sq {
+                assert!(0.0 <= res.lo && res.lo <= sq && sq <= res.hi);
             }
         }
 

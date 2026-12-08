@@ -1458,4 +1458,249 @@ theorem walnutsNutsCombinedInvariant : Cascade.walnutsNutsCombinedInvariant := b
     (by simpa only [hfwd, hbwd] using hKernMeas) D
   simpa only [hfwd, hbwd] using hInv
 
+/-! ## S1 Bridge Extensions: Rust Selection/Stopping Order & Target-Marginal `π`-Invariance -/
+
+/-- Exact Rust selection/stopping order (`nuts.rs:5088–5140`):
+In `nuts_transition`, the symmetric merged energy-diameter guard (`bridgeOk`) is checked
+*before* biased progressive proposal selection (`nuts.rs:5090–5101`), while
+`check_merged_no_u_turn` is checked *after* proposal selection (`nuts.rs:5113–5140`) to stop
+further doubling (`depth + 1`).
+
+Instantiating `partialNutsDoublingKernel` with `bridgeOk` = merged energy-diameter and putting
+`mergedTurnOk` into `valid (d + 1)` matches `nuts.rs:5088–5140`: at depth 1 with equal weights,
+valid singletons, valid merged energy-diameter, and a *failed* merged turn check, crossing
+from index `0` to `1` has probability `1`, while the merged depth-1 subtree is marked invalid
+so depth-2 doubling does not cross further. -/
+theorem rustOrderWalnutsNuts_selects_on_merged_turn {α : Type*}
+    (diamOk : ∀ d : ℕ, (Fin (2 ^ d) → α) → (Fin (2 ^ d) → α) → Prop)
+    (turnOk : ∀ d : ℕ, (Fin (2 ^ d) → α) → (Fin (2 ^ d) → α) → Prop)
+    (leafOk : α → Prop) :
+    let valid : ∀ d : ℕ, (Fin (2 ^ d) → α) → Prop :=
+      Nat.rec (fun f => leafOk (f 0)) fun d prev f =>
+        let fL : Fin (2 ^ d) → α := fun k => f ⟨k.1, by omega⟩
+        let fR : Fin (2 ^ d) → α := fun k => f ⟨2 ^ d + k.1, by omega⟩
+        prev fL ∧ prev fR ∧ diamOk d fL fR ∧ turnOk d fL fR
+    ∀ (x y : α) (weight : α → ℝ),
+      0 < weight x → weight y = weight x →
+      leafOk x → leafOk y →
+      diamOk 0 (fun _ => x) (fun _ => y) →
+      ¬ turnOk 0 (fun _ => x) (fun _ => y) →
+      let orb1 : Fin (2 ^ 1) → Option α := fun k => if k.1 = 0 then some x else some y
+      partialNutsDoublingKernel valid diamOk 1 orb1 weight ⟨0, by decide⟩ ⟨1, by decide⟩ = 1 ∧
+        ¬ valid 1 (fun k => if k.1 = 0 then x else y) := by
+  intro valid x y weight hwx hwy hx hy hdiam hnoturn orb1
+  have hcan : ∃ (totL totR : Fin (2 ^ 0) → α),
+      (∀ k : Fin (2 ^ 0), orb1 ⟨k.1, by omega⟩ = some (totL k)) ∧
+      (∀ k : Fin (2 ^ 0), orb1 ⟨2 ^ 0 + k.1, by omega⟩ = some (totR k)) ∧
+      valid 0 totL ∧ valid 0 totR ∧ diamOk 0 totL totR := by
+    refine ⟨fun _ => x, fun _ => y, ?_, ?_, hx, hy, hdiam⟩
+    · intro k
+      simp [orb1]
+    · intro k
+      simp [orb1]
+  constructor
+  · unfold partialNutsDoublingKernel
+    dsimp only
+    have h0lt : (0 : ℕ) < 2 ^ 0 := by decide
+    have h1nlt : ¬ ((1 : ℕ) < 2 ^ 0) := by decide
+    simp only [h0lt, h1nlt, ↓reduceDIte]
+    rw [ite_eq_left hcan]
+    have hne : weight x ≠ 0 := hwx.ne'
+    simp [orb1, hwy, div_self hne]
+  · intro hv
+    rcases hv with ⟨_, _, _, ht⟩
+    have hL : (fun k : Fin (2 ^ 0) => if k.1 = 0 then x else y) = (fun _ => x) := by
+      funext k
+      simp
+    have hR : (fun k : Fin (2 ^ 0) => if 2 ^ 0 + k.1 = 0 then x else y) = (fun _ => y) := by
+      funext k
+      simp
+    have ht' : turnOk 0 (fun _ => x) (fun _ => y) := by
+      simpa only [hL, hR] using ht
+    exact hnoturn ht'
+
+/-- `LowRankMetric.kineticEnergy` is even in momentum (`K(-p) = K(p)`), so any separable
+Hamiltonian `H(q, p) = U(q) + M.kineticEnergy p` satisfies `H (momFlip z) = H z`. -/
+theorem lowRankMetric_kinetic_even {d k : ℕ} (M : LowRankMetric d k) (p : Vec d) :
+    M.kineticEnergy (-p) = M.kineticEnergy p := by
+  unfold LowRankMetric.kineticEnergy
+  have hw : M.blockLᵀ *ᵥ (M.sqrtDiagMat *ᵥ (-p)) = -(M.blockLᵀ *ᵥ (M.sqrtDiagMat *ᵥ p)) := by
+    rw [Matrix.mulVec_neg, Matrix.mulVec_neg]
+  rw [hw]
+  have hsq : sqn (-(M.blockLᵀ *ᵥ (M.sqrtDiagMat *ᵥ p))) =
+      sqn (M.blockLᵀ *ᵥ (M.sqrtDiagMat *ᵥ p)) := by
+    simp [sqn]
+  have hdot : ∀ a : Fin k,
+      vecDot (M.basis a) (-(M.blockLᵀ *ᵥ (M.sqrtDiagMat *ᵥ p))) =
+        -(vecDot (M.basis a) (M.blockLᵀ *ᵥ (M.sqrtDiagMat *ᵥ p))) := by
+    intro a
+    simp [vecDot, Finset.sum_neg_distrib]
+  simp only [hsq, hdot, neg_sq]
+
+private lemma measurable_partialNutsOrbitExpect {α : Type*} [MeasurableSpace α] {μ₀ : Measure α}
+    (s : PartialRevStep μ₀) (H : α → ℝ)
+    (valid : ∀ (d : ℕ), (Fin (2 ^ d) → α) → Prop)
+    (bridgeOk : ∀ (d : ℕ), (Fin (2 ^ d) → α) → (Fin (2 ^ d) → α) → Prop)
+    (hKernMeas : ∀ (D : ℕ) (i j : Fin (2 ^ D)),
+      Measurable fun z : α =>
+        let orb : Fin (2 ^ D) → Option α := fun k => partialIter s.fwd s.bwd ((k.1 : ℤ) - (i.1 : ℤ)) z
+        partialNutsDoublingKernel valid bridgeOk D orb (fun x => Real.exp (-H x)) i j)
+    (D : ℕ) {f : α → ℝ≥0∞} (hf : Measurable f) :
+    Measurable (partialNutsOrbitExpect s.fwd s.bwd H valid bridgeOk D f) := by
+  let orbOf : Fin (2 ^ D) → α → Fin (2 ^ D) → Option α :=
+    fun i z k => partialIter s.fwd s.bwd ((k.1 : ℤ) - (i.1 : ℤ)) z
+  let K : Fin (2 ^ D) → Fin (2 ^ D) → α → ℝ := fun i j z =>
+    partialNutsDoublingKernel valid bridgeOk D (orbOf i z) (fun x => Real.exp (-H x)) i j
+  let term : Fin (2 ^ D) → Fin (2 ^ D) → α → ℝ≥0∞ := fun i j z =>
+    match orbOf i z j with
+    | some z' => ENNReal.ofReal (K i j z) * f z'
+    | none => 0
+  have htermMeas : ∀ i j : Fin (2 ^ D), Measurable (term i j) := by
+    intro i j
+    have heq : term i j = fun z =>
+        ENNReal.ofReal (K i j z) *
+          (match orbOf i z j with | some z' => f z' | none => 0) := by
+      funext z
+      dsimp only [term]
+      cases orbOf i z j <;> simp
+    rw [heq]
+    exact (ENNReal.measurable_ofReal.comp (hKernMeas D i j)).mul
+      (measurable_match_option (meas_partialIter s ((j.1 : ℤ) - (i.1 : ℤ))) hf)
+  change Measurable fun z =>
+    ((2 ^ D : ℕ) : ℝ≥0∞)⁻¹ * ∑ i : Fin (2 ^ D), ∑ j : Fin (2 ^ D), term i j z
+  exact (Finset.measurable_sum Finset.univ fun i _ =>
+    Finset.measurable_sum Finset.univ fun j _ => htermMeas i j).const_mul _
+
+/-- Full **WALNUTS-inside-NUTS target-marginal `π`-invariance**:
+composing the phase-space WALNUTS-NUTS orbit (`walnutsNutsCombinedInvariant`) with independent
+momentum refresh `p ~ μp` for a separable Hamiltonian `H (q, p) = U q + K p` (such as
+`K = M.kineticEnergy` for a `LowRankMetric`) leaves the target marginal
+`μθ = volume.withDensity (exp (-U ·))` strictly invariant! -/
+theorem walnutsNutsTargetMarginalInvariant {d : ℕ}
+    (step : ℝ → Vec d × Vec d → Vec d × Vec d)
+    (hMeas : ∀ r, Measurable (step r))
+    (hMP : ∀ r, MeasurePreserving (step r) volume volume)
+    (hRev : ∀ r z, momFlip (step r (momFlip (step r z))) = z)
+    (U K : Vec d → ℝ) (hUMeas : Measurable U) (hKMeas : Measurable K)
+    (hKeven : ∀ p, K (-p) = K p)
+    (Zp : ℝ) (hZp : 0 < Zp)
+    (hProbP : IsProbabilityMeasure
+      ((volume : Measure (Vec d)).withDensity fun p =>
+        ENNReal.ofReal (Zp⁻¹ * Real.exp (-K p))))
+    (tol h : ℝ) (kMax : ℕ)
+    (valid : ∀ (m : ℕ), (Fin (2 ^ m) → Vec d × Vec d) → Prop)
+    (bridgeOk : ∀ (m : ℕ), (Fin (2 ^ m) → Vec d × Vec d) → (Fin (2 ^ m) → Vec d × Vec d) → Prop)
+    (hKernMeas : ∀ (D : ℕ) (i j : Fin (2 ^ D)),
+      Measurable fun z : Vec d × Vec d =>
+        let orb := fun k : Fin (2 ^ D) =>
+          partialIter (walnutsFwd step (fun qp => U qp.1 + K qp.2) tol h kMax)
+            (walnutsBwd step (fun qp => U qp.1 + K qp.2) tol h kMax)
+            ((k.1 : ℤ) - (i.1 : ℤ)) z
+        partialNutsDoublingKernel valid bridgeOk D orb
+          (fun x => Real.exp (-(U x.1 + K x.2))) i j)
+    (D : ℕ) :
+    let H : Vec d × Vec d → ℝ := fun qp => U qp.1 + K qp.2
+    let μθ : Measure (Vec d) :=
+      (volume : Measure (Vec d)).withDensity fun q => ENNReal.ofReal (Real.exp (-U q))
+    let μp : Measure (Vec d) :=
+      (volume : Measure (Vec d)).withDensity fun p => ENNReal.ofReal (Zp⁻¹ * Real.exp (-K p))
+    IsInvariantOp μθ
+      (nutsMarginalExpect μp
+        (partialNutsOrbitExpect (walnutsFwd step H tol h kMax) (walnutsBwd step H tol h kMax)
+          H valid bridgeOk D)) := by
+  intro H μθ μp
+  have hHMeas : Measurable H := (hUMeas.comp measurable_fst).add (hKMeas.comp measurable_snd)
+  have hHeven : ∀ z : Vec d × Vec d, H (momFlip z) = H z := fun ⟨q, p⟩ => by
+    simp [H, momFlip, hKeven p]
+  have hPhaseInv : IsInvariantOp
+      ((volume : Measure (Vec d × Vec d)).withDensity fun z => ENNReal.ofReal (Real.exp (-H z)))
+      (partialNutsOrbitExpect (walnutsFwd step H tol h kMax) (walnutsBwd step H tol h kMax)
+        H valid bridgeOk D) :=
+    walnutsNutsCombinedInvariant step hMeas hMP hRev H hHMeas hHeven tol h kMax
+      valid bridgeOk hKernMeas D
+  obtain ⟨⟨s, hfwd, hbwd⟩⟩ :=
+    walnutsPartialInvolutionBijection step hMeas hMP hRev H hHMeas hHeven tol h kMax
+  have hTorbMeas : ∀ g : Vec d × Vec d → ℝ≥0∞, Measurable g →
+      Measurable (partialNutsOrbitExpect (walnutsFwd step H tol h kMax)
+        (walnutsBwd step H tol h kMax) H valid bridgeOk D g) := by
+    intro g hg
+    have hm := measurable_partialNutsOrbitExpect s H valid bridgeOk
+      (by simpa only [hfwd, hbwd] using hKernMeas) D hg
+    simpa only [hfwd, hbwd] using hm
+  have hIterated : ∀ φ : Vec d × Vec d → ℝ≥0∞, Measurable φ →
+      ∫⁻ q, (∫⁻ p, φ (q, p) ∂μp) ∂μθ =
+        ENNReal.ofReal Zp⁻¹ *
+          ∫⁻ qp, φ qp ∂((volume : Measure (Vec d × Vec d)).withDensity
+            fun z => ENNReal.ofReal (Real.exp (-H z))) := by
+    intro φ hφ
+    have hρU : Measurable fun q : Vec d => ENNReal.ofReal (Real.exp (-U q)) :=
+      ENNReal.measurable_ofReal.comp (Real.measurable_exp.comp hUMeas.neg)
+    have hρK : Measurable fun p : Vec d => ENNReal.ofReal (Zp⁻¹ * Real.exp (-K p)) :=
+      ENNReal.measurable_ofReal.comp
+        (measurable_const.mul (Real.measurable_exp.comp hKMeas.neg))
+    have hρH : Measurable fun z : Vec d × Vec d => ENNReal.ofReal (Real.exp (-H z)) :=
+      ENNReal.measurable_ofReal.comp (Real.measurable_exp.comp hHMeas.neg)
+    have hProdEq : ∀ q p : Vec d,
+        ENNReal.ofReal (Real.exp (-U q)) * (ENNReal.ofReal (Zp⁻¹ * Real.exp (-K p)) * φ (q, p)) =
+          ENNReal.ofReal Zp⁻¹ * (ENNReal.ofReal (Real.exp (-H (q, p))) * φ (q, p)) := by
+      intro q p
+      have hZpPos : 0 ≤ Zp⁻¹ := inv_nonneg.mpr hZp.le
+      have hExp : Real.exp (-H (q, p)) = Real.exp (-U q) * Real.exp (-K p) := by
+        dsimp only [H]
+        rw [neg_add, Real.exp_add]
+      rw [hExp, ENNReal.ofReal_mul hZpPos, ENNReal.ofReal_mul (Real.exp_pos _).le]
+      ring
+    have hInner : ∀ q : Vec d,
+        ∫⁻ p, φ (q, p) ∂μp =
+          ∫⁻ p, ENNReal.ofReal (Zp⁻¹ * Real.exp (-K p)) * φ (q, p) ∂volume := fun q =>
+      lintegral_withDensity_eq_lintegral_mul volume hρK (hφ.comp (measurable_const.prodMk measurable_id))
+    simp_rw [hInner]
+    have hOuterMeas : Measurable fun q : Vec d =>
+        ∫⁻ p, ENNReal.ofReal (Zp⁻¹ * Real.exp (-K p)) * φ (q, p) ∂volume :=
+      Measurable.lintegral_prod_right' ((hρK.comp measurable_snd).mul hφ)
+    rw [lintegral_withDensity_eq_lintegral_mul volume hρU hOuterMeas]
+    have hPull : ∀ q : Vec d,
+        ENNReal.ofReal (Real.exp (-U q)) *
+            ∫⁻ p, ENNReal.ofReal (Zp⁻¹ * Real.exp (-K p)) * φ (q, p) ∂volume =
+          ∫⁻ p, ENNReal.ofReal (Real.exp (-U q)) *
+            (ENNReal.ofReal (Zp⁻¹ * Real.exp (-K p)) * φ (q, p)) ∂volume := fun q =>
+      (lintegral_const_mul _ (hρK.mul (hφ.comp (measurable_const.prodMk measurable_id)))).symm
+    have hRewrite :
+        ∫⁻ q, ENNReal.ofReal (Real.exp (-U q)) *
+            ∫⁻ p, ENNReal.ofReal (Zp⁻¹ * Real.exp (-K p)) * φ (q, p) ∂volume ∂volume =
+          ∫⁻ q, ∫⁻ p, ENNReal.ofReal Zp⁻¹ *
+            (ENNReal.ofReal (Real.exp (-H (q, p))) * φ (q, p)) ∂volume ∂volume :=
+      lintegral_congr fun q => (hPull q).trans (lintegral_congr fun p => hProdEq q p)
+    simp only [Pi.mul_apply]
+    rw [hRewrite]
+    rw [← lintegral_prod (fun qp : Vec d × Vec d =>
+        ENNReal.ofReal Zp⁻¹ * (ENNReal.ofReal (Real.exp (-H qp)) * φ qp))
+        (measurable_const.mul (hρH.mul hφ)).aemeasurable]
+    change ∫⁻ qp, ENNReal.ofReal Zp⁻¹ * (ENNReal.ofReal (Real.exp (-H qp)) * φ qp)
+        ∂(volume : Measure (Vec d × Vec d)) = _
+    rw [lintegral_const_mul _
+          (show Measurable (fun qp : Vec d × Vec d => ENNReal.ofReal (Real.exp (-H qp)) * φ qp)
+            from hρH.mul hφ),
+      lintegral_withDensity_eq_lintegral_mul volume hρH hφ]
+    rfl
+  intro f hf
+  let g : Vec d × Vec d → ℝ≥0∞ := fun qp => f qp.1
+  have hg : Measurable g := hf.comp measurable_fst
+  let Torb := partialNutsOrbitExpect (walnutsFwd step H tol h kMax)
+    (walnutsBwd step H tol h kMax) H valid bridgeOk D
+  calc
+    ∫⁻ q, nutsMarginalExpect μp Torb f q ∂μθ
+      = ∫⁻ q, (∫⁻ p, Torb g (q, p) ∂μp) ∂μθ := rfl
+    _ = ENNReal.ofReal Zp⁻¹ *
+          ∫⁻ qp, Torb g qp ∂((volume : Measure (Vec d × Vec d)).withDensity
+            fun z => ENNReal.ofReal (Real.exp (-H z))) :=
+        hIterated (Torb g) (hTorbMeas g hg)
+    _ = ENNReal.ofReal Zp⁻¹ *
+          ∫⁻ qp, g qp ∂((volume : Measure (Vec d × Vec d)).withDensity
+            fun z => ENNReal.ofReal (Real.exp (-H z))) := by
+        rw [hPhaseInv g hg]
+    _ = ∫⁻ q, (∫⁻ p, f q ∂μp) ∂μθ := (hIterated g hg).symm
+    _ = ∫⁻ q, f q * μp Set.univ ∂μθ := by simp [lintegral_const]
+    _ = ∫⁻ q, f q ∂μθ := by simp
+
 end Cascade.WalnutsNutsBridge

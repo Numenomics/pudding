@@ -171,6 +171,109 @@ theorem greedyBspRefinesInductive : Cascade.greedyBspRefinesInductive := by
               bspCovers_mono (fun c hc => (List.mem_filter.mp hc).1) (ih _ _ _ hR)
             exact BspCovers.split bLo bHi j s hbounds.1 hbounds.2 hCovL hCovR
 
+/-- Threaded-budget, arbitrary-cut-chooser BSP verifier mirroring `cert.rs:818–911`,
+where:
+- `chooser` selects ANY legal internal split `(j, s)` (covering Rust's sorted/deduplicated
+  face candidates, guillotine-first scan, and median-face fallback);
+- a single node budget `rem : ℕ` is threaded sequentially through the left and right
+  subcalls (matching Rust's `remaining: &mut usize`).
+
+Returns `some rem'` on verified coverage (with remaining budget `rem' ≤ rem`), or `none`
+on failure/budget exhaustion. -/
+def bspVerifyThreaded {d : ℕ}
+    (chooser : List (Vec d × Vec d) → Vec d → Vec d → Option (Fin d × ℝ))
+    (cells : List (Vec d × Vec d)) (bLo bHi : Vec d) : ℕ → Option ℕ
+  | 0 => none
+  | rem + 1 =>
+      open Classical in
+      if cells.isEmpty then none
+      else if cells.any (fun c => decide (∀ j : Fin d, c.1 j ≤ bLo j ∧ bHi j ≤ c.2 j)) then
+        some rem
+      else
+        match chooser cells bLo bHi with
+        | none => none
+        | some (j, s) =>
+            if decide (bLo j < s ∧ s < bHi j) then
+              let leftHi := Function.update bHi j s
+              let rightLo := Function.update bLo j s
+              let leftCells :=
+                cells.filter (fun c => decide (boxesOverlapStrictly bLo leftHi c.1 c.2))
+              let rightCells :=
+                cells.filter (fun c => decide (boxesOverlapStrictly rightLo bHi c.1 c.2))
+              match bspVerifyThreaded chooser leftCells bLo leftHi rem with
+              | none => none
+              | some remMid =>
+                  if remMid ≤ rem then
+                    bspVerifyThreaded chooser rightCells rightLo bHi remMid
+                  else none
+            else none
+termination_by rem => rem
+
+/-- Soundness for ANY legal cut chooser and shared threaded node budget (`cert.rs:818–911`):
+whenever `bspVerifyThreaded chooser cells bLo bHi rem = some rem'`, the inductive
+coverage predicate `BspCovers cells bLo bHi` holds (and hence every point of `boxSet bLo bHi`
+lies in some cell by `CrownCert.bspBoxCoverageSound`), regardless of face sorting,
+deduplication, median fallback, or node-budget allocation. -/
+theorem arbitraryBspCutRefinesInductive {d : ℕ}
+    (chooser : List (Vec d × Vec d) → Vec d → Vec d → Option (Fin d × ℝ))
+    (cells : List (Vec d × Vec d)) (bLo bHi : Vec d) (rem rem' : ℕ)
+    (h : bspVerifyThreaded chooser cells bLo bHi rem = some rem') :
+    BspCovers cells bLo bHi := by
+  classical
+  induction rem using Nat.strong_induction_on generalizing cells bLo bHi rem' with
+  | ind rem ih =>
+      cases rem with
+      | zero =>
+          simp [bspVerifyThreaded] at h
+      | succ rem =>
+          unfold bspVerifyThreaded at h
+          dsimp only at h
+          by_cases hempty : cells.isEmpty = true
+          · rw [ite_eq_left hempty] at h
+            cases h
+          · rw [ite_eq_right hempty] at h
+            by_cases hany :
+                cells.any (fun c => decide (∀ j : Fin d, c.1 j ≤ bLo j ∧ bHi j ≤ c.2 j)) = true
+            · rw [List.any_eq_true] at hany
+              rcases hany with ⟨c, hc, hcov⟩
+              rw [decide_eq_true_eq] at hcov
+              exact BspCovers.leaf bLo bHi c hc hcov
+            · rw [ite_eq_right hany] at h
+              cases hch : chooser cells bLo bHi with
+              | none =>
+                  rw [hch] at h
+                  cases h
+              | some js =>
+                  rcases js with ⟨j, s⟩
+                  rw [hch] at h
+                  dsimp only at h
+                  by_cases hbd : decide (bLo j < s ∧ s < bHi j) = true
+                  · rw [ite_eq_left hbd] at h
+                    have hbounds : bLo j < s ∧ s < bHi j := of_decide_eq_true hbd
+                    cases hL : bspVerifyThreaded chooser
+                        (cells.filter (fun c =>
+                          decide (boxesOverlapStrictly bLo (Function.update bHi j s) c.1 c.2)))
+                        bLo (Function.update bHi j s) rem with
+                    | none =>
+                        rw [hL] at h
+                        cases h
+                    | some remMid =>
+                        rw [hL] at h
+                        dsimp only at h
+                        by_cases hle : remMid ≤ rem
+                        · rw [ite_eq_left hle] at h
+                          have hCovL : BspCovers cells bLo (Function.update bHi j s) :=
+                            bspCovers_mono (fun c hc => (List.mem_filter.mp hc).1)
+                              (ih rem (Nat.lt_succ_self rem) _ _ _ remMid hL)
+                          have hCovR : BspCovers cells (Function.update bLo j s) bHi :=
+                            bspCovers_mono (fun c hc => (List.mem_filter.mp hc).1)
+                              (ih remMid (Nat.lt_succ_of_le hle) _ _ _ rem' h)
+                          exact BspCovers.split bLo bHi j s hbounds.1 hbounds.2 hCovL hCovR
+                        · rw [ite_eq_right hle] at h
+                          cases h
+                  · rw [ite_eq_right hbd] at h
+                    cases h
+
 /-! ## Target 9: `RefDistTracker::query_upper` forward-error envelope soundness -/
 
 theorem refDistTrackerErrorBoundSound : Cascade.refDistTrackerErrorBoundSound := by

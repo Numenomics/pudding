@@ -206,6 +206,9 @@ Each audited theorem has exactly the type of its frozen `Cascade.Spec` statement
 #print axioms Cascade.WalnutsNutsBridge.partialOrbitStochastic
 #print axioms Cascade.WalnutsNutsBridge.partialNutsOrbitInvariant
 #print axioms Cascade.WalnutsNutsBridge.walnutsNutsCombinedInvariant
+#print axioms Cascade.WalnutsNutsBridge.rustOrderWalnutsNuts_selects_on_merged_turn
+#print axioms Cascade.WalnutsNutsBridge.lowRankMetric_kinetic_even
+#print axioms Cascade.WalnutsNutsBridge.walnutsNutsTargetMarginalInvariant
 
 -- Milestone 5: Coupled d-D Sticky Zig-Zag Generator Invariance (Cascade/StickyZigZagCoupled.lean)
 #print axioms Cascade.StickyZigZagCoupled.coupledStickyZigZagGeneratorInvariant
@@ -214,6 +217,7 @@ Each audited theorem has exactly the type of its frozen `Cascade.Spec` statement
 #print axioms Cascade.CertFloatingPoint.outwardRoundedIntervalSound
 #print axioms Cascade.CertFloatingPoint.dyadicWideMantissaTruncSound
 #print axioms Cascade.CertFloatingPoint.greedyBspRefinesInductive
+#print axioms Cascade.CertFloatingPoint.arbitraryBspCutRefinesInductive
 #print axioms Cascade.CertFloatingPoint.refDistTrackerErrorBoundSound
 
 -- Milestone 5 Anti-vacuity witnesses (Cascade/Milestone5Sanity.lean)
