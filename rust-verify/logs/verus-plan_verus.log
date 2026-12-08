@@ -1,0 +1,291 @@
+### 2026-12-08T01:58:18+01:00  cwd: <pudding>/rust-verify/verus
+### cmd: ~/.local/opt/verus-dl/verus-x86-linux/verus plan_verus.rs
+note: automatically chose triggers for this expression:
+  --> plan_verus.rs:50:5
+   |
+50 |     exists|j: int| 0 <= j < children.len() && children[j].child_idx == x
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+  --> plan_verus.rs:50:47
+   |
+50 |     exists|j: int| 0 <= j < children.len() && children[j].child_idx == x
+   |                                               ^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+  --> plan_verus.rs:66:9
+   |
+66 |       &&& forall|j: int| 0 <= j < children.len() ==>
+   |  _________^
+67 | |             children[j].child_idx < dim && children[j].parent_idx < dim
+   | |_______________________________________________________________________^
+
+note:   trigger 1 of 1:
+  --> plan_verus.rs:67:13
+   |
+67 |             children[j].child_idx < dim && children[j].parent_idx < dim
+   |             ^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+  --> plan_verus.rs:68:9
+   |
+68 |       &&& forall|j1: int, j2: int| 0 <= j1 < children.len() && 0 <= j2 < children.len() && j1 != j2
+   |  _________^
+69 | |             ==> children[j1].child_idx != children[j2].child_idx
+   | |________________________________________________________________^
+
+note:   trigger 1 of 1:
+  --> plan_verus.rs:69:17
+   |
+69 |             ==> children[j1].child_idx != children[j2].child_idx
+   |                 ^^^^^^^^^^^^              ^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+  --> plan_verus.rs:71:9
+   |
+71 |       &&& forall|j: int, p: int, q: int|
+   |  _________^
+72 | |             0 <= j < children.len() && 0 <= p < dim && 0 <= q < dim
+73 | |             && order[p] == children[j].parent_idx && order[q] == children[j].child_idx
+74 | |             ==> p < q
+   | |_____________________^
+
+note:   trigger 1 of 1:
+  --> plan_verus.rs:73:16
+   |
+73 |             && order[p] == children[j].parent_idx && order[q] == children[j].child_idx
+   |                ^^^^^^^^    ^^^^^^^^^^^               ^^^^^^^^
+
+note: automatically chose triggers for this expression:
+  --> plan_verus.rs:77:9
+   |
+77 |       &&& forall|p: int, q: int| 0 <= p < q < dim && is_child_spec(children, order[p])
+   |  _________^
+78 | |             ==> is_child_spec(children, order[q])
+   | |_________________________________________________^
+
+note:   trigger 1 of 1:
+  --> plan_verus.rs:77:76
+   |
+77 |     &&& forall|p: int, q: int| 0 <= p < q < dim && is_child_spec(children, order[p])
+   |                                                                            ^^^^^^^^
+78 |             ==> is_child_spec(children, order[q])
+   |                                         ^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> plan_verus.rs:277:9
+    |
+277 |         forall|q: int| 0 <= q < dim ==> pos[order[q] as int] == q,
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> plan_verus.rs:277:45
+    |
+277 |         forall|q: int| 0 <= q < dim ==> pos[order[q] as int] == q,
+    |                                             ^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> plan_verus.rs:297:9
+    |
+297 |         assert forall|x: int| s.to_set().contains(x) implies range.contains(x) by {
+    |         ^^^^^^
+
+note:   trigger 1 of 1:
+   --> plan_verus.rs:297:62
+    |
+297 |         assert forall|x: int| s.to_set().contains(x) implies range.contains(x) by {
+    |                                                              ^^^^^^^^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+  --> plan_verus.rs:93:17
+   |
+93 |             &&& forall|p: int| 0 <= p < dim ==> pos@[order@[p] as int] == p
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+  --> plan_verus.rs:93:54
+   |
+93 |             &&& forall|p: int| 0 <= p < dim ==> pos@[order@[p] as int] == p
+   |                                                      ^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> plan_verus.rs:111:13
+    |
+111 |             forall|q: int| 0 <= q < p ==> pos@[order@[q] as int] == q,
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> plan_verus.rs:111:48
+    |
+111 |             forall|q: int| 0 <= q < p ==> pos@[order@[q] as int] == q,
+    |                                                ^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> plan_verus.rs:112:13
+    |
+112 | /             forall|x: int| 0 <= x < dim ==> pos@[x] == usize::MAX
+113 | |                 || (pos@[x] < p && order@[pos@[x] as int] == x),
+    | |_______________________________________________________________^
+
+note:   trigger 1 of 1:
+   --> plan_verus.rs:112:45
+    |
+112 |             forall|x: int| 0 <= x < dim ==> pos@[x] == usize::MAX
+    |                                             ^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> plan_verus.rs:187:30
+    |
+187 |                     let jj = choose|jj: int| 0 <= jj < j && ch[jj].child_idx == x;
+    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> plan_verus.rs:187:61
+    |
+187 |                     let jj = choose|jj: int| 0 <= jj < j && ch[jj].child_idx == x;
+    |                                                             ^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> plan_verus.rs:183:36
+    |
+183 |                 (is_child@[x] <==> exists|jj: int| 0 <= jj < j + 1 && ch[jj].child_idx == x) by {
+    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> plan_verus.rs:183:71
+    |
+183 |                 (is_child@[x] <==> exists|jj: int| 0 <= jj < j + 1 && ch[jj].child_idx == x) by {
+    |                                                                       ^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> plan_verus.rs:157:13
+    |
+157 |             forall|p: int| 0 <= p < dim ==> pos@[order@[p] as int] == p,
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> plan_verus.rs:157:50
+    |
+157 |             forall|p: int| 0 <= p < dim ==> pos@[order@[p] as int] == p,
+    |                                                  ^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> plan_verus.rs:158:13
+    |
+158 |             forall|jj: int| 0 <= jj < j ==> ch[jj].child_idx < dim && ch[jj].parent_idx < dim,
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> plan_verus.rs:158:45
+    |
+158 |             forall|jj: int| 0 <= jj < j ==> ch[jj].child_idx < dim && ch[jj].parent_idx < dim,
+    |                                             ^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> plan_verus.rs:159:13
+    |
+159 |             forall|jj: int| 0 <= jj < j ==> pos@[ch[jj].parent_idx as int] < pos@[ch[jj].child_idx as int],
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> plan_verus.rs:159:50
+    |
+159 |             forall|jj: int| 0 <= jj < j ==> pos@[ch[jj].parent_idx as int] < pos@[ch[jj].child_idx as int],
+    |                                                  ^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> plan_verus.rs:161:36
+    |
+161 |                 (is_child@[x] <==> exists|jj: int| 0 <= jj < j && ch[jj].child_idx == x),
+    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> plan_verus.rs:161:67
+    |
+161 |                 (is_child@[x] <==> exists|jj: int| 0 <= jj < j && ch[jj].child_idx == x),
+    |                                                                   ^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> plan_verus.rs:162:13
+    |
+162 | /             forall|j1: int, j2: int| 0 <= j1 < j && 0 <= j2 < j && j1 != j2
+163 | |                 ==> ch[j1].child_idx != ch[j2].child_idx,
+    | |________________________________________________________^
+
+note:   trigger 1 of 1:
+   --> plan_verus.rs:163:21
+    |
+163 |                 ==> ch[j1].child_idx != ch[j2].child_idx,
+    |                     ^^^^^^              ^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> plan_verus.rs:197:22
+    |
+197 |             let jj = choose|jj: int| 0 <= jj < ch.len() && ch[jj].child_idx == x as usize;
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> plan_verus.rs:197:60
+    |
+197 |             let jj = choose|jj: int| 0 <= jj < ch.len() && ch[jj].child_idx == x as usize;
+    |                                                            ^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> plan_verus.rs:243:37
+    |
+243 |             first_child is None ==> forall|q: int| 0 <= q < p ==> !is_child_spec(ch, order@[q]),
+    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note:   trigger 1 of 1:
+   --> plan_verus.rs:243:86
+    |
+243 |             first_child is None ==> forall|q: int| 0 <= q < p ==> !is_child_spec(ch, order@[q]),
+    |                                                                                      ^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> plan_verus.rs:244:13
+    |
+244 | /             forall|q1: int, q2: int| 0 <= q1 < q2 < p && is_child_spec(ch, order@[q1])
+245 | |                 ==> is_child_spec(ch, order@[q2]),
+    | |_________________________________________________^
+
+note:   trigger 1 of 1:
+   --> plan_verus.rs:244:76
+    |
+244 |             forall|q1: int, q2: int| 0 <= q1 < q2 < p && is_child_spec(ch, order@[q1])
+    |                                                                            ^^^^^^^^^^
+245 |                 ==> is_child_spec(ch, order@[q2]),
+    |                                       ^^^^^^^^^^
+
+note: automatically chose triggers for this expression:
+   --> plan_verus.rs:258:9
+    |
+258 |         assert forall|jj: int, pp: int, qq: int|
+    |         ^^^^^^
+
+note:   trigger 1 of 1:
+   --> plan_verus.rs:260:16
+    |
+260 |             && order@[pp] == ch[jj].parent_idx && order@[qq] == ch[jj].child_idx
+    |                ^^^^^^^^^^    ^^^^^^               ^^^^^^^^^^
+
+note: Verus printed one or more automatically chosen quantifier triggers
+      because it had low confidence in the chosen triggers.
+      To suppress these messages, do one of the following:
+        (1) manually annotate a single desired trigger using `#[trigger]`
+            (example: `forall|i: int, j: int| f(i) && #[trigger] g(i) && #[trigger] h(j)`),
+        (2) manually annotate multiple desired triggers using `#![trigger ...]`
+            (example: `forall|i: int| #![trigger f(i)] #![trigger g(i)] f(i) && g(i)`),
+        (3) accept the automatically chosen trigger using `#![auto]`
+            (example: `forall|i: int, j: int| #![auto] f(i) && g(i) && h(j)`)
+        (4) use the `--triggers-mode silent` command-line option to suppress all printing of triggers.
+      (Note: triggers are used by the underlying SMT theorem prover to instantiate quantifiers;
+      the theorem prover instantiates a quantifier whenever some expression matches the
+      pattern specified by one of the quantifier's triggers.)
+   --> plan_verus.rs:258:9
+    |
+258 |         assert forall|jj: int, pp: int, qq: int|
+    |         ^^^^^^
+
+verification results:: 10 verified, 0 errors
+### exit=0  wall=1.20 s

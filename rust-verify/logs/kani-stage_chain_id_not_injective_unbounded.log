@@ -1,0 +1,78 @@
+### 2026-12-08T01:57:11+01:00  cwd: <pudding>/rust-verify/kani
+### cmd: timeout 1200 cargo kani --harness harnesses::stage_chain_id_not_injective_unbounded --exact
+Kani Rust Verifier 0.68.0 (cargo plugin)
+CBMC 6.11.0
+   Compiling cascade-kani v0.1.0 (<pudding>/rust-verify/kani)
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | #![feature(register_tool)]
+  |            ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | #![feature(register_tool)]
+  |            ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Checking harness harnesses::stage_chain_id_not_injective_unbounded...
+CBMC 6.11.0 (cbmc-6.11.0)
+CBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux
+Reading GOTO program from file <pudding>/rust-verify/kani/target/kani/x86_64-unknown-linux-gnu/debug/build/cascade-kani/b216e2679b2595c8/out/cascade_kani-b216e2679b2595c8__RNvNtCsVMFc4qmMrl_12cascade_kani9harnesses38stage_chain_id_not_injective_unbounded.out
+Generating GOTO Program
+Adding CPROVER library (x86_64)
+Removal of function pointers and virtual functions
+Generic Property Instrumentation
+Running with 16 object bits, 48 offset bits (user-specified)
+Starting Bounded Model Checking
+Runtime Symex: 0.00340581s
+size of program expression: 276 steps
+slicing removed 101 assignments
+Generated 6 VCC(s), 4 remaining after simplification
+Runtime Postprocess Equation: 5.393e-05s
+Passing problem to propositional reduction
+converting SSA
+Runtime Convert SSA: 0.000405206s
+Running propositional reduction
+Post-processing
+Runtime Post-process: 5.62e-06s
+Solving with CaDiCaL 3.0.0
+368 variables, 768 clauses
+SAT checker: instance is SATISFIABLE
+Runtime Solver: 6.3449e-05s
+Runtime decision procedure: 0.000526534s
+Running propositional reduction
+Solving with CaDiCaL 3.0.0
+369 variables, 769 clauses
+SAT checker: instance is SATISFIABLE
+Runtime Solver: 3.647e-05s
+Runtime decision procedure: 7.8009e-05s
+
+RESULTS:
+Check 1: cascade_extracted::stage::stage_chain_id.assertion.1
+	 - Status: SUCCESS
+	 - Description: "attempt to shift left with overflow"
+	 - Location: ../extracted/src/stage.rs:42:5 in function cascade_extracted::stage::stage_chain_id
+
+Check 2: harnesses::stage_chain_id_not_injective_unbounded.assertion.1
+	 - Status: FAILURE
+	 - Description: "assertion failed: s1 == s2 && l1 == l2"
+	 - Location: src/lib.rs:92:13 in function harnesses::stage_chain_id_not_injective_unbounded
+
+
+SUMMARY:
+ ** 1 of 2 failed
+Failed Checks: assertion failed: s1 == s2 && l1 == l2
+ File: "src/lib.rs", line 92, in harnesses::stage_chain_id_not_injective_unbounded
+
+VERIFICATION:- SUCCESSFUL (encountered one or more panics as expected)
+Verification Time: 0.036855135s
+
+Manual Harness Summary:
+Complete - 1 successfully verified harnesses, 0 failures, 1 total.
+### exit=0  wall=0.28 s

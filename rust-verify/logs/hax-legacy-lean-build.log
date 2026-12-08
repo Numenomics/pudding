@@ -1,0 +1,63 @@
++ lake build (Lean v4.29.0-rc1, Hax prelude + extraction)  2026-12-08T02:20:01+01:00
+✔ [90/93] Built Hax.core_models (731ms)
+✔ [91/93] Built Hax (788ms)
+✖ [92/93] Building cascade_extracted (1.4s)
+trace: .> LEAN_PATH=<pudding>/rust-verify/hax/proofs/legacy-lean/.lake/packages/Qq/.lake/build/lib/lean:~/.local/opt/hax-src/hax/hax-lib/proof-libs/legacy-lean/.lake/build/lib/lean:<pudding>/rust-verify/hax/proofs/legacy-lean/.lake/build/lib/lean ~/.elan/toolchains/leanprover--lean4---v4.29.0-rc1/bin/lean <pudding>/rust-verify/hax/proofs/legacy-lean/extraction/cascade_extracted.lean -o <pudding>/rust-verify/hax/proofs/legacy-lean/.lake/build/lib/lean/cascade_extracted.olean -i <pudding>/rust-verify/hax/proofs/legacy-lean/.lake/build/lib/lean/cascade_extracted.ilean -c <pudding>/rust-verify/hax/proofs/legacy-lean/.lake/build/ir/cascade_extracted.c --setup <pudding>/rust-verify/hax/proofs/legacy-lean/.lake/build/ir/cascade_extracted.setup.json --json
+error: extraction/cascade_extracted.lean:182:7: Unknown identifier `alloc.vec.from_elem`
+error: extraction/cascade_extracted.lean:184:10: Unknown constant `rust_primitives.hax.folds.fold_enumerated_slice_return`
+warning: extraction/cascade_extracted.lean:168:2: declaration uses `sorry`
+error: extraction/cascade_extracted.lean:235:9: Unknown identifier `alloc.vec.from_elem`
+error: extraction/cascade_extracted.lean:238:14: failed to synthesize instance of type class
+  core_models.iter.traits.collect.IntoIterator (RustSlice PlanChild)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+error: extraction/cascade_extracted.lean:237:12: Unknown constant `rust_primitives.hax.folds.fold_return`
+error: extraction/cascade_extracted.lean:315:18: failed to synthesize instance of type class
+  core_models.iter.traits.collect.IntoIterator (RustSlice PlanChild)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+error: extraction/cascade_extracted.lean:314:16: Unknown constant `rust_primitives.hax.folds.fold_return`
+error: extraction/cascade_extracted.lean:393:22: failed to synthesize instance of type class
+  core_models.iter.traits.collect.IntoIterator (RustSlice usize)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+error: extraction/cascade_extracted.lean:392:20: Unknown constant `rust_primitives.hax.folds.fold_return`
+warning: extraction/cascade_extracted.lean:226:2: declaration uses `sorry`
+error: extraction/cascade_extracted.lean:451:14: failed to synthesize instance of type class
+  core_models.iter.traits.collect.IntoIterator (alloc.vec.Vec PlanChild alloc.alloc.Global)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+error: extraction/cascade_extracted.lean:450:12: Unknown constant `rust_primitives.hax.folds.fold_return`
+error: extraction/cascade_extracted.lean:484:14: Unknown identifier `alloc.vec.Impl_1.is_empty`
+error: extraction/cascade_extracted.lean:490:18: Unknown constant `rust_primitives.hax.folds.fold_enumerated_slice_return`
+error: extraction/cascade_extracted.lean:525:35: Unknown identifier `core_models.f64.Impl.is_finite`
+error: extraction/cascade_extracted.lean:526:28: Unknown constant `core_models.cmp.PartialOrd.ge`
+error: extraction/cascade_extracted.lean:529:60: Application type mismatch: The argument
+  1.0
+has type
+  f64
+of sort `Type` but is expected to have type
+  Type
+of sort `Type 1` in the application
+  @core_models.ops.arith.Sub.sub ?m.164 1.0
+error: extraction/cascade_extracted.lean:528:24: Unknown identifier `core_models.f64.Impl.abs`
+error: extraction/cascade_extracted.lean:527:26: Unknown constant `core_models.cmp.PartialOrd.le`
+error: extraction/cascade_extracted.lean:483:10: failed to synthesize instance of type class
+  Decidable __do_lift✝
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+error: extraction/cascade_extracted.lean:529:56: Application type mismatch: The argument
+  sum
+has type
+  ?m.219 __do_lift✝⁴
+of sort `Type` but is expected to have type
+  Type
+of sort `Type 1` in the application
+  core_models.ops.arith.Sub.sub sum
+warning: extraction/cascade_extracted.lean:436:2: declaration uses `sorry`
+error: Lean exited with code 1
+Some required targets logged failures:
+- cascade_extracted
+error: build failed
+wall 84.522s
+exit=1

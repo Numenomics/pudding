@@ -1,0 +1,33 @@
+# Mutation check: each line = one source edit applied to a scratch copy; verification must FAIL. 2026-12-08T01:58:30+01:00
+== no_parent_check (plan_verus.rs): 'if pos[p] >= pos[c] {' -> 'if false {'
+error: invariant not satisfied at end of loop body
+verification results:: 9 verified, 1 errors
+error: aborting due to 1 previous error
+== no_raftercheck (plan_verus.rs): '(false, Some(c)) => return Err(PlanError::RAfterC { r: i, c }),' -> '(false, Some(c)) => {},'
+error: invariant not satisfied at end of loop body
+verification results:: 9 verified, 1 errors
+error: aborting due to 1 previous error
+== no_dup_check (plan_verus.rs): 'if pos[i] != usize::MAX {' -> 'if false {'
+error: assertion failed
+verification results:: 9 verified, 1 errors
+error: aborting due to 1 previous error
+== no_locchild (plan_verus.rs): 'if is_child[a] {' -> 'if false {'
+error: invariant not satisfied at end of loop body
+verification results:: 9 verified, 1 errors
+error: aborting due to 1 previous error
+== bad_inv (philox_verus.rs): 'pub const PHILOX_M4X32_0_INV: u32 = 0x991A_7CDB;' -> 'pub const PHILOX_M4X32_0_INV: u32 = 0x991A_7CDD;'
+error: function body check: resource limit (rlimit) exceeded; consider rerunning with `--profile` for more details
+verification results:: 43 verified, 1 errors
+error: aborting due to 1 previous error
+== bad_bump (philox_verus.rs): '        if r < 9 {' -> '        if r < 8 {'
+error: invariant not satisfied at end of loop body
+verification results:: 43 verified, 1 errors
+error: aborting due to 1 previous error
+== bad_xor (philox_verus.rs): '[hi1 ^ ctr[1] ^ key[0], lo1, hi0 ^ ctr[3] ^ key[1], lo0]' -> '[hi1 ^ ctr[1] ^ key[0], lo1, hi0 ^ ctr[3] ^ key[0], lo0]'
+error: postcondition not satisfied
+verification results:: 43 verified, 1 errors
+error: aborting due to 1 previous error
+== bad_stage_range (philox_verus.rs): 'requires s1 < 4096, s2 < 4096,' -> 'requires s1 < 8192, s2 < 8192,'
+error: postcondition not satisfied
+error: postcondition not satisfied
+verification results:: 43 verified, 1 errors

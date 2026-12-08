@@ -1,0 +1,12 @@
+CascadeExtracted.lean:43:11: error(lean.invalidField): Invalid field notation: Field projection operates on types of the form `C ...` where C is a constant. The expression
+  F64
+has type `Type ?u.3` which does not have the necessary form.
+CascadeExtracted.lean:58:8: error(lean.invalidField): Invalid field notation: Field projection operates on types of the form `C ...` where C is a constant. The expression
+  F64
+has type `Type ?u.4` which does not have the necessary form.
+CascadeExtracted.lean:76:9: error(lean.invalidField): Invalid field notation: Field projection operates on types of the form `C ...` where C is a constant. The expression
+  F64
+has type `Type ?u.3` which does not have the necessary form.
+CascadeExtracted.lean:101:10: error: Constructor field `sigma` of `cascade_extracted.plan.PlanChild.mk` contains universe level metavariables at the expression
+  {F64 : Sort ?u.8} → F64
+in its type

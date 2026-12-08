@@ -1,0 +1,28 @@
+[[92mInfo[39m ] Imported: <pudding>/rust-verify/hax/proofs/lean/llbc/cascade_extracted.llbc
+[[91mError[39m] Breaks to outer loops are not supported yet
+Source: 'src/plan.rs', lines 94:0-143:1
+[[91mError[39m] Ignoring the body of 'cascade_extracted::plan::validate_structure' because of previous error
+Source: 'src/plan.rs', lines 94:0-143:1
+[[91mError[39m] Returns inside of nested loops are not supported yet
+Source: 'src/plan.rs', lines 147:0-171:1
+[[91mError[39m] Ignoring the body of 'cascade_extracted::plan::validate_frozen_plan' because of previous error
+Source: 'src/plan.rs', lines 147:0-171:1
+[[91mError[39m] Unreachable
+Source: 'src/rng.rs', lines 57:22-57:27
+[[91mError[39m] Unreachable
+Source: 'src/rng.rs', lines 31:22-31:27
+[[91mError[39m] Unreachable
+Source: 'src/rng.rs', lines 118:16-118:21
+[[91mError[39m] Unreachable
+Source: 'src/plan.rs', lines 10:16-10:21
+[[91mError[39m] Unreachable
+Source: 'src/plan.rs', lines 25:16-25:21
+[[91mError[39m] Unreachable
+Source: 'src/plan.rs', lines 40:16-40:21
+[[92mInfo[39m ] Aeneas__HaxProducer.produce, line 182:
+hax-specs: produced 0 FunctionSpec entries
+[[92mInfo[39m ] Generated the partial file (because of 10 errors, including 4 unique errors): <pudding>/rust-verify/hax/proofs/lean/CascadeExtracted/Extraction/TypesExternal_Template.lean
+[[92mInfo[39m ] Generated the partial file (because of 10 errors, including 4 unique errors): <pudding>/rust-verify/hax/proofs/lean/CascadeExtracted/Extraction/Types.lean
+[[92mInfo[39m ] Generated the partial file (because of 10 errors, including 4 unique errors): <pudding>/rust-verify/hax/proofs/lean/CascadeExtracted/Extraction/FunsExternal_Template.lean
+[[92mInfo[39m ] Generated the partial file (because of 10 errors, including 4 unique errors): <pudding>/rust-verify/hax/proofs/lean/CascadeExtracted/Extraction/Funs.lean
+[[92mInfo[39m ] Total execution time: 11.887038 seconds

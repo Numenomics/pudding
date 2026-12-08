@@ -1,0 +1,4 @@
+### 2026-12-08T01:58:16+01:00  cwd: <pudding>/rust-verify/verus
+### cmd: ~/.local/opt/verus-dl/verus-x86-linux/verus philox_verus.rs
+verification results:: 44 verified, 0 errors
+### exit=0  wall=1.41 s

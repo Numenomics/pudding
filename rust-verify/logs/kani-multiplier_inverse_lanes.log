@@ -1,0 +1,50 @@
+### 2026-12-08T01:57:12+01:00  cwd: <pudding>/rust-verify/kani
+### cmd: timeout 1200 cargo kani --harness harnesses::multiplier_inverse_lanes --exact
+Kani Rust Verifier 0.68.0 (cargo plugin)
+CBMC 6.11.0
+   Compiling cascade-kani v0.1.0 (<pudding>/rust-verify/kani)
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | #![feature(register_tool)]
+  |            ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | #![feature(register_tool)]
+  |            ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+Checking harness harnesses::multiplier_inverse_lanes...
+CBMC 6.11.0 (cbmc-6.11.0)
+CBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux
+Reading GOTO program from file <pudding>/rust-verify/kani/target/kani/x86_64-unknown-linux-gnu/debug/build/cascade-kani/6fe1848cad247158/out/cascade_kani-6fe1848cad247158__RNvNtCsVMFc4qmMrl_12cascade_kani9harnesses24multiplier_inverse_lanes.out
+Generating GOTO Program
+Adding CPROVER library (x86_64)
+Removal of function pointers and virtual functions
+Generic Property Instrumentation
+Running with 16 object bits, 48 offset bits (user-specified)
+Starting Bounded Model Checking
+Runtime Symex: 0.00244136s
+size of program expression: 147 steps
+slicing removed 58 assignments
+Generated 8 VCC(s), 8 remaining after simplification
+Runtime Postprocess Equation: 3.633e-05s
+Passing problem to propositional reduction
+converting SSA
+Runtime Convert SSA: 0.00364287s
+Running propositional reduction
+Post-processing
+Runtime Post-process: 5.92e-06s
+Solving with CaDiCaL 3.0.0
+3536 variables, 23021 clauses
+SAT checker: instance is SATISFIABLE
+Runtime Solver: 0.000311707s
+Runtime decision procedure: 0.00405164s
+Running propositional reduction
+### exit=124  wall=1200.00 s

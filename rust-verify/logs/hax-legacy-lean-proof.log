@@ -1,0 +1,9 @@
++ (cd rust-verify/hax/proofs/legacy-lean && lake env lean RoundHax.lean) 2026-12-08T02:23:28+01:00
+RoundHax.lean:17:2: warning: The `mvcgen` tactic is experimental and still under development. Avoid using it in production projects.
+wall 1.360s
+exit=0
++ with #print axioms
+'CascadeHax.round_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
++ lake build
+Build completed successfully (93 jobs).
+wall 0.140s

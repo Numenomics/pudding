@@ -1,0 +1,10 @@
++ cargo hax into -i '-cascade_extracted::plan::**' legacy-lean  2026-12-08T02:21:35+01:00
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+[1m[94minfo[0m: [1mhax: wrote file ./proofs/legacy-lean/extraction/cascade_extracted.lean[0m
+wall 0.986s
+exit=0
++ lake build
+✔ [92/93] Built cascade_extracted (1.4s)
+Build completed successfully (93 jobs).
+wall 1.452s
+exit=0

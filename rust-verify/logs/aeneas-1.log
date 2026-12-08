@@ -1,0 +1,15 @@
++ aeneas -backend lean -dest proj -use-lean-modules false llbc/cascade_extracted.llbc
+[[92mInfo[39m ] Imported: llbc/cascade_extracted.llbc
+[[91mError[39m] Breaks to outer loops are not supported yet
+Source: 'src/plan.rs', lines 94:0-143:1
+[[91mError[39m] Ignoring the body of 'cascade_extracted::plan::validate_structure' because of previous error
+Source: 'src/plan.rs', lines 94:0-143:1
+[[91mError[39m] Returns inside of nested loops are not supported yet
+Source: 'src/plan.rs', lines 147:0-171:1
+[[91mError[39m] Ignoring the body of 'cascade_extracted::plan::validate_frozen_plan' because of previous error
+Source: 'src/plan.rs', lines 147:0-171:1
+[[92mInfo[39m ] Generated the partial file (because of 4 errors, including 3 unique errors): proj/CascadeExtracted.lean
+[[93mWarn[39m ] The crate contains extracted external, unknown definitions: we advise using the option -split-files to allow manually providing these definitions in separate files.
+[[92mInfo[39m ] Total execution time: 3.230048 seconds
+wall 3.447s
+exit=1

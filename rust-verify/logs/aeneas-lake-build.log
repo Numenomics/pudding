@@ -1,0 +1,5 @@
++ (cd rust-verify/aeneas && lake build)  2026-12-08T02:12:30+01:00
+✔ [3615/3619] Built RoundProof (3.6s)
+✔ [3617/3619] Built PlanFlatProof (3.0s)
+Build completed successfully (3619 jobs).
+wall 5.784s

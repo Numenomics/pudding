@@ -1,0 +1,14 @@
++ charon cargo --preset=aeneas --dest-file ../llbc/plan_flat.llbc
+   Compiling plan-flat v0.1.0 (<pudding>/rust-verify/aeneas/plan_flat)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+wall 0.540s
++ aeneas -backend lean -dest . -use-lean-modules false ../llbc/plan_flat.llbc
+[[92mInfo[39m ] Imported: ../llbc/plan_flat.llbc
+[[92mInfo[39m ] Generated: ./PlanFlat.lean
+[[93mWarn[39m ] The crate contains extracted external, unknown definitions: we advise using the option -split-files to allow manually providing these definitions in separate files.
+[[92mInfo[39m ] Total execution time: 2.061792 seconds
+wall 2.306s
+exit=0
++ lake env lean plan_flat/PlanFlat.lean
+wall 7.851s
+exit=0

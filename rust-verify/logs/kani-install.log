@@ -1,0 +1,37 @@
+# RECONSTRUCTED: the original file was deleted by accident during the bake-off. This is a
+# verbatim copy of the same output as it was printed to the console at install time
+# (2026-12-08 ~01:46), tail-truncated exactly as the original was.
++ cargo install --locked kani-verifier
+  Downloaded os_info v3.15.0
+   Compiling cfg_aliases v0.2.2
+   Compiling libc v0.2.189
+   Compiling cfg-if v1.0.4
+   Compiling bitflags v2.13.2
+   Compiling anyhow v1.0.104
+   Compiling kani-verifier v0.68.0
+   Compiling log v0.4.34
+   Compiling home v0.5.12
+   Compiling nix v0.31.3
+   Compiling os_info v3.15.0
+    Finished `release` profile [optimized] target(s) in 2.04s
+  Installing ~/.cargo/bin/cargo-kani
+  Installing ~/.cargo/bin/kani
+   Installed package `kani-verifier v0.68.0` (executables `cargo-kani`, `kani`)
+exit=0
+cargo install wall: 2s
++ cargo kani setup
+[0/5] Running Kani first-time setup...
+[1/5] Ensuring the existence of: ~/.kani/kani-0.68.0
+[2/5] Downloading Kani release bundle: kani-0.68.0-x86_64-unknown-linux-gnu.tar.gz
+[3/5] Installing rust toolchain version: nightly-2026-08-21-x86_64-unknown-linux-gnu
+info: syncing channel updates for nightly-2026-08-21-x86_64-unknown-linux-gnu
+info: latest update on 2026-08-21 for version 1.100.0-nightly (8925ea358 2026-08-20)
+info: downloading 6 components
+
+  nightly-2026-08-21-x86_64-unknown-linux-gnu installed - rustc 1.100.0-nightly (8925ea358 2026-08-20)
+
+info: self-update is disabled for this build of rustup
+info: any updates to rustup will need to be fetched with your system package manager
+[5/5] Successfully completed Kani first-time setup.
+exit=0
+kani setup wall: 13s

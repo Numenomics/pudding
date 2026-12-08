@@ -1,0 +1,48 @@
++ cargo hax into legacy-lean   2026-12-08T02:06:24+01:00
+[1m[91merror[0m: [1mhax: This command needs the hax frontend and engine, which a standalone `cargo-hax` installation does not provide: only `cargo hax into lean`, `cargo hax extract` for Lean scenarios, and `cargo hax tools` are available. To use the other commands, install the full toolchain as documented at https://github.com/pereq-dev/hax#for-all-backends.[0m
+wall 0.048s
++ cargo hax into lean   2026-12-08T02:06:24+01:00
+ Downloading charon nightly-2026.10.31
+   Verifying charon nightly-2026.10.31
+  Extracting charon nightly-2026.10.31
+ Downloading aeneas build-2b9e3ea
+   Verifying aeneas build-2b9e3ea
+  Extracting aeneas build-2b9e3ea
+     Running charon
+The required toolchain is not installed. Installing...
+info: syncing channel updates for nightly-2026-09-17-x86_64-unknown-linux-gnu
+info: latest update on 2026-09-17 for version 1.100.0-nightly (923c95cdf 2026-09-16)
+info: downloading 6 components
+
+  nightly-2026-09-17-x86_64-unknown-linux-gnu installed - rustc 1.100.0-nightly (923c95cdf 2026-09-16)
+
+info: self-update is disabled for this build of rustup
+info: any updates to rustup will need to be fetched with your system package manager
+info: downloading component rustc-dev
+info: downloading component llvm-tools
+info: downloading component rust-src
+info: downloading component miri
+   Compiling cascade-extracted v0.1.0 (<pudding>/rust-verify/hax)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.32s
+     Running aeneas on <pudding>/rust-verify/hax/proofs/lean/llbc/cascade_extracted.llbc
+      aeneas > [[92mInfo[39m ] Imported: <pudding>/rust-verify/hax/proofs/lean/llbc/cascade_extracted.llbc
+      aeneas > [[91mError[39m] Breaks to outer loops are not supported yet
+      aeneas > Source: 'src/plan.rs', lines 94:0-143:1
+      aeneas > [[91mError[39m] Ignoring the body of 'cascade_extracted::plan::validate_structure' because of previous error
+      aeneas > Source: 'src/plan.rs', lines 94:0-143:1
+      aeneas > [[91mError[39m] Returns inside of nested loops are not supported yet
+      aeneas > Source: 'src/plan.rs', lines 147:0-171:1
+      aeneas > [[91mError[39m] Ignoring the body of 'cascade_extracted::plan::validate_frozen_plan' because of previous error
+      aeneas > Source: 'src/plan.rs', lines 147:0-171:1
+      aeneas > [[91mError[39m] Unreachable
+      aeneas > ... (18 more lines, full output in <pudding>/rust-verify/hax/proofs/lean/aeneas-error.log)
+[1m[94minfo[0m: [1mhax: wrote file ./proofs/lean/CascadeExtracted/Extraction/Funs.lean[0m
+[1m[94minfo[0m: [1mhax: wrote file ./proofs/lean/CascadeExtracted/Extraction/TypesExternal_Template.lean[0m
+[1m[94minfo[0m: [1mhax: wrote file ./proofs/lean/CascadeExtracted/Extraction/Types.lean[0m
+[1m[94minfo[0m: [1mhax: wrote file ./proofs/lean/CascadeExtracted/Extraction/FunsExternal_Template.lean[0m
+[1m[94minfo[0m: [1mhax: wrote file ./proofs/lean/lakefile.toml[0m
+[1m[94minfo[0m: [1mhax: wrote file ./proofs/lean/lean-toolchain[0m
+[1m[94minfo[0m: [1mhax: wrote file ./proofs/lean/.gitignore[0m
+[1m[94minfo[0m: [1mhax: wrote file ./proofs/lean/CascadeExtracted/Verification/ProofObligations.lean[0m
+[1m[91merror[0m: [1mhax: aeneas exited with non-zero code 1[0m
+wall 114.192s

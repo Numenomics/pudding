@@ -1,0 +1,11 @@
++ (PATH=~/.cargo/bin:$PATH) OPAMJOBS=16 OCAMLRUNPARAM=o=20 OPAMASSUMEDEPEXTS=1 opam install --yes ./engine   2026-12-08T02:17:01+01:00
+[hax-engine.0.5.0] synchronised (no changes)
+The following actions will be performed:
+=== install 1 package
+  ∗ hax-engine 0.5.0 (pinned)
+
+<><> Processing actions <><><><><><><><><><><><><><><><><><><><><><><><><><><><>
+∗ installed hax-engine.0.5.0
+Done.
+wall 156.965s
+exit=0  2026-12-08T02:19:38+01:00

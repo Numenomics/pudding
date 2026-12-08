@@ -1,0 +1,20 @@
++ charon cargo --preset=aeneas --dest <pudding>/rust-verify/aeneas/llbc (whole crate)
+warning: `--dest` is deprecated, use `--dest-file` instead
+
+The required toolchain is not installed. Installing...
+info: syncing channel updates for nightly-2026-11-25-x86_64-unknown-linux-gnu
+info: latest update on 2026-11-25 for version 1.102.0-nightly (739adecd4 2026-11-24)
+info: downloading 6 components
+
+  nightly-2026-11-25-x86_64-unknown-linux-gnu installed - rustc 1.102.0-nightly (739adecd4 2026-11-24)
+
+info: self-update is disabled for this build of rustup
+info: any updates to rustup will need to be fetched with your system package manager
+info: downloading component rustc-dev
+info: downloading component llvm-tools
+info: downloading component rust-src
+info: downloading component miri
+   Compiling cascade-extracted v0.1.0 (<pudding>/rust-verify/extracted)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.18s
+exit=0
+wall: 91s

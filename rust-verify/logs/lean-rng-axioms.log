@@ -1,0 +1,12 @@
++ lake env lean RngAx.lean  (= Cascade/Rng.lean + #print axioms per target, 2026-12-08T01:56:26+01:00)
+'Cascade.RngProofs.philox_round_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.RngProofs.philox_block_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.RngProofs.stage_tags_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.RngProofs.stage_chain_id_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.RngProofs.stage_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.RngProofs.stage_chain_id_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.RngProofs.counter_collision_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.RngProofs.substream_word_stream' depends on axioms: [propext, Quot.sound]
+'Cascade.RngProofs.substream_period' depends on axioms: [propext, Quot.sound]
+exit=0
+wall 8.673s

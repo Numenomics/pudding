@@ -1,0 +1,8 @@
+### 2026-12-08T01:58:20+01:00  cwd: <scratch>
+### cmd: ~/.local/opt/verus-dl/verus-x86-linux/verus <pudding>/rust-verify/verus/plan_verus.rs --triggers-mode silent --compile -o <scratch>/plan_verus_bin
+verification results:: 10 verified, 0 errors
+### exit=0  wall=1.22 s
+### 2026-12-08T01:58:22+01:00  cwd: <scratch>
+### cmd: <scratch>/plan_verus_bin
+plan_verus runtime checks: OK
+### exit=0  wall=0.00 s

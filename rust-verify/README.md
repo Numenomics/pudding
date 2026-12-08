@@ -1,0 +1,23 @@
+# rust-verify: Track 2 tool bake-off
+
+Commands assume the repo root `pudding/` as the working directory. `NOTES.md` has the results,
+versions, timings and install steps.
+
+| Check | Command |
+|---|---|
+| Lean, hand-written mirror (all 9 Track 2 targets) | `cd lean && PATH=$HOME/.elan/bin:$PATH lake env lean Cascade/Rng.lean` |
+| Rust unit tests (KAT vectors, round inverse, plan validator) | `cd rust-verify/extracted && cargo test` |
+| Charon (Rust to LLBC, rng + stage only) | `cd rust-verify/extracted && ~/.local/opt/aeneas-dl/aeneas/charon cargo --preset=aeneas --start-from crate::rng --start-from crate::stage --dest-file ../aeneas/llbc/cascade_extracted.llbc` |
+| Aeneas (LLBC to Lean) | `cd rust-verify/aeneas && ~/.local/opt/aeneas-dl/aeneas/aeneas -backend lean -dest . -use-lean-modules false llbc/cascade_extracted.llbc` |
+| Lean proofs on the Aeneas output | `cd rust-verify/aeneas && PATH=$HOME/.elan/bin:$PATH lake build CascadeExtracted && lake env lean RoundProof.lean` |
+| Verus | `~/.local/opt/verus-dl/verus-x86-linux/verus rust-verify/verus/philox_verus.rs && ~/.local/opt/verus-dl/verus-x86-linux/verus rust-verify/verus/plan_verus.rs` |
+| Kani (fast harnesses) | `cd rust-verify/kani && for h in stage_chain_id_injective_in_range stage_chain_id_not_injective_unbounded bump_key_injective; do cargo kani --harness harnesses::$h --exact; done` |
+| Hax `into lean` (= Charon + Aeneas, standalone binary) | `cd rust-verify/hax && PATH=$HOME/.local/opt/hax-dl:$PATH cargo hax into lean` |
+| Hax `into legacy-lean` (OCaml engine) | `cd rust-verify/hax && eval $(opam env --switch=hax) && PATH=$HOME/.cargo/bin:$PATH cargo hax into -i '-cascade_extracted::plan::**' legacy-lean` |
+| Lean proof on the hax extraction | `cd rust-verify/hax/proofs/legacy-lean && PATH=$HOME/.elan/bin:$PATH lake build` |
+| Lean proofs on the flat validator (Aeneas) | `cd rust-verify/aeneas && PATH=$HOME/.elan/bin:$PATH lake env lean PlanFlatProof.lean` |
+
+The Aeneas Lake project reuses the Mathlib build of `lean/` through hard links
+(`cp -al lean/.lake/packages rust-verify/aeneas/.lake/packages`): Aeneas
+`nightly-2026.12.07-7d2dc39` pins the same Lean (v4.36.0) and the same Mathlib commit
+(`fc4f59e`) as `lean/`.

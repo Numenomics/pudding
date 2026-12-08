@@ -1,0 +1,25 @@
+# Recorded 2026-12-08 before any install
+elan: elan 4.5.0 (36ddaff58 2026-11-30)
+lean (in lean/ project dir): Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+lake (in lean/ project dir): Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
+lean (outside project, no default toolchain): error: no default toolchain configured. run `elan default stable` to install & configure the latest Lean 4 stable release.
+verus: NOT FOUND
+kani: NOT FOUND
+cargo-kani: NOT FOUND
+charon: NOT FOUND
+aeneas: NOT FOUND
+cargo-hax: NOT FOUND
+opam: NOT FOUND
+nix: NOT FOUND
+z3: NOT FOUND
+rustc: rustc 1.99.0 (b940084d7 2026-09-28)
+cargo: cargo 1.99.0 (5f94df478 2026-08-27)
+rustup: rustup 1.29.3 (2026-11-11)
+rustup toolchains:
+stable-x86_64-unknown-linux-gnu (active, default)
+nightly-x86_64-unknown-linux-gnu
+nightly-2026-11-02-x86_64-unknown-linux-gnu
+1.94-x86_64-unknown-linux-gnu
+1.99.0-x86_64-unknown-linux-gnu
+1.100.0-x86_64-unknown-linux-gnu
+1.100.1-x86_64-unknown-linux-gnu

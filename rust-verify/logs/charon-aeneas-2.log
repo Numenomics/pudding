@@ -1,0 +1,12 @@
++ charon cargo --preset=aeneas --start-from crate::rng --start-from crate::stage --dest-file <pudding>/rust-verify/aeneas/llbc/cascade_extracted.llbc
+   Compiling cascade-extracted v0.1.0 (<pudding>/rust-verify/extracted)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s
+wall 0.389s
+exit=0
++ aeneas -backend lean -dest . -use-lean-modules false -no-progress-bar llbc/cascade_extracted.llbc
+[[92mInfo[39m ] Imported: llbc/cascade_extracted.llbc
+[[92mInfo[39m ] Generated: ./CascadeExtracted.lean
+[[93mWarn[39m ] The crate contains extracted external, unknown definitions: we advise using the option -split-files to allow manually providing these definitions in separate files.
+[[92mInfo[39m ] Total execution time: 0.994124 seconds
+wall 1.217s
+exit=0

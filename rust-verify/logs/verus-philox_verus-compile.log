@@ -1,0 +1,8 @@
+### 2026-12-08T01:58:19+01:00  cwd: <scratch>
+### cmd: ~/.local/opt/verus-dl/verus-x86-linux/verus <pudding>/rust-verify/verus/philox_verus.rs --triggers-mode silent --compile -o <scratch>/philox_verus_bin
+verification results:: 44 verified, 0 errors
+### exit=0  wall=1.54 s
+### 2026-12-08T01:58:20+01:00  cwd: <scratch>
+### cmd: <scratch>/philox_verus_bin
+philox_verus runtime KAT + roundtrip checks: OK
+### exit=0  wall=0.01 s

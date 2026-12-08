@@ -1,0 +1,7 @@
++ (cd rust-verify/aeneas && lake env lean RoundProof.lean)  2026-12-08T02:05:54+01:00
+wall 4.191s
+exit=0
++ RoundProof.lean + #print axioms
+'CascadeAeneas.round_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CascadeAeneas.block_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CascadeAeneas.stage_chain_id_injective' depends on axioms: [propext, Classical.choice, Quot.sound]

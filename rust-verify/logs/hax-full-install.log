@@ -1,0 +1,63 @@
++ opam init -y --disable-sandboxing --bare   2026-12-08T02:07:10+01:00
+    eval $(opam env)
+
+  You can always re-run this setup with 'opam init' later.
+
+[WARNING] Shell not updated in non-interactive mode: use --shell-setup
+wall 19.784s
++ opam switch create hax 5.4.1 -y
+⬇ retrieved ocaml-compiler.5.4.1  (https://opam.ocaml.org/cache)
+∗ installed ocaml-compiler.5.4.1
+∗ installed ocaml-base-compiler.5.4.1
+∗ installed ocaml-config.3
+∗ installed ocaml.5.4.1
+∗ installed base-domains.base
+∗ installed base-effects.base
+∗ installed base-nnp.base
+Done.
+# To update the current shell environment, run: eval $(opam env --switch=hax)
+wall 115.154s
+ocamlc: 5.4.1
++ ./setup.sh -j 16   2026-12-08T02:09:25+01:00
+│ ∗ install ppx_inline_test             v0.17.1
+│ ∗ install ppx_jane                    v0.17.0
+│ ∗ install ppx_js_style                v0.17.1
+│ ∗ install ppx_let                     v0.17.1
+│ ∗ install ppx_log                     v0.17.0
+│ ∗ install ppx_module_timer            v0.17.0
+│ ∗ install ppx_optcomp                 v0.17.1
+│ ∗ install ppx_optional                v0.17.0
+│ ∗ install ppx_pipebang                v0.17.0
+│ ∗ install ppx_sexp_conv               v0.17.1
+│ ∗ install ppx_sexp_message            v0.17.0
+│ ∗ install ppx_sexp_value              v0.17.0
+│ ∗ install ppx_stable                  v0.17.1
+│ ∗ install ppx_stable_witness          v0.17.0
+│ ∗ install ppx_string                  v0.17.0
+│ ∗ install ppx_string_conv             v0.17.0
+│ ∗ install ppx_tydi                    v0.17.1
+│ ∗ install ppx_typerep_conv            v0.17.1
+│ ∗ install ppx_variants_conv           v0.17.1
+│ ∗ install ppx_yojson_conv             v0.17.1
+│ ∗ install ppx_yojson_conv_lib         v0.17.0
+│ ∗ install ppxlib                      0.39.0
+│ ∗ install ppxlib_jane                 v0.17.4
+│ ∗ install re                          1.14.0
+│ ∗ install sedlex                      3.8.1
+│ ∗ install seq                         base
+│ ∗ install sexplib                     v0.17.0
+│ ∗ install sexplib0                    v0.17.0
+│ ∗ install splittable_random           v0.17.0
+│ ∗ install stdint                      0.7.2
+│ ∗ install stdio                       v0.17.0
+│ ∗ install time_now                    v0.17.0
+│ ∗ install topkg                       1.1.1
+│ ∗ install typerep                     v0.17.1
+│ ∗ install variantslib                 v0.17.0
+│ ∗ install yojson                      3.0.0
+└─ 
+
+The former state can be restored with:
+    /usr/bin/opam switch import "~/.opam/hax/.opam-switch/backup/state-20261208011430.export"
+wall 443.577s
+exit=31  2026-12-08T02:16:48+01:00

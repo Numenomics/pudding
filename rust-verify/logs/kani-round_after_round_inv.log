@@ -1,0 +1,67 @@
+### 2026-12-08T01:59:46+01:00  cwd: <pudding>/rust-verify/kani
+### cmd: timeout 900 cargo kani --harness harnesses::round_after_round_inv --exact
+Kani Rust Verifier 0.68.0 (cargo plugin)
+CBMC 6.11.0
+   Compiling cascade-extracted v0.1.0 (<pudding>/rust-verify/extracted)
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | #![feature(register_tool)]
+  |            ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+   Compiling cascade-kani v0.1.0 (<pudding>/rust-verify/kani)
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | #![feature(register_tool)]
+  |            ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.18s
+Checking harness harnesses::round_after_round_inv...
+CBMC 6.11.0 (cbmc-6.11.0)
+CBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux
+Reading GOTO program from file <pudding>/rust-verify/kani/target-round_after_round_inv/kani/x86_64-unknown-linux-gnu/debug/build/cascade-kani/9271c4d6f7e8e47a/out/cascade_kani-9271c4d6f7e8e47a__RNvNtCsVMFc4qmMrl_12cascade_kani9harnesses21round_after_round_inv.out
+Generating GOTO Program
+Adding CPROVER library (x86_64)
+Removal of function pointers and virtual functions
+Generic Property Instrumentation
+Running with 16 object bits, 48 offset bits (user-specified)
+Starting Bounded Model Checking
+Unwinding loop memcmp.0 iteration 1 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Unwinding loop memcmp.0 iteration 2 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Unwinding loop memcmp.0 iteration 3 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Unwinding loop memcmp.0 iteration 4 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Unwinding loop memcmp.0 iteration 5 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Unwinding loop memcmp.0 iteration 6 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Unwinding loop memcmp.0 iteration 7 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Unwinding loop memcmp.0 iteration 8 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Unwinding loop memcmp.0 iteration 9 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Unwinding loop memcmp.0 iteration 10 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Unwinding loop memcmp.0 iteration 11 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Unwinding loop memcmp.0 iteration 12 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Unwinding loop memcmp.0 iteration 13 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Unwinding loop memcmp.0 iteration 14 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Unwinding loop memcmp.0 iteration 15 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Unwinding loop memcmp.0 iteration 16 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Runtime Symex: 0.0170887s
+size of program expression: 876 steps
+slicing removed 415 assignments
+Generated 244 VCC(s), 22 remaining after simplification
+Runtime Postprocess Equation: 0.000175838s
+Passing problem to propositional reduction
+converting SSA
+Runtime Convert SSA: 0.00762711s
+Running propositional reduction
+Post-processing
+Runtime Post-process: 5.41e-06s
+Solving with CaDiCaL 3.0.0
+9121 variables, 48667 clauses
+SAT checker: instance is SATISFIABLE
+Runtime Solver: 0.00112602s
+Runtime decision procedure: 0.00894597s
+Running propositional reduction
+### exit=124  wall=900.00 s

@@ -1,0 +1,8 @@
++ cargo hax --version: hax  version=0.5.0 
++ hax-engine: ~/.opam/hax/bin/hax-engine
++ cargo hax into legacy-lean   2026-12-08T02:19:44+01:00
+    Checking cascade-extracted v0.1.0 (<pudding>/rust-verify/hax)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.32s
+[1m[94minfo[0m: [1mhax: wrote file ./proofs/legacy-lean/extraction/cascade_extracted.lean[0m
+wall 1.633s
+exit=0

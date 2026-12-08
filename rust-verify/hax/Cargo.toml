@@ -1,0 +1,13 @@
+[package]
+name = "cascade-extracted"
+version = "0.1.0"
+edition = "2021"
+description = "Standalone copy of numenomics Philox/Substream/stage_chain_id (d493d01) plus a plain-data frozen-plan validator, for verification tooling."
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
+[workspace]
