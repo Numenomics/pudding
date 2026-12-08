@@ -18,6 +18,7 @@ The spec is pinned to `Numenomics/numenomics@d493d01` (PR #6, `feat/cascade-v5.4
 | [`lean/Cascade/Spec.lean`](lean/Cascade/Spec.lean) | Frozen Pilot definitions and target statements (43 `Prop`s) |
 | [`lean/Cascade/Milestone2Spec.lean`](lean/Cascade/Milestone2Spec.lean) | Frozen Milestone 2 definitions and target statements (26 `Prop`s) |
 | [`lean/Cascade/Milestone3Spec.lean`](lean/Cascade/Milestone3Spec.lean) | Frozen Milestone 3 definitions and target statements (27 `Prop`s) |
+| [`lean/Cascade/Milestone4Spec.lean`](lean/Cascade/Milestone4Spec.lean) | Frozen Milestone 4 definitions and target statements (23 `Prop`s) |
 | [`SPEC_MAPPING.md`](SPEC_MAPPING.md) | Each Lean definition mapped to its Rust line and design-doc formula |
 | [`lean/Cascade/Transform.lean`](lean/Cascade/Transform.lean) | Transform theorems (bijection, Jacobians, VJP, pullback measure) |
 | [`lean/Cascade/DefensiveIS.lean`](lean/Cascade/DefensiveIS.lean) | Route A theorems (unbiased `Ẑ`, 0.50 ESS floor, `χ²` finiteness) |
@@ -30,11 +31,15 @@ The spec is pinned to `Numenomics/numenomics@d493d01` (PR #6, `feat/cascade-v5.4
 | [`lean/Cascade/MamsInvariance.lean`](lean/Cascade/MamsInvariance.lean) | MAMS Omelyan MN2 trajectory Jacobian/reversibility, skew-detailed balance, whitening pullback |
 | [`lean/Cascade/Walnuts.lean`](lean/Cascade/Walnuts.lean) | `LowRankDiagMetric` SPD & log-det, Omelyan MN2, WALNUTS backward-level involution & Boltzmann invariance |
 | [`lean/Cascade/NutsOrbit.lean`](lean/Cascade/NutsOrbit.lean) | U-turn/diameter reversal symmetry, `build_tree` multinomial law, biased progressive NUTS invariance |
-| [`lean/Cascade/Audit.lean`](lean/Cascade/Audit.lean) | `#print axioms` for every exported theorem and anti-vacuity witness (112 total) |
-| [`rust-verify/`](rust-verify/) | Extracted Rust, Verus / Aeneas / Hax / Kani attempts, `NOTES.md` |
+| [`lean/Cascade/StickyZigZag.lean`](lean/Cascade/StickyZigZag.lean) | Sticky Zig-Zag PDMP generator invariance, `r = s κ` uniqueness, `LinearRateBound`, lazy/eager bisimulation |
+| [`lean/Cascade/CrownCert.lean`](lean/Cascade/CrownCert.lean) | CROWN-OS* interval arithmetic, Mills ratio / Gaussian tail, BSP coverage, evidence enclosure soundness |
+| [`lean/Cascade/SteinSosCert.lean`](lean/Cascade/SteinSosCert.lean) | Stein-SOS Gram positivity, polynomial Stein identity `∫ (A g) p = 0`, exact `Dyadic` & expectation soundness |
+| [`lean/Cascade/Audit.lean`](lean/Cascade/Audit.lean) | `#print axioms` for every exported theorem and anti-vacuity witness (140 total) |
+| [`rust-verify/`](rust-verify/) | Extracted Rust, Verus (`philox`, `plan`, `indexed_event_heap`: 87 verified, 0 errors), Aeneas/Hax/Kani, `NOTES.md` |
 | [`REPORT.md`](REPORT.md) | Pilot theorem inventory, axiom audit, spec findings, effort calibration |
 | [`MILESTONE2_REPORT.md`](MILESTONE2_REPORT.md) | Milestone 2 theorem inventory, spec findings, Colab reproduction, updated calibration |
 | [`MILESTONE3_REPORT.md`](MILESTONE3_REPORT.md) | Milestone 3 theorem inventory (MAMS + NUTS/WALNUTS), Colab reproduction, updated calibration |
+| [`MILESTONE4_REPORT.md`](MILESTONE4_REPORT.md) | Milestone 4 theorem inventory (StickyZigZag + `cert.rs` + Verus heap), Colab reproduction, final calibration |
 
 ## Build
 

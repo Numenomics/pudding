@@ -12,6 +12,10 @@ import Cascade.MamsInvariance
 import Cascade.Walnuts
 import Cascade.NutsOrbit
 import Cascade.Milestone3Sanity
+import Cascade.StickyZigZag
+import Cascade.CrownCert
+import Cascade.SteinSosCert
+import Cascade.Milestone4Sanity
 
 /-!
 # Axiom audit
@@ -156,3 +160,39 @@ Each audited theorem has exactly the type of its frozen `Cascade.Spec` statement
 #print axioms Cascade.Milestone3Sanity.harmH_even
 #print axioms Cascade.Milestone3Sanity.walnuts_witness_accepted
 #print axioms Cascade.Milestone3Sanity.nuts_weights_pos
+
+-- Milestone 4: Preconditioned Sticky Zig-Zag PDMP (Cascade/StickyZigZag.lean)
+#print axioms Cascade.StickyZigZag.linearRateBoundIntegral
+#print axioms Cascade.StickyZigZag.poissonThinningSound
+#print axioms Cascade.StickyZigZag.stickyZigZag1DGeneratorInvariant
+#print axioms Cascade.StickyZigZag.stickyFluxBalanceUnique
+#print axioms Cascade.StickyZigZag.stickyZigZagMultiDimGenerator
+#print axioms Cascade.StickyZigZag.piecewiseLinearMomentIntegrals
+#print axioms Cascade.StickyZigZag.lazyEagerBisimulation
+#print axioms Cascade.StickyZigZag.refDistTrackerExact
+
+-- Milestone 4: CROWN-OS* Certified Evidence Verifier (Cascade/CrownCert.lean)
+#print axioms Cascade.CrownCert.intervalArithSound
+#print axioms Cascade.CrownCert.affineBoxMaxSound
+#print axioms Cascade.CrownCert.quadraticMinusAffineMaxSound
+#print axioms Cascade.CrownCert.millsRatioTailBound
+#print axioms Cascade.CrownCert.gaussianExteriorTailBound
+#print axioms Cascade.CrownCert.bspBoxCoverageSound
+#print axioms Cascade.CrownCert.crownCellIntegralBounds
+#print axioms Cascade.CrownCert.crownOsVerifierSound
+
+-- Milestone 4: Stein-SOS Certified Expectation Verifier (Cascade/SteinSosCert.lean)
+#print axioms Cascade.SteinSosCert.sosGramNonneg
+#print axioms Cascade.SteinSosCert.steinPotentialNormalizable
+#print axioms Cascade.SteinSosCert.steinIdentityZero
+#print axioms Cascade.SteinSosCert.steinSosLowerSound
+#print axioms Cascade.SteinSosCert.steinSosUpperSound
+#print axioms Cascade.SteinSosCert.steinSosVerifierEndToEnd
+#print axioms Cascade.SteinSosCert.dyadicExactRepr
+
+-- Milestone 4 Anti-vacuity witnesses (Cascade/Milestone4Sanity.lean)
+#print axioms Cascade.Milestone4Sanity.linear_rate_crossing_witness
+#print axioms Cascade.Milestone4Sanity.bsp_two_cell_valid
+#print axioms Cascade.Milestone4Sanity.gaussian_stein_op_valid
+#print axioms Cascade.Milestone4Sanity.dyadic_witness_exact
+#print axioms Cascade.Milestone4Sanity.gram_sos_witness
