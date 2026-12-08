@@ -452,8 +452,8 @@ def leapfrog_reversible : Prop :=
 
 /-- S1.5: General involutive, volume-preserving HMC MH detailed balance & target invariance. -/
 def hmc_mh_invariant : Prop :=
-  ∀ (d : ℕ) (ρ : Vec d → ℝ≥0∞) (_hρ : Measurable ρ)
-    (Φ : Vec d × Vec d → Vec d × Vec d),
+  ∀ (d : ℕ) (ρ : Vec d → ℝ≥0∞) (_hρ : Measurable ρ), (∀ z, ρ z ≠ ⊤) →
+    ∀ (Φ : Vec d × Vec d → Vec d × Vec d),
       ContDiff ℝ 1 Φ →
       Function.Bijective Φ →
       (∀ qp, |(fderiv ℝ Φ qp).det| = 1) →
@@ -476,7 +476,7 @@ def smc_single_chart_hmc_invariant : Prop :=
 leaves `ρ(z) dz` (hence `γ_β(z) dz`) exactly invariant for any `C¹` chart forces `g_w`. -/
 def smc_multichart_aux_hmc_invariant : Prop :=
   ∀ (d K : ℕ) (charts : Fin K → Chart d), MixtureValid charts →
-    ∀ (ρ : Vec d → ℝ≥0∞), Measurable ρ →
+    ∀ (ρ : Vec d → ℝ≥0∞), Measurable ρ → (∀ z, ρ z ≠ ⊤) →
       ∀ (g_w : Fin K → Vec d → Vec d), (∀ k, ContDiff ℝ 1 (g_w k)) →
         ∀ (ε : ℝ) (n : ℕ) (f : Vec d → ℝ≥0∞), Measurable f →
           ∫⁻ z, multichartAuxHmcExpect charts ρ g_w ε n f z ∂(volume.withDensity ρ) =
