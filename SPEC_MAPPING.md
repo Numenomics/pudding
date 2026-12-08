@@ -95,6 +95,6 @@ Modelling conventions:
 | `blockLoop`, `block` | `block`: `while r < 10 { ctr = round; if r < 9 { key = bump } }` | Same loop |
 | `derivePhaseKey` | `derive_phase_key` | Exact |
 | `stageChainId` | `T.rs:71` `(stage_tag << 20) \| (local_id & 0x000F_FFFF)` | Exact |
-| `STAGE_*`, `allStages` | `T.rs:39–65` (14 tags, `STAGE_BASIN = 14` new in v5.4) | D §0.6/§1.2 still say 13 tags (Finding F-6) |
+| `STAGE_*`, `allStages` | `T.rs:39–65` (14 tags, `STAGE_BASIN = 14` new in v5.4) | D §0.6/§1.2 still say 13 tags (Finding F-3) |
 | `ctrOf` | `refill`: `[subdraw_lane, step_lo, step_hi, chain_id]` | Exact |
 | `Substream`, `fromPhaseKey`, `refill`, `nextU32` | same names | `spare_normal` omitted (does not affect `next_u32`) |
