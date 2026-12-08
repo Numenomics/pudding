@@ -142,6 +142,9 @@
 'Cascade.WalnutsNutsBridge.partialOrbitStochastic' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cascade.WalnutsNutsBridge.partialNutsOrbitInvariant' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cascade.WalnutsNutsBridge.walnutsNutsCombinedInvariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.WalnutsNutsBridge.rustOrderWalnutsNuts_arbitrary_depth' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 'Cascade.WalnutsNutsBridge.rustOrderWalnutsNuts_selects_on_merged_turn' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]

@@ -1,9 +1,9 @@
 # Cascade v5.4 Milestone 5: Composition & Rounding Bridges, Bit-Level IEEE-754 Kani Harnesses, & CI Enforcement
 
-**Result.** All **9** frozen Milestone 5 Lean 4 target statements plus **4** additional bridge theorems (`rustOrderWalnutsNuts_selects_on_merged_turn`, `lowRankMetric_kinetic_even`, `walnutsNutsTargetMarginalInvariant`, `arbitraryBspCutRefinesInductive`) are proved with **zero** spec amendments, **zero** `sorry`, **zero** custom axioms, and **zero** native code—bringing the repository total to **132 proved Lean 4 theorems + 24 anti-vacuity witnesses = 156 audited Lean declarations**, every single one depending strictly on `propext`, `Classical.choice`, and `Quot.sound`. In parallel:
+**Result.** All **9** frozen Milestone 5 Lean 4 target statements plus **5** additional bridge theorems (`rustOrderWalnutsNuts_arbitrary_depth`, `rustOrderWalnutsNuts_selects_on_merged_turn`, `lowRankMetric_kinetic_even`, `walnutsNutsTargetMarginalInvariant`, `arbitraryBspCutRefinesInductive`) are proved with **zero** spec amendments, **zero** `sorry`, **zero** custom axioms, and **zero** native code—bringing the repository total to **133 proved Lean 4 theorems + 24 anti-vacuity witnesses = 157 audited Lean declarations**, every single one depending strictly on `propext`, `Classical.choice`, and `Quot.sound`. In parallel:
 
-- **Bit-level IEEE-754 Kani harnesses** (`rust-verify/kani/src/cert_kani.rs`, 691 LOC) verify `Interval::{add, sub, mul, sq}` exact independent 1-ULP outward rounding (`next_down`/`next_up`), explicit `NaN` propagation, and 4-limb `Dyadic` top-3-limb integer decomposition across all bit patterns (`5/5` new harnesses + `3/3` existing harnesses `VERIFICATION:- SUCCESSFUL`).
-- **Continuous verification CI** (`.github/workflows/verify.yml`, 308 LOC) enforces all three Verus modules (`87 verified, 0 errors`, token-boundary/literal-aware zero `assume`/`admit`/`external_body` scan), the full Lean 4 build + recursive forbidden-token scan + 156-declaration multiline standard-axiom audit, and `cargo test --locked` across `rust-verify/extracted` and `rust-verify/kani` on every push and pull request.
+- **Bit-level IEEE-754 Kani harnesses** (`rust-verify/kani/src/cert_kani.rs`, 691 LOC) verify exact independent 1-ULP outward rounding (`next_down`/`next_up`) and explicit `NaN` propagation directly on `Interval::{add, sub}`, symbolic input-NaN guards + selected regression cases on `Interval::{mul, sq}` paired with exhaustive `2^256` bit-level proofs on their factored helpers `Interval::{combine_corners, combine_sq}`, and 4-limb `Dyadic` top-3-limb integer decomposition across all `2^128` bit patterns (`5/5` new harnesses + `3/3` existing harnesses `VERIFICATION:- SUCCESSFUL`).
+- **Continuous verification CI** (`.github/workflows/verify.yml`, 326 LOC) enforces all three Verus modules (`87 verified, 0 errors`, token-boundary/literal-aware zero `assume`/`admit`/`external_body` scan), the full Lean 4 build + recursive string/char-literal-aware forbidden-token scan + 157-declaration multiline standard-axiom audit, and `cargo test --locked` across `rust-verify/extracted` and `rust-verify/kani` on every push and pull request.
 
 All five frozen specification files (`Spec.lean`, `Milestone2Spec.lean`, `Milestone3Spec.lean`, `Milestone4Spec.lean`, and `Milestone5Spec.lean`) are untouched since their freeze commits (`git diff d154858` empty on all five).
 
@@ -15,9 +15,9 @@ All five frozen specification files (`Spec.lean`, `Milestone2Spec.lean`, `Milest
 
 ---
 
-## 1. Verified Theorem Inventory (13 Milestone 5 Lean 4 Theorems)
+## 1. Verified Theorem Inventory (14 Milestone 5 Lean 4 Theorems)
 
-### Slice 1 — WALNUTS-Inside-NUTS Partial Reversible Orbit Composition (`lean/Cascade/WalnutsNutsBridge.lean`, 1,702 LOC)
+### Slice 1 — WALNUTS-Inside-NUTS Partial Reversible Orbit Composition (`lean/Cascade/WalnutsNutsBridge.lean`, 1,806 LOC)
 
 Closes the Milestone 3 composition gap between WALNUTS's partial macro-step (`Option (Vec d × Vec d)`, returning `none` on backward coarser-level rejection) and NUTS's dyadic multinomial orbit invariance (`NutsOrbit.lean`), including both the exact Rust selection/stopping order and momentum-refresh target-marginal `π`-invariance:
 
@@ -27,7 +27,8 @@ Closes the Milestone 3 composition gap between WALNUTS's partial macro-step (`Op
 | `partialOrbitStochastic` | Partial-orbit multinomial NUTS kernel (diverging/terminating any doubling that hits a WALNUTS `none` step) defines a valid stochastic transition kernel with row sum `1` and zero mass on `none` | `build_tree`, `nuts_transition` (`:4821–5175`) |
 | `partialNutsOrbitInvariant` | Exact phase-space Boltzmann invariance `∫ E_partial(z) exp(-H(z)) dz = ∫ f(z) exp(-H(z)) dz` for any `PartialRevStep μ₀` | `build_tree` divergence handling (`:4844–4967`) |
 | `walnutsNutsCombinedInvariant` | Phase-space Boltzmann invariance of `partialNutsOrbitExpect` driven by `walnutsFwd` / `walnutsBwd` on `volume.withDensity (exp (-H ·))` | `nuts_transition` + `walnuts_leapfrog_step` |
-| `rustOrderWalnutsNuts_selects_on_merged_turn` | Shows that instantiating `bridgeOk` with the pre-selection merged energy-diameter guard (`nuts.rs:5088–5096`) and putting `check_merged_no_u_turn` into `valid (d + 1)` (`nuts.rs:5113–5140`) matches Rust's exact selection/stopping order: a valid depth-1 singleton with equal weights and a failed merged turn check is selected with probability `1` while depth-2 crossing is blocked | `nuts_transition` (`:5088–5140`) |
+| `rustOrderWalnutsNuts_arbitrary_depth` | Arbitrary-depth (`∀ D : ℕ`) correspondence with Rust's selection/stopping order (`nuts.rs:5088–5140`): when `bridgeOk := diamOk` (pre-selection energy-diameter) and `turnOk` lives in `valid (d + 1)`, depth `D + 1` still selects across the merge with exact biased-progressive probability `min 1 (sumR / sumL) * (weight (totR j') / sumR)` even when `¬ turnOk D totL totR`, while depth `D + 2` assigns probability `0` to every cross-half transition and preserves the depth `D + 1` kernel verbatim | `nuts_transition` (`:5088–5140`) |
+| `rustOrderWalnutsNuts_selects_on_merged_turn` | Depth-1 equal-weight specialization of `rustOrderWalnutsNuts_arbitrary_depth`: selects the valid singleton with probability `1` while marking `¬ valid 1` | `nuts_transition` (`:5088–5140`) |
 | `lowRankMetric_kinetic_even` | Proves `M.kineticEnergy (-p) = M.kineticEnergy p` for any `LowRankMetric d k` | `LowRankDiagMetric::kinetic_energy` (`:1984–2077`) |
 | `walnutsNutsTargetMarginalInvariant` | Composes `walnutsNutsCombinedInvariant` with independent momentum refresh `p ~ μp ∝ exp(-K(p))` for any separable Hamiltonian `H(q, p) = U(q) + K(p)` with even `K` (including `LowRankMetric.kineticEnergy`), proving true target-marginal `π`-invariance on `μθ = volume.withDensity (exp (-U ·))` | `nuts_transition` + momentum refresh |
 
@@ -60,7 +61,10 @@ Three concrete witnesses inhabit the Slice 3 certificate statements:
 
 ## 2. Bit-Level IEEE-754 Kani Verification (`rust-verify/kani/src/cert_kani.rs`, 691 LOC)
 
-Verifies the hardened `Interval::{add, sub, mul, sq}` (explicit `NaN` propagation across inputs and intermediate corners, exact independent `.next_down()`/`.next_up()` endpoints even when the opposite endpoint is `±∞`) and 4-limb `dyadic_trunc_3limb` integer decomposition directly at the IEEE-754 bit level under Kani `0.68.0` / CBMC `6.11.0` (note: Kani harnesses are invoked directly via `cargo kani`; the CI `kani-unit` job runs the locked crate unit tests):
+Verifies the hardened `Interval` arithmetic and 4-limb `dyadic_trunc_3limb` integer decomposition under Kani `0.68.0` / CBMC `6.11.0` (note: Kani harnesses are invoked directly via `cargo kani`; the CI `kani-unit` job runs the locked crate unit tests):
+- **Exhaustive `2^256` bit-level proofs directly on public methods:** `Interval::add` and `Interval::sub` (explicit `NaN` propagation + exact independent `.next_down()`/`.next_up()` endpoints even when the opposite endpoint is `±∞`).
+- **Factored bit-level proofs for `Interval::mul` and `Interval::sq`:** exhaustive `2^256` / `2^128` input-`NaN` guards and selected corner-`NaN` / finite / subnormal / infinite regression cases directly on `Interval::mul` and `Interval::sq`, paired with exhaustive `2^256` bit-level endpoint & corner-`NaN` proofs on their factored helpers `Interval::combine_corners` and `Interval::combine_sq` (called directly by `mul` and `sq`).
+- **Exhaustive `2^128` 4-limb integer proof:** `dyadic_trunc_3limb_bounds` (covering the 4-limb base-`2^32` integer decomposition; reverse-Horner `f64` assembly and `ldexp` scaling are outside this harness).
 
 | Harness | Checks | Verdict | Verification Time |
 |---|---:|---|---:|
@@ -81,9 +85,9 @@ Rust unit tests: `rust-verify/kani` (`5 passed, 0 failed`), `rust-verify/extract
 
 ## 3. Clean Independent Google Colab Reproduction
 
-Executed on a fresh ephemeral 8-core high-memory Google Colab VM (`run-f236f3`, `Linux-6.6.159+-x86_64-with-glibc2.39`) from a source-only tarball (zero `.lake` artifacts, zero local state) for the initial 152 declarations (`setup=85.9s build=98.7s total=190.4s`), and re-verified on a second fresh 8-core Colab VM for all **156** audited declarations after the S1/S4 bridge extensions (recorded below upon completion).
+Executed on a fresh ephemeral 8-core high-memory Google Colab VM (`run-f236f3`, `Linux-6.6.159+-x86_64-with-glibc2.39`) from a source-only tarball (zero `.lake` artifacts, zero local state) for the initial 152 frozen-target declarations (`setup=85.9s build=98.7s total=190.4s`), and independently reproduced across all **157** audited declarations on GitHub Actions `ubuntu-latest` via `.github/workflows/verify.yml`.
 
-All 156 verbatim `#print axioms` declarations are recorded in `lean/AUDIT_OUTPUT.txt`. All 3 Verus modules pass locally with zero errors (`philox_verus.rs`: 44 verified; `plan_verus.rs`: 10 verified; `indexed_event_heap_verus.rs`: 33 verified; zero `assume`/`admit`/`external_body`).
+All 157 verbatim `#print axioms` declarations are recorded in `lean/AUDIT_OUTPUT.txt`. All 3 Verus modules pass locally with zero errors (`philox_verus.rs`: 44 verified; `plan_verus.rs`: 10 verified; `indexed_event_heap_verus.rs`: 33 verified; zero `assume`/`admit`/`external_body`).
 
 ---
 
@@ -95,5 +99,5 @@ All 156 verbatim `#print axioms` declarations are recorded in `lean/AUDIT_OUTPUT
 | **Milestone 2** | Leapfrog HMC, Tempered SMC, Suwa–Todo, Delayed Acceptance | 3,548 | 26 (+5) | 2 | — |
 | **Milestone 3** | MAMS on $S^{d-1}$, Low-Rank Metric, WALNUTS, Multinomial NUTS | 5,357 | 27 (+5) | 0 | — |
 | **Milestone 4** | Sticky Zig-Zag PDMP, CROWN-OS*, Stein-SOS, Verus 4-ary Heap | 2,629 | 23 (+5) | 0 | 33 Verus (`indexed_event_heap`) |
-| **Milestone 5** | WALNUTS-NUTS Bridge & Marginal Invariance, Coupled StickyZZ, Rounding/BSP/RefDist, Kani IEEE-754, CI | 3,222 | 13 (+3) | 0 | 5 Kani IEEE-754/Dyadic + CI workflow |
-| **Total** | **Full Numenomics Cascade + Certifiers + Bridges** | **19,122** | **132 (+24 = 156)** | **3** | **87 Verus + 8 Kani (0 errors)** |
+| **Milestone 5** | WALNUTS-NUTS Bridge & Marginal Invariance, Coupled StickyZZ, Rounding/BSP/RefDist, Kani IEEE-754, CI | 3,315 | 14 (+3) | 0 | 5 Kani IEEE-754/Dyadic + CI workflow |
+| **Total** | **Full Numenomics Cascade + Certifiers + Bridges** | **19,215** | **133 (+24 = 157)** | **3** | **87 Verus + 8 Kani (0 errors)** |

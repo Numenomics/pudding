@@ -206,6 +206,7 @@ Each audited theorem has exactly the type of its frozen `Cascade.Spec` statement
 #print axioms Cascade.WalnutsNutsBridge.partialOrbitStochastic
 #print axioms Cascade.WalnutsNutsBridge.partialNutsOrbitInvariant
 #print axioms Cascade.WalnutsNutsBridge.walnutsNutsCombinedInvariant
+#print axioms Cascade.WalnutsNutsBridge.rustOrderWalnutsNuts_arbitrary_depth
 #print axioms Cascade.WalnutsNutsBridge.rustOrderWalnutsNuts_selects_on_merged_turn
 #print axioms Cascade.WalnutsNutsBridge.lowRankMetric_kinetic_even
 #print axioms Cascade.WalnutsNutsBridge.walnutsNutsTargetMarginalInvariant

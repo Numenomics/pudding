@@ -186,12 +186,33 @@ jobs:
           import pathlib, re, sys
 
           def strip_lean_comments(text: str) -> str:
-              """Strip Lean -- and nested /- ... -/ comments while respecting string literals,
-              replacing comments/strings with spaces so adjacent tokens never merge."""
+              """Strip Lean -- and nested /- ... -/ comments while respecting string and
+              character literals (e.g. '"' and '\\''), replacing comments/literals with spaces
+              so adjacent tokens never merge."""
               out = []
               i, n, depth = 0, len(text), 0
               while i < n:
-                  if depth == 0 and text[i] == '"':
+                  if depth == 0 and text[i] == "'":
+                      # Lean char literal: 'c', '\n', '\'', '"', '\xNN', '\uNNNN'
+                      # (distinguished from identifier prime suffix like x' or h' by not
+                      # matching an identifier character immediately before ')
+                      prev = text[i - 1] if i > 0 else " "
+                      if not (prev.isalnum() or prev in "_'?!"):
+                          if i + 2 < n and text[i + 1] == "\\":
+                              j = i + 3
+                              while j < n and text[j] not in "'\n":
+                                  j += 1
+                              if j < n and text[j] == "'":
+                                  out.append(" ")
+                                  i = j + 1
+                                  continue
+                          elif i + 2 < n and text[i + 1] not in "'\n" and text[i + 2] == "'":
+                              out.append(" ")
+                              i += 3
+                              continue
+                      out.append(text[i])
+                      i += 1
+                  elif depth == 0 and text[i] == '"':
                       out.append(" ")
                       i += 1
                       while i < n:
