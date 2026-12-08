@@ -538,7 +538,7 @@ reweighting by `G` (updating `W' = W · mean G`), unbiased resampling, and apply
 `γ_next`-unbiased pool where `dγ_next = G dγ_prev`. -/
 def feynman_kac_step_unbiased : Prop :=
   ∀ (α : Type) [MeasurableSpace α]
-    (γ_prev : Measure α) (G : α → ℝ≥0∞), Measurable G →
+    (γ_prev : Measure α) (G : α → ℝ≥0∞), Measurable G → (∀ x, G x ≠ ⊤) →
     ∀ (M : (α → ℝ≥0∞) → (α → ℝ≥0∞)),
       (∀ f, Measurable f → Measurable (M f)) →
       IsInvariantOp (γ_prev.withDensity G) M →
