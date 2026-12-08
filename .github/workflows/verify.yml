@@ -186,20 +186,19 @@ jobs:
           import pathlib, re, sys
 
           def strip_lean_comments(text: str) -> str:
-              """Strip Lean -- and nested /- ... -/ comments while respecting plain strings,
-              character literals (e.g. '"' and '\\''), and Lean interpolated strings (s!"...",
-              m!"...", f!"...") whose `{...}` expressions are scanned as Lean code. Replaces
-              stripped comments/literals with spaces so adjacent tokens never merge."""
+              """Strip Lean -- and nested /- ... -/ comments (replacing each with a space),
+              while lexing raw strings (r#"..."#), character literals ('"', '\\''),
+              interpolated strings (s!"...", m!"...", f!"...", dbg_trace "..."), and plain
+              strings so comment delimiters inside literals never start comments. String
+              interiors are preserved verbatim (fail-closed against any interpolation form)."""
               out = []
               i, n, depth = 0, len(text), 0
-              # Stack of brace nesting depths for active interpolated strings;
-              # when in_interp_str is True, we are inside the literal portion of the
-              # innermost interpolated string waiting for `{` or closing `"`.
               interp_stack = []
               in_interp_str = False
               while i < n:
                   if in_interp_str:
                       if text[i] == "\\" and i + 1 < n:
+                          out.append(" ")
                           i += 2
                       elif text[i] == "{":
                           interp_stack[-1] = 1
@@ -212,6 +211,7 @@ jobs:
                           out.append(" ")
                           i += 1
                       else:
+                          out.append(text[i])
                           i += 1
                       continue
                   if depth == 0 and interp_stack and text[i] == "{":
@@ -226,12 +226,51 @@ jobs:
                       else:
                           out.append("}")
                       i += 1
+                  elif (
+                      depth == 0
+                      and text[i : i + 9] == "dbg_trace"
+                      and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'?!"))
+                      and (i + 9 < n and text[i + 9].isspace())
+                  ):
+                      # Built-in `dbg_trace "..."` supports `{...}` interpolation.
+                      j = i + 9
+                      while j < n and text[j].isspace():
+                          j += 1
+                      if j < n and text[j] == '"':
+                          out.append(" ")
+                          interp_stack.append(0)
+                          in_interp_str = True
+                          i = j + 1
+                          continue
+                      out.append(text[i : i + 9])
+                      i += 9
                   elif depth == 0 and text[i : i + 2] == '!"':
                       # Interpolated string opener (s!"...", m!"...", f!"...", etc.)
                       interp_stack.append(0)
                       in_interp_str = True
                       out.append(" ")
                       i += 2
+                  elif (
+                      depth == 0
+                      and text[i] == "r"
+                      and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'?!"))
+                      and i + 1 < n
+                      and text[i + 1] == "#"
+                  ):
+                      # Lean raw string literal: r#"..."# (one or more '#')
+                      j = i + 1
+                      while j < n and text[j] == "#":
+                          j += 1
+                      if j < n and text[j] == '"':
+                          hashes = j - (i + 1)
+                          end_delim = '"' + ("#" * hashes)
+                          pos = text.find(end_delim, j + 1)
+                          end = n if pos == -1 else pos + len(end_delim)
+                          out.append(" ")
+                          i = end
+                          continue
+                      out.append(text[i])
+                      i += 1
                   elif depth == 0 and text[i] == "'":
                       # Lean char literal: 'c', '\n', '\'', '"', '\xNN', '\uNNNN'
                       prev = text[i - 1] if i > 0 else " "
@@ -251,15 +290,20 @@ jobs:
                       out.append(text[i])
                       i += 1
                   elif depth == 0 and text[i] == '"':
+                      # Plain string literal: preserve interior fail-closed while preventing
+                      # -- or /- inside the string from opening comments.
                       out.append(" ")
                       i += 1
                       while i < n:
                           if text[i] == "\\" and i + 1 < n:
+                              out.append(" ")
                               i += 2
                           elif text[i] == '"':
+                              out.append(" ")
                               i += 1
                               break
                           else:
+                              out.append(text[i])
                               i += 1
                   elif depth == 0 and text[i : i + 2] == "--":
                       out.append(" ")
