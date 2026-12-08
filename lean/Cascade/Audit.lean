@@ -16,6 +16,10 @@ import Cascade.StickyZigZag
 import Cascade.CrownCert
 import Cascade.SteinSosCert
 import Cascade.Milestone4Sanity
+import Cascade.WalnutsNutsBridge
+import Cascade.StickyZigZagCoupled
+import Cascade.CertFloatingPoint
+import Cascade.Milestone5Sanity
 
 /-!
 # Axiom audit
@@ -196,3 +200,23 @@ Each audited theorem has exactly the type of its frozen `Cascade.Spec` statement
 #print axioms Cascade.Milestone4Sanity.gaussian_stein_op_valid
 #print axioms Cascade.Milestone4Sanity.dyadic_witness_exact
 #print axioms Cascade.Milestone4Sanity.gram_sos_witness
+
+-- Milestone 5: WALNUTS-NUTS Bridge (Cascade/WalnutsNutsBridge.lean)
+#print axioms Cascade.WalnutsNutsBridge.walnutsPartialInvolutionBijection
+#print axioms Cascade.WalnutsNutsBridge.partialOrbitStochastic
+#print axioms Cascade.WalnutsNutsBridge.partialNutsOrbitInvariant
+#print axioms Cascade.WalnutsNutsBridge.walnutsNutsCombinedInvariant
+
+-- Milestone 5: Coupled d-D Sticky Zig-Zag Generator Invariance (Cascade/StickyZigZagCoupled.lean)
+#print axioms Cascade.StickyZigZagCoupled.coupledStickyZigZagGeneratorInvariant
+
+-- Milestone 5: Outward Rounding, Wide-Mantissa Dyadic, Greedy BSP & RefDistTracker (Cascade/CertFloatingPoint.lean)
+#print axioms Cascade.CertFloatingPoint.outwardRoundedIntervalSound
+#print axioms Cascade.CertFloatingPoint.dyadicWideMantissaTruncSound
+#print axioms Cascade.CertFloatingPoint.greedyBspRefinesInductive
+#print axioms Cascade.CertFloatingPoint.refDistTrackerErrorBoundSound
+
+-- Milestone 5 Anti-vacuity witnesses (Cascade/Milestone5Sanity.lean)
+#print axioms Cascade.Milestone5Sanity.outward_round_witness
+#print axioms Cascade.Milestone5Sanity.dyadic_trunc_witness
+#print axioms Cascade.Milestone5Sanity.greedy_bsp_exec_witness

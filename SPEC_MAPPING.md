@@ -215,3 +215,15 @@ Modelling conventions:
 | `gramSosPoly` | `reconstruct_sos_poly_exact` (`:1605–1644`) | `s(x) = m(x)ᵀ (L Lᵀ) m(x) = ∑_k (∑_i L_{ik} x^i)² ≥ 0` |
 | `steinOp`, `polyAntideriv`, `ValidSteinOp`, `steinDensity` | `validate_normalizable_stein_operator` (`:1685–1720`) | `(A g)(x) = p_1 g'(x) + p_0(x) g(x)`, `p_1 > 0`, odd `deg p_0 ≥ 1`, leading `< 0` |
 | `steinIdentityZero`, `steinSosVerifierEndToEnd` | `SteinSosVerifier::verify_result` (`:1741–1843`) | Exact `∫ (A g) p = 0` and certified `[verified_lo, verified_hi]` expectation enclosure |
+
+## Milestone 5 (`lean/Cascade/Milestone5Spec.lean`, composition & rounding bridges, `cert_kani.rs`)
+
+| Lean / Kani item | Rust source | Formula / behavior |
+|---|---|---|
+| `PartialReversibleMap`, `walnutsPartialInvolutionBijection`, `partialNutsOrbitInvariant`, `walnutsNutsCombinedInvariant` | `nuts.rs` (`walnuts_leapfrog_step` + `build_tree` + `nuts_transition`) | Partial macro-step (`Option`) involution & end-to-end WALNUTS-inside-NUTS `π`-invariance |
+| `coupledStickyZigZagGeneratorInvariant` | `cascade_pdmp.rs` (`schedule_coord`, `run_sticky_zigzag`) | Full coupled `d`-D Sticky Zig-Zag generator invariance against `exp(-U(x)) ∏ (dx_i + κ_i⁻¹ δ_0)` via Fubini disintegration |
+| `outwardRoundedIntervalSound` | `cert.rs` (`Interval::{add, sub, mul, sq}`) | Soundness of outward-rounded interval operations for any `(rd_down, rd_up)` pair |
+| `dyadicWideMantissaTruncSound` | `cert.rs` (`Dyadic::abs_to_f64_{lower, upper}`) | Arbitrary-width base-`2^32` top-3-limb truncation bounds `top_lo · 2^{32 k} ≤ m ≤ (top_lo + dropped) · 2^{32 k}` |
+| `bspVerifyExec`, `greedyBspRefinesInductive` | `cert.rs` (`verify_exact_box_coverage`) | Executable greedy BSP verifier returning `true` implies inductive `BspCovers` |
+| `refDistTrackerErrorBoundSound` | `cascade_pdmp.rs` (`RefDistTracker`) | Higham forward-error envelope for finite-precision quadratic distance tracking |
+| `cert_kani::harnesses::*` | `cert.rs` (`Interval`, `Dyadic`) | Bit-level IEEE-754 Kani/CBMC proofs (`next_down`/`next_up`, `NaN` propagation, 4-limb truncation) |

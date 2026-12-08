@@ -20,4 +20,9 @@ import Cascade.StickyZigZag
 import Cascade.CrownCert
 import Cascade.SteinSosCert
 import Cascade.Milestone4Sanity
+import Cascade.Milestone5Spec
+import Cascade.WalnutsNutsBridge
+import Cascade.StickyZigZagCoupled
+import Cascade.CertFloatingPoint
+import Cascade.Milestone5Sanity
 import Cascade.Audit

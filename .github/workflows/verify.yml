@@ -1,0 +1,223 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: verify-${{ github.event_name == 'push' && 'main' || github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  verus:
+    name: Verus
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERUS_VERSION: "0.2026.12.06.d8ac11a"
+      VERUS_RUST_TOOLCHAIN: "1.100.1-x86_64-unknown-linux-gnu"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust 1.100.1 toolchain for Verus
+        run: |
+          set -euo pipefail
+          rustup toolchain install "${VERUS_RUST_TOOLCHAIN}" --profile minimal
+
+      - name: Install Verus release
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/verus"
+          curl -fsSL \
+            -o "${RUNNER_TEMP}/verus.zip" \
+            "https://github.com/verus-lang/verus/releases/download/release/${VERUS_VERSION}/verus-${VERUS_VERSION}-x86-linux.zip"
+          unzip -q "${RUNNER_TEMP}/verus.zip" -d "${RUNNER_TEMP}/verus"
+          echo "${RUNNER_TEMP}/verus/verus-x86-linux" >> "${GITHUB_PATH}"
+
+      - name: Audit zero assume/admit/external_body in all Verus files
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, re, sys
+
+          files = [
+              pathlib.Path("rust-verify/verus/philox_verus.rs"),
+              pathlib.Path("rust-verify/verus/plan_verus.rs"),
+              pathlib.Path("rust-verify/verus/indexed_event_heap_verus.rs"),
+          ]
+          bad = []
+          for path in files:
+              src = path.read_text(encoding="utf-8")
+              # Strip /* ... */ and // ... comments before scanning for forbidden Verus escape hatches.
+              src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
+              src = re.sub(r"//[^\n]*", "", src)
+              hits = re.findall(r"\b(assume|admit|external_body)\b", src)
+              if hits:
+                  bad.append((str(path), hits))
+          if bad:
+              for path, hits in bad:
+                  print(f"Forbidden Verus tokens in {path}: {hits}", file=sys.stderr)
+              sys.exit(1)
+          print(f"OK: zero assume/admit/external_body across {len(files)} Verus files")
+          PY
+
+      - name: Verify philox_verus.rs
+        run: verus rust-verify/verus/philox_verus.rs
+
+      - name: Verify plan_verus.rs
+        run: verus rust-verify/verus/plan_verus.rs
+
+      - name: Verify indexed_event_heap_verus.rs
+        run: verus rust-verify/verus/indexed_event_heap_verus.rs
+
+  lean-audit:
+    name: Lean Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install elan
+        run: |
+          set -euo pipefail
+          curl -fsSL \
+            -o "${RUNNER_TEMP}/elan-init.sh" \
+            "https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh"
+          sh "${RUNNER_TEMP}/elan-init.sh" -y --default-toolchain none
+          echo "${HOME}/.elan/bin" >> "${GITHUB_PATH}"
+
+      - name: Fetch Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+
+      - name: Build Lean project
+        working-directory: lean
+        run: lake build
+
+      - name: Audit forbidden Lean tokens
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, re, sys
+
+          def strip_lean_comments(text: str) -> str:
+              out = []
+              i, n, depth = 0, len(text), 0
+              while i < n:
+                  if depth == 0 and text[i : i + 2] == "--":
+                      while i < n and text[i] != "\n":
+                          i += 1
+                  elif text[i : i + 2] == "/-":
+                      depth += 1
+                      i += 2
+                  elif depth > 0 and text[i : i + 2] == "-/":
+                      depth -= 1
+                      i += 2
+                  else:
+                      if depth == 0:
+                          out.append(text[i])
+                      i += 1
+              return "".join(out)
+
+          forbidden = re.compile(
+              r"\b(sorry|admit|axiom|native_decide|bv_decide|unsafe|opaque|implemented_by|extern|maxHeartbeats)\b"
+          )
+          files = sorted(pathlib.Path("lean").glob("Cascade/*.lean")) + [
+              pathlib.Path("lean/Cascade.lean")
+          ]
+          bad = []
+          for p in files:
+              clean = strip_lean_comments(p.read_text(encoding="utf-8"))
+              hits = forbidden.findall(clean)
+              if hits:
+                  bad.append((str(p), hits))
+          if bad:
+              for path, hits in bad:
+                  print(f"Forbidden Lean tokens in {path}: {hits}", file=sys.stderr)
+              sys.exit(1)
+          print(f"OK: zero forbidden tokens across {len(files)} Lean files")
+          PY
+
+      - name: Run axiom audit and verify standard-only axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          lake env lean Cascade/Audit.lean | tee "${RUNNER_TEMP}/audit_output.txt"
+          python3 - "${RUNNER_TEMP}/audit_output.txt" <<'PY'
+          import pathlib, re, sys
+
+          audit_src = pathlib.Path("Cascade/Audit.lean").read_text(encoding="utf-8")
+          expected = sum(
+              1 for line in audit_src.splitlines() if line.strip().startswith("#print axioms ")
+          )
+          text = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+          pattern = re.compile(
+              r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",
+              re.S,
+          )
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          matches = list(pattern.finditer(text))
+          remainder = pattern.sub("", text).strip()
+          bad = []
+          for m in matches:
+              name = m.group(1)
+              ax_body = m.group(2)
+              if ax_body is not None:
+                  axioms = {a.strip() for a in ax_body.split(",") if a.strip()}
+                  extra = sorted(axioms - allowed)
+                  if extra:
+                      bad.append((name, extra))
+          if remainder:
+              bad.append(("UNEXPECTED_REMAINDER", remainder))
+          if len(matches) != expected or len(matches) == 0 or bad:
+              print(
+                  f"Audit failed: audited={len(matches)}, expected={expected}, bad={bad}",
+                  file=sys.stderr,
+              )
+              sys.exit(1)
+          print(
+              f"OK: all {len(matches)} audited declarations depend strictly on [propext, Classical.choice, Quot.sound]"
+          )
+          PY
+
+  kani-unit:
+    name: Kani & Extracted Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: |
+            rust-verify/extracted -> rust-verify/extracted/target
+            rust-verify/kani -> rust-verify/kani/target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Test rust-verify/extracted
+        working-directory: rust-verify/extracted
+        run: cargo test --locked
+
+      - name: Test rust-verify/kani
+        working-directory: rust-verify/kani
+        run: cargo test --locked
