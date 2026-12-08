@@ -1,0 +1,5 @@
+command: bash -c timeout\ -k\ 10\ 1800\ \'/content/lean-miri/.lake/build/bin/native_runner\'\ \'/content/bakeoff/mir/bitmap_index_cert.json\'\ --ui-source\ \'/content/bakeoff/inputs/bitmap.rs\'\ --ui-flags\ \'\[\"-Zmiri-tree-borrows\"\]\'\ --check-body-vc-root\ 1\ --control-fd\ 3\ --control-run-id\ 2e26ba2fa548342cf5df3f14ed9735cd\ 3\>\'/content/logs/bitmap_index_cert.control.jsonl\'\ \>\'/content/logs/bitmap_index_cert.stdout\'
+body_vc: no certificate
+body_vc: no certificate
+29.267 s wall 23.148 s user 0.467 s sys
+status=0

@@ -420,3 +420,42 @@ uniqueness half of the work-ratio law (strict monotonicity of a sum of two real 
 * Statements that Phase 1 leaves open and Phase 2 could take up: `π`-invariance of
   `block_csir_step`, exactness of the ordinal quadrature in `ordinal::forward`, and the
   bit-identity claim of the windowed SPDMP scheduler (F-9).
+
+## 8. Rust Code Verification (`anneal` / `lean-miri` / `miri`)
+
+A separate track checked the vNext Rust code itself with three tools, on Colab only. All
+artifacts are in `rust-verify-vnext/`; the bake-off and verdict are in
+`rust-verify-vnext/NOTES.md`. Sources: `numenomics@fec635d` plus the Phase 2
+`numenomics-gpu/src/vnext_soa.rs`, and the committed `37f1f32`.
+
+| Tool | What ran | Result |
+|---|---|---|
+| **Miri** (`rustc 1.102.0-nightly 0d885462f`) | A harness on the real crates (pool, SoA buffer, `DoubleFloat`, allocation laws, conformal rank) under Stacked Borrows, Tree Borrows, strict provenance, and up to 64 schedule seeds | **All pass** on both sources (13/13, 13/13, 13/13 and 15/15, 15/15; every seeded pool run). No UB, aliasing violation or data race in Numenomics code |
+| | 6 seeded bugs in `ScratchSlotPool` | **6/6 caught.** Weakening either the `Acquire` or the `Release` on the bitmap to `Relaxed` is reported as a data race, so both orderings are needed and correct |
+| | The five crates' own suites at `37f1f32` (96 tests, time-boxed) | 59 pass, 23 time out (prefix only), 9 fail, 5 report UB. The 9 are float-tolerance and bit-identity assertions under Miri's ULP noise (8 pass with deterministic floats). The 5 are one Stacked Borrows report inside `crossbeam-epoch 0.9.21` via `rayon`; Tree Borrows reports nothing |
+| **anneal** (`0.2.0-alpha.16`) | 12 scalar kernels extracted verbatim | **3 proved** for all inputs on the captured MIR (no UB plus exact contract): the SoA flat index (in bounds, injective) and the two bitmap masks. 2 not proved (`/`, `%`: no automation), 3 not attempted (experimental profile), 4 refused (`f64`, closure, `Ord::min`). 4/4 mutants fail |
+| **lean-miri** (`ce41ca1a`) | 11 probe programs, 2 UB controls | All agree with native and reference Miri, **bit for bit** (10 exit 0; one aborts on the D-1 overflow on all three paths); both UB controls are caught at the same site. **No UB-freedom theorem proved**: the safety VCs are generated but nothing discharges them |
+
+Defects found in the Rust code (none is UB; all confirmed by execution; details and fixes in
+`rust-verify-vnext/NOTES.md` §3):
+
+* **D-1 / D-2.** `square_root_allocation_k` and its `37f1f32` rewrite `sqrt_alloc_integer_step`
+  overflow for finite inputs with `2(1+χ²)·c_ratio ≥ 2^128`: the `as usize` cast saturates and
+  the following `+ 1` overflows. Debug panics; release returns `K = 0` (old) or `K = 1` (new),
+  below the documented minimum of 2. This is the function behind F-1.
+* **D-3.** `optimal_csir_candidates` has the same pattern; release returns 2 for the largest
+  cost ratios.
+* **D-4.** `DoubleFloat` multiplication returns NaN for `|x| > 8.3e34` (the Veltkamp split
+  overflows `f32`); `from_f64` of values beyond `f32` range gives NaN. The WGSL mirror has the
+  same split.
+* **D-5.** `SoaParticleBuffer::new(1<<31, 1<<30, 32)` panics with `capacity overflow` instead
+  of returning `LaunchDimensionOverflow`.
+* Notes: the bit-identity claims (cached Block CSIR, resumable Rhee–Glynn, and the scheduler
+  claim of F-9) pass through `exp`/`ln`/`powi`, so they hold per platform and libm, not across
+  platforms; `SoaParticleBuffer::get/set` check bounds only in debug builds.
+
+Verdict: Miri earns a permanent place (CI job with Tree Borrows, seeds and the mutant canary).
+anneal proves the strongest kind of statement but covers almost none of the vNext idioms today
+(no floats, no pointers). lean-miri is a slower Miri with a Lean-defined semantics and no
+usable proof route yet. The earlier verdict for proofs on safe integer code (Verus, Aeneas)
+stands. A machine-checked UB-freedom proof of `ScratchSlotPool` is still open.

@@ -1,0 +1,15 @@
+command: timeout -k 10 300 lake env lean -j1 --root=/content/bakeoff /content/bakeoff/lean/Import_philox_round.lean
+program.document : Miri.Input.ImportDocument
+Miri.Verification.BodyVCGen.ProgramNoUB {K U C O X Host : Type} [DecidableEq K]
+  (config : Miri.Interpreter.ExecutionMachine.Config K U C O X Host) (limits : Miri.Interpreter.ExecutionMachine.Limits)
+  (program : BodyVCGen.LoadedProgram) (allowed : Miri.Interpreter.MachineHooks.State K U → C → Prop)
+  (entry : Miri.Interpreter.MachineHooks.State K U → Prop) : Prop
+Miri.Verification.BodyVCGen.prepareRoot {K U C O X Host : Type} [DecidableEq K]
+  (config : Miri.Interpreter.ExecutionMachine.Config K U C O X Host) (limits : Miri.Interpreter.ExecutionMachine.Limits)
+  (program : BodyVCGen.LoadedProgram) (choice : C)
+  (arguments : Array (Miri.Interpreter.RvalueImmTy Miri.Memory.Provenance))
+  (destination : Option (Miri.Interpreter.MPlaceTy Miri.Memory.Provenance)) (span : Miri.MIR.SpanRef) :
+  Miri.Interpreter.MachineHooks.M K U Unit
+"BodyVCGen.loadProgram accepted the selected root"
+173.095 s wall 167.218 s user 4.253 s sys
+status=0

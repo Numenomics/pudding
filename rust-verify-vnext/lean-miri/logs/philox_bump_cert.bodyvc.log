@@ -1,0 +1,7 @@
+command: bash -c grep\ -c\ \'body_vc:\ outcome\'\ \'/content/logs/philox_bump_cert.run.log\'\;\ grep\ -c\ \'body_vc:\ no\ certificate\'\ \'/content/logs/philox_bump_cert.run.log\'\;\ grep\ -o\ \'body_vc:\ .\*\'\ \'/content/logs/philox_bump_cert.run.log\'\ \|\ sed\ \'s/outcome=.\*\;\ normal=/outcome=...\;\ normal=/\'\ \|\ sort\ \|\ uniq\ -c\;\ grep\ -o\ \'body_vc:\ outcome=Except.error.\*\'\ \'/content/logs/philox_bump_cert.run.log\'\ \|\ sort\ -u\ \|\ cut\ -c1-400\;\ grep\ -o\ \'\"run:\ \[a-z_\]\*\[\^\"\]\*\'\ \'/content/logs/philox_bump_cert.control.jsonl\'\ \|\ tail\ -1\ \|\ cut\ -c1-300
+54
+0
+     54 body_vc: outcome=...; normal=true; stopped=false; impossible=false; no_ub=true
+"run: finalized_exit code=0; choice_cursor=9257; main_stage=(some exiting); active_frame=none
+0.055 s wall 0.014 s user 0.018 s sys
+status=0

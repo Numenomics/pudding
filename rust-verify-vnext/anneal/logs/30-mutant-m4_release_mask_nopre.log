@@ -1,0 +1,33 @@
+WARNING: running without OS elaborator containment (--allow-unsandboxed-elaboration); verification result is TAINTED
+[1/6] Staging inputs and resolving request ... ok (0 ms)
+[2/6] Capturing Rust MIR (slot_pool) ... ok (327 ms)
+[3/6] Admitting Lean toolchain and locks ... ok (3981 ms)
+[4/6] Checking specification preflight (1 module(s)) ... ok (651 ms)
+[FAIL] VERIFICATION FAILED (proof_failed in phase `audit`, exit 1)  [TAINTED RUN: unsandboxed_elaboration]
+  ! TAINT    : unsandboxed_elaboration (--allow-unsandboxed-elaboration)
+  Diagnostic : Proof.lean:115:25: error:
+  | Application type mismatch: The argument
+  |   hb
+  | has type
+  |   b < 18446744073709551616
+  | but is expected to have type
+  |   b < 64
+  | in the application
+  |   valid_args hb
+  Diagnostic : Proof.lean:116:14: error:
+  | Application type mismatch: The argument
+  |   hb
+  | has type
+  |   b < 18446744073709551616
+  | but is expected to have type
+  |   b < 64
+  | in the application
+  |   args_eq hb
+  Detail     :
+  | Lean exited Some(1): stdout:
+  | stderr:
+  Containment: NONE (UNSANDBOXED -- hostile Lean elaborator effects uncontained)
+  Hint       : Proof.lean:115:25: Application type mismatch: The argument hb has type b < 18446744073709551616 but is expected to have type b < 64 in the application valid_ar... (+1 more Lean diagnostic(s)).
+  Artifacts  : ~/out/m4_release_mask_nopre
+  Receipt    : ~/out/m4_release_mask_nopre.receipt.json
+EXIT=1 WALL=7.0s

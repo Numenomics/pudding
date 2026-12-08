@@ -1,0 +1,81 @@
+$ MIRIFLAGS='-Zmiri-disable-isolation' timeout 120 cargo miri test -p numenomics-cert-pdmp --test cert_pdmp_tests -- --exact spdmp_million_dim_implicit_lattice_under_64mb --nocapture
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-ir/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-ir` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-diag/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-diag` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-core/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-core` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.13s
+     Running tests/cert_pdmp_tests.rs (target/miri/x86_64-unknown-linux-gnu/debug/build/numenomics-cert-pdmp/e6596ff38cd78a1b/out/cert_pdmp_tests-e6596ff38cd78a1b)
+
+running 1 test
+test spdmp_million_dim_implicit_lattice_under_64mb ... warning: files in `/proc` can bypass the Abstract Machine and might not work properly in Miri
+    --> /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/fs/unix.rs:1282:36
+     |
+1282 |         let fd = cvt_r(|| unsafe { open64(path.as_ptr(), flags, opts.mode as c_int) })?;
+     |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ open a file in `/proc`
+     |
+     = note: this is on thread `spdmp_million_d`
+     = note: stack backtrace:
+             0: std::sys::fs::unix::File::open_c::{closure#0}
+                 at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/fs/unix.rs:1282:36: 1282:84
+             1: std::sys::pal::unix::cvt_r::<i32, {closure@std::sys::fs::unix::File::open_c::{closure#0}}>
+                 at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/pal/unix/mod.rs:255:19: 255:22
+             2: std::sys::fs::unix::File::open_c
+                 at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/fs/unix.rs:1282:18: 1282:87
+             3: std::sys::fs::unix::File::open::{closure#0}
+                 at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/fs/unix.rs:1273:42: 1273:66
+             4: std::sys::helpers::small_c_string::run_with_cstr_stack::<std::sys::fs::unix::File>
+                 at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/helpers/small_c_string.rs:48:18: 48:22
+             5: std::sys::helpers::small_c_string::run_with_cstr::<std::sys::fs::unix::File>
+                 at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/helpers/small_c_string.rs:28:18: 28:47
+             6: std::sys::helpers::small_c_string::run_path_with_cstr::<std::sys::fs::unix::File>
+                 at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/helpers/small_c_string.rs:18:5: 18:58
+             7: std::sys::fs::unix::File::open
+                 at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/fs/unix.rs:1273:9: 1273:67
+             8: std::fs::OpenOptions::_open
+                 at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/fs.rs:2251:9: 2251:42
+             9: std::fs::OpenOptions::open::<&std::path::Path>
+                 at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/fs.rs:2247:9: 2247:34
+             10: std::fs::File::open::<&std::path::Path>
+                 at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/fs.rs:585:9: 585:58
+             11: std::fs::read_to_string::inner
+                 at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/fs.rs:398:24: 398:40
+             12: std::fs::read_to_string::<&str>
+                 at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/fs.rs:405:5: 405:25
+             13: spdmp_million_dim_implicit_lattice_under_64mb::{closure#0}
+                 at crates/numenomics-cert-pdmp/tests/cert_pdmp_tests.rs:618:9: 618:52
+             14: spdmp_million_dim_implicit_lattice_under_64mb
+                 at crates/numenomics-cert-pdmp/tests/cert_pdmp_tests.rs:623:22: 623:33
+             15: spdmp_million_dim_implicit_lattice_under_64mb::{closure#0}
+                 at crates/numenomics-cert-pdmp/tests/cert_pdmp_tests.rs:616:51: 616:51
+
+
+[wall 120.0s, exit 124]

@@ -1,0 +1,5 @@
+test	status	wall_s	exit
+interval_enclosure_contains_point_values_on_composite_graph	FAIL	22.3	101
+opaque_leaves_fail_honestly_for_missing_extensions	PASS	5.4	0
+ray_taylor_model_encloses_the_ray	PASS	22.6	0
+taylor_jet_and_gradient_match_finite_differences	PASS	10.0	0

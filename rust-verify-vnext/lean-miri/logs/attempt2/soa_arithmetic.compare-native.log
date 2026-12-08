@@ -1,0 +1,4 @@
+command: cmp /content/logs/soa_arithmetic.native.stdout /content/logs/soa_arithmetic.stdout
+cmp: EOF on /content/logs/soa_arithmetic.stdout which is empty
+0.001 s wall 0.001 s user 0.000 s sys
+status=1

@@ -1,0 +1,3 @@
+command: run_lean soa_arithmetic /content/bakeoff/mir/soa_arithmetic.json /content/bakeoff/inputs/soa_arithmetic.rs
+19.560 s wall 19.121 s user 0.153 s sys
+status=0

@@ -1,0 +1,15 @@
+command: bash -c timeout\ -k\ 10\ 1800\ \'/content/lean-miri/.lake/build/bin/native_runner\'\ \'/content/bakeoff/mir/square_root_cert.json\'\ --ui-source\ \'/content/bakeoff/inputs/square_root.rs\'\ --ui-flags\ \'\[\"-Zmiri-tree-borrows\"\]\'\ --check-body-vc-root\ 1\ --control-fd\ 3\ --control-run-id\ 0c4dd60dce57c4842b12756032ea1281\ 3\>\'/content/logs/square_root_cert.control.jsonl\'\ \>\'/content/logs/square_root_cert.stdout\'
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+20.552 s wall 16.350 s user 0.553 s sys
+status=0

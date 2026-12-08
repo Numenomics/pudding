@@ -1,0 +1,5 @@
+command: grep -o \"body_vc:\ \[\^\"\]\*\\\|\"run:\ \[a-z_\]\*\[\^\"\]\* /content/logs/square_root_cert.control.jsonl
+"run: start
+"run: finalized_exit code=0; choice_cursor=4538; main_stage=(some exiting); active_frame=none
+0.009 s wall 0.003 s user 0.005 s sys
+status=0

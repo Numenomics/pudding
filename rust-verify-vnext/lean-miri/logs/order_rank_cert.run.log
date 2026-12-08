@@ -1,0 +1,11 @@
+command: bash -c timeout\ -k\ 10\ 1800\ \'/content/lean-miri/.lake/build/bin/native_runner\'\ \'/content/bakeoff/mir/order_rank_cert.json\'\ --ui-source\ \'/content/bakeoff/inputs/order_rank.rs\'\ --ui-flags\ \'\[\"-Zmiri-tree-borrows\"\]\'\ --check-body-vc-root\ 1\ --control-fd\ 3\ --control-run-id\ 8b3086701c211a91347a52b959574a0c\ 3\>\'/content/logs/order_rank_cert.control.jsonl\'\ \>\'/content/logs/order_rank_cert.stdout\'
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+8.561 s wall 8.392 s user 0.151 s sys
+status=0

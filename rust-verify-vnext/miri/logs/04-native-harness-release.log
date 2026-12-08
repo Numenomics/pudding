@@ -1,0 +1,167 @@
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-core/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-core` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-ir/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-ir` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-diag/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-diag` (manifest) generated 1 warning
+   Compiling numenomics-gpu v0.2.0 (/content/numenomics/crates/numenomics-gpu)
+    Finished `release` profile [optimized] target(s) in 14.37s
+     Running tests/miri_vnext_soa.rs (target/release/build/numenomics-gpu/376f1e2540a4f090/out/miri_vnext_soa-376f1e2540a4f090)
+
+running 15 tests
+test csir_candidates_ordinary_and_guard_inputs ... ok
+test csir_candidates_overflow_for_huge_cost_ratio ... optimal_csir_candidates(0e0, inf, 1, 1e0) RETURNED 2
+optimal_csir_candidates(0e0, 1e300, 1, 1e-300) RETURNED 2
+optimal_csir_candidates(1e20, 1e20, 1, 1e0) RETURNED 2
+ok
+test dekker_ops_accuracy_and_bit_digest ... DEKKER worst rel err vs f64: from_f64 1.662e-15, add/sub 4.377e-15, mul 5.469e-15, div 5.466e-15
+DEKKER documented `<= 1e-14` claim on this sample: from_f64 holds, add/sub holds, mul holds, div holds
+DEKKER_DIGEST b9e11fa91ab59642
+ok
+test dekker_results_are_normalized ... ok
+test dekker_split_overflow_gives_nan_for_large_finite_operands ... DoubleFloat(1e36) * 1 = DoubleFloat { hi: NaN, lo: NaN } -> NaN
+DoubleFloat::from_f64(1e39) = DoubleFloat { hi: inf, lo: -inf } -> NaN
+DoubleFloat::from_f64(inf) = DoubleFloat { hi: inf, lo: NaN } -> NaN
+ok
+test pool_capacity_one_handoff_is_race_free ... ok
+test pool_contended_stress_small ... ok
+test pool_forgotten_guard_leaks_slot_only ... ok
+test pool_guard_moves_across_threads ... ok
+test pool_shared_guard_concurrent_reads ... ok
+test pool_single_thread_exhaust_release_reacquire ... ok
+test soa_get_out_of_range_particle_is_caught_by_debug_assert ... ok
+test soa_new_panics_instead_of_err_when_byte_len_overflows ... 
+thread 'soa_new_panics_instead_of_err_when_byte_len_overflows' (46924) panicked at /rustc/0d885462f476c44cfe99dc52f7f32d10210c6d97/library/alloc/src/raw_vec/mod.rs:29:5:
+capacity overflow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+SoaParticleBuffer::new(1<<31, 1<<30, 32) panicked with: "capacity overflow"
+ok
+test soa_new_rejects_arithmetic_overflow ... ok
+test soa_stride_index_contract_grid ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-core/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-core` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-ir/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-ir` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-diag/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-diag` (manifest) generated 1 warning
+   Compiling autocfg v1.5.1
+   Compiling bytemuck v1.25.2
+   Compiling nano-gemm-codegen v0.2.1
+   Compiling num-traits v0.2.19
+   Compiling version_check v0.9.5
+   Compiling bitflags v2.13.2
+   Compiling libm v0.2.16
+   Compiling num-complex v0.4.6
+   Compiling paste v1.0.15
+   Compiling raw-cpuid v11.6.0
+   Compiling pulp v0.22.3
+   Compiling reborrow v0.5.5
+   Compiling cfg-if v1.0.5
+   Compiling pulp-wasm-simd-flag v0.1.1
+   Compiling dyn-stack-macros v0.1.3
+   Compiling dyn-stack v0.13.2
+   Compiling once_cell v1.21.4
+   Compiling seq-macro v0.3.6
+   Compiling syn v1.0.109
+   Compiling nano-gemm-core v0.2.1
+   Compiling gemm-common v0.19.0
+   Compiling libc v0.2.191
+   Compiling interpol v0.2.1
+   Compiling nano-gemm-c32 v0.2.1
+   Compiling nano-gemm-f64 v0.2.1
+   Compiling nano-gemm-c64 v0.2.1
+   Compiling nano-gemm-f32 v0.2.1
+   Compiling syn v2.0.119
+   Compiling defer v0.2.1
+   Compiling private-gemm-x86 v0.1.22
+   Compiling num_cpus v1.17.0
+   Compiling equator-macro v0.2.1
+   Compiling equator v0.2.2
+   Compiling gemm-c32 v0.19.0
+   Compiling gemm-c64 v0.19.0
+   Compiling gemm-f32 v0.19.0
+   Compiling gemm-f64 v0.19.0
+   Compiling qd v0.8.0
+   Compiling generativity v1.2.1
+   Compiling equator-macro v0.6.0
+   Compiling zmij v1.0.23
+   Compiling equator v0.6.0
+   Compiling faer-traits v0.24.0
+   Compiling gemm v0.19.0
+   Compiling nano-gemm v0.2.2
+   Compiling serde_json v1.0.157
+   Compiling faer v0.24.4
+   Compiling memchr v2.8.4
+   Compiling itoa v1.0.19
+   Compiling numenomics-sbi v0.2.0 (/content/numenomics/crates/numenomics-sbi)
+    Finished `release` profile [optimized] target(s) in 2m 55s
+     Running tests/miri_sbi_scalar.rs (target/release/build/numenomics-sbi/9d45e314f3be80ee/out/miri_sbi_scalar-9d45e314f3be80ee)
+
+running 3 tests
+test conformal_order_rank_contract_grid ... ok
+test sqrt_alloc_ordinary_and_guard_inputs ... ok
+test sqrt_alloc_overflows_for_large_finite_inputs ... square_root_allocation_k(1e20, 1e20) [radicand 2e40] RETURNED 0
+square_root_allocation_k(0e0, 1e39) [radicand 2e39] RETURNED 0
+square_root_allocation_k(1e300, 1e-200) [radicand 2e100] RETURNED 0
+square_root_allocation_k(1.7976931348623157e308, 2.2250738585072015e-268) [radicand inf] RETURNED 0
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

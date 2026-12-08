@@ -1,0 +1,11 @@
++ case "${1:?stage}" in
++ git clone --depth 1 https://github.com/proofs-rs/lean-miri.git
+Cloning into 'lean-miri'...
+3.001 s wall 1.062 s user 0.297 s sys
++ cd lean-miri
++ git rev-parse HEAD
+ce41ca1a4d7bed6f13141efbeb62e9799789dd96
++ cat lean-toolchain upstream/.pins/rustc.commit upstream/.pins/miri.commit
+leanprover/lean4:v4.35.0
+8eb778d04094d3af4b26580cab327e0413eb1e02
+93c45edea8b148a6b6f05ec9384449a04217143f

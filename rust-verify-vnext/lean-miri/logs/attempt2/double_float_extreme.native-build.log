@@ -1,0 +1,17 @@
+command: timeout 180 rustc +miri-exporter-8eb778d04094 /content/bakeoff/inputs/double_float.rs -Cpanic=abort -Cdebug-assertions=no -Coverflow-checks=yes -Zmir-opt-level=0 -Zub-checks=no --edition=2024 --cfg extreme -o /content/bakeoff/bin/double_float_extreme
+warning: suspicious definition of the runtime `write` symbol used by the standard library
+ --> /content/bakeoff/inputs/report.rs:3:5
+  |
+3 |     fn write(fd: i32, buf: *const u8, count: usize) -> isize;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: expected `unsafe extern "C" fn(i32, *const c_void, usize) -> isize` (for the current target)
+             found `unsafe extern "C" fn(i32, *const u8, usize) -> isize`
+  = help: either fix the signature or remove any attributes like `#[unsafe(no_mangle)]`, `#[unsafe(export_name = "write")]`, or `#[link_name = "write"]`
+  = help: allow this lint if the signature is compatible
+  = note: `#[warn(suspicious_runtime_symbol_definitions)]` on by default
+
+warning: 1 warning emitted
+
+0.147 s wall 0.068 s user 0.065 s sys
+status=0

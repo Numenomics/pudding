@@ -1,0 +1,5 @@
+== m1_flat_index_rust: EXIT=1 WALL=8.1s
+== m2_flat_index_spec: EXIT=1 WALL=8.1s
+== m3_claim_mask_rust: EXIT=1 WALL=7.3s
+== m4_release_mask_nopre: EXIT=1 WALL=7.0s
+BATCH2_DONE

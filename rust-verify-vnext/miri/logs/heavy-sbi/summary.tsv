@@ -1,0 +1,6 @@
+test	status	wall_s	exit
+test_cap_end_to_end_block_csir_prior_shift_and_self_distillation	TIMEOUT	120.0	124
+test_cap_student_t_and_rqs_normalization_parity	TIMEOUT	120.0	124
+test_lc2st_catches_miscalibrated_and_passes_calibrated	TIMEOUT	120.0	124
+test_tailflow_heavy_tail_base_vs_gaussian_collapse	TIMEOUT	120.0	124
+test_tailflow_zero_retrain_prior_shift_and_ood_refinement	TIMEOUT	120.0	124

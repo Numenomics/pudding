@@ -1,0 +1,3 @@
+command: run_lean ub_control /content/bakeoff/mir/ub_control.json /content/bakeoff/inputs/ub_control.rs
+4.242 s wall 4.088 s user 0.119 s sys
+status=0

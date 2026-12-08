@@ -1,0 +1,8 @@
+command: bash -c wc\ -c\ \'/content/bakeoff/lean/VC_soa_from_aos.lean\'\ \'/content/bakeoff/lean/VC_soa_from_aos.mir.json\'\;\ grep\ -c\ \'\^def\ transfer_\'\ \'/content/bakeoff/lean/VC_soa_from_aos.lean\'\;\ grep\ -c\ \'\^--\ Body\ \'\ \'/content/bakeoff/lean/VC_soa_from_aos.lean\'
+14522087 /content/bakeoff/lean/VC_soa_from_aos.lean
+10809691 /content/bakeoff/lean/VC_soa_from_aos.mir.json
+25331778 total
+6727
+732
+0.026 s wall 0.016 s user 0.010 s sys
+status=0

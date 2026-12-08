@@ -1,0 +1,10 @@
+command: bash -c echo\ body_root_index=0\;\ timeout\ -k\ 10\ 1800\ \'/content/lean-miri/.lake/build/bin/native_runner\'\ \'/content/bakeoff/mir/philox_block_cert.json\'\ --ui-source\ \'/content/bakeoff/inputs/philox.rs\'\ --ui-flags\ \'\[\"-Zmiri-tree-borrows\"\]\'\ --check-body-vc-root\ 0\ --control-fd\ 3\ --control-run-id\ 87abad9fd636850cf1d40ffdfb2ccc49\ 3\>\'/content/logs/philox_block_cert.control.jsonl\'\ \>\'/content/logs/philox_block_cert.stdout\'
+body_root_index=0
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+body_vc: outcome=Except.ok (Miri.Verification.WholeBodyWP.Exit.scopeExit); normal=true; stopped=false; impossible=false; no_ub=true
+34.344 s wall 27.716 s user 0.769 s sys
+status=0

@@ -1,0 +1,57 @@
+$ MIRIFLAGS='-Zmiri-disable-isolation -Zmiri-deterministic-floats' cargo miri test -p numenomics-ir --lib -- --list --format terse
+graph::expr::tests::affine_decomposition_is_exact: test
+interval::tests::composite_factor_containment: test
+interval::tests::constructor_rejects_empty_and_nan: test
+interval::tests::elementary_ops_contain_pointwise_results: test
+interval::tests::logsumexp_enclosure: test
+interval::tests::ray_taylor_model_contains_samples: test
+linalg::tests::cholesky_solves_spd_system: test
+scalar::tests::jet_chain_rules_match_finite_differences: test
+scalar::tests::jet_logsumexp_derivatives: test
+schema::tests::log_det_jacobian_is_exact: test
+schema::tests::transforms_roundtrip: test
+special::tests::adaptive_quadrature_gaussian: test
+special::tests::erf_matches_reference_values: test
+special::tests::gauss_legendre_integrates_polynomials_exactly: test
+special::tests::lgamma_and_polygamma_reference_values: test
+wiener::tests::density_integrates_to_hitting_probability: test
+wiener::tests::interval_series_encloses_point_values: test
+wiener::tests::series_derivatives_match_finite_differences: test
+wiener::tests::small_and_large_time_series_agree: test
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-ir/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-ir` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-diag/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-diag` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-core/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-core` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.60s
+     Running unittests src/lib.rs (target/miri/x86_64-unknown-linux-gnu/debug/build/numenomics-ir/2f837f153c683d5b/out/numenomics_ir-2f837f153c683d5b)
+
+[build+list 6.0s, exit 0]

@@ -1,0 +1,3 @@
+command: cmp /content/logs/square_root_extreme.miri.stdout /content/logs/square_root_extreme.stdout
+0.001 s wall 0.000 s user 0.001 s sys
+status=0

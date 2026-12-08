@@ -1,0 +1,8 @@
+command: bash -c wc\ -c\ \'/content/bakeoff/lean/VC_pool_write_guard.lean\'\ \'/content/bakeoff/lean/VC_pool_write_guard.mir.json\'\;\ grep\ -c\ \'\^def\ transfer_\'\ \'/content/bakeoff/lean/VC_pool_write_guard.lean\'\;\ grep\ -c\ \'\^--\ Body\ \'\ \'/content/bakeoff/lean/VC_pool_write_guard.lean\'
+10589838 /content/bakeoff/lean/VC_pool_write_guard.lean
+ 8017138 /content/bakeoff/lean/VC_pool_write_guard.mir.json
+18606976 total
+5145
+505
+0.021 s wall 0.011 s user 0.010 s sys
+status=0

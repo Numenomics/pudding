@@ -1,0 +1,11 @@
+== flat_index: EXIT=0 WALL=66.9s
+== claim_mask: EXIT=0 WALL=62.7s
+== release_mask: EXIT=0 WALL=66.6s
+== release_word: EXIT=1 WALL=4.9s
+== release_bit: EXIT=1 WALL=5.1s
+== m1_flat_index_rust: EXIT=2 WALL=0.0s
+== m2_flat_index_spec: EXIT=2 WALL=0.0s
+== m3_claim_mask_rust: EXIT=2 WALL=0.0s
+== m4_release_mask_nopre: EXIT=2 WALL=0.0s
+== m5_release_word_divzero: EXIT=2 WALL=0.0s
+BATCH_DONE

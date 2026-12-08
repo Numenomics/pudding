@@ -1,0 +1,58 @@
+$ MIRIFLAGS='-Zmiri-disable-isolation' timeout 120 cargo miri test -p numenomics-ir --test planner -- --exact birthdays_back_sampling_recovers_exact_conditional_with_anticorrelation --nocapture
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-ir/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-ir` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-diag/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-diag` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-core/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-core` (manifest) generated 1 warning
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.16s
+     Running tests/planner.rs (target/miri/x86_64-unknown-linux-gnu/debug/build/numenomics-ir/63d7bb96d8c667a9/out/planner-63d7bb96d8c667a9)
+
+running 1 test
+test birthdays_back_sampling_recovers_exact_conditional_with_anticorrelation ... 
+thread 'birthdays_back_sampling_recovers_exact_conditional_with_anticorrelation' (99407) panicked at crates/numenomics-ir/tests/planner.rs:265:9:
+assertion failed: (full[0] - theta[0]).abs() == 0.0 && (full[1] - theta[1]).abs() == 0.0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+note: in Miri, you may have to set `MIRIFLAGS=-Zmiri-env-forward=RUST_BACKTRACE` for the environment variable to have an effect
+FAILED
+
+failures:
+
+failures:
+    birthdays_back_sampling_recovers_exact_conditional_with_anticorrelation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 22.09s
+
+error: test failed, to rerun pass `-p numenomics-ir --test planner`
+
+[wall 25.1s, exit 101]

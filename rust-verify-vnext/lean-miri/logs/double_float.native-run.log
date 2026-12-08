@@ -1,0 +1,3 @@
+command: run_stdout /content/logs/double_float.native.stdout timeout 30 /content/bakeoff/bin/double_float
+0.003 s wall 0.000 s user 0.003 s sys
+status=0

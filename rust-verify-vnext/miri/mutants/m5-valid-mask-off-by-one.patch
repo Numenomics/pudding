@@ -1,0 +1,11 @@
+--- a/crates/numenomics-gpu/src/vnext_soa.rs	2026-12-08 17:52:17.434053448 +0100
++++ b/crates/numenomics-gpu/src/vnext_soa.rs	2026-12-08 17:52:17.534459723 +0100
+@@ -506,7 +506,7 @@
+             let valid_mask = if valid_bits == 64 {
+                 u64::MAX
+             } else {
+-                (1_u64 << valid_bits) - 1
++                (1_u64 << (valid_bits + 1)) - 1
+             };
+ 
+             let word = &self.bitmap[word_idx];

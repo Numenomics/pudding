@@ -1,0 +1,31 @@
+WARNING: running without OS elaborator containment (--allow-unsandboxed-elaboration); verification result is TAINTED
+[1/6] Staging inputs and resolving request ... ok (0 ms)
+[2/6] Capturing Rust MIR (soa_index) ... ok (335 ms)
+[3/6] Admitting Lean toolchain and locks ... ok (4242 ms)
+[4/6] Checking specification preflight (1 module(s)) ... ok (628 ms)
+[5/6] Elaborating Lean modules (56/56, 52 cached) ... ok (1153 ms)
+[6/6] Auditing kernel replay and input bindings ... ok (60455 ms)
+[TAINTED] VERIFIED WITH TAINT -- DO NOT TRUST FOR ASSURANCE (tainted_selected_unit_verified)
+  ! TAINT    : unsandboxed_elaboration (--allow-unsandboxed-elaboration) -- active sandbox `none`
+  ! CAVEAT   : experimental pointer-free MIR semantics
+  Subject    : crate `soa_index` (edition 2021, target x86_64-unknown-linux-gnu)
+  Selected   : 1 callable body verified (3 required bodies + 0 required owners unverified):
+               - flat_index
+  Spec Bound : Spec.specs (1 spec module(s))  [sha256:c197605117c5e1ecb5f1758d04dab133a5d5338b8f866b514a0c3272db89b5c4]
+  Theorem    : Proof.verify : Expected.claim (Trusted.MirSemantics.UnitTheorem)
+  Containment: NONE (UNSANDBOXED -- hostile Lean elaborator effects uncontained)
+  Axioms     : [Quot.sound, propext] (5870 replayed kernel declarations, 0 sorry)
+  Assumptions: 4 Stage-0 TCB assumption(s):
+               - faithful pinned compiler capture
+               - experimental pointer-free MIR semantics
+               - Lean kernel and admitted foundation
+               - intact compiler and verification environment
+  Deferred   : hostile Lean elaborator effects; complete review-surface reporting; source-to-deployed-binary correspondence
+  Req Digest : 437a4177c581023a2f87cde8113010dba1db6aca97cbcc24e3f8683076c7e9d9
+  Cap Digest : 4b9d23ede50097379eee12ece26a9e9866fae67264a487aa4919d35ea28fba15
+  Mdl Digest : ad6fa8ce26c3a5872fc7092e611ec4a678f28fc5f65fcac8f523875b8be73929
+  Timing     : 310 ms capture, 66430 ms proof+audit, 66772 ms total
+  Artifacts  : ~/out/flat_index
+  Receipt    : ~/out/flat_index.receipt.json
+  Notice     : Tainted receipt cannot establish soundness; re-run without `--allow-*` flags.
+EXIT=0 WALL=66.9s

@@ -1,0 +1,3 @@
+command: cmp /content/logs/ub_control.miri.stdout /content/logs/ub_control.stdout
+0.001 s wall 0.000 s user 0.001 s sys
+status=0

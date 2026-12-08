@@ -1,0 +1,3 @@
+command: run_lean double_float_extreme /content/bakeoff/mir/double_float_extreme.json /content/bakeoff/inputs/double_float.rs
+5.136 s wall 4.949 s user 0.136 s sys
+status=0

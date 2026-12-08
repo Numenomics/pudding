@@ -1,0 +1,4 @@
+command: run_lean ub_control /content/bakeoff/mir/ub_control.json /content/bakeoff/inputs/ub_control.rs
+uncaught exception: control run id must be 32 lowercase hexadecimal digits
+0.074 s wall 0.061 s user 0.013 s sys
+status=1

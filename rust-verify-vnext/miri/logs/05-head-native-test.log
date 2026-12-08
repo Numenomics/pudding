@@ -1,0 +1,385 @@
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-ir/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-ir` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-diag/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-diag` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-core/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-core` (manifest) generated 1 warning
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling either v1.19.0
+   Compiling syn v3.0.10
+   Compiling rayon v1.12.0
+   Compiling serde_core v1.0.229
+   Compiling bytemuck v1.25.2
+   Compiling nano-gemm-codegen v0.2.1
+   Compiling num-complex v0.4.6
+   Compiling serde v1.0.229
+   Compiling thiserror v2.0.21
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_derive v1.0.229
+   Compiling version_check v0.9.5
+   Compiling libm v0.2.16
+   Compiling paste v1.0.15
+   Compiling bitflags v2.13.2
+   Compiling raw-cpuid v11.6.0
+   Compiling pulp v0.22.3
+   Compiling pulp-wasm-simd-flag v0.1.1
+   Compiling cfg-if v1.0.5
+   Compiling reborrow v0.5.5
+   Compiling numenomics-core v0.2.0 (/content/numenomics-head/crates/numenomics-core)
+   Compiling dyn-stack-macros v0.1.3
+   Compiling dyn-stack v0.13.2
+   Compiling syn v2.0.119
+   Compiling syn v1.0.109
+   Compiling seq-macro v0.3.6
+   Compiling libc v0.2.191
+   Compiling once_cell v1.21.4
+   Compiling gemm-common v0.19.0
+   Compiling nano-gemm-core v0.2.1
+   Compiling equator-macro v0.4.2
+   Compiling nano-gemm-c32 v0.2.1
+   Compiling nano-gemm-f64 v0.2.1
+   Compiling nano-gemm-c64 v0.2.1
+   Compiling nano-gemm-f32 v0.2.1
+   Compiling crossbeam-channel v0.5.17
+   Compiling crossbeam-queue v0.3.14
+   Compiling defer v0.2.1
+   Compiling crossbeam v0.8.5
+   Compiling equator v0.4.2
+   Compiling atomic-wait v1.1.0
+   Compiling equator-macro v0.2.1
+   Compiling interpol v0.2.1
+   Compiling private-gemm-x86 v0.1.22
+   Compiling zmij v1.0.23
+   Compiling equator v0.2.2
+   Compiling spindle v0.2.6
+   Compiling num_cpus v1.17.0
+   Compiling gemm-c32 v0.19.0
+   Compiling gemm-f32 v0.19.0
+   Compiling gemm-c64 v0.19.0
+   Compiling gemm-f64 v0.19.0
+   Compiling qd v0.8.0
+   Compiling serde_json v1.0.157
+   Compiling equator-macro v0.6.0
+   Compiling generativity v1.2.1
+   Compiling faer-traits v0.24.0
+   Compiling equator v0.6.0
+   Compiling gemm v0.19.0
+   Compiling nano-gemm v0.2.2
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.4
+   Compiling faer v0.24.4
+   Compiling numenomics-diag v0.2.0 (/content/numenomics-head/crates/numenomics-diag)
+   Compiling numenomics-gpu v0.2.0 (/content/numenomics-head/crates/numenomics-gpu)
+   Compiling numenomics-ir v0.2.0 (/content/numenomics-head/crates/numenomics-ir)
+   Compiling numenomics-algo v0.2.0 (/content/numenomics-head/crates/numenomics-algo)
+   Compiling numenomics-sbi v0.2.0 (/content/numenomics-head/crates/numenomics-sbi)
+   Compiling numenomics-cert-pdmp v0.2.0 (/content/numenomics-head/crates/numenomics-cert-pdmp)
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 3m 44s
+     Running unittests src/lib.rs (target/debug/build/numenomics-cert-pdmp/af9fd8eb4fc19529/out/numenomics_cert_pdmp-af9fd8eb4fc19529)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cert_pdmp_tests.rs (target/debug/build/numenomics-cert-pdmp/8da29b9c0543fe8f/out/cert_pdmp_tests-8da29b9c0543fe8f)
+
+running 14 tests
+test certified_core_admission_refuses_rough_12d_admits_smooth_12d ... ok <0.047s>
+test certified_core_exp8x_exact_no_loose_corner_bug ... ok <0.000s>
+test rhee_glynn_ratio_unbiased_and_resumable ... ok <0.013s>
+test spdmp_1d_ray_taylor_zero_violations ... ok <0.094s>
+test certified_core_eight_schools_2d_box_conditional ... ok <0.547s>
+test spdmp_ising_2x2_exact_enumeration ... ok <0.922s>
+test spdmp_sparse_cholesky_analytic_log_barrier ... ok <0.431s>
+test spdmp_windowed_parallel_bit_identical_to_sequential ... ok <0.377s>
+test sticky_bps_coupled_gaussian_spike_and_slab ... ok <0.144s>
+test test_f3_theorem_a_multi_method_and_full_space_t1_restoration ... ok <0.006s>
+test test_f5_non_silent_failed_point_eval_refuses ... ok <0.000s>
+test test_f6_f7_f8_half_ln_2pi_and_realized_work_ratio ... ok <0.000s>
+test test_sparse_graph_ising_per_coord_vel_scale_invariance ... ok <0.387s>
+test spdmp_million_dim_implicit_lattice_under_64mb ... ok <2.851s>
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.41s
+
+     Running unittests src/lib.rs (target/debug/build/numenomics-core/d2699830d1ec20af/out/numenomics_core-d2699830d1ec20af)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/core_tests.rs (target/debug/build/numenomics-core/458ccd2547b54f28/out/core_tests-458ccd2547b54f28)
+
+running 18 tests
+test borrowed_slice_local_oracle_compiles_and_runs_without_e0521 ... ok <0.000s>
+test crown_os_quadratic_tail_bound_subnormal_q_and_log_space_mass_regressions ... ok <0.000s>
+test golden_targets_gradients_and_jets_match_finite_differences ... ok <0.000s>
+test inference_result_enforces_guarantee_and_archive_layout ... ok <0.000s>
+test nuts_plan_and_token_prevent_counting_measure_forgery ... ok <0.000s>
+test philox4x32_10_salmon_2011_reference_vectors ... ok <0.000s>
+test crown_os_verifier_mints_valid_and_rejects_tampered ... ok <0.000s>
+test plan_enforces_vulkan_shader_f64_and_bf16_unbypassably ... ok <0.000s>
+test plan_rejects_absolute_evidence_on_unknown_and_unnormalized ... ok <0.000s>
+test plan_rejects_counting_measure_on_nuts ... ok <0.000s>
+test plan_rejects_density_on_simulator_only_and_accepts_sbi ... ok <0.000s>
+test plan_rejects_fp64_on_gpu_webgpu_even_if_spoofed ... ok <0.000s>
+test prepare_parallel_rejects_caller_thread_only_and_serialized ... ok <0.000s>
+test stein_sos_verifier_mints_valid_and_rejects_tampered ... ok <0.000s>
+test stein_sos_verifier_rejects_unnormalizable_stein_operators ... ok <0.000s>
+test sync_oracle_parallel_prepare_and_worker_eval ... ok <0.000s>
+test uniform_f64_is_strictly_open_unit_interval ... ok <0.002s>
+test philox_substreams_are_deterministic_and_independent_across_phases ... ok <0.010s>
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/build/numenomics-gpu/aad6714faa4bd594/out/numenomics_gpu-aad6714faa4bd594)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gpu_tests.rs (target/debug/build/numenomics-gpu/ad0b0d7eaad6d45b/out/gpu_tests-ad0b0d7eaad6d45b)
+
+running 19 tests
+test bf16_round_to_nearest_even_is_bit_exact ... ok <0.000s>
+test paper02_guard_boundary_involution_rejection ... ok <0.000s>
+test paper02_initial_state_validation_slice_checks_and_honest_bf16_provenance ... ok <0.002s>
+test paper02_tier2_reverse_escalation_to_tier3_is_rejected ... ok <0.000s>
+test paper02_auxiliary_anchor_ratio_nonzero_and_stationarity_on_correlated_gaussian ... ok <0.160s>
+test paper11_bit_for_bit_pathwise_equivalence_correlated_gaussian_and_student_t6 ... ok <0.168s>
+test paper11_rejects_webgpu_and_non_f64_vulkan_for_exact_fp64_verification ... ok <0.000s>
+test paper11_telemetry_short_window_allocation_and_divergence_tracking ... ok <0.001s>
+test paper11_unreachable_suffix_error_does_not_abort_valid_run ... ok <0.001s>
+test probe_vulkan_adapter_report_never_panics_and_reports_vulkan_backend ... ok <0.000s>
+test paper11_constant_log_density_shift_preserves_stationary_mean ... ok <2.225s>
+test vulkan_cascade_default_n_hmc_steps_is_zero_and_affine_cpu_readbacks_zero ... ok <0.266s>
+test vulkan_cascade_reproduces_bimodal_64d_posterior ... ok <25.448s>
+test vulkan_cascade_cholesky_chart_solves_correlated_64d_blr ... ok <27.996s>
+test vulkan_cascade_reproduces_blr_and_affine_posteriors_with_exact_gradients ... ok <0.123s>
+test vulkan_checked_launch_dims_and_buffer_limits ... ok <0.000s>
+test vulkan_enforces_shader_f64_and_native_bf16_unbypassably ... ok <0.000s>
+test webgpu_hard_rejects_fp64_and_mixed_fp64_verify ... ok <0.000s>
+test vulkan_cascade_reproduces_exact_gaussian_posterior_and_single_readback_hmc ... ok <0.061s>
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 28.24s
+
+     Running tests/miri_vnext_soa.rs (target/debug/build/numenomics-gpu/6ef750c6244b407f/out/miri_vnext_soa-6ef750c6244b407f)
+
+running 15 tests
+test csir_candidates_ordinary_and_guard_inputs ... ok <0.000s>
+test csir_candidates_overflow_for_huge_cost_ratio ... ok <0.000s>
+test dekker_ops_accuracy_and_bit_digest ... ok <0.001s>
+test dekker_results_are_normalized ... ok <0.000s>
+test dekker_split_overflow_gives_nan_for_large_finite_operands ... ok <0.000s>
+test pool_capacity_one_handoff_is_race_free ... ok <0.000s>
+test pool_forgotten_guard_leaks_slot_only ... ok <0.000s>
+test pool_guard_moves_across_threads ... ok <0.000s>
+test pool_shared_guard_concurrent_reads ... ok <0.000s>
+test pool_single_thread_exhaust_release_reacquire ... ok <0.001s>
+test soa_get_out_of_range_particle_is_caught_by_debug_assert ... ok <0.000s>
+test soa_new_panics_instead_of_err_when_byte_len_overflows ... ok <0.000s>
+test soa_new_rejects_arithmetic_overflow ... ok <0.000s>
+test soa_stride_index_contract_grid ... ok <0.005s>
+test pool_contended_stress_small ... ok <0.007s>
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vnext_soa_tests.rs (target/debug/build/numenomics-gpu/66d9acda5570644e/out/vnext_soa_tests-66d9acda5570644e)
+
+running 8 tests
+test batched_block_csir_recovers_exact_moments_and_unbiased_z_across_100_blocks ... ok <0.089s>
+test lock_free_scratch_pool_concurrent_stress_zero_deadlocks ... ok <0.007s>
+test free_width_profiler_returns_valid_curve_and_finite_optimal_width ... ok <0.158s>
+test persistent_chees_hmc_recovers_ill_conditioned_gaussian_fp64_and_mixed_f32 ... ok <2.742s>
+test soa_layout_alignment_and_aos_roundtrip_parity ... ok <0.000s>
+test waste_free_tempered_smc_recovers_exact_log_z_and_bimodal_weights ... ok <1.122s>
+test wgsl_shaders_validate_and_dekker_double_float_matches_f64 ... ok <0.000s>
+test persistent_chees_hmc_recovers_20d_rosenbrock_exact_moments ... ok <4.737s>
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.84s
+
+     Running unittests src/lib.rs (target/debug/build/numenomics-ir/c025b58d63ec4e2e/out/numenomics_ir-c025b58d63ec4e2e)
+
+running 19 tests
+test graph::expr::tests::affine_decomposition_is_exact ... ok <0.000s>
+test interval::tests::constructor_rejects_empty_and_nan ... ok <0.000s>
+test interval::tests::composite_factor_containment ... ok <0.001s>
+test interval::tests::logsumexp_enclosure ... ok <0.000s>
+test interval::tests::ray_taylor_model_contains_samples ... ok <0.000s>
+test linalg::tests::cholesky_solves_spd_system ... ok <0.009s>
+test scalar::tests::jet_chain_rules_match_finite_differences ... ok <0.000s>
+test scalar::tests::jet_logsumexp_derivatives ... ok <0.000s>
+test schema::tests::log_det_jacobian_is_exact ... ok <0.000s>
+test schema::tests::transforms_roundtrip ... ok <0.000s>
+test special::tests::adaptive_quadrature_gaussian ... ok <0.000s>
+test special::tests::erf_matches_reference_values ... ok <0.000s>
+test special::tests::gauss_legendre_integrates_polynomials_exactly ... ok <0.000s>
+test special::tests::lgamma_and_polygamma_reference_values ... ok <0.000s>
+test wiener::tests::density_integrates_to_hitting_probability ... ok <0.006s>
+test wiener::tests::interval_series_encloses_point_values ... ok <0.001s>
+test wiener::tests::series_derivatives_match_finite_differences ... ok <0.000s>
+test wiener::tests::small_and_large_time_series_agree ... ok <0.000s>
+test interval::tests::elementary_ops_contain_pointwise_results ... ok <0.162s>
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/ddm_mir.rs (target/debug/build/numenomics-ir/7e42f528b51cb112/out/ddm_mir-7e42f528b51cb112)
+
+running 5 tests
+test ddm_oracle_semantics ... ok <0.043s>
+test ddm_lifts_to_l2_with_person_plates ... ok <0.048s>
+test sexp_parser_handles_real_mir_and_errors ... ok <0.004s>
+test unsupported_statements_lower_the_level_honestly ... ok <0.026s>
+test ddm_planner_charts_walls_collapses_drift_and_keeps_beta_global ... ok <0.046s>
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/planner.rs (target/debug/build/numenomics-ir/4fd81fe8efe9b7ad/out/planner-4fd81fe8efe9b7ad)
+
+running 9 tests
+test birthdays_hoisting_and_schur_collapse_equal_dense_marginal ... ok <0.008s>
+test flat_ordinal_prefix_uniform_fast_path_exact ... ok <0.019s>
+test birthdays_back_sampling_recovers_exact_conditional_with_anticorrelation ... ok <0.952s>
+test motorcycle_collapses_mean_gp_exactly_and_keeps_noise_gp ... ok <0.009s>
+test ordered_cutpoint_prefix_integration_matches_quadrature ... ok <0.109s>
+test hmm_contraction_matches_enumeration_and_ffbs_frequencies ... ok <2.809s>
+test plan_serializes_and_round_trips ... ok <0.006s>
+test semidefinite_rw1_prior_schur_marginal_matches_exact ... ok <0.001s>
+test ordered_cutpoint_restoration_has_exact_moments ... ok <32.591s>
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.66s
+
+     Running tests/semantics.rs (target/debug/build/numenomics-ir/da32877def6d9d37/out/semantics-da32877def6d9d37)
+
+running 4 tests
+test opaque_leaves_fail_honestly_for_missing_extensions ... ok <0.000s>
+test ray_taylor_model_encloses_the_ray ... ok <0.002s>
+test taylor_jet_and_gradient_match_finite_differences ... ok <0.001s>
+test interval_enclosure_contains_point_values_on_composite_graph ... ok <0.016s>
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/wiener.rs (target/debug/build/numenomics-ir/03edda7e40519e90/out/wiener-03edda7e40519e90)
+
+running 9 tests
+test cached_series_reproduces_direct_likelihood ... ok <0.003s>
+test cmdstan_compat_port_matches_cmdstan_2_40_to_1e12 ... ok <0.001s>
+test exact_series_matches_cmdstan_up_to_cmdstan_truncation ... ok <0.001s>
+test exact_series_matches_mpmath_to_1e12 ... ok <0.001s>
+test girsanov_collapse_matches_direct_quadrature_both_signs_and_near_wall ... ok <0.335s>
+test girsanov_collapse_matches_mpmath_to_1e12 ... ok <0.001s>
+test trial_varying_wiener_collapse_and_multiple_links_match_quadrature ... ok <0.018s>
+test zero_drift_entry_point_is_consistent ... ok <0.000s>
+test cached_log_drift_integration_matches_brute_force ... ok <1.828s>
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.83s
+
+     Running unittests src/lib.rs (target/debug/build/numenomics-sbi/79ac25afdefe064f/out/numenomics_sbi-79ac25afdefe064f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/miri_sbi_integer_step.rs (target/debug/build/numenomics-sbi/8a865e56fa018af3/out/miri_sbi_integer_step-8a865e56fa018af3)
+
+running 3 tests
+test integer_step_guards_and_ties ... ok <0.000s>
+test integer_step_is_the_discrete_argmin ... ok <0.000s>
+test integer_step_overflows_for_large_finite_inputs ... ok <0.000s>
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/miri_sbi_scalar.rs (target/debug/build/numenomics-sbi/49f1f01e12983d83/out/miri_sbi_scalar-49f1f01e12983d83)
+
+running 3 tests
+test sqrt_alloc_ordinary_and_guard_inputs ... ok <0.000s>
+test sqrt_alloc_overflows_for_large_finite_inputs ... ok <0.000s>
+test conformal_order_rank_contract_grid ... ok <0.013s>
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/sbi_proofs.rs (target/debug/build/numenomics-sbi/092803dbe3ec9030/out/sbi_proofs-092803dbe3ec9030)
+
+running 10 tests
+test test_adapter_defensive_mixture_and_budget_laws ... ok <0.016s>
+test test_cap_student_t_and_rqs_normalization_parity ... ok <0.565s>
+test test_f1_sqrt_alloc_integer_step_and_incumbent_caching ... ok <0.001s>
+test test_f4_strict_defensive_lambda_and_prior_defensive ... ok <0.075s>
+test test_cap_end_to_end_block_csir_prior_shift_and_self_distillation ... ok <4.958s>
+test test_split_conformal_500_exchangeable_coverage_and_edge_cases ... ok <0.001s>
+test test_tailflow_heavy_tail_base_vs_gaussian_collapse ... ok <4.725s>
+test test_tailflow_multifidelity_coupled_control_variate_and_neyman ... ok <0.449s>
+test test_tailflow_zero_retrain_prior_shift_and_ood_refinement ... ok <6.707s>
+test test_lc2st_catches_miscalibrated_and_passes_calibrated ... ok <19.429s>
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.09s
+
+   Doc-tests numenomics_cert_pdmp
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests numenomics_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests numenomics_gpu
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests numenomics_ir
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests numenomics_sbi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+real	5m19.950s
+user	7m39.313s
+sys	0m34.290s
+EXIT=0

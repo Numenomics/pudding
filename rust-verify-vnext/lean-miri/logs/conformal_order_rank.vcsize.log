@@ -1,0 +1,8 @@
+command: bash -c wc\ -c\ \'/content/bakeoff/lean/VC_conformal_order_rank.lean\'\ \'/content/bakeoff/lean/VC_conformal_order_rank.mir.json\'\;\ grep\ -c\ \'\^def\ transfer_\'\ \'/content/bakeoff/lean/VC_conformal_order_rank.lean\'\;\ grep\ -c\ \'\^--\ Body\ \'\ \'/content/bakeoff/lean/VC_conformal_order_rank.lean\'
+121292 /content/bakeoff/lean/VC_conformal_order_rank.lean
+272149 /content/bakeoff/lean/VC_conformal_order_rank.mir.json
+393441 total
+89
+14
+0.006 s wall 0.000 s user 0.006 s sys
+status=0

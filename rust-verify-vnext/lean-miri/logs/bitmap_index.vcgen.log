@@ -1,0 +1,6 @@
+command: env LEAN_PATH=/content/lean-miri/.lake/build/lib/lean timeout -k 10 900 tools/body-vc safety /content/bakeoff/mir/bitmap_index.json --root bitmap_index --no-build --no-check --output /content/bakeoff/lean/VC_bitmap_index.lean
+Loaded and compiled MIR equations in 61401546 ns
+VC generation and artifact writing: 4.323 s
+Saved /content/bakeoff/lean/VC_bitmap_index.lean and /content/bakeoff/lean/VC_bitmap_index.mir.json
+4.456 s wall 2.960 s user 0.570 s sys
+status=0

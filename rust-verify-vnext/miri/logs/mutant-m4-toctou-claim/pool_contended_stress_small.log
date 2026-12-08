@@ -1,0 +1,82 @@
+$ MIRIFLAGS='-Zmiri-many-seeds=0..8' timeout 1800 cargo miri test -p numenomics-gpu --test miri_vnext_soa -- --exact pool_contended_stress_small --nocapture
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-core/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-core` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-ir/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-ir` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-diag/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-diag` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.09s
+     Running tests/miri_vnext_soa.rs (target/miri/x86_64-unknown-linux-gnu/debug/build/numenomics-gpu/fdcf6fd8127fefd4/out/miri_vnext_soa-fdcf6fd8127fefd4)
+Trying seed: 0
+Trying seed: 7
+
+running 1 test
+
+running 1 test
+test pool_contended_stress_small ... test pool_contended_stress_small ... error: Undefined Behavior: not granting access to tag <147308> because that would remove [SharedReadOnly for <146652>] which is strongly protected (i.e. it is in use as a function argument)
+   --> crates/numenomics-gpu/src/vnext_soa.rs:624:25
+    |
+    = note: Undefined Behavior occurred here
+    |
+    = help: this indicates a potential bug in the program: it performed an invalid operation, but the Stacked Borrows rules it violated are still experimental
+    = help: see https://github.com/rust-lang/unsafe-code-guidelines/blob/master/wip/stacked-borrows.md for further information
+help: <147308> was created by a SharedReadWrite retag at offsets [0x0..0x18]
+   --> crates/numenomics-gpu/src/vnext_soa.rs:624:31
+help: <146652> is this argument
+   --> crates/numenomics-gpu/tests/miri_vnext_soa.rs:152:33
+    |
+152 |                     assert_eq!(g[0], stamp, "slot mutated by another thread while owned");
+    |                                 ^^^
+    = note: this is on thread `unnamed-4`
+    = note: stack backtrace:
+            0: <numenomics_gpu::vnext_soa::ScratchSlotGuard<'_, std::vec::Vec<usize>> as std::ops::DerefMut>::deref_mut
+                at crates/numenomics-gpu/src/vnext_soa.rs:624:26: 624:59
+            1: pool_contended_stress_small::{closure#1}::{closure#0}
+                at crates/numenomics-gpu/tests/miri_vnext_soa.rs:149:21: 149:22
+note: the last function in that backtrace got called indirectly due to this code
+   --> crates/numenomics-gpu/tests/miri_vnext_soa.rs:142:13
+    |
+142 | /             thread::spawn(move || {
+143 | |                 for it in 0..ITERS {
+144 | |                     let mut g = pool.acquire_or_overflow(|| {
+145 | |                         overflows.fetch_add(1, Ordering::Relaxed);
+...   |
+158 | |             })
+    | |______________^
+
+note: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace
+
+FAILING SEED: 0
+error: test failed, to rerun pass `-p numenomics-gpu --test miri_vnext_soa`
+
+Caused by:
+  process didn't exit successfully: `/content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/bin/cargo-miri runner /content/numenomics-mut/target/miri/x86_64-unknown-linux-gnu/debug/build/numenomics-gpu/fdcf6fd8127fefd4/out/miri_vnext_soa-fdcf6fd8127fefd4 --exact pool_contended_stress_small --nocapture` (exit status: 1)
+
+[wall 3.0s, exit 1]

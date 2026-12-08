@@ -1,0 +1,3 @@
+command: timeout -k 10 600 /content/lean-miri/exporter/target/release/lean-miri-mir-exporter --output /content/bakeoff/mir/float_two_prod_extreme_cert.json --root miri_start --root DoubleFloat::two_prod -- /content/bakeoff/inputs/double_float.rs --crate-type=bin -Cpanic=abort -Cdebug-assertions=no -Coverflow-checks=yes -Zmir-opt-level=0 -Zub-checks=no --edition=2024 --cfg miri_entry --cfg extreme
+2.979 s wall 2.117 s user 0.294 s sys
+status=0

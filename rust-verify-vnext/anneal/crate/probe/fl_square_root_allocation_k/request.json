@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "compilation": {
+    "source_root": "../../floats",
+    "crate_root": "src/lib.rs",
+    "crate_name": "floats",
+    "edition": "2021",
+    "source_files": ["src/lib.rs"]
+  },
+  "scope": { "kind": "selected_unit", "roots": ["square_root_allocation_k"] },
+  "proof": {
+    "source_root": ".",
+    "sources": [
+      { "module": "Spec", "path": "Spec.lean", "role": "specification" },
+      { "module": "Proof", "path": "Proof.lean", "role": "proof" }
+    ]
+  }
+}

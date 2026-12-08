@@ -1,0 +1,1 @@
+command: timeout -k 10 300 lake env lean -j1 --root=/content/bakeoff /content/bakeoff/lean/Import_philox_bump.lean

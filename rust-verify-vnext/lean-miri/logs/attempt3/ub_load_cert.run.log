@@ -1,0 +1,4 @@
+command: bash -c timeout\ -k\ 10\ 1800\ \'/content/lean-miri/.lake/build/bin/native_runner\'\ \'/content/bakeoff/mir/ub_load_cert.json\'\ --ui-source\ \'/content/bakeoff/inputs/ub_control.rs\'\ --ui-flags\ \'\[\"-Zmiri-tree-borrows\"\]\'\ --check-body-vc-root\ 1\ --control-fd\ 3\ --control-run-id\ d42fb1e5638f5101053ebd7aa8c2f79f\ 3\>\'/content/logs/ub_load_cert.control.jsonl\'\ \>\'/content/logs/ub_load_cert.stdout\'
+body_vc: outcome=Except.error (Miri.Interpreter.StepError.undefinedBehavior   "DanglingIntPointer: Miri.Memory.AccessError.danglingIntegerPointer 0 1 (Miri.Memory.CheckInAllocMsg.memoryAccess)"); normal=false; stopped=false; impossible=false; no_ub=false
+10.359 s wall 7.367 s user 0.324 s sys
+status=0

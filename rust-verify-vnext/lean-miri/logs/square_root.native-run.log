@@ -1,0 +1,3 @@
+command: run_stdout /content/logs/square_root.native.stdout timeout 30 /content/bakeoff/bin/square_root
+0.002 s wall 0.000 s user 0.002 s sys
+status=0

@@ -1,0 +1,2 @@
+test	status	wall_s	exit
+spdmp_million_dim_implicit_lattice_under_64mb	TIMEOUT	120.0	124

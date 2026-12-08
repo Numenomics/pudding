@@ -1,0 +1,6 @@
+command: env LEAN_PATH=/content/lean-miri/.lake/build/lib/lean timeout -k 10 900 tools/body-vc safety /content/bakeoff/mir/float_two_prod.json --root DoubleFloat::two_prod --no-build --no-check --output /content/bakeoff/lean/VC_float_two_prod.lean
+Loaded and compiled MIR equations in 15309652 ns
+VC generation and artifact writing: 2.990 s
+Saved /content/bakeoff/lean/VC_float_two_prod.lean and /content/bakeoff/lean/VC_float_two_prod.mir.json
+3.108 s wall 2.119 s user 0.566 s sys
+status=0

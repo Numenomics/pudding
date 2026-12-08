@@ -1,0 +1,17 @@
+command: timeout -k 10 600 /content/lean-miri/exporter/target/release/lean-miri-mir-exporter --output /content/bakeoff/mir/bitmap_index.json --root bitmap_index -- /content/bakeoff/inputs/bitmap.rs --crate-type=lib -Cpanic=abort -Cdebug-assertions=no -Coverflow-checks=yes -Zmir-opt-level=0 -Zub-checks=no --edition=2024
+warning: suspicious definition of the runtime `write` symbol used by the standard library
+  --> /content/bakeoff/inputs/report.rs:16:5
+   |
+16 |     fn write(fd: i32, buf: *const u8, count: usize) -> isize;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected `unsafe extern "C" fn(i32, *const std::ffi::c_void, usize) -> isize` (for the current target)
+              found `unsafe extern "C" fn(i32, *const u8, usize) -> isize`
+   = help: either fix the signature or remove any attributes like `#[unsafe(no_mangle)]`, `#[unsafe(export_name = "write")]`, or `#[link_name = "write"]`
+   = help: allow this lint if the signature is compatible
+   = note: `#[warn(suspicious_runtime_symbol_definitions)]` on by default
+
+warning: 1 warning emitted
+
+1.033 s wall 0.419 s user 0.082 s sys
+status=0

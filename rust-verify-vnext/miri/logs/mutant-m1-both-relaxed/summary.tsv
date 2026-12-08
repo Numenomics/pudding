@@ -1,0 +1,7 @@
+test	status	wall_s	exit
+pool_capacity_one_handoff_is_race_free	UB	2.5	1
+pool_contended_stress_small	UB	4.1	1
+pool_forgotten_guard_leaks_slot_only	PASS	8.9	0
+pool_guard_moves_across_threads	UB	3.4	1
+pool_shared_guard_concurrent_reads	PASS	10.3	0
+pool_single_thread_exhaust_release_reacquire	PASS	72.4	0

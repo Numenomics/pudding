@@ -1,0 +1,4 @@
+command: cmp /content/logs/square_root.native.stdout /content/logs/square_root.stdout
+cmp: EOF on /content/logs/square_root.stdout which is empty
+0.001 s wall 0.000 s user 0.001 s sys
+status=1

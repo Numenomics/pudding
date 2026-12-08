@@ -1,0 +1,5 @@
+command: bash -c timeout\ -k\ 10\ 1800\ \'/content/lean-miri/.lake/build/bin/native_runner\'\ \'/content/bakeoff/mir/float_two_prod_extreme_cert.json\'\ --ui-source\ \'/content/bakeoff/inputs/double_float.rs\'\ --ui-flags\ \'\[\"-Zmiri-tree-borrows\"\]\'\ --check-body-vc-root\ 1\ --control-fd\ 3\ --control-run-id\ fec4f42a898cd14fcdce68bba4dc1d42\ 3\>\'/content/logs/float_two_prod_extreme_cert.control.jsonl\'\ \>\'/content/logs/float_two_prod_extreme_cert.stdout\'
+body_vc: no certificate
+body_vc: no certificate
+15.894 s wall 11.758 s user 0.498 s sys
+status=0

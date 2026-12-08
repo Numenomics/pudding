@@ -1,0 +1,527 @@
++ ls -la exporter/target/release/lean-miri-mir-exporter
+-rwxr-xr-x 2 root root 3263576 Dec  8 17:01 exporter/target/release/lean-miri-mir-exporter
++ du -sh .rustup .cargo exporter/target
+3.0G	.rustup
+314M	.cargo
+28M	exporter/target
++ rustup toolchain list
+stable-x86_64-unknown-linux-gnu
+miri-exporter-8eb778d04094
++ rustup default stable
+info: using existing install for stable-x86_64-unknown-linux-gnu
+info: default toolchain set to stable-x86_64-unknown-linux-gnu
+
+  stable-x86_64-unknown-linux-gnu unchanged - rustc 1.100.1 (20ddd0171 2026-11-25)
+
++ cargo --version
+cargo 1.100.1 (3acc79c0c 2026-11-05)
++ bash tools/setup-miri-reference.sh
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded proc-macro2 v1.0.103
+  Downloaded quote v1.0.41
+  Downloaded version_check v0.9.5
+  Downloaded cpufeatures v0.2.17
+  Downloaded digest v0.10.7
+  Downloaded crypto-common v0.1.7
+  Downloaded generic-array v0.14.7
+  Downloaded block-buffer v0.10.4
+  Downloaded sha2 v0.10.9
+  Downloaded serde_core v1.0.228
+  Downloaded ryu v1.0.23
+  Downloaded serde_derive v1.0.228
+  Downloaded serde v1.0.228
+  Downloaded serde_json v1.0.145
+  Downloaded syn v2.0.108
+Synchronized module inventory; added 710 source module(s).
+   Compiling unicode-ident v1.0.27
+   Compiling version_check v0.9.5
+   Compiling proc-macro2 v1.0.103
+   Compiling generic-array v0.14.7
+   Compiling typenum v1.20.1
+   Compiling quote v1.0.41
+   Compiling serde_core v1.0.228
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling syn v2.0.108
+   Compiling serde_json v1.0.145
+   Compiling serde v1.0.228
+   Compiling serde_derive v1.0.228
+   Compiling digest v0.10.7
+   Compiling ryu v1.0.23
+   Compiling cfg-if v1.0.5
+   Compiling cpufeatures v0.2.17
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.18
+   Compiling sha2 v0.10.9
+   Compiling lean-miri-source-analysis v0.1.0 (/content/lean-miri/scratch/source-audit/tools/source-analysis)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 40.83s
+     Running `/content/lean-miri/scratch/source-analysis-target/debug/lean-miri-source-analysis /content/lean-miri/scratch/source-audit /tmp/lean-miri-syn-ax1cjcp9/inventory.json`
+parsed 710 Rust units; wrote AST inventory to /tmp/lean-miri-syn-ax1cjcp9/inventory.json
+{"dependency_groups": 12006, "enum_variants": 2588, "generated_features": 9719, "inventory_rust_files": 710, "inventory_symbols": 11169, "manual_features": 171, "new_features": 9719, "preserved_ast_rows": 0, "preserved_reviews": 0, "removed_stale_unreviewed": 0, "removed_unreviewed": 0, "reset_ast_reviews": 0, "reset_reviews": 0, "tracker_written": true}
+wrote 52 granular mappings to tracking/implementation-ledger.json
+Audit inventories: scratch/source-audit (generated; not semantic completion)
+Module status counts: Not ported=710, Ported=0, Tested=0, Specified=0, Proved=0
+Feature status counts: Not ported=9719, Ported=141, Tested=26, Specified=0, Proved=4
+Feature obligations=9890; reviewed exclusions=1
+Coverage records match the pinned source tree and all links resolve.
+ℹ [1/1] Built «lean-miri»/sourceAudit (119s)
+info: /content/lean-miri> /content/lean-miri/.cargo/bin/cargo fetch --locked --manifest-path /content/lean-miri/tools/source-analysis/Cargo.toml
+info: /content/lean-miri> python3 /content/lean-miri/tools/prepare-source-audit.py
+info: /content/lean-miri> python3 /content/lean-miri/tools/coverage.py check --root /content/lean-miri/scratch/source-audit
+ℹ [1/2] Replayed «lean-miri»/rustToolchain
+info: miri-exporter-8eb778d04094 already has rustc-dev and rust-src at 8eb778d04094d3af4b26580cab327e0413eb1e02
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded spanned v0.4.1
+  Downloaded tracing-error v0.2.1
+  Downloaded ui_test v0.30.7
+  Downloaded thread_local v1.1.10
+  Downloaded unit-prefix v0.5.2
+  Downloaded color-spantrace v0.3.0
+  Downloaded futures-task v0.3.34
+  Downloaded openssl-probe v0.1.6
+  Downloaded rustc_version v0.4.1
+  Downloaded cargo-platform v0.3.1
+  Downloaded comma v1.0.0
+  Downloaded wasm-bindgen-macro v0.2.130
+  Downloaded windows-numerics v0.2.0
+  Downloaded lazy_static v1.5.1
+  Downloaded windows-link v0.1.3
+  Downloaded levenshtein v1.0.5
+  Downloaded displaydoc v0.2.7
+  Downloaded windows-result v0.3.4
+  Downloaded zerofrom-derive v0.1.8
+  Downloaded yoke-derive v0.8.4
+  Downloaded cxx-build v1.0.205
+  Downloaded windows-strings v0.4.2
+  Downloaded windows-interface v0.59.3
+  Downloaded equivalent v1.0.3
+  Downloaded winapi-util v0.1.11
+  Downloaded embedded-io v0.4.0
+  Downloaded potential_utf v0.1.6
+  Downloaded scratch v1.0.9
+  Downloaded embedded-io v0.6.1
+  Downloaded link-cplusplus v1.0.12
+  Downloaded cxxbridge-flags v1.0.205
+  Downloaded windows-threading v0.1.0
+  Downloaded windows-implement v0.60.2
+  Downloaded clap_lex v1.1.1
+  Downloaded foldhash v0.2.0
+  Downloaded static_assertions v1.1.0
+  Downloaded tinystr v0.8.5
+  Downloaded utf8_iter v1.1.0
+  Downloaded pkg-config v0.3.34
+  Downloaded termcolor v1.4.1
+  Downloaded windows-collections v0.2.0
+  Downloaded litemap v0.8.3
+  Downloaded emmy_dap_types v0.2.0
+  Downloaded wasm-bindgen-shared v0.2.130
+  Downloaded codespan-reporting v0.13.1
+  Downloaded cxxbridge-macro v1.0.205
+  Downloaded clap v4.6.7
+  Downloaded owo-colors v4.4.0
+  Downloaded icu_locale_core v2.4.0
+  Downloaded icu_normalizer_data v2.4.0
+  Downloaded openssl-sys v0.9.117
+  Downloaded indexmap v2.14.2
+  Downloaded cxxbridge-cmd v1.0.205
+  Downloaded rustc-demangle v0.1.28
+  Downloaded rustfix v0.8.7
+  Downloaded capstone v0.14.0
+  Downloaded web-time v1.1.0
+  Downloaded clap_builder v4.6.7
+  Downloaded vcpkg v0.2.15
+  Downloaded cxx v1.0.205
+  Downloaded thiserror-impl v1.0.69
+  Downloaded valuable v0.1.1
+  Downloaded futures-core v0.3.34
+  Downloaded rustversion v1.0.23
+  Downloaded find-msvc-tools v0.1.15
+  Downloaded cargo_metadata v0.23.1
+  Downloaded icu_normalizer v2.4.0
+  Downloaded rand_chacha v0.9.0
+  Downloaded cobs v0.3.0
+  Downloaded zerovec-derive v0.11.7
+  Downloaded synstructure v0.14.0
+  Downloaded rand_core v0.9.5
+  Downloaded windows-future v0.2.1
+  Downloaded ppv-lite86 v0.2.21
+  Downloaded utf_types v1.0.0
+  Downloaded writeable v0.6.4
+  Downloaded crossbeam-utils v0.8.23
+  Downloaded addr2line v0.27.1
+  Downloaded indenter v0.3.4
+  Downloaded eyre v0.6.14
+  Downloaded semver v1.0.28
+  Downloaded console v0.16.6
+  Downloaded libz-sys v1.1.31
+  Downloaded thiserror v1.0.69
+  Downloaded annotate-snippets v0.11.5
+  Downloaded smallvec v1.16.4
+  Downloaded libffi v5.2.0
+  Downloaded windows-core v0.61.2
+  Downloaded libloading v0.9.0
+  Downloaded postcard v1.1.3
+  Downloaded yoke v0.8.4
+  Downloaded sharded-slab v0.1.7
+  Downloaded icu_provider v2.4.0
+  Downloaded getrandom v0.3.4
+  Downloaded r-efi v5.3.0
+  Downloaded wasm-bindgen v0.2.130
+  Downloaded encode_unicode v1.0.0
+  Downloaded libgit2-sys v0.18.8+1.9.7
+  Downloaded miniz_oxide v0.9.1
+  Downloaded indicatif v0.18.6
+  Downloaded camino v1.2.6
+  Downloaded uuid v1.29.0
+  Downloaded wit-bindgen v0.57.1
+  Downloaded prettydiff v0.9.0
+  Downloaded crossbeam-channel v0.5.17
+  Downloaded zerotrie v0.2.5
+  Downloaded bumpalo v3.20.3
+  Downloaded backtrace v0.3.77
+  Downloaded icu_collections v2.4.0
+  Downloaded wasm-bindgen-macro-support v0.2.130
+  Downloaded cc v1.10.0
+  Downloaded icu_properties v2.4.0
+  Downloaded zerovec v0.11.9
+  Downloaded tracing-subscriber v0.3.23
+  Downloaded js-sys v0.3.107
+  Downloaded rand v0.9.5
+  Downloaded regex v1.13.1
+  Downloaded futures-util v0.3.34
+  Downloaded wasip2 v1.0.4+wasi-0.2.12
+  Downloaded zerocopy-derive v0.8.63
+  Downloaded aho-corasick v1.1.5
+  Downloaded ipc-channel v0.22.0
+  Downloaded icu_properties_data v2.4.0
+  Downloaded unicode-width v0.2.3
+  Downloaded portable-atomic v1.15.0
+  Downloaded git2 v0.20.4
+  Downloaded gimli v0.34.0
+  Downloaded nix v0.31.3
+  Downloaded bstr v1.13.1
+  Downloaded capstone-sys v0.18.0
+  Downloaded regex-syntax v0.8.11
+  Downloaded zerocopy v0.8.63
+  Downloaded rustix v1.1.6
+  Downloaded object v0.40.0
+  Downloaded regex-automata v0.4.18
+  Downloaded color-eyre v0.6.5
+  Downloaded libffi-sys v4.2.2
+  Downloaded windows v0.61.3
+Verified/materialized 25/222 pinned crate packages
+Verified/materialized 50/222 pinned crate packages
+Verified/materialized 75/222 pinned crate packages
+Verified/materialized 100/222 pinned crate packages
+Verified/materialized 125/222 pinned crate packages
+Verified/materialized 150/222 pinned crate packages
+Verified/materialized 175/222 pinned crate packages
+Verified/materialized 200/222 pinned crate packages
+Verified/materialized 222/222 pinned crate packages
+Offline Cargo source configuration: /content/lean-miri/scratch/lake/cargo-vendor.toml
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded unicode-ident v1.0.26
+  Downloaded rustc-build-sysroot v0.5.14
+  Downloaded rustc_tools_util v0.4.2
+  Downloaded same-file v1.0.6
+  Downloaded serde_spanned v1.1.1
+  Downloaded cargo-platform v0.3.3
+  Downloaded walkdir v2.5.0
+  Downloaded toml_writer v1.1.2+spec-1.1.0
+  Downloaded toml_datetime v1.1.1+spec-1.1.0
+  Downloaded toml_parser v1.1.3+spec-1.1.0
+  Downloaded toml v1.1.6+spec-1.1.0
+  Downloaded serde_json v1.0.151
+  Downloaded winnow v1.0.4
+  Downloaded syn v3.0.6
+  Downloaded rustix v1.1.5
+Verified/materialized 25/51 pinned crate packages
+Verified/materialized 50/51 pinned crate packages
+Verified/materialized 51/51 pinned crate packages
+Offline Cargo source configuration: /content/lean-miri/scratch/lake/cargo-vendor.toml
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded rand_xorshift v0.4.0
+  Downloaded cc v1.4.3
+  Downloaded vex-sdk v0.27.1
+  Downloaded rustc-literal-escaper v0.0.8
+  Downloaded fortanix-sgx-abi v0.6.1
+  Downloaded wit-bindgen v0.62.0
+  Downloaded r-efi-alloc v2.1.0
+  Downloaded find-msvc-tools v0.1.11
+  Downloaded unwinding v0.2.10
+  Downloaded moto-rt v0.17.4
+  Downloaded wasip1 v1.0.0
+  Downloaded hermit-abi v0.5.3
+  Downloaded getopts v0.2.24
+  Downloaded dlmalloc v0.2.14
+  Downloaded wasip3 v0.9.0+wasi-0.3.0
+  Downloaded wasip2 v2.0.1+wasi-0.2.12
+  Downloaded object v0.39.1
+Verified/materialized 25/31 pinned crate packages
+Verified/materialized 31/31 pinned crate packages
+Offline Cargo source configuration: /content/lean-miri/scratch/lake/cargo-vendor.toml
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling cfg-if v1.0.5
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling cc v1.10.0
+   Compiling syn v3.0.9
+   Compiling getrandom v0.4.3
+   Compiling rand_core v0.10.1
+   Compiling serde_core v1.0.229
+   Compiling typenum v1.20.1
+   Compiling autocfg v1.5.1
+   Compiling thiserror v2.0.21
+   Compiling num-traits v0.2.19
+   Compiling hybrid-array v0.4.15
+   Compiling thiserror-impl v2.0.21
+   Compiling parking_lot_core v0.9.12
+   Compiling crossbeam-utils v0.8.23
+   Compiling serde v1.0.229
+   Compiling bitflags v2.13.2
+   Compiling rustix v1.1.6
+   Compiling serde_derive v1.0.229
+   Compiling libffi-sys v4.2.2
+   Compiling capstone-sys v0.18.0
+   Compiling linux-raw-sys v0.12.1
+   Compiling smallvec v1.16.4
+   Compiling log v0.4.34
+   Compiling cpufeatures v0.3.1
+   Compiling cfg_aliases v0.2.2
+   Compiling siphasher v1.0.4
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling phf_shared v0.12.1
+   Compiling nix v0.31.3
+   Compiling cobs v0.3.0
+   Compiling inout v0.2.5
+   Compiling crypto-common v0.2.2
+   Compiling once_cell v1.21.4
+   Compiling option-ext v0.2.0
+   Compiling fastrand v2.5.0
+   Compiling chrono-tz v0.10.4
+   Compiling tempfile v3.27.0
+   Compiling cipher v0.5.2
+   Compiling dirs-sys v0.5.0
+   Compiling crossbeam-channel v0.5.17
+   Compiling postcard v1.1.3
+   Compiling chrono v0.4.45
+   Compiling parking_lot v0.12.5
+   Compiling phf v0.12.1
+   Compiling chacha20 v0.10.2
+   Compiling mio v1.2.4
+   Compiling uuid v1.29.0
+   Compiling perf-event-open-sys v3.0.0
+   Compiling memmap2 v0.2.3
+   Compiling cpubits v0.1.1
+   Compiling static_assertions v1.1.0
+   Compiling rustc-hash v1.1.0
+   Compiling rustc-hash v2.1.3
+   Compiling measureme v12.0.3
+   Compiling ipc-channel v0.22.0
+   Compiling capstone v0.14.0
+   Compiling aes v0.9.3
+   Compiling rand v0.10.3
+   Compiling libffi v5.2.0
+   Compiling directories v6.0.0
+   Compiling socket2 v0.6.5
+   Compiling libloading v0.9.0
+   Compiling miri v0.1.0 (/content/lean-miri/upstream/miri-source)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5m 02s
+   Compiling memchr v2.8.3
+   Compiling once_cell v1.21.4
+   Compiling tracing-core v0.1.36
+   Compiling lazy_static v1.5.1
+   Compiling pin-project-lite v0.2.17
+   Compiling sharded-slab v0.1.7
+   Compiling tracing v0.1.44
+   Compiling thread_local v1.1.10
+   Compiling zmij v1.0.23
+   Compiling aho-corasick v1.1.5
+   Compiling tracing-subscriber v0.3.23
+   Compiling eyre v0.6.14
+   Compiling serde_json v1.0.154
+   Compiling adler2 v2.0.1
+   Compiling regex-syntax v0.8.11
+   Compiling owo-colors v4.4.0
+   Compiling color-spantrace v0.3.0
+   Compiling gimli v0.34.0
+   Compiling regex-automata v0.4.18
+   Compiling addr2line v0.27.1
+   Compiling miniz_oxide v0.9.1
+   Compiling tracing-error v0.2.1
+   Compiling object v0.40.0
+   Compiling syn v2.0.119
+   Compiling thiserror v1.0.69
+   Compiling camino v1.2.6
+   Compiling itoa v1.0.18
+   Compiling rustc-demangle v0.1.28
+   Compiling indenter v0.3.4
+   Compiling portable-atomic v1.15.0
+   Compiling unicode-width v0.2.3
+   Compiling anyhow v1.0.104
+   Compiling backtrace v0.3.77
+   Compiling thiserror-impl v1.0.69
+   Compiling semver v1.0.28
+   Compiling color-eyre v0.6.5
+   Compiling console v0.16.6
+   Compiling bstr v1.13.1
+   Compiling cargo-platform v0.3.1
+   Compiling anstyle v1.0.14
+   Compiling unit-prefix v0.5.2
+   Compiling tempfile v3.27.0
+   Compiling indicatif v0.18.6
+   Compiling annotate-snippets v0.11.5
+   Compiling spanned v0.4.1
+   Compiling cargo_metadata v0.23.1
+   Compiling rustfix v0.8.7
+   Compiling rustc_version v0.4.1
+   Compiling regex v1.13.1
+   Compiling prettydiff v0.9.0
+   Compiling levenshtein v1.0.5
+   Compiling comma v1.0.0
+   Compiling colored v3.1.1
+   Compiling ipc-channel v0.22.0
+   Compiling ui_test v0.30.7
+   Compiling miri v0.1.0 (/content/lean-miri/upstream/miri-source)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 13s
+     Running unittests src/lib.rs (scratch/lake/miri-target/debug/build/miri/a81f556f6ac0d409/out/miri-a81f556f6ac0d409)
+
+running 37 tests
+test alloc::isolated_alloc::tests::huge_zeroes ... ok
+test alloc::isolated_alloc::tests::check_leaks_and_overlaps ... ok
+test alloc::isolated_alloc::tests::small_zeroes ... ok
+test alloc_addresses::address_generator::tests::test_align_addr ... ok
+test borrow_tracker::tree_borrows::foreign_access_skipping::tests::test_order ... ok
+test borrow_tracker::tree_borrows::perms::propagation_optimization_checks::all_transitions_idempotent ... ok
+test borrow_tracker::tree_borrows::perms::propagation_optimization_checks::foreign_read_is_noop_after_foreign_write ... ok
+test borrow_tracker::tree_borrows::perms::propagation_optimization_checks::permission_sifa_is_correct ... ok
+test borrow_tracker::tree_borrows::perms::propagation_optimization_checks::permissionpriv_partialord_is_reachability ... ok
+test borrow_tracker::tree_borrows::perms::propagation_optimization_checks::strongest_allowed_local_access ... ok
+test borrow_tracker::tree_borrows::tree::tests::all_read_accesses_commute ... ok
+test borrow_tracker::tree_borrows::tree::tests::protected_enforces_noalias ... ok
+test borrow_tracker::tree_borrows::tree::tests::spurious_read::reserved_aliased_protected_indistinguishable ... ok
+test alloc::isolated_alloc::tests::repeated_allocs ... ok
+test borrow_tracker::tree_borrows::tree::tests::tree_compacting_is_sound ... ok
+test borrow_tracker::tree_borrows::unimap::tests::consistency_large ... ok
+test borrow_tracker::tree_borrows::unimap::tests::consistency_small ... ok
+test borrow_tracker::tree_borrows::unimap::tests::extend_to_length ... ok
+test concurrency::vector_clock::tests::set_index_to_0 ... ok
+test concurrency::vector_clock::tests::test_equal ... ok
+test concurrency::vector_clock::tests::test_partial_order ... ok
+test data_structures::dedup_range_map::tests::basic_insert ... ok
+test data_structures::dedup_range_map::tests::empty_map_iter ... ok
+test data_structures::dedup_range_map::tests::empty_map_iter_mut ... ok
+test data_structures::dedup_range_map::tests::gaps ... ok
+test data_structures::dedup_range_map::tests::out_of_range_iter - should panic ... ok
+test data_structures::dedup_range_map::tests::out_of_range_iter_mut - should panic ... ok
+test data_structures::range_object_map::tests::boundaries ... ok
+test data_structures::range_object_map::tests::empty_map ... ok
+test data_structures::range_object_map::tests::no_overlapping_inserts - should panic ... ok
+test data_structures::range_object_map::tests::perfectly_overlapping ... ok
+test data_structures::range_object_map::tests::straddling ... ok
+test eval::tests::windows_argv0_no_escape ... ok
+test eval::tests::windows_argv0_panic_on_quote - should panic ... ok
+test math::tests::test_sqrt ... ok
+test shims::windows::handle::tests::test_invalid_encoding ... ok
+test borrow_tracker::tree_borrows::tree::tests::spurious_read::test_all_patterns ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+   Compiling unicode-ident v1.0.26
+   Compiling libc v0.2.189
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling syn v3.0.6
+   Compiling rustix v1.1.5
+   Compiling getrandom v0.4.3
+   Compiling serde v1.0.229
+   Compiling equivalent v1.0.2
+   Compiling hashbrown v0.17.1
+   Compiling winnow v1.0.4
+   Compiling serde_json v1.0.151
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_derive v1.0.229
+   Compiling toml_parser v1.1.3+spec-1.1.0
+   Compiling indexmap v2.14.2
+   Compiling toml_datetime v1.1.1+spec-1.1.0
+   Compiling serde_spanned v1.1.1
+   Compiling rustc_tools_util v0.4.2
+   Compiling toml_writer v1.1.2+spec-1.1.0
+   Compiling same-file v1.0.6
+   Compiling tempfile v3.27.0
+   Compiling walkdir v2.5.0
+   Compiling toml v1.1.6+spec-1.1.0
+   Compiling dirs-sys v0.5.0
+   Compiling cargo-miri v0.1.0 (/content/lean-miri/upstream/miri-source/cargo-miri)
+   Compiling thiserror v2.0.21
+   Compiling cargo-platform v0.3.3
+   Compiling rustc-build-sysroot v0.5.14
+   Compiling cargo_metadata v0.23.1
+   Compiling directories v6.0.0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 39.79s
+Preparing a sysroot for Miri (target: x86_64-unknown-linux-gnu)...
+   Compiling compiler_builtins v0.1.160 (/content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/compiler-builtins/compiler-builtins)
+   Compiling core v0.0.0 (/content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/core)
+   Compiling libc v0.2.191
+   Compiling object v0.39.1
+   Compiling std v0.0.0 (/content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/std)
+   Compiling test v0.0.0 (/content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/test)
+   Compiling rustc-std-workspace-core v1.99.0 (/content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/rustc-std-workspace-core)
+   Compiling alloc v0.0.0 (/content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/alloc)
+   Compiling unwind v0.0.0 (/content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/unwind)
+   Compiling adler2 v2.0.1
+   Compiling memchr v2.8.3
+   Compiling cfg-if v1.0.4
+   Compiling rustc-demangle v0.1.28
+   Compiling rustc-literal-escaper v0.0.8
+   Compiling rustc-std-workspace-alloc v1.99.0 (/content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/rustc-std-workspace-alloc)
+   Compiling gimli v0.34.0
+   Compiling std_detect v0.1.5 (/content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/std_detect)
+   Compiling miniz_oxide v0.9.1
+   Compiling hashbrown v0.17.1
+   Compiling addr2line v0.27.1
+   Compiling panic_abort v0.0.0 (/content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/panic_abort)
+   Compiling panic_unwind v0.0.0 (/content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/panic_unwind)
+   Compiling rustc-std-workspace-std v1.99.0 (/content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/rustc-std-workspace-std)
+   Compiling proc_macro v0.0.0 (/content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/proc_macro)
+   Compiling getopts v0.2.24
+   Compiling sysroot v0.0.0 (/content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/sysroot)
+   Compiling custom-local-sysroot v0.0.0 (/tmp/rustc-build-sysroot-ZQsH9u)
+    Finished `custom_sysroot` profile [optimized] target(s) in 1m 40s
+A sysroot for Miri is now available in `/content/lean-miri/scratch/lake/miri-sysroot`.
+ℹ [2/2] Built «lean-miri»/miriReference (604s)
+info: /content/lean-miri> /content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/bin/cargo fetch --locked --manifest-path /content/lean-miri/upstream/miri-source/Cargo.toml
+info: /content/lean-miri> python3 /content/lean-miri/tools/require_cached_crates.py /content/lean-miri/upstream/miri-source/Cargo.lock /content/lean-miri/.cargo/registry/cache
+info: /content/lean-miri> python3 /content/lean-miri/tools/vendor_pinned_crates.py --lock /content/lean-miri/upstream/miri-source/Cargo.lock --destination /content/lean-miri/scratch/lake/miri-vendor --cargo-cache /content/lean-miri/.cargo/registry/cache
+info: /content/lean-miri> /content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/bin/cargo fetch --locked --manifest-path /content/lean-miri/upstream/miri-source/cargo-miri/Cargo.toml
+info: /content/lean-miri> python3 /content/lean-miri/tools/require_cached_crates.py /content/lean-miri/upstream/miri-source/cargo-miri/Cargo.lock /content/lean-miri/.cargo/registry/cache
+info: /content/lean-miri> python3 /content/lean-miri/tools/vendor_pinned_crates.py --lock /content/lean-miri/upstream/miri-source/cargo-miri/Cargo.lock --destination /content/lean-miri/scratch/lake/miri-vendor --cargo-cache /content/lean-miri/.cargo/registry/cache
+info: /content/lean-miri> /content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/bin/cargo fetch --locked --manifest-path /content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/Cargo.toml
+info: /content/lean-miri> python3 /content/lean-miri/tools/require_cached_crates.py /content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/Cargo.lock /content/lean-miri/.cargo/registry/cache
+info: /content/lean-miri> python3 /content/lean-miri/tools/vendor_pinned_crates.py --lock /content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/Cargo.lock --destination /content/lean-miri/scratch/lake/miri-vendor --cargo-cache /content/lean-miri/.cargo/registry/cache
+info: /content/lean-miri> /content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/bin/cargo --config /content/lean-miri/scratch/lake/cargo-vendor.toml build --offline --locked --manifest-path /content/lean-miri/upstream/miri-source/Cargo.toml --bin miri
+info: /content/lean-miri> /content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/bin/cargo --config /content/lean-miri/scratch/lake/cargo-vendor.toml test --offline --locked --manifest-path /content/lean-miri/upstream/miri-source/Cargo.toml --lib
+info: /content/lean-miri> /content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/bin/cargo --config /content/lean-miri/scratch/lake/cargo-vendor.toml build --offline --locked --manifest-path /content/lean-miri/upstream/miri-source/cargo-miri/Cargo.toml
+info: /content/lean-miri> chmod +x /content/lean-miri/scratch/lake/cargo-offline.sh
+info: /content/lean-miri> /content/lean-miri/scratch/lake/miri-target/debug/cargo-miri miri setup
+info: Reference Miri sysroot: /content/lean-miri/scratch/lake/miri-sysroot
+725.616 s wall 419.493 s user 43.482 s sys
++ du -sh .rustup .cargo scratch/lake/cargo-offline.sh scratch/lake/cargo-vendor.toml scratch/lake/crate-archives scratch/lake/miri-reference-build.json scratch/lake/miri-sysroot scratch/lake/miri-target scratch/lake/miri-vendor scratch/lake/stamps
+3.0G	.rustup
+647M	.cargo
+4.0K	scratch/lake/cargo-offline.sh
+4.0K	scratch/lake/cargo-vendor.toml
+46M	scratch/lake/crate-archives
+4.0K	scratch/lake/miri-reference-build.json
+92M	scratch/lake/miri-sysroot
+2.3G	scratch/lake/miri-target
+380M	scratch/lake/miri-vendor
+56K	scratch/lake/stamps

@@ -1,0 +1,2414 @@
++ lake build Miri.Frontend.ImportBodyVC Miri.OperationalSafety
+⚠ [22/66] Replayed Miri.Input.TableCore
+warning: Miri/Input/TableCore.lean:1063:19: Variable name `path` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _path
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [23/66] Replayed Miri.Input.TableTail
+warning: Miri/Input/TableTail.lean:665:31: Variable name `path` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _path
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [56/66] Replayed Miri.Memory.ProvenanceMap
+warning: Miri/Memory/ProvenanceMap.lean:340:31: This simp argument is unused:
+  Bool.false_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [zero, beq_iff_eq, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/ProvenanceMap.lean:342:21: This simp argument is unused:
+  positive
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [endEq, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/ProvenanceMap.lean:342:30: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [endEq, positive]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/ProvenanceMap.lean:343:143: This simp argument is unused:
+  zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [new, bind, Bind.bind, EStateM.bind, pure, Pure.pure, EStateM.pure, EStateM.get, EStateM.set,
+    Except.mapError, Except.bind, Except.pure, positive]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/ProvenanceMap.lean:365:4: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [checked, empty, new, insertEntry, bind, Bind.bind, EStateM.bind, EStateM.get, EStateM.set, Pure.pure,
+    EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/ProvenanceMap.lean:365:9: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [checked, empty, new, insertEntry, bind, Bind.bind, EStateM.bind, EStateM.get, EStateM.set, pure,
+    EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/ProvenanceMap.lean:365:19: This simp argument is unused:
+  EStateM.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [checked, empty, new, insertEntry, bind, Bind.bind, EStateM.bind, EStateM.get, EStateM.set, pure,
+    Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/ProvenanceMap.lean:399:50: This simp argument is unused:
+  zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [endEq, noPointers, bind, Bind.bind, EStateM.bind, EStateM.get, EStateM.set, pure, Pure.pure,
+    EStateM.pure, Except.mapError]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/ProvenanceMap.lean:414:74: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [checked, empty, bind, Bind.bind, EStateM.bind, EStateM.get, EStateM.set, Pure.pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/ProvenanceMap.lean:414:79: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [checked, empty, bind, Bind.bind, EStateM.bind, EStateM.get, EStateM.set, pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/ProvenanceMap.lean:414:89: This simp argument is unused:
+  EStateM.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [checked, empty, bind, Bind.bind, EStateM.bind, EStateM.get, EStateM.set, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [59/66] Replayed Miri.Memory.Allocation
+warning: Miri/Memory/Allocation.lean:810:18: This simp argument is unused:
+  eta
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [bind, Bind.bind, Except.bind, pure, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:818:40: This simp argument is unused:
+  Size.ofBytes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [allocRange, Size.ZERO]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:819:55: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [UInt64.not_lt_zero, UInt64.lt_irrefl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:822:40: This simp argument is unused:
+  Size.ofBytes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [allocRange, Size.ZERO] at maskEq
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:826:37: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [zero, ↓reduceIte, Except.mapError, pure, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:826:49: This simp argument is unused:
+  Except.mapError
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [zero, ↓reduceIte, Except.bind, pure, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:826:65: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [zero, ↓reduceIte, Except.bind, Except.mapError, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:826:70: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [zero, ↓reduceIte, Except.bind, Except.mapError, pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:826:80: This simp argument is unused:
+  Except.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [zero, ↓reduceIte, Except.bind, Except.mapError, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:829:42: This simp argument is unused:
+  Size.ofBytes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [allocRange, Size.ZERO] at cleared
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:831:21: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [zero, Bind.bind, Except.bind, Except.mapError, pure, Pure.pure, Except.pure, Id.run]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:831:26: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [zero, bind, Except.bind, Except.mapError, pure, Pure.pure, Except.pure, Id.run]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:831:36: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [zero, bind, Bind.bind, Except.mapError, pure, Pure.pure, Except.pure, Id.run]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:831:48: This simp argument is unused:
+  Except.mapError
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [zero, bind, Bind.bind, Except.bind, pure, Pure.pure, Except.pure, Id.run]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:831:64: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [zero, bind, Bind.bind, Except.bind, Except.mapError, Pure.pure, Except.pure, Id.run]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:831:69: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [zero, bind, Bind.bind, Except.bind, Except.mapError, pure, Except.pure, Id.run]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:831:79: This simp argument is unused:
+  Except.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [zero, bind, Bind.bind, Except.bind, Except.mapError, pure, Pure.pure, Id.run]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:831:91: This simp argument is unused:
+  Id.run
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [zero, bind, Bind.bind, Except.bind, Except.mapError, pure, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:853:29: This simp argument is unused:
+  beq_self_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [step, atHead, Bool.not_true, Bool.false_eq_true, ↓reduceIte, pure, Pure.pure, bind, Bind.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:853:46: This simp argument is unused:
+  Bool.not_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [step, atHead, beq_self_eq_true, Bool.false_eq_true, ↓reduceIte, pure, Pure.pure, bind, Bind.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:853:60: This simp argument is unused:
+  Bool.false_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [step, atHead, beq_self_eq_true, Bool.not_true, ↓reduceIte, pure, Pure.pure, bind, Bind.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:853:79: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [step, atHead, beq_self_eq_true, Bool.not_true, Bool.false_eq_true, pure, Pure.pure, bind,
+    Bind.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:924:18: This simp argument is unused:
+  Nat.add_assoc
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [Nat.add_comm, Nat.add_left_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1000:28: This simp argument is unused:
+  Nat.min_eq_left (by omega : range.start.bytes.toNat + range.size.bytes.toNat ≤ allocation.rawBytes.size)
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bytes, Array.size_append, Array.size_extract, Nat.min_eq_left startBound, Nat.min_self,
+    Nat.sub_zero, dataSize]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1010:62: This simp argument is unused:
+  bound
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [storage, endpoint, finishNat, UInt64.lt_iff_toNat_lt, bind, Bind.bind, Except.bind, Except.mapError,
+    pure, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1018:15: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1018:20: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1018:30: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1018:35: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1020:15: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1020:20: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1020:30: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1020:35: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1027:41: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [insert, updated, bytes, mutable, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1027:46: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [insert, updated, bytes, mutable, bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1027:56: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [insert, updated, bytes, mutable, bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1027:61: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [insert, updated, bytes, mutable, bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:2186:29: This simp argument is unused:
+  noInit
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:2199:33: This simp argument is unused:
+  replaced
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:2207:29: This simp argument is unused:
+  noInit
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [61/66] Replayed Miri.Memory.KeyedArray
+warning: Miri/Memory/KeyedArray.lean:104:8: automatically included section variable(s) unused in theorem `_private.Miri.Memory.KeyedArray.0.Miri.Memory.KeyedArray.map_modify_preserves`:
+  [BEq K]
+  [Hashable K]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [BEq K] [Hashable K] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Miri/Memory/KeyedArray.lean:199:8: automatically included section variable(s) unused in theorem `_private.Miri.Memory.KeyedArray.0.Miri.Memory.KeyedArray.canonical_size`:
+  [LawfulBEq K]
+  [LawfulHashable K]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [LawfulBEq K] [LawfulHashable K] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [69/120] Replayed Miri.Memory.AllocationAccess
+warning: Miri/Memory/AllocationAccess.lean:224:13: This simp argument is unused:
+  nonzero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bne_iff_ne, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/AllocationAccess.lean:230:13: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/AllocationAccess.lean:230:18: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/AllocationAccess.lean:230:28: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/AllocationAccess.lean:230:33: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/AllocationAccess.lean:231:13: This simp argument is unused:
+  nonzero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [↓reduceIte, Bool.not_false, Option.map_some]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/AllocationAccess.lean:236:22: This simp argument is unused:
+  cache
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/AllocationAccess.lean:236:28: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [cache, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/AllocationAccess.lean:236:33: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [cache, bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/AllocationAccess.lean:236:43: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [cache, bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/AllocationAccess.lean:236:48: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [cache, bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [70/120] Replayed Miri.Interpreter.MemoryOperand
+warning: Miri/Interpreter/MemoryOperand.lean:637:53: This simp argument is unused:
+  Bool.false_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Except.bind, Except.pure, ↓reduceIte, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:637:72: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Except.bind, Except.pure, Bool.false_eq_true, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:637:83: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Except.bind, Except.pure, Bool.false_eq_true, ↓reduceIte, Bind.bind, pure,
+    Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:637:88: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Except.bind, Except.pure, Bool.false_eq_true, ↓reduceIte, bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:637:98: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Except.bind, Except.pure, Bool.false_eq_true, ↓reduceIte, bind, Bind.bind,
+    Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:637:103: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Except.bind, Except.pure, Bool.false_eq_true, ↓reduceIte, bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:690:29: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:690:41: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Except.bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:690:46: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Except.bind, bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:690:56: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Except.bind, bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:690:61: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Except.bind, bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:731:8: This simp argument is unused:
+  contained
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bind, Bind.bind, Except.bind, pure, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:731:18: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [contained, Bind.bind, Except.bind, pure, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:731:23: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [contained, bind, Except.bind, pure, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:731:33: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [contained, bind, Bind.bind, pure, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:731:45: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [contained, bind, Bind.bind, Except.bind, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:731:50: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [contained, bind, Bind.bind, Except.bind, pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:731:60: This simp argument is unused:
+  Except.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [contained, bind, Bind.bind, Except.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:734:8: automatically included section variable(s) unused in theorem `_private.Miri.Interpreter.MemoryOperand.0.Miri.Interpreter.primitive_matches`:
+  [DecidableEq P]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq P] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Miri/Interpreter/MemoryOperand.lean:742:8: automatically included section variable(s) unused in theorem `_private.Miri.Interpreter.MemoryOperand.0.Miri.Interpreter.scalar_at_of_write`:
+  [DecidableEq P]
+  [PointerProvenance P]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq P] [PointerProvenance P] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Miri/Interpreter/MemoryOperand.lean:753:29: This simp argument is unused:
+  Id.run
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:753:36: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Id.run, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:753:41: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Id.run, bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:753:51: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Id.run, bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:753:56: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Id.run, bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:810:13: This simp argument is unused:
+  backend
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [offsetPositive, bne_iff_ne, beq_iff_eq, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:810:36: This simp argument is unused:
+  bne_iff_ne
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [backend, offsetPositive, beq_iff_eq, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:924:0: automatically included section variable(s) unused in theorem `Miri.Interpreter.scalarReadAfterAccess_of_read`:
+  [DecidableEq K]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq K] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Miri/Interpreter/MemoryOperand.lean:941:0: automatically included section variable(s) unused in theorem `Miri.Interpreter.readImmediateAfterAccess_scalar`:
+  [DecidableEq K]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq K] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [97/120] Replayed Miri.DataStructures.DedupRangeMap
+warning: Miri/DataStructures/DedupRangeMap.lean:877:8: automatically included section variable(s) unused in theorem `_private.Miri.DataStructures.DedupRangeMap.0.Miri.DataStructures.DedupRangeMap.findOffset_new_zero`:
+  [DecidableEq A]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq A] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Miri/DataStructures/DedupRangeMap.lean:880:44: This simp argument is unused:
+  Size.ofBytes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [positive, beq_iff_eq, ↓reduceIte, Id.run, bind, Bind.bind, pure, Pure.pure, ForIn.forIn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:882:43: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [segmentAt?, positive, bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:882:48: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [segmentAt?, positive, bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:902:34: This simp argument is unused:
+  segmentAt?
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [new, positive, splitIndex, Id.run, pure, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:902:45: This simp argument is unused:
+  Id.run
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [new, positive, splitIndex, segmentAt?, pure, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:904:21: This simp argument is unused:
+  Size.ZERO
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [checkedEnd, Size.ofBytes, Size.add, Except.mapError, bind, Bind.bind, Except.bind, pure, Pure.pure,
+    Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:906:23: This simp argument is unused:
+  Size.ofBytes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Size.ZERO, positive, beq_iff_eq, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:918:54: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [scan, new, positive, segmentAt?, bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:918:59: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [scan, new, positive, segmentAt?, bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:920:10: This simp argument is unused:
+  scan
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [new, positive, segmentAt?, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:920:15: This simp argument is unused:
+  new
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [scan, positive, segmentAt?, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:920:19: This simp argument is unused:
+  positive
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [scan, new, segmentAt?, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:920:28: This simp argument is unused:
+  segmentAt?
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [scan, new, positive, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:922:32: This simp argument is unused:
+  segmentAt?
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [new, positive, splitIndex, selectedSlice, Id.run, bind, Bind.bind, pure, Pure.pure, Except.bind,
+    Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:922:57: This simp argument is unused:
+  Id.run
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [new, positive, splitIndex, segmentAt?, selectedSlice, bind, Bind.bind, pure, Pure.pure, Except.bind,
+    Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:923:4: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [new, positive, splitIndex, segmentAt?, selectedSlice, Id.run, Bind.bind, pure, Pure.pure, Except.bind,
+    Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:923:9: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [new, positive, splitIndex, segmentAt?, selectedSlice, Id.run, bind, pure, Pure.pure, Except.bind,
+    Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:923:34: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [new, positive, splitIndex, segmentAt?, selectedSlice, Id.run, bind, Bind.bind, pure, Pure.pure,
+    Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:1321:8: automatically included section variable(s) unused in theorem `_private.Miri.DataStructures.DedupRangeMap.0.Miri.DataStructures.DedupRangeMap.scan_next_reset`:
+  [DecidableEq A]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq A] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Miri/DataStructures/DedupRangeMap.lean:1335:8: automatically included section variable(s) unused in theorem `_private.Miri.DataStructures.DedupRangeMap.0.Miri.DataStructures.DedupRangeMap.scan_next_keep`:
+  [DecidableEq A]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq A] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [98/120] Replayed Miri.TreeBorrows.TreeState
+warning: Miri/TreeBorrows/TreeState.lean:3005:19: This simp argument is unused:
+  result
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [wildcardLoopStep, bind, Bind.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3031:74: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [past, ↓reduceIte, wildcardLoopStep, wildcardLoopState, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3031:80: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [past, ↓reduceIte, wildcardLoopStep, wildcardLoopState, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3036:24: This simp argument is unused:
+  head
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [wildcardLoopState, wildcardLoopStep, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3041:23: This simp argument is unused:
+  head
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_true, Bool.not_false, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3043:28: This simp argument is unused:
+  nodeAt
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [wildcardLoopState, wildcardLoopStep, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3050:62: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only [commitWildcardPermission, wildcardLoopState, wildcardLoopStep, bind, Bind.bind, pure,
+    Pure.pure, Id.run]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3058:35: This simp argument is unused:
+  wildcardLoopState
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only [wildcardLoopStep, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3058:54: This simp argument is unused:
+  wildcardLoopStep
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only [wildcardLoopState, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3083:37: This simp argument is unused:
+  cache
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3087:37: This simp argument is unused:
+  cache
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3089:57: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [active, wildcardLoopStep, wildcardLoopState, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3089:63: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [active, wildcardLoopStep, wildcardLoopState, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3096:59: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only [Bool.false_eq_true, ↓reduceIte, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3096:65: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only [Bool.false_eq_true, ↓reduceIte, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3219:26: This simp argument is unused:
+  actual
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3221:17: This simp argument is unused:
+  actual
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, Bind.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3583:36: This simp argument is unused:
+  Bool.false_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [changed, ↓reduceIte, normalCacheAfter]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4155:26: This simp argument is unused:
+  found
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4159:28: This simp argument is unused:
+  found
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [effect]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4163:30: This simp argument is unused:
+  found
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [effect, written]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4202:25: This simp argument is unused:
+  nodeEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4204:17: This simp argument is unused:
+  nodeEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4242:25: This simp argument is unused:
+  nodeEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4244:17: This simp argument is unused:
+  nodeEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4301:42: This simp argument is unused:
+  selected
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Id.run, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4307:19: This simp argument is unused:
+  actual
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4314:21: This simp argument is unused:
+  present
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4371:28: This simp argument is unused:
+  removed
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4371:37: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [removed, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4371:43: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [removed, bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4372:24: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [useless]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4374:20: This simp argument is unused:
+  selected
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4376:17: This simp argument is unused:
+  selected
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4379:23: This simp argument is unused:
+  removed
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4379:32: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [removed, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4379:38: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [removed, bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4383:16: This simp argument is unused:
+  removed
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [found, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4383:25: This simp argument is unused:
+  found
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [removed, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4383:32: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [removed, found, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4383:38: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [removed, found, bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4431:21: This simp argument is unused:
+  childResult
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [checkedFinishNode]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4476:17: This simp argument is unused:
+  childResult
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4550:19: This simp argument is unused:
+  empty
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_false, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4555:31: This simp argument is unused:
+  top
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [finish, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4558:23: This simp argument is unused:
+  top
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4560:33: This simp argument is unused:
+  found
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [finish, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4562:25: This simp argument is unused:
+  found
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4566:37: This simp argument is unused:
+  childEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [finish, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4589:93: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [checkedFinishNode, foundAfter, continueLoop, bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4589:99: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [checkedFinishNode, foundAfter, continueLoop, bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4593:19: This simp argument is unused:
+  empty
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, finish, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4634:26: This simp argument is unused:
+  processed
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4923:14: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp only [result, insertChildSegments, bind, Bind.bind, Id.run, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: Miri/TreeBorrows/TreeState.lean:4893:17: This simp argument is unused:
+  initial
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_false, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4895:17: This simp argument is unused:
+  initial
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4898:19: This simp argument is unused:
+  expected
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4901:19: This simp argument is unused:
+  expected
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4903:25: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4905:25: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4908:23: This simp argument is unused:
+  shifted
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4911:23: This simp argument is unused:
+  shifted
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4918:25: This simp argument is unused:
+  result
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4945:19: This simp argument is unused:
+  initialized
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_false, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4947:19: This simp argument is unused:
+  initialized
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4949:21: This simp argument is unused:
+  unique
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4952:23: This simp argument is unused:
+  sifa
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4955:23: This simp argument is unused:
+  sifa
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [finishInsertedChildPre]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4970:27: This simp argument is unused:
+  found
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4974:27: This simp argument is unused:
+  found
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4978:21: This simp argument is unused:
+  unique
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [102/120] Replayed Miri.Interpreter.Call
+warning: Miri/Interpreter/Call.lean:643:51: This simp argument is unused:
+  EStateM.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bind, Bind.bind, EStateM.bind, pure, Pure.pure, immediate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/Call.lean:686:51: This simp argument is unused:
+  EStateM.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bind, Bind.bind, EStateM.bind, pure, Pure.pure, indirect]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [122/191] Replayed Miri.Interpreter.ValidityVisitor
+warning: Miri/Interpreter/ValidityVisitor.lean:637:15: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bind.bind, EStateM.bind, padding, pure, Pure.pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ValidityVisitor.lean:637:21: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, EStateM.bind, padding, pure, Pure.pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ValidityVisitor.lean:637:55: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, Bind.bind, EStateM.bind, padding, Pure.pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ValidityVisitor.lean:637:61: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, Bind.bind, EStateM.bind, padding, pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ValidityVisitor.lean:714:91: This simp argument is unused:
+  EStateM.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [resetPadding, ranges, forced, dynamic, size, bind, Bind.bind, EStateM.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ValidityVisitor.lean:717:15: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bind.bind, EStateM.bind, padding, pure, Pure.pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ValidityVisitor.lean:717:20: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, EStateM.bind, padding, pure, Pure.pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ValidityVisitor.lean:717:51: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, Bind.bind, EStateM.bind, padding, Pure.pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ValidityVisitor.lean:717:56: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, Bind.bind, EStateM.bind, padding, pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [127/191] Replayed Miri.Input.CallResolution
+warning: Miri/Input/CallResolution.lean:70:33: Variable name `profile` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _profile
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [137/191] Replayed Miri.Interpreter.FrameRelevance
+warning: Miri/Interpreter/FrameRelevance.lean:192:44: This simp argument is unused:
+  EStateM.modifyGet
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [afterStackPush, MachineHooks.currentFrame, Stack.currentFrame?, active, setCache, current, cached,
+    selected, pushedMachine, get, getThe, MonadStateOf.get, EStateM.get, bind, EStateM.bind, pure, EStateM.pure, modify,
+    modifyGet, MonadStateOf.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/FrameRelevance.lean:193:22: This simp argument is unused:
+  get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [getThe, MonadStateOf.get, EStateM.get, bind, EStateM.bind, pure, EStateM.pure, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/FrameRelevance.lean:193:26: This simp argument is unused:
+  getThe
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [get, MonadStateOf.get, EStateM.get, bind, EStateM.bind, pure, EStateM.pure, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/FrameRelevance.lean:193:33: This simp argument is unused:
+  MonadStateOf.get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [get, getThe, EStateM.get, bind, EStateM.bind, pure, EStateM.pure, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/FrameRelevance.lean:193:62: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [get, getThe, MonadStateOf.get, EStateM.get, EStateM.bind, pure, EStateM.pure, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/FrameRelevance.lean:193:80: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [get, getThe, MonadStateOf.get, EStateM.get, bind, EStateM.bind, EStateM.pure, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/FrameRelevance.lean:194:4: This simp argument is unused:
+  modify
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [get, getThe, MonadStateOf.get, EStateM.get, bind, EStateM.bind, pure, EStateM.pure, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/FrameRelevance.lean:194:11: This simp argument is unused:
+  modifyGet
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [get, getThe, MonadStateOf.get, EStateM.get, bind, EStateM.bind, pure, EStateM.pure, modify,
+    MonadStateOf.modifyGet, EStateM.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/FrameRelevance.lean:194:21: This simp argument is unused:
+  MonadStateOf.modifyGet
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [get, getThe, MonadStateOf.get, EStateM.get, bind, EStateM.bind, pure, EStateM.pure, modify,
+    modifyGet, EStateM.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [138/191] Replayed Miri.Interpreter.PlaceMachine
+warning: Miri/Interpreter/PlaceMachine.lean:419:20: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Id.run, Bind.bind, pure, Pure.pure, MachineHooks.memoryRaceAccess, noClocks]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:419:25: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Id.run, bind, pure, Pure.pure, MachineHooks.memoryRaceAccess, noClocks]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:422:18: This simp argument is unused:
+  tracked
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [sync, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:422:31: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [tracked, sync, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:422:36: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [tracked, sync, bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:422:46: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [tracked, sync, bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:422:51: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [tracked, sync, bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:425:15: This simp argument is unused:
+  tracked
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [allocRange, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:428:15: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [sync, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:428:20: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [sync, bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:428:30: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [sync, bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:428:35: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [sync, bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:453:32: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [commit, finish, retain, modify, modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, pure, Pure.pure,
+    EStateM.pure, Bind.bind, EStateM.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:453:37: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [commit, finish, retain, modify, modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, pure, Pure.pure,
+    EStateM.pure, bind, EStateM.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:453:47: This simp argument is unused:
+  EStateM.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [commit, finish, retain, modify, modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, pure, Pure.pure,
+    EStateM.pure, bind, Bind.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [154/191] Replayed Miri.Input.CompilerFrameMetadata
+warning: Miri/Input/CompilerFrameMetadata.lean:73:32: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [EStateM.bind, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [161/191] Replayed Miri.Input.CompilerLifecycle
+warning: Miri/Input/CompilerLifecycle.lean:90:4: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [requiredConstants, entry, lift, row, contents, evidence, MachineHooks.currentFrame, Stack.currentFrame?,
+    identity, function, get, getThe, MonadStateOf.get, EStateM.get, bind, EStateM.bind, pure, EStateM.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [193/270] Replayed Miri.Interpreter.ExecutionChoices
+warning: Miri/Interpreter/ExecutionChoices.lean:444:4: This simp argument is unused:
+  get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [index, source, consume, current, supported, nonzero, getThe, MonadStateOf.get, EStateM.get, modify,
+    modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, bind, EStateM.bind, pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ExecutionChoices.lean:444:8: This simp argument is unused:
+  getThe
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [index, source, consume, current, supported, nonzero, get, MonadStateOf.get, EStateM.get, modify,
+    modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, bind, EStateM.bind, pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ExecutionChoices.lean:444:15: This simp argument is unused:
+  MonadStateOf.get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [index, source, consume, current, supported, nonzero, get, getThe, EStateM.get, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet, bind, EStateM.bind, pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ExecutionChoices.lean:444:32: This simp argument is unused:
+  EStateM.get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [index, source, consume, current, supported, nonzero, get, getThe, MonadStateOf.get, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet, bind, EStateM.bind, pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ExecutionChoices.lean:457:4: This simp argument is unused:
+  get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bernoulli, source, consume, current, probability, supported, getThe, MonadStateOf.get, EStateM.get,
+    modify, modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, bind, EStateM.bind, pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ExecutionChoices.lean:457:8: This simp argument is unused:
+  getThe
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bernoulli, source, consume, current, probability, supported, get, MonadStateOf.get, EStateM.get, modify,
+    modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, bind, EStateM.bind, pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ExecutionChoices.lean:457:15: This simp argument is unused:
+  MonadStateOf.get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bernoulli, source, consume, current, probability, supported, get, getThe, EStateM.get, modify,
+    modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, bind, EStateM.bind, pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ExecutionChoices.lean:457:32: This simp argument is unused:
+  EStateM.get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bernoulli, source, consume, current, probability, supported, get, getThe, MonadStateOf.get, modify,
+    modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, bind, EStateM.bind, pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [277/354] Replayed Miri.Interpreter.ExecutionCast
+warning: Miri/Interpreter/ExecutionCast.lean:59:46: Variable name `allocation` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _allocation
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [336/354] Replayed Miri.Interpreter.UnixThreadDispatch
+warning: Miri/Interpreter/UnixThreadDispatch.lean:55:8: Variable name `args` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _args
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [467/533] Replayed Miri.Interpreter.UnixEnvironmentDispatch
+warning: Miri/Interpreter/UnixEnvironmentDispatch.lean:53:65: Variable name `legacy` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _legacy
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [474/533] Replayed Miri.Interpreter.TypedSyncBytes
+warning: Miri/Interpreter/TypedSyncBytes.lean:14:53: Variable name `choice` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _choice
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Miri/Interpreter/TypedSyncBytes.lean:15:5: Variable name `u8Layout` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _u8Layout
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [529/533] Replayed Miri.Interpreter.UnixForeign
+warning: Miri/Interpreter/UnixForeign.lean:171:25: Variable name `env` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _env
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [530/533] Replayed Miri.Input.EvalUnixSourceConstruction
+warning: Miri/Input/EvalUnixSourceConstruction.lean:295:6: Variable name `registry` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _registry
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [565/599] Replayed Miri.Input.EvalCallDispatchConstruction
+warning: Miri/Input/EvalCallDispatchConstruction.lean:716:6: Variable name `event` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _event
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [582/599] Replayed Miri.Input.EvalRunConstruction
+warning: Miri/Input/EvalRunConstruction.lean:279:5: Variable name `clock` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _clock
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Miri/Input/EvalRunConstruction.lean:281:5: Variable name `systemDurationSince` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _systemDurationSince
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [593/599] Replayed Miri.Input.EvalSourceRunConstruction
+warning: Miri/Input/EvalSourceRunConstruction.lean:163:58: Variable name `Raw` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _Raw
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Miri/Input/EvalSourceRunConstruction.lean:163:62: Variable name `Listener` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _Listener
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Miri/Input/EvalSourceRunConstruction.lean:163:71: Variable name `TcpStream` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _TcpStream
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Miri/Input/EvalSourceRunConstruction.lean:163:81: Variable name `Error` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _Error
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Miri/Input/EvalSourceRunConstruction.lean:214:31: Variable name `ClockHost` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ClockHost
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Miri/Input/EvalSourceRunConstruction.lean:550:40: Variable name `selected` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _selected
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [615/683] Replayed Miri.Input.EvalWindowsConnectedSourceAssembly
+warning: Miri/Input/EvalWindowsConnectedSourceAssembly.lean:123:35: Variable name `Zone` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _Zone
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Miri/Input/EvalWindowsConnectedSourceAssembly.lean:123:40: Variable name `Timestamp` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _Timestamp
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Miri/Input/EvalWindowsConnectedSourceAssembly.lean:126:5: Variable name `options` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _options
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [624/683] Replayed Miri.Verification.InstructionWP
+warning: Miri/Verification/InstructionWP.lean:264:44: This simp argument is unused:
+  finishReturnPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cleaned, resultPre]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/InstructionWP.lean:264:61: This simp argument is unused:
+  resultPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cleaned, finishReturnPre]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/InstructionWP.lean:268:59: This simp argument is unused:
+  resultPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [cleaned, finishReturnPre, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/InstructionWP.lean:278:64: This simp argument is unused:
+  resultPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cleaned, finishReturnPre]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/InstructionWP.lean:280:59: This simp argument is unused:
+  resultPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [cleaned, finishReturnPre]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/InstructionWP.lean:285:42: This simp argument is unused:
+  finishReturnPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cleaned, resultPre]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/InstructionWP.lean:285:59: This simp argument is unused:
+  resultPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cleaned, finishReturnPre]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/InstructionWP.lean:289:57: This simp argument is unused:
+  resultPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [cleaned, finishReturnPre, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/InstructionWP.lean:294:62: This simp argument is unused:
+  resultPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cleaned, finishReturnPre]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/InstructionWP.lean:295:65: This simp argument is unused:
+  resultPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cleaned, finishReturnPre]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [629/683] Replayed Miri.Verification.CallWP
+warning: Miri/Verification/CallWP.lean:186:6: This simp argument is unused:
+  actionPre_pure_fun
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ordinaryArgumentsPre, Call.initFrameArgumentStep, ordinary, actionPre_bind_fun, setSpanPre_eq_actionPre,
+    ordinaryArgumentPre_eq_wp, ← actionPre_eq_wp, map_eq_pure_bind, -bind_pure_comp]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:187:6: This simp argument is unused:
+  map_eq_pure_bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ordinaryArgumentsPre, Call.initFrameArgumentStep, ordinary, actionPre_bind_fun, actionPre_pure_fun,
+    setSpanPre_eq_actionPre, ordinaryArgumentPre_eq_wp, ← actionPre_eq_wp, -bind_pure_comp]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:617:19: This simp argument is unused:
+  actionPre_pure_fun
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [finishFramePre, Call.finishFrameInit, setSpanPre_eq_actionPre, actionPre_bind_fun, actionPre_ite,
+    actionPre_throw_fun, Call.require_eq]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:625:34: This simp argument is unused:
+  Bool.not_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_false, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:625:49: This simp argument is unused:
+  Bool.not_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:628:91: This simp argument is unused:
+  Call.require_eq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [actionPre_bind_fun, actionPre_ite, actionPre_pure_fun, actionPre_throw_fun]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:700:73: This simp argument is unused:
+  Bool.not_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bne, beq_self_eq_true, Bool.not_true, Bool.false_eq_true, ↓reduceIte, actionPre_bind_fun,
+    actionPre_pure_fun, actionPre_throw_fun]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:701:6: This simp argument is unused:
+  actionPre_bind_fun
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bne, beq_self_eq_true, Bool.not_true, Bool.false_eq_true, Bool.not_false, ↓reduceIte,
+    actionPre_pure_fun, actionPre_throw_fun]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:701:26: This simp argument is unused:
+  actionPre_pure_fun
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bne, beq_self_eq_true, Bool.not_true, Bool.false_eq_true, Bool.not_false, ↓reduceIte,
+    actionPre_bind_fun, actionPre_throw_fun]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:701:46: This simp argument is unused:
+  actionPre_throw_fun
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bne, beq_self_eq_true, Bool.not_true, Bool.false_eq_true, Bool.not_false, ↓reduceIte,
+    actionPre_bind_fun, actionPre_pure_fun]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:709:17: This simp argument is unused:
+  convention
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_false, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:712:19: This simp argument is unused:
+  variadic
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_false, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:729:19: This simp argument is unused:
+  arity
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_false, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [643/683] Replayed Miri.Verification.CopyMemoryWP
+warning: Miri/Verification/CopyMemoryWP.lean:255:23: This simp argument is unused:
+  actionPre_bind_fun
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [660/683] Replayed Miri.Verification.StackAllocationWP
+warning: Miri/Verification/StackAllocationWP.lean:95:57: This simp argument is unused:
+  EStateM.get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [actionPre, get, getThe, MonadStateOf.get, bind, Bind.bind, EStateM.bind, pure, Pure.pure,
+    EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:112:6: This simp argument is unused:
+  EStateM.modifyGet
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [get, getThe, MonadStateOf.get, EStateM.get, modify, modifyGet, MonadStateOf.modifyGet, set,
+    MonadStateOf.set, EStateM.set, pure, Pure.pure, EStateM.pure, Bind.bind, EStateM.bind, throw, MonadExceptOf.throw,
+    EStateM.throw, tryCatch, tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch, EStateM.Backtrackable.restore,
+    throwThe, EStateM.nonBacktrackable, EStateM.dummyRestore, EarlyReturn.runK, EarlyReturnT.return, ExceptT.run,
+    exceeds, ite_true, ite_false]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:113:6: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [get, getThe, MonadStateOf.get, EStateM.get, modify, modifyGet, MonadStateOf.modifyGet,
+    EStateM.modifyGet, set, MonadStateOf.set, EStateM.set, pure, Pure.pure, EStateM.pure, EStateM.bind, throw,
+    MonadExceptOf.throw, EStateM.throw, tryCatch, tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch,
+    EStateM.Backtrackable.restore, throwThe, EStateM.nonBacktrackable, EStateM.dummyRestore, EarlyReturn.runK,
+    EarlyReturnT.return, ExceptT.run, exceeds, ite_true, ite_false]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:115:16: This simp argument is unused:
+  EStateM.nonBacktrackable
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [get, getThe, MonadStateOf.get, EStateM.get, modify, modifyGet, MonadStateOf.modifyGet,
+    EStateM.modifyGet, set, MonadStateOf.set, EStateM.set, pure, Pure.pure, EStateM.pure, Bind.bind, EStateM.bind,
+    throw, MonadExceptOf.throw, EStateM.throw, tryCatch, tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch,
+    EStateM.Backtrackable.restore, throwThe, EStateM.dummyRestore, EarlyReturn.runK, EarlyReturnT.return, ExceptT.run,
+    exceeds, ite_true, ite_false]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:128:91: This simp argument is unused:
+  initialized
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:131:23: This simp argument is unused:
+  initialized
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [EStateM.modifyGet, EStateM.get, rootTagForStackAllocation]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:139:78: This simp argument is unused:
+  actionPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [insertStackAllocation, EStateM.bind, EStateM.pure, tracked, adjusted, ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:147:29: This simp argument is unused:
+  insertStackAllocation
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [EStateM.bind, EStateM.pure, actionPre, tracked, adjusted, ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:147:52: This simp argument is unused:
+  EStateM.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [insertStackAllocation, EStateM.pure, actionPre, tracked, adjusted, ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:147:80: This simp argument is unused:
+  actionPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [insertStackAllocation, EStateM.bind, EStateM.pure, tracked, adjusted, ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:147:91: This simp argument is unused:
+  tracked
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [insertStackAllocation, EStateM.bind, EStateM.pure, actionPre, adjusted, ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:154:19: This simp argument is unused:
+  insertStackAllocation
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:157:17: This simp argument is unused:
+  native
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [↓reduceIte, EStateM.get, EStateM.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:157:25: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [native, EStateM.get, EStateM.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:159:31: This simp argument is unused:
+  owned
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [↓reduceIte, EStateM.bind, EStateM.throw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:159:38: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [owned, EStateM.bind, EStateM.throw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:162:27: This simp argument is unused:
+  drops
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [EStateM.bind, EStateM.throw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:164:21: This simp argument is unused:
+  drops
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [actionPre, EStateM.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:169:30: This simp argument is unused:
+  native
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [↓reduceIte, EStateM.bind, EStateM.throw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:169:38: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [native, EStateM.bind, EStateM.throw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:210:71: This simp argument is unused:
+  EStateM.set
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [initStackExtraPre, PlaceMachine.initStackExtra, machinePre, bind, Bind.bind, EStateM.bind, get,
+    getThe, MonadStateOf.get, EStateM.get, set, MonadStateOf.set, pure, Pure.pure, EStateM.pure, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:211:21: This simp argument is unused:
+  EStateM.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [initStackExtraPre, PlaceMachine.initStackExtra, machinePre, bind, Bind.bind, EStateM.bind, get,
+    getThe, MonadStateOf.get, EStateM.get, set, MonadStateOf.set, EStateM.set, pure, Pure.pure, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:211:78: This simp argument is unused:
+  EStateM.modifyGet
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [initStackExtraPre, PlaceMachine.initStackExtra, machinePre, bind, Bind.bind, EStateM.bind, get,
+    getThe, MonadStateOf.get, EStateM.get, set, MonadStateOf.set, EStateM.set, pure, Pure.pure, EStateM.pure, modify,
+    modifyGet, MonadStateOf.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:214:15: This simp argument is unused:
+  tracked
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:216:35: This simp argument is unused:
+  rooted
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:219:17: This simp argument is unused:
+  rooted
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [EStateM.bind, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:226:27: This simp argument is unused:
+  action
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [tracked, race]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:226:35: This simp argument is unused:
+  tracked
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [action, race]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:226:44: This simp argument is unused:
+  race
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [action, tracked]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:230:34: This simp argument is unused:
+  active
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:233:19: This simp argument is unused:
+  active
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [EStateM.bind, EStateM.pure, EStateM.modifyGet, EStateM.set]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:233:74: This simp argument is unused:
+  EStateM.set
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [active, EStateM.bind, EStateM.pure, EStateM.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:236:37: This simp argument is unused:
+  tracked
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [action, race]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:236:46: This simp argument is unused:
+  race
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [action, tracked]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:275:39: This simp argument is unused:
+  EStateM.nonBacktrackable
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [tryCatch, tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch, EStateM.Backtrackable.restore,
+    EStateM.dummyRestore, EarlyReturn.runK, EarlyReturnT.return, ExceptT.run, ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:276:60: This simp argument is unused:
+  ExceptT.mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [tryCatch, tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch, EStateM.Backtrackable.restore,
+    EStateM.nonBacktrackable, EStateM.dummyRestore, EarlyReturn.runK, EarlyReturnT.return, ExceptT.run]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:281:47: This simp argument is unused:
+  ran
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:283:21: This simp argument is unused:
+  ran
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:284:87: This simp argument is unused:
+  span
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:287:80: This simp argument is unused:
+  span
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:295:87: This simp argument is unused:
+  EStateM.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [discarded, throw, throwThe, MonadExceptOf.throw, EStateM.throw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:327:68: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [get, getThe, MonadStateOf.get, EStateM.get, bind, Bind.bind, EStateM.bind, duplicate, global,
+    localClocks, Bool.false_eq_true, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false, ↓reduceIte, tryCatch,
+    tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch, EStateM.Backtrackable.restore, EStateM.dummyRestore, throw,
+    throwThe, MonadExceptOf.throw, EStateM.throw, set, MonadStateOf.set, EStateM.set, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet, Pure.pure, EStateM.pure, EarlyReturn.runK, EarlyReturnT.return,
+    ExceptT.run, ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:327:74: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [get, getThe, MonadStateOf.get, EStateM.get, bind, Bind.bind, EStateM.bind, duplicate, global,
+    localClocks, Bool.false_eq_true, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false, ↓reduceIte, tryCatch,
+    tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch, EStateM.Backtrackable.restore, EStateM.dummyRestore, throw,
+    throwThe, MonadExceptOf.throw, EStateM.throw, set, MonadStateOf.set, EStateM.set, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet, pure, EStateM.pure, EarlyReturn.runK, EarlyReturnT.return, ExceptT.run,
+    ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:327:85: This simp argument is unused:
+  EStateM.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [get, getThe, MonadStateOf.get, EStateM.get, bind, Bind.bind, EStateM.bind, duplicate, global,
+    localClocks, Bool.false_eq_true, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false, ↓reduceIte, tryCatch,
+    tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch, EStateM.Backtrackable.restore, EStateM.dummyRestore, throw,
+    throwThe, MonadExceptOf.throw, EStateM.throw, set, MonadStateOf.set, EStateM.set, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet, pure, Pure.pure, EarlyReturn.runK, EarlyReturnT.return, ExceptT.run,
+    ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:328:6: This simp argument is unused:
+  EarlyReturn.runK
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [get, getThe, MonadStateOf.get, EStateM.get, bind, Bind.bind, EStateM.bind, duplicate, global,
+    localClocks, Bool.false_eq_true, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false, ↓reduceIte, tryCatch,
+    tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch, EStateM.Backtrackable.restore, EStateM.dummyRestore, throw,
+    throwThe, MonadExceptOf.throw, EStateM.throw, set, MonadStateOf.set, EStateM.set, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet, pure, Pure.pure, EStateM.pure, EarlyReturnT.return, ExceptT.run,
+    ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:328:24: This simp argument is unused:
+  EarlyReturnT.return
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [get, getThe, MonadStateOf.get, EStateM.get, bind, Bind.bind, EStateM.bind, duplicate, global,
+    localClocks, Bool.false_eq_true, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false, ↓reduceIte, tryCatch,
+    tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch, EStateM.Backtrackable.restore, EStateM.dummyRestore, throw,
+    throwThe, MonadExceptOf.throw, EStateM.throw, set, MonadStateOf.set, EStateM.set, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet, pure, Pure.pure, EStateM.pure, EarlyReturn.runK, ExceptT.run, ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:328:45: This simp argument is unused:
+  ExceptT.run
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [get, getThe, MonadStateOf.get, EStateM.get, bind, Bind.bind, EStateM.bind, duplicate, global,
+    localClocks, Bool.false_eq_true, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false, ↓reduceIte, tryCatch,
+    tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch, EStateM.Backtrackable.restore, EStateM.dummyRestore, throw,
+    throwThe, MonadExceptOf.throw, EStateM.throw, set, MonadStateOf.set, EStateM.set, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet, pure, Pure.pure, EStateM.pure, EarlyReturn.runK, EarlyReturnT.return,
+    ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:328:58: This simp argument is unused:
+  ExceptT.mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [get, getThe, MonadStateOf.get, EStateM.get, bind, Bind.bind, EStateM.bind, duplicate, global,
+    localClocks, Bool.false_eq_true, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false, ↓reduceIte, tryCatch,
+    tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch, EStateM.Backtrackable.restore, EStateM.dummyRestore, throw,
+    throwThe, MonadExceptOf.throw, EStateM.throw, set, MonadStateOf.set, EStateM.set, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet, pure, Pure.pure, EStateM.pure, EarlyReturn.runK, EarlyReturnT.return,
+    ExceptT.run]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:557:27: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [domain]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [665/683] Replayed Miri.Verification.TypedRetagWP
+warning: Miri/Verification/TypedRetagWP.lean:83:21: This simp argument is unused:
+  status
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [effectPre, pure, Pure.pure, EStateM.pure, throw, throwThe, MonadExceptOf.throw, EStateM.throw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [670/683] Replayed Miri.Verification.TreeBorrowSetupWP
+warning: Miri/Verification/TreeBorrowSetupWP.lean:164:19: This simp argument is unused:
+  EStateM.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/TreeBorrowSetupWP.lean:175:25: This simp argument is unused:
+  EStateM.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/TreeBorrowSetupWP.lean:179:27: This simp argument is unused:
+  EStateM.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [681/683] Built Miri.Verification.CalleeSummaryWP (1.0s)
+✔ [682/683] Built Miri.Verification.GeneratedBodyVC (3.4s)
+✔ [683/683] Built Miri.Frontend.ImportBodyVC (2.1s)
+Build completed successfully (683 jobs).
+9.131 s wall 7.544 s user 2.012 s sys

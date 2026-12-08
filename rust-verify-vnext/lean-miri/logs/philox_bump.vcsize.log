@@ -1,0 +1,8 @@
+command: bash -c wc\ -c\ \'/content/bakeoff/lean/VC_philox_bump.lean\'\ \'/content/bakeoff/lean/VC_philox_bump.mir.json\'\;\ grep\ -c\ \'\^def\ transfer_\'\ \'/content/bakeoff/lean/VC_philox_bump.lean\'\;\ grep\ -c\ \'\^--\ Body\ \'\ \'/content/bakeoff/lean/VC_philox_bump.lean\'
+10553411 /content/bakeoff/lean/VC_philox_bump.lean
+ 7779883 /content/bakeoff/lean/VC_philox_bump.mir.json
+18333294 total
+5125
+504
+0.021 s wall 0.012 s user 0.009 s sys
+status=0

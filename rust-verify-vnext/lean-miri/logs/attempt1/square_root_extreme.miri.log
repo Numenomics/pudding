@@ -1,0 +1,20 @@
+command: run_stdout /content/logs/square_root_extreme.miri.stdout env MIRI_SYSROOT=/content/lean-miri/scratch/lake/miri-sysroot timeout -k 10 600 /content/lean-miri/scratch/lake/miri-target/debug/miri -Zmiri-tree-borrows -Zmiri-seed=0 -Cpanic=abort -Cdebug-assertions=no -Coverflow-checks=yes -Zmir-opt-level=0 -Zub-checks=no --edition=2024 --cfg miri_entry --cfg extreme /content/bakeoff/inputs/square_root.rs
+warning: suspicious definition of the runtime `write` symbol used by the standard library
+ --> /content/bakeoff/inputs/report.rs:3:5
+  |
+3 |     fn write(fd: i32, buf: *const u8, count: usize) -> isize;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: expected `unsafe extern "C" fn(i32, *const std::ffi::c_void, usize) -> isize` (for the current target)
+             found `unsafe extern "C" fn(i32, *const u8, usize) -> isize`
+  = help: either fix the signature or remove any attributes like `#[unsafe(no_mangle)]`, `#[unsafe(export_name = "write")]`, or `#[link_name = "write"]`
+  = help: allow this lint if the signature is compatible
+  = note: `#[warn(suspicious_runtime_symbol_definitions)]` on by default
+
+error: the current sysroot was built without `-Zalways-encode-mir`, or libcore seems missing.
+       Note that directly invoking the `miri` binary is not supported; please use `cargo miri` instead.
+
+error: aborting due to 1 previous error; 1 warning emitted
+
+0.047 s wall 0.025 s user 0.020 s sys
+status=1

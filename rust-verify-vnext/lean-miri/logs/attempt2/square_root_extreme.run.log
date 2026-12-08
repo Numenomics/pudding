@@ -1,0 +1,3 @@
+command: run_lean square_root_extreme /content/bakeoff/mir/square_root_extreme.json /content/bakeoff/inputs/square_root.rs
+12.656 s wall 12.320 s user 0.179 s sys
+status=0

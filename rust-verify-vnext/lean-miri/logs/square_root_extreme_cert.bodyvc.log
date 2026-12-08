@@ -1,0 +1,7 @@
+command: bash -c grep\ -c\ \'body_vc:\ outcome\'\ \'/content/logs/square_root_extreme_cert.run.log\'\;\ grep\ -c\ \'body_vc:\ no\ certificate\'\ \'/content/logs/square_root_extreme_cert.run.log\'\;\ grep\ -o\ \'body_vc:\ .\*\'\ \'/content/logs/square_root_extreme_cert.run.log\'\ \|\ sed\ \'s/outcome=.\*\;\ normal=/outcome=...\;\ normal=/\'\ \|\ sort\ \|\ uniq\ -c\;\ grep\ -o\ \'body_vc:\ outcome=Except.error.\*\'\ \'/content/logs/square_root_extreme_cert.run.log\'\ \|\ sort\ -u\ \|\ cut\ -c1-400\;\ grep\ -o\ \'\"run:\ \[a-z_\]\*\[\^\"\]\*\'\ \'/content/logs/square_root_extreme_cert.control.jsonl\'\ \|\ tail\ -1\ \|\ cut\ -c1-300
+0
+1
+      1 body_vc: no certificate
+"run: failed Miri.Interpreter.StepError.machineStop \
+0.039 s wall 0.014 s user 0.011 s sys
+status=0

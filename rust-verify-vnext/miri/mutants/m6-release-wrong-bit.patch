@@ -1,0 +1,11 @@
+--- a/crates/numenomics-gpu/src/vnext_soa.rs	2026-12-08 17:52:17.434053448 +0100
++++ b/crates/numenomics-gpu/src/vnext_soa.rs	2026-12-08 17:52:17.558881326 +0100
+@@ -552,7 +552,7 @@
+ 
+     fn release_slot(&self, slot_idx: usize) {
+         let word_idx = slot_idx / 64;
+-        let bit = slot_idx % 64;
++        let bit = (slot_idx + 1) % 64;
+         let mask = !(1_u64 << bit);
+         self.in_flight.fetch_sub(1, Ordering::Relaxed);
+         self.bitmap[word_idx].fetch_and(mask, Ordering::Release);

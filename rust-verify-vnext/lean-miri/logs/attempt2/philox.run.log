@@ -1,0 +1,3 @@
+command: run_lean philox /content/bakeoff/mir/philox.json /content/bakeoff/inputs/philox.rs
+11.931 s wall 11.510 s user 0.205 s sys
+status=0

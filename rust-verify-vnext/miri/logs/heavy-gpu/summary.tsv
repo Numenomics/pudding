@@ -1,0 +1,4 @@
+test	status	wall_s	exit
+persistent_chees_hmc_recovers_20d_rosenbrock_exact_moments	UB	14.4	1
+persistent_chees_hmc_recovers_ill_conditioned_gaussian_fp64_and_mixed_f32	UB	10.9	1
+waste_free_tempered_smc_recovers_exact_log_z_and_bimodal_weights	UB	3.2	1

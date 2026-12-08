@@ -1,0 +1,4 @@
+command: run_lean double_float_extreme /content/bakeoff/mir/double_float_extreme.json /content/bakeoff/inputs/double_float.rs
+uncaught exception: control run id must be 32 lowercase hexadecimal digits
+0.079 s wall 0.053 s user 0.026 s sys
+status=1

@@ -1,0 +1,3 @@
+command: run_stdout /content/logs/philox.native.stdout timeout 30 /content/bakeoff/bin/philox
+0.005 s wall 0.001 s user 0.001 s sys
+status=0

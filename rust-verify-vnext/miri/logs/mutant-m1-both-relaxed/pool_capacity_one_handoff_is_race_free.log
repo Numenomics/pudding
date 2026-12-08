@@ -1,0 +1,118 @@
+$ MIRIFLAGS='-Zmiri-many-seeds=0..8' timeout 1800 cargo miri test -p numenomics-gpu --test miri_vnext_soa -- --exact pool_capacity_one_handoff_is_race_free --nocapture
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-core/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-core` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-ir/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-ir` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-diag/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-diag` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.07s
+     Running tests/miri_vnext_soa.rs (target/miri/x86_64-unknown-linux-gnu/debug/build/numenomics-gpu/fdcf6fd8127fefd4/out/miri_vnext_soa-fdcf6fd8127fefd4)
+Trying seed: 0
+Trying seed: 7
+
+running 1 test
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... test pool_capacity_one_handoff_is_race_free ... error: Undefined Behavior: Data race detected between (1) retag write on thread `unnamed-2` and (2) retag read of type `[u64; 4]` on thread `unnamed-3` at alloc81237
+   --> crates/numenomics-gpu/src/vnext_soa.rs:610:25
+    |
+    = note: (2) just happened here
+help: and (1) occurred earlier here
+   --> crates/numenomics-gpu/tests/miri_vnext_soa.rs:106:25
+    |
+106 |                         g[3] = g[3].wrapping_add(before);
+    |                         ^
+    = help: retags occur on all (re)borrows and as well as when references are copied or moved
+    = help: retags permit optimizations that insert speculative reads or writes
+    = help: therefore from the perspective of data races, a retag has the same implications as a read or write
+    = help: this indicates a bug in the program: it performed an invalid operation, and caused Undefined Behavior
+    = help: see https://doc.rust-lang.org/nightly/reference/behavior-considered-undefined.html for further information
+    = note: this is on thread `unnamed-3`
+    = note: stack backtrace:
+            0: <numenomics_gpu::vnext_soa::ScratchSlotGuard<'_, [u64; 4]> as std::ops::Deref>::deref
+                at crates/numenomics-gpu/src/vnext_soa.rs:610:26: 610:55
+            1: pool_capacity_one_handoff_is_race_free::{closure#1}::{closure#0}
+                at crates/numenomics-gpu/tests/miri_vnext_soa.rs:104:38: 104:39
+note: the last function in that backtrace got called indirectly due to this code
+   --> crates/numenomics-gpu/tests/miri_vnext_soa.rs:100:13
+    |
+100 | /             thread::spawn(move || {
+101 | |                 let mut done = 0;
+102 | |                 while done < ITERS {
+103 | |                     if let Some(mut g) = pool.try_acquire() {
+...   |
+113 | |             })
+    | |______________^
+
+error: Undefined Behavior: Data race detected between (1) retag write on thread `unnamed-2` and (2) retag read of type `[u64; 4]` on thread `unnamed-3` at alloc81238
+   --> crates/numenomics-gpu/src/vnext_soa.rs:610:25
+    |
+    = note: (2) just happened here
+help: and (1) occurred earlier here
+   --> crates/numenomics-gpu/tests/miri_vnext_soa.rs:106:25
+    |
+106 |                         g[3] = g[3].wrapping_add(before);
+    |                         ^
+    = help: retags occur on all (re)borrows and as well as when references are copied or moved
+    = help: retags permit optimizations that insert speculative reads or writes
+    = help: therefore from the perspective of data races, a retag has the same implications as a read or write
+    = help: this indicates a bug in the program: it performed an invalid operation, and caused Undefined Behavior
+    = help: see https://doc.rust-lang.org/nightly/reference/behavior-considered-undefined.html for further information
+    = note: this is on thread `unnamed-3`
+    = note: stack backtrace:
+            0: <numenomics_gpu::vnext_soa::ScratchSlotGuard<'_, [u64; 4]> as std::ops::Deref>::deref
+                at crates/numenomics-gpu/src/vnext_soa.rs:610:26: 610:55
+            1: pool_capacity_one_handoff_is_race_free::{closure#1}::{closure#0}
+                at crates/numenomics-gpu/tests/miri_vnext_soa.rs:104:38: 104:39
+note: the last function in that backtrace got called indirectly due to this code
+   --> crates/numenomics-gpu/tests/miri_vnext_soa.rs:100:13
+    |
+100 | /             thread::spawn(move || {
+101 | |                 let mut done = 0;
+102 | |                 while done < ITERS {
+103 | |                     if let Some(mut g) = pool.try_acquire() {
+...   |
+113 | |             })
+    | |______________^
+
+note: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace
+
+note: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace
+ |
+ = note: duplicate diagnostic emitted due to `-Z deduplicate-diagnostics=no`
+
+FAILING SEED: 0
+FAILING SEED: 7
+error: test failed, to rerun pass `-p numenomics-gpu --test miri_vnext_soa`
+
+Caused by:
+  process didn't exit successfully: `/content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/bin/cargo-miri runner /content/numenomics-mut/target/miri/x86_64-unknown-linux-gnu/debug/build/numenomics-gpu/fdcf6fd8127fefd4/out/miri_vnext_soa-fdcf6fd8127fefd4 --exact pool_capacity_one_handoff_is_race_free --nocapture` (exit status: 1)
+
+[wall 2.5s, exit 1]

@@ -1,0 +1,6 @@
+test	status	wall_s	exit
+test_adapter_defensive_mixture_and_budget_laws	PASS	296.4	0
+test_f1_sqrt_alloc_integer_step_and_incumbent_caching	FAIL	5.7	101
+test_f4_strict_defensive_lambda_and_prior_defensive	TIMEOUT	420.0	124
+test_split_conformal_500_exchangeable_coverage_and_edge_cases	PASS	14.6	0
+test_tailflow_multifidelity_coupled_control_variate_and_neyman	TIMEOUT	420.0	124

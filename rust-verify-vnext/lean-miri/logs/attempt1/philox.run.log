@@ -1,0 +1,4 @@
+command: run_lean philox /content/bakeoff/mir/philox.json /content/bakeoff/inputs/philox.rs
+uncaught exception: control run id must be 32 lowercase hexadecimal digits
+0.078 s wall 0.061 s user 0.016 s sys
+status=1

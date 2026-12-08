@@ -1,0 +1,6 @@
+command: env LEAN_PATH=/content/lean-miri/.lake/build/lib/lean timeout -k 10 900 tools/body-vc safety /content/bakeoff/mir/philox_round.json --root Philox4x32::round --no-build --no-check --output /content/bakeoff/lean/VC_philox_round.lean
+Loaded and compiled MIR equations in 2491035289 ns
+VC generation and artifact writing: 29.145 s
+Saved /content/bakeoff/lean/VC_philox_round.lean and /content/bakeoff/lean/VC_philox_round.mir.json
+29.256 s wall 24.236 s user 0.689 s sys
+status=0

@@ -1,0 +1,49 @@
+$ MIRIFLAGS='-Zmiri-disable-isolation' cargo miri test -p numenomics-sbi --test sbi_proofs -- --list --format terse
+test_adapter_defensive_mixture_and_budget_laws: test
+test_cap_end_to_end_block_csir_prior_shift_and_self_distillation: test
+test_cap_student_t_and_rqs_normalization_parity: test
+test_f1_sqrt_alloc_integer_step_and_incumbent_caching: test
+test_f4_strict_defensive_lambda_and_prior_defensive: test
+test_lc2st_catches_miscalibrated_and_passes_calibrated: test
+test_split_conformal_500_exchangeable_coverage_and_edge_cases: test
+test_tailflow_heavy_tail_base_vs_gaussian_collapse: test
+test_tailflow_multifidelity_coupled_control_variate_and_neyman: test
+test_tailflow_zero_retrain_prior_shift_and_ood_refinement: test
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-ir/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-ir` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-diag/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-diag` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-core/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-core` (manifest) generated 1 warning
+   Compiling numenomics-sbi v0.2.0 (/content/numenomics-head/crates/numenomics-sbi)
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.14s
+     Running tests/sbi_proofs.rs (target/miri/x86_64-unknown-linux-gnu/debug/build/numenomics-sbi/b7d94b893079d2fb/out/sbi_proofs-b7d94b893079d2fb)
+
+[build+list 2.4s, exit 0]

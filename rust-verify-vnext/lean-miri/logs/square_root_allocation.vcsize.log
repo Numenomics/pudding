@@ -1,0 +1,8 @@
+command: bash -c wc\ -c\ \'/content/bakeoff/lean/VC_square_root_allocation.lean\'\ \'/content/bakeoff/lean/VC_square_root_allocation.mir.json\'\;\ grep\ -c\ \'\^def\ transfer_\'\ \'/content/bakeoff/lean/VC_square_root_allocation.lean\'\;\ grep\ -c\ \'\^--\ Body\ \'\ \'/content/bakeoff/lean/VC_square_root_allocation.lean\'
+262648 /content/bakeoff/lean/VC_square_root_allocation.lean
+466892 /content/bakeoff/lean/VC_square_root_allocation.mir.json
+729540 total
+186
+32
+0.006 s wall 0.000 s user 0.006 s sys
+status=0

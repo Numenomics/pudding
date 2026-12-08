@@ -1,0 +1,5 @@
+command: grep -o \"body_vc:\ \[\^\"\]\*\\\|\"run:\ \[a-z_\]\*\[\^\"\]\* /content/logs/ub_load_cert.control.jsonl
+"run: start
+"run: undefined_behavior Miri.Interpreter.StepError.undefinedBehavior\n  \
+0.002 s wall 0.001 s user 0.001 s sys
+status=0

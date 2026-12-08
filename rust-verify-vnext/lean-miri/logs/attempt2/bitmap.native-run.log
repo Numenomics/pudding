@@ -1,0 +1,3 @@
+command: run_stdout /content/logs/bitmap.native.stdout timeout 30 /content/bakeoff/bin/bitmap
+0.003 s wall 0.000 s user 0.002 s sys
+status=0

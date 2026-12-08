@@ -1,0 +1,20 @@
+--- a/crates/numenomics-gpu/src/vnext_soa.rs	2026-12-08 17:52:17.434053448 +0100
++++ b/crates/numenomics-gpu/src/vnext_soa.rs	2026-12-08 17:52:17.448285922 +0100
+@@ -518,7 +518,7 @@
+                 }
+                 let bit = free.trailing_zeros() as usize;
+                 let mask = 1_u64 << bit;
+-                let prev = word.fetch_or(mask, Ordering::Acquire);
++                let prev = word.fetch_or(mask, Ordering::Relaxed);
+                 if (prev & mask) == 0 {
+                     let slot_idx = word_idx * 64 + bit;
+                     let now = self.in_flight.fetch_add(1, Ordering::Relaxed) + 1;
+@@ -555,7 +555,7 @@
+         let bit = slot_idx % 64;
+         let mask = !(1_u64 << bit);
+         self.in_flight.fetch_sub(1, Ordering::Relaxed);
+-        self.bitmap[word_idx].fetch_and(mask, Ordering::Release);
++        self.bitmap[word_idx].fetch_and(mask, Ordering::Relaxed);
+     }
+ }
+ 

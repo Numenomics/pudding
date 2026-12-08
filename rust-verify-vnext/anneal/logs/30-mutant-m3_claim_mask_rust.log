@@ -1,0 +1,27 @@
+WARNING: running without OS elaborator containment (--allow-unsandboxed-elaboration); verification result is TAINTED
+[1/6] Staging inputs and resolving request ... ok (0 ms)
+[2/6] Capturing Rust MIR (slot_pool) ... ok (328 ms)
+[3/6] Admitting Lean toolchain and locks ... ok (3988 ms)
+[4/6] Checking specification preflight (1 module(s)) ... ok (626 ms)
+[FAIL] VERIFICATION FAILED (proof_failed in phase `audit`, exit 1)  [TAINTED RUN: unsandboxed_elaboration]
+  ! TAINT    : unsandboxed_elaboration (--allow-unsandboxed-elaboration)
+  Diagnostic : Proof.lean:84:84: error:
+  | Type mismatch
+  |   rfl
+  | has type
+  |   ?m.7 = ?m.7
+  | but is expected to have type
+  |   symRunSteps Captured.body_0 20 (symEntry Captured.body_0 tmpl) = SymRes.ret outSym
+  Diagnostic : Proof.lean:83:16: error:
+  | Not a definitional equality: the left-hand side
+  |   symRunSteps Captured.body_0 20 (symEntry Captured.body_0 tmpl)
+  | is not definitionally equal to the right-hand side
+  |   SymRes.ret outSym
+  Detail     :
+  | Lean exited Some(1): stdout:
+  | stderr:
+  Containment: NONE (UNSANDBOXED -- hostile Lean elaborator effects uncontained)
+  Hint       : Proof.lean:84:84: Type mismatch rfl has type ?m.7 = ?m.7 but is expected to have type symRunSteps Captured.body_0 20 (symEntry Captured.body_0 tmpl) = SymRes.... (+1 more Lean diagnostic(s)). Check that the Rust body satisfies `Spec` and that indices/types in `Proof.lean` match `Captured.program`.
+  Artifacts  : ~/out/m3_claim_mask_rust
+  Receipt    : ~/out/m3_claim_mask_rust.receipt.json
+EXIT=1 WALL=7.3s

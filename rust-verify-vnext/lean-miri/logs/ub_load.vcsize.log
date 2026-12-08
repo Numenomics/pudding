@@ -1,0 +1,8 @@
+command: bash -c wc\ -c\ \'/content/bakeoff/lean/VC_ub_load.lean\'\ \'/content/bakeoff/lean/VC_ub_load.mir.json\'\;\ grep\ -c\ \'\^def\ transfer_\'\ \'/content/bakeoff/lean/VC_ub_load.lean\'\;\ grep\ -c\ \'\^--\ Body\ \'\ \'/content/bakeoff/lean/VC_ub_load.lean\'
+10983 /content/bakeoff/lean/VC_ub_load.lean
+63973 /content/bakeoff/lean/VC_ub_load.mir.json
+74956 total
+2
+1
+0.006 s wall 0.003 s user 0.002 s sys
+status=0

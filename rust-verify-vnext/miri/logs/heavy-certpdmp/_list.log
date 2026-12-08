@@ -1,0 +1,52 @@
+$ MIRIFLAGS='-Zmiri-disable-isolation' cargo miri test -p numenomics-cert-pdmp --test cert_pdmp_tests -- --list --format terse
+certified_core_admission_refuses_rough_12d_admits_smooth_12d: test
+certified_core_eight_schools_2d_box_conditional: test
+certified_core_exp8x_exact_no_loose_corner_bug: test
+rhee_glynn_ratio_unbiased_and_resumable: test
+spdmp_1d_ray_taylor_zero_violations: test
+spdmp_ising_2x2_exact_enumeration: test
+spdmp_million_dim_implicit_lattice_under_64mb: test
+spdmp_sparse_cholesky_analytic_log_barrier: test
+spdmp_windowed_parallel_bit_identical_to_sequential: test
+sticky_bps_coupled_gaussian_spike_and_slab: test
+test_f3_theorem_a_multi_method_and_full_space_t1_restoration: test
+test_f5_non_silent_failed_point_eval_refuses: test
+test_f6_f7_f8_half_ln_2pi_and_realized_work_ratio: test
+test_sparse_graph_ising_per_coord_vel_scale_invariance: test
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-ir/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-ir` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-diag/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-diag` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-core/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-core` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.12s
+     Running tests/cert_pdmp_tests.rs (target/miri/x86_64-unknown-linux-gnu/debug/build/numenomics-cert-pdmp/e6596ff38cd78a1b/out/cert_pdmp_tests-e6596ff38cd78a1b)
+
+[build+list 2.2s, exit 0]

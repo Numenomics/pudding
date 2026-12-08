@@ -1,0 +1,3 @@
+command: run_lean soa_roundtrip /content/bakeoff/mir/soa_roundtrip.json /content/bakeoff/inputs/soa_roundtrip.rs
+9.020 s wall 8.845 s user 0.107 s sys
+status=0

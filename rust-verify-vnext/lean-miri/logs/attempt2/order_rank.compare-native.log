@@ -1,0 +1,4 @@
+command: cmp /content/logs/order_rank.native.stdout /content/logs/order_rank.stdout
+cmp: EOF on /content/logs/order_rank.stdout which is empty
+0.002 s wall 0.000 s user 0.001 s sys
+status=1

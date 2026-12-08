@@ -1,0 +1,20 @@
+=== 22:01:37 B5 deterministic-float re-run of the FAIL rows
+test	status	wall_s	exit
+interval::tests::elementary_ops_contain_pointwise_results	TIMEOUT	420.0	124
+scalar::tests::jet_chain_rules_match_finite_differences	PASS	4.9	0
+special::tests::erf_matches_reference_values	PASS	6.9	0
+special::tests::lgamma_and_polygamma_reference_values	PASS	4.7	0
+
+test	status	wall_s	exit
+interval_enclosure_contains_point_values_on_composite_graph	PASS	175.0	0
+
+test	status	wall_s	exit
+test_f1_sqrt_alloc_integer_step_and_incumbent_caching	PASS	6.8	0
+
+test	status	wall_s	exit
+rhee_glynn_ratio_unbiased_and_resumable	PASS	35.6	0
+
+test	status	wall_s	exit
+zero_drift_entry_point_is_consistent	PASS	2.2	0
+
+=== 22:12:28 DETFLOAT_DONE

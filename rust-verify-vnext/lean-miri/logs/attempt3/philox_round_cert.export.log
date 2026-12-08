@@ -1,0 +1,3 @@
+command: timeout -k 10 600 /content/lean-miri/exporter/target/release/lean-miri-mir-exporter --output /content/bakeoff/mir/philox_round_cert.json --root miri_start --root Philox4x32::round -- /content/bakeoff/inputs/philox.rs --crate-type=bin -Cpanic=abort -Cdebug-assertions=no -Coverflow-checks=yes -Zmir-opt-level=0 -Zub-checks=no --edition=2024 --cfg miri_entry
+2.439 s wall 2.099 s user 0.287 s sys
+status=0

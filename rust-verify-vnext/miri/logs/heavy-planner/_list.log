@@ -1,0 +1,47 @@
+$ MIRIFLAGS='-Zmiri-disable-isolation' cargo miri test -p numenomics-ir --test planner -- --list --format terse
+birthdays_back_sampling_recovers_exact_conditional_with_anticorrelation: test
+birthdays_hoisting_and_schur_collapse_equal_dense_marginal: test
+flat_ordinal_prefix_uniform_fast_path_exact: test
+hmm_contraction_matches_enumeration_and_ffbs_frequencies: test
+motorcycle_collapses_mean_gp_exactly_and_keeps_noise_gp: test
+ordered_cutpoint_prefix_integration_matches_quadrature: test
+ordered_cutpoint_restoration_has_exact_moments: test
+plan_serializes_and_round_trips: test
+semidefinite_rw1_prior_schur_marginal_matches_exact: test
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-ir/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-ir` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-diag/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-diag` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-core/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-core` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.13s
+     Running tests/planner.rs (target/miri/x86_64-unknown-linux-gnu/debug/build/numenomics-ir/63d7bb96d8c667a9/out/planner-63d7bb96d8c667a9)
+
+[build+list 1.7s, exit 0]

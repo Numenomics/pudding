@@ -1,0 +1,3 @@
+command: run_lean order_rank /content/bakeoff/mir/order_rank.json /content/bakeoff/inputs/order_rank.rs
+9.621 s wall 9.359 s user 0.158 s sys
+status=0

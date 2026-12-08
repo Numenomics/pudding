@@ -1,0 +1,6 @@
+test	status	wall_s	exit
+batched_block_csir_recovers_exact_moments_and_unbiased_z_across_100_blocks	UB	3.8	1
+free_width_profiler_returns_valid_curve_and_finite_optimal_width	TIMEOUT	420.0	124
+lock_free_scratch_pool_concurrent_stress_zero_deadlocks	PASS	15.0	0
+soa_layout_alignment_and_aos_roundtrip_parity	PASS	8.3	0
+wgsl_shaders_validate_and_dekker_double_float_matches_f64	PASS	16.6	0

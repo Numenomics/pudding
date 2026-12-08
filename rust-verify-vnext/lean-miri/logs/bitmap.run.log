@@ -1,0 +1,3 @@
+command: run_lean bitmap /content/bakeoff/mir/bitmap.json /content/bakeoff/inputs/bitmap.rs
+13.988 s wall 13.722 s user 0.156 s sys
+status=0

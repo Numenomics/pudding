@@ -1,0 +1,3 @@
+command: cmp /content/logs/double_float_extreme.miri.stdout /content/logs/double_float_extreme.stdout
+0.001 s wall 0.000 s user 0.001 s sys
+status=0

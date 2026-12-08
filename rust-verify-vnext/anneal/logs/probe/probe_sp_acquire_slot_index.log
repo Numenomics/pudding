@@ -1,0 +1,14 @@
+WARNING: allowing `sorry` in proof modules (--allow-sorry-in-proof); verification result is TAINTED
+WARNING: running without OS elaborator containment (--allow-unsandboxed-elaboration); verification result is TAINTED
+[1/6] Staging inputs and resolving request ... ok (0 ms)
+[FAIL] VERIFICATION FAILED (unsupported in phase `capture`, exit 1)  [TAINTED RUN: sorry_in_proof, unsandboxed_elaboration]
+  ! TAINT    : sorry_in_proof (--allow-sorry-in-proof)
+  ! TAINT    : unsandboxed_elaboration (--allow-unsandboxed-elaboration)
+  Unsupported: 1 required item(s) outside supported MIR profile:
+               - `acquire_slot_index`: bb0 terminator: unsupported core/alloc call `core::cmp::Ord::min`
+  Diagnostic : 1 capture message(s):
+               - 1 required obligations are unsupported
+  Hint       : Unsupported MIR in `acquire_slot_index`: bb0 terminator: unsupported core/alloc call `core::cmp::Ord::min`. Narrow verification scope to a supported function with `--select <fn>`, or see `cargo anneal skill` for the MIR Profile v1 (scalar) and Profile v2 (references, raw pointers, and integer slices) bounds.
+  Artifacts  : ~/out/probe_sp_acquire_slot_index
+  Receipt    : ~/out/probe_sp_acquire_slot_index.receipt.json
+EXIT=1 WALL=0.3s

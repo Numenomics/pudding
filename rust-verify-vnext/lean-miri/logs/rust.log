@@ -1,0 +1,421 @@
++ case "${1:?stage}" in
++ cd lean-miri
++ export ELAN_HOME=/content/lean-miri/.elan CARGO_HOME=/content/lean-miri/.cargo RUSTUP_HOME=/content/lean-miri/.rustup
++ ELAN_HOME=/content/lean-miri/.elan
++ CARGO_HOME=/content/lean-miri/.cargo
++ RUSTUP_HOME=/content/lean-miri/.rustup
++ export PATH=/content/lean-miri/.elan/bin:/content/lean-miri/.cargo/bin:/opt/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/tools/node/bin:/tools/google-cloud-sdk/bin
++ PATH=/content/lean-miri/.elan/bin:/content/lean-miri/.cargo/bin:/opt/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/tools/node/bin:/tools/google-cloud-sdk/bin
++ curl --retry 3 -fsSLo /content/rustup-init.sh https://sh.rustup.rs
+0.169 s wall 0.057 s user 0.007 s sys
++ bash /content/rustup-init.sh -y --no-modify-path --default-toolchain none
+info: downloading installer
+info: profile set to default
+info: default host tuple is x86_64-unknown-linux-gnu
+info: skipping toolchain installation
+
+
+Rust is installed now. Great!
+
+To get started you need Cargo's bin directory (/content/lean-miri/.cargo/bin) 
+in your PATH
+environment variable. This has not been done automatically.
+
+To configure your current shell, you need to source
+the corresponding env file under /content/lean-miri/.cargo.
+
+Consider running the right command for your shell (note the leading DOT):
+. "/content/lean-miri/.cargo/env" # For sh/ash/dash/pdksh/bash
+cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-gnu
+CC_x86_64-unknown-linux-gnu = None
+cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_gnu
+CC_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=HOST_CC
+HOST_CC = None
+cargo:rerun-if-env-changed=CC
+CC = None
+cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+cargo:rerun-if-env-changed=CPATH
+cargo:rerun-if-env-changed=C_INCLUDE_PATH
+cargo:rerun-if-env-changed=CPLUS_INCLUDE_PATH
+cargo:rerun-if-env-changed=OBJC_INCLUDE_PATH
+cargo:rerun-if-env-changed=OBJCPLUS_INCLUDE_PATH
+cargo:rerun-if-env-changed=COMPILER_PATH
+cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH
+cargo:rerun-if-env-changed=GCC_EXEC_PREFIX
+cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+CRATE_CC_NO_DEFAULTS = None
+cargo:rerun-if-env-changed=CFLAGS
+CFLAGS = None
+cargo:rerun-if-env-changed=HOST_CFLAGS
+HOST_CFLAGS = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_gnu
+CFLAGS_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-gnu
+CFLAGS_x86_64-unknown-linux-gnu = None
+0.481 s wall 0.134 s user 0.134 s sys
++ bash tools/setup-rustc-toolchain.sh
+Installing pinned Miri CI toolchain helper 1.12.1 with stable Cargo
+info: syncing channel updates for stable-x86_64-unknown-linux-gnu
+info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+info: downloading 6 components
+warn: the missing active toolchain `stable-x86_64-unknown-linux-gnu` has been auto-installed
+warn: this might cause rustup commands to take longer time to finish than expected
+info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded rustup-toolchain-install-master v1.12.1
+  Installing rustup-toolchain-install-master v1.12.1
+    Updating crates.io index
+warning: package `chacha20 v0.10.1` in Cargo.lock is yanked in registry `crates-io`
+warning: package `pin-project-lite v0.2.17` in Cargo.lock is yanked in registry `crates-io`
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded anstyle-query v1.1.5
+  Downloaded adler2 v2.0.1
+  Downloaded anstream v1.0.0
+  Downloaded anstyle v1.0.14
+  Downloaded anstyle-parse v1.0.0
+  Downloaded clap_lex v1.1.0
+  Downloaded cpufeatures v0.3.0
+  Downloaded cfg_aliases v0.2.2
+  Downloaded compression-codecs v0.4.38
+  Downloaded rustls-pki-types v1.15.1
+  Downloaded rustls-platform-verifier v0.7.0
+  Downloaded chacha20 v0.10.1
+  Downloaded crossbeam-utils v0.8.22
+  Downloaded heck v0.5.0
+  Downloaded home v0.5.12
+  Downloaded serde v1.0.229
+  Downloaded zerofrom-derive v0.1.7
+  Downloaded fnv v1.0.7
+  Downloaded rustls-webpki v0.103.13
+  Downloaded slab v0.4.12
+  Downloaded yoke-derive v0.8.2
+  Downloaded rustc-hash v2.1.3
+  Downloaded try-lock v0.2.5
+  Downloaded untrusted v0.9.0
+  Downloaded xattr v1.6.1
+  Downloaded strsim v0.11.1
+  Downloaded zerofrom v0.1.8
+  Downloaded tower-service v0.3.3
+  Downloaded utf8parse v0.2.2
+  Downloaded log v0.4.33
+  Downloaded stable_deref_trait v1.2.1
+  Downloaded subtle v2.6.1
+  Downloaded tee v0.1.0
+  Downloaded tinyvec_macros v0.1.1
+  Downloaded utf8_iter v1.0.4
+  Downloaded sync_wrapper v1.0.2
+  Downloaded synstructure v0.13.2
+  Downloaded thiserror-impl v2.0.19
+  Downloaded tower-layer v0.3.3
+  Downloaded want v0.3.1
+  Downloaded writeable v0.6.3
+  Downloaded zerovec-derive v0.11.3
+  Downloaded equivalent v1.0.2
+  Downloaded futures-task v0.3.33
+  Downloaded itoa v1.0.18
+  Downloaded openssl-probe v0.2.1
+  Downloaded serde_core v1.0.229
+  Downloaded shlex v2.0.1
+  Downloaded thiserror v2.0.19
+  Downloaded http-body v1.1.0
+  Downloaded tempfile v3.27.0
+  Downloaded tokio-rustls v0.26.4
+  Downloaded xz2 v0.1.7
+  Downloaded yoke v0.8.3
+  Downloaded zeroize v1.9.0
+  Downloaded colorchoice v1.0.5
+  Downloaded compression-core v0.4.32
+  Downloaded form_urlencoded v1.2.2
+  Downloaded idna_adapter v1.2.2
+  Downloaded percent-encoding v2.3.2
+  Downloaded potential_utf v0.1.5
+  Downloaded rand_pcg v0.10.2
+  Downloaded simd-adler32 v0.3.10
+  Downloaded smallvec v1.15.2
+  Downloaded socket2 v0.6.5
+  Downloaded tinystr v0.8.3
+  Downloaded tracing-core v0.1.36
+  Downloaded unicode-ident v1.0.24
+  Downloaded displaydoc v0.2.6
+  Downloaded dunce v1.0.5
+  Downloaded find-msvc-tools v0.1.9
+  Downloaded futures-core v0.3.33
+  Downloaded futures-io v0.3.33
+  Downloaded quote v1.0.47
+  Downloaded tar v0.4.46
+  Downloaded atomic-waker v1.1.2
+  Downloaded cfg-if v1.0.4
+  Downloaded errno v0.3.14
+  Downloaded filetime v0.2.29
+  Downloaded futures-sink v0.3.33
+  Downloaded is_terminal_polyfill v1.70.2
+  Downloaded lru-slab v0.1.2
+  Downloaded mime v0.3.17
+  Downloaded rand_core v0.10.1
+  Downloaded reqwest v0.13.4
+  Downloaded tinyvec v1.12.0
+  Downloaded url v2.5.8
+  Downloaded zerotrie v0.2.4
+  Downloaded crc32fast v1.5.0
+  Downloaded fs_extra v1.3.0
+  Downloaded http-body-util v0.1.4
+  Downloaded hyper-rustls v0.27.9
+  Downloaded pin-project-lite v0.2.17
+  Downloaded pkg-config v0.3.33
+  Downloaded tower v0.5.3
+  Downloaded clap_derive v4.6.4
+  Downloaded cmake v0.1.58
+  Downloaded colored v3.1.1
+  Downloaded fastrand v2.5.0
+  Downloaded zerovec v0.11.6
+  Downloaded futures-channel v0.3.33
+  Downloaded ipnet v2.12.0
+  Downloaded jobserver v0.1.35
+  Downloaded litemap v0.8.2
+  Downloaded once_cell v1.21.4
+  Downloaded quinn-udp v0.5.15
+  Downloaded rustls-native-certs v0.8.4
+  Downloaded anyhow v1.0.104
+  Downloaded getrandom v0.2.17
+  Downloaded getrandom v0.4.3
+  Downloaded httparse v1.10.1
+  Downloaded icu_normalizer v2.2.0
+  Downloaded icu_provider v2.2.0
+  Downloaded miniz_oxide v0.8.9
+  Downloaded proc-macro2 v1.0.107
+  Downloaded tokio-util v0.7.19
+  Downloaded tower-http v0.6.11
+  Downloaded base64 v0.22.1
+  Downloaded bitflags v2.13.1
+  Downloaded bytes v1.12.1
+  Downloaded clap v4.6.4
+  Downloaded flate2 v1.1.9
+  Downloaded icu_locale_core v2.2.0
+  Downloaded icu_normalizer_data v2.2.0
+  Downloaded icu_properties v2.2.0
+  Downloaded memchr v2.8.3
+  Downloaded hyper-util v0.1.20
+  Downloaded quinn v0.11.11
+  Downloaded rand v0.10.2
+  Downloaded async-compression v0.4.42
+  Downloaded cc v1.4.0
+  Downloaded crossbeam-channel v0.5.16
+  Downloaded http v1.4.2
+  Downloaded icu_collections v2.2.0
+  Downloaded indexmap v2.14.0
+  Downloaded mio v1.2.2
+  Downloaded aws-lc-rs v1.17.3
+  Downloaded idna v1.1.0
+  Downloaded clap_builder v4.6.2
+  Downloaded hashbrown v0.17.1
+  Downloaded futures-util v0.3.33
+  Downloaded h2 v0.4.15
+  Downloaded hyper v1.11.0
+  Downloaded icu_properties_data v2.2.0
+  Downloaded syn v2.0.119
+  Downloaded syn v3.0.3
+  Downloaded quinn-proto v0.11.16
+  Downloaded rustls v0.23.42
+  Downloaded rustix v1.1.4
+  Downloaded tracing v0.1.44
+  Downloaded lzma-sys v0.1.20
+  Downloaded libc v0.2.189
+  Downloaded tokio v1.53.1
+  Downloaded encoding_rs v0.8.35
+  Downloaded pbr-120 v1.1.3
+  Downloaded ring v0.17.14
+  Downloaded linux-raw-sys v0.12.1
+  Downloaded aws-lc-sys v0.43.0
+   Compiling libc v0.2.189
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.24
+   Compiling quote v1.0.47
+   Compiling syn v2.0.119
+   Compiling jobserver v0.1.35
+   Compiling find-msvc-tools v0.1.9
+   Compiling shlex v2.0.1
+   Compiling synstructure v0.13.2
+   Compiling cc v1.4.0
+   Compiling zerofrom-derive v0.1.7
+   Compiling pkg-config v0.3.33
+   Compiling zerofrom v0.1.8
+   Compiling yoke-derive v0.8.2
+   Compiling stable_deref_trait v1.2.1
+   Compiling pin-project-lite v0.2.17
+   Compiling bytes v1.12.1
+   Compiling yoke v0.8.3
+   Compiling zerovec-derive v0.11.3
+   Compiling cmake v0.1.58
+   Compiling displaydoc v0.2.6
+   Compiling zerovec v0.11.6
+   Compiling futures-core v0.3.33
+   Compiling dunce v1.0.5
+   Compiling fs_extra v1.3.0
+   Compiling aws-lc-sys v0.43.0
+   Compiling mio v1.2.2
+   Compiling socket2 v0.6.5
+   Compiling once_cell v1.21.4
+   Compiling cfg-if v1.0.4
+   Compiling tokio v1.53.1
+   Compiling futures-sink v0.3.33
+   Compiling tinystr v0.8.3
+   Compiling litemap v0.8.2
+   Compiling itoa v1.0.18
+   Compiling zeroize v1.9.0
+   Compiling writeable v0.6.3
+   Compiling smallvec v1.15.2
+   Compiling aws-lc-rs v1.17.3
+   Compiling icu_locale_core v2.2.0
+   Compiling http v1.4.2
+   Compiling potential_utf v0.1.5
+   Compiling zerotrie v0.2.4
+   Compiling utf8_iter v1.0.4
+   Compiling memchr v2.8.3
+   Compiling icu_normalizer_data v2.2.0
+   Compiling icu_properties_data v2.2.0
+   Compiling slab v0.4.12
+   Compiling icu_collections v2.2.0
+   Compiling icu_provider v2.2.0
+   Compiling rustls-pki-types v1.15.1
+   Compiling crc32fast v1.5.0
+   Compiling http-body v1.1.0
+   Compiling tokio-util v0.7.19
+   Compiling tracing-core v0.1.36
+   Compiling adler2 v2.0.1
+   Compiling hashbrown v0.17.1
+   Compiling simd-adler32 v0.3.10
+   Compiling rustls v0.23.42
+   Compiling percent-encoding v2.3.2
+   Compiling untrusted v0.9.0
+   Compiling futures-io v0.3.33
+   Compiling httparse v1.10.1
+   Compiling bitflags v2.13.1
+   Compiling equivalent v1.0.2
+   Compiling futures-task v0.3.33
+   Compiling futures-util v0.3.33
+   Compiling indexmap v2.14.0
+   Compiling miniz_oxide v0.8.9
+   Compiling tracing v0.1.44
+   Compiling icu_properties v2.2.0
+   Compiling icu_normalizer v2.2.0
+   Compiling subtle v2.6.1
+   Compiling tower-service v0.3.3
+   Compiling fnv v1.0.7
+   Compiling atomic-waker v1.1.2
+   Compiling try-lock v0.2.5
+   Compiling rustix v1.1.4
+   Compiling want v0.3.1
+   Compiling h2 v0.4.15
+   Compiling flate2 v1.1.9
+   Compiling idna_adapter v1.2.2
+   Compiling futures-channel v0.3.33
+   Compiling linux-raw-sys v0.12.1
+   Compiling utf8parse v0.2.2
+   Compiling crossbeam-utils v0.8.22
+   Compiling compression-core v0.4.32
+   Compiling compression-codecs v0.4.38
+   Compiling anstyle-parse v1.0.0
+   Compiling hyper v1.11.0
+   Compiling idna v1.1.0
+   Compiling form_urlencoded v1.2.2
+   Compiling sync_wrapper v1.0.2
+   Compiling lzma-sys v0.1.20
+   Compiling base64 v0.22.1
+   Compiling ipnet v2.12.0
+   Compiling openssl-probe v0.2.1
+   Compiling tower-layer v0.3.3
+   Compiling anstyle-query v1.1.5
+   Compiling anstyle v1.0.14
+   Compiling getrandom v0.4.3
+   Compiling colorchoice v1.0.5
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling anstream v1.0.0
+   Compiling tower v0.5.3
+   Compiling rustls-native-certs v0.8.4
+   Compiling hyper-util v0.1.20
+   Compiling url v2.5.8
+   Compiling async-compression v0.4.42
+   Compiling http-body-util v0.1.4
+   Compiling syn v3.0.3
+   Compiling anyhow v1.0.104
+   Compiling heck v0.5.0
+   Compiling strsim v0.11.1
+   Compiling log v0.4.33
+   Compiling clap_lex v1.1.0
+   Compiling clap_builder v4.6.2
+   Compiling clap_derive v4.6.4
+   Compiling tower-http v0.6.11
+   Compiling crossbeam-channel v0.5.16
+   Compiling xattr v1.6.1
+   Compiling encoding_rs v0.8.35
+   Compiling filetime v0.2.29
+   Compiling rustup-toolchain-install-master v1.12.1
+   Compiling mime v0.3.17
+   Compiling fastrand v2.5.0
+   Compiling tempfile v3.27.0
+   Compiling tar v0.4.46
+   Compiling rustls-webpki v0.103.13
+   Compiling xz2 v0.1.7
+   Compiling pbr-120 v1.1.3
+   Compiling clap v4.6.4
+   Compiling colored v3.1.1
+   Compiling tee v0.1.0
+   Compiling home v0.5.12
+   Compiling tokio-rustls v0.26.4
+   Compiling hyper-rustls v0.27.9
+   Compiling rustls-platform-verifier v0.7.0
+   Compiling reqwest v0.13.4
+    Finished `release` profile [optimized] target(s) in 7m 20s
+  Installing /content/lean-miri/.cargo/bin/rustup-toolchain-install-master
+   Installed package `rustup-toolchain-install-master v1.12.1` (executable `rustup-toolchain-install-master`)
+detecting the channel of the `8eb778d04094d3af4b26580cab327e0413eb1e02` toolchain...
+downloading <https://ci-artifacts.rust-lang.org/rustc-builds/8eb778d04094d3af4b26580cab327e0413eb1e02/rustc-nightly-x86_64-unknown-linux-gnu.tar.xz>...
+8.00 KB / 97.15 MB [>-----------------------------------] 0.01 % 131.54 MB/s 1s 5.65 MB / 97.15 MB [==>----------------------------------] 5.82 % 5.64 MB/s 16s 10.55 MB / 97.15 MB [===>-------------------------------] 10.86 % 5.27 MB/s 16s 14.68 MB / 97.15 MB [=====>-----------------------------] 15.11 % 4.89 MB/s 17s 19.38 MB / 97.15 MB [======>----------------------------] 19.95 % 4.84 MB/s 16s 23.10 MB / 97.15 MB [========>--------------------------] 23.78 % 4.62 MB/s 16s 27.98 MB / 97.15 MB [==========>------------------------] 28.80 % 4.66 MB/s 15s 32.31 MB / 97.15 MB [===========>-----------------------] 33.26 % 4.61 MB/s 14s 36.26 MB / 97.15 MB [=============>---------------------] 37.33 % 4.53 MB/s 13s 40.99 MB / 97.15 MB [==============>--------------------] 42.20 % 4.55 MB/s 12s 45.23 MB / 97.15 MB [================>------------------] 46.56 % 4.52 MB/s 11s 47.50 MB / 97.15 MB [=================>-----------------] 48.89 % 4.31 MB/s 12s 49.45 MB / 97.15 MB [=================>-----------------] 50.90 % 4.12 MB/s 12s 52.41 MB / 97.15 MB [==================>----------------] 53.95 % 4.03 MB/s 11s 55.55 MB / 97.15 MB [====================>--------------] 57.18 % 3.96 MB/s 10s 59.40 MB / 97.15 MB [=====================>-------------] 61.14 % 3.95 MB/s 10s 64.73 MB / 97.15 MB [=======================>------------] 66.63 % 4.04 MB/s 8s 69.14 MB / 97.15 MB [=========================>----------] 71.17 % 4.06 MB/s 7s 74.26 MB / 97.15 MB [===========================>--------] 76.44 % 4.12 MB/s 6s 79.80 MB / 97.15 MB [=============================>------] 82.15 % 4.19 MB/s 4s 84.25 MB / 97.15 MB [===============================>----] 86.72 % 4.21 MB/s 3s 88.58 MB / 97.15 MB [================================>---] 91.19 % 4.21 MB/s 2s 92.65 MB / 97.15 MB [==================================>-] 95.37 % 4.20 MB/s 1s 96.23 MB / 97.15 MB [====================================] 99.06 % 4.18 MB/s 0s 97.15 MB / 97.15 MB [======================================] 100.00 % 4.19 MB/s 97.15 MB / 97.15 MB [======================================] 100.00 % 4.19 MB/s 
+downloading <https://ci-artifacts.rust-lang.org/rustc-builds/8eb778d04094d3af4b26580cab327e0413eb1e02/cargo-nightly-x86_64-unknown-linux-gnu.tar.xz>...
+8.00 KB / 10.31 MB [>-------------------------------------] 0.08 % 6.80 MB/s 2s 3.65 MB / 10.31 MB [=============>-----------------------] 35.40 % 3.62 MB/s 2s 6.51 MB / 10.31 MB [=======================>-------------] 63.10 % 3.24 MB/s 1s 10.31 MB / 10.31 MB [======================================] 100.00 % 3.45 MB/s 10.31 MB / 10.31 MB [======================================] 100.00 % 3.45 MB/s 
+downloading <https://ci-artifacts.rust-lang.org/rustc-builds/8eb778d04094d3af4b26580cab327e0413eb1e02/rust-src-nightly.tar.xz>...
+8.00 KB / 6.45 MB [>------------------------------------] 0.12 % 335.43 MB/s 0s 2.22 MB / 6.45 MB [=============>------------------------] 34.41 % 2.22 MB/s 2s 5.81 MB / 6.45 MB [==================================>---] 90.03 % 2.90 MB/s 0s 6.45 MB / 6.45 MB [========================================] 100.00 % 2.97 MB/s 6.45 MB / 6.45 MB [========================================] 100.00 % 2.96 MB/s 
+downloading <https://ci-artifacts.rust-lang.org/rustc-builds/8eb778d04094d3af4b26580cab327e0413eb1e02/rustc-dev-nightly-x86_64-unknown-linux-gnu.tar.xz>...
+8.00 KB / 142.03 MB [>----------------------------------] 0.01 % 206.73 MB/s 1s 4.03 MB / 142.03 MB [=>----------------------------------] 2.84 % 4.03 MB/s 34s 8.09 MB / 142.03 MB [==>---------------------------------] 5.70 % 4.05 MB/s 33s 12.49 MB / 142.03 MB [===>-------------------------------] 8.79 % 4.16 MB/s 31s 17.46 MB / 142.03 MB [====>-----------------------------] 12.29 % 4.36 MB/s 29s 20.84 MB / 142.03 MB [====>-----------------------------] 14.68 % 4.17 MB/s 29s 25.91 MB / 142.03 MB [======>---------------------------] 18.25 % 4.32 MB/s 27s 29.56 MB / 142.03 MB [=======>--------------------------] 20.81 % 4.22 MB/s 27s 33.73 MB / 142.03 MB [========>-------------------------] 23.75 % 4.21 MB/s 26s 37.68 MB / 142.03 MB [=========>------------------------] 26.53 % 4.18 MB/s 25s 40.97 MB / 142.03 MB [=========>------------------------] 28.85 % 4.09 MB/s 25s 43.81 MB / 142.03 MB [==========>-----------------------] 30.85 % 3.98 MB/s 25s 46.02 MB / 142.03 MB [===========>----------------------] 32.40 % 3.83 MB/s 25s 49.63 MB / 142.03 MB [===========>----------------------] 34.94 % 3.81 MB/s 24s 53.74 MB / 142.03 MB [============>---------------------] 37.84 % 3.83 MB/s 23s 58.31 MB / 142.03 MB [=============>--------------------] 41.05 % 3.88 MB/s 22s 62.70 MB / 142.03 MB [===============>------------------] 44.15 % 3.91 MB/s 20s 67.28 MB / 142.03 MB [================>-----------------] 47.37 % 3.95 MB/s 19s 71.21 MB / 142.03 MB [=================>----------------] 50.14 % 3.95 MB/s 18s 76.16 MB / 142.03 MB [==================>---------------] 53.63 % 4.00 MB/s 16s 81.39 MB / 142.03 MB [===================>--------------] 57.31 % 4.06 MB/s 15s 85.81 MB / 142.03 MB [====================>-------------] 60.42 % 4.08 MB/s 14s 90.66 MB / 142.03 MB [=====================>------------] 63.83 % 4.11 MB/s 12s 95.52 MB / 142.03 MB [======================>-----------] 67.25 % 4.15 MB/s 11s 100.05 MB / 142.03 MB [=======================>---------] 70.44 % 4.16 MB/s 10s 102.83 MB / 142.03 MB [=======================>---------] 72.40 % 4.11 MB/s 10s 106.03 MB / 142.03 MB [=========================>--------] 74.65 % 4.07 MB/s 9s 109.26 MB / 142.03 MB [==========================>-------] 76.93 % 4.04 MB/s 8s 113.44 MB / 142.03 MB [===========================>------] 79.87 % 4.04 MB/s 7s 116.69 MB / 142.03 MB [===========================>------] 82.16 % 4.02 MB/s 6s 122.23 MB / 142.03 MB [=============================>----] 86.06 % 4.07 MB/s 5s 127.87 MB / 142.03 MB [==============================>---] 90.03 % 4.12 MB/s 3s 132.28 MB / 142.03 MB [===============================>--] 93.14 % 4.13 MB/s 2s 136.39 MB / 142.03 MB [================================>-] 96.03 % 4.12 MB/s 1s 140.49 MB / 142.03 MB [==================================] 98.91 % 4.12 MB/s 0s 142.03 MB / 142.03 MB [====================================] 100.00 % 4.12 MB/s 142.03 MB / 142.03 MB [====================================] 100.00 % 4.12 MB/s 
+downloading <https://ci-artifacts.rust-lang.org/rustc-builds/8eb778d04094d3af4b26580cab327e0413eb1e02/llvm-tools-nightly-x86_64-unknown-linux-gnu.tar.xz>...
+8.00 KB / 46.21 MB [>-----------------------------------] 0.02 % 312.89 MB/s 0s 4.20 MB / 46.21 MB [===>---------------------------------] 9.08 % 4.19 MB/s 10s 7.26 MB / 46.21 MB [=====>------------------------------] 15.71 % 3.62 MB/s 11s 10.07 MB / 46.21 MB [=======>---------------------------] 21.79 % 3.35 MB/s 11s 13.63 MB / 46.21 MB [==========>------------------------] 29.49 % 3.40 MB/s 10s 16.73 MB / 46.21 MB [=============>----------------------] 36.20 % 3.34 MB/s 9s 19.98 MB / 46.21 MB [===============>--------------------] 43.25 % 3.32 MB/s 8s 23.78 MB / 46.21 MB [==================>-----------------] 51.47 % 3.39 MB/s 7s 27.85 MB / 46.21 MB [=====================>--------------] 60.27 % 3.47 MB/s 5s 31.82 MB / 46.21 MB [========================>-----------] 68.86 % 3.53 MB/s 4s 37.87 MB / 46.21 MB [=============================>------] 81.97 % 3.78 MB/s 2s 43.79 MB / 46.21 MB [==================================>-] 94.77 % 3.97 MB/s 1s 46.21 MB / 46.21 MB [======================================] 100.00 % 4.04 MB/s 46.21 MB / 46.21 MB [======================================] 100.00 % 4.04 MB/s 
+downloading <https://ci-artifacts.rust-lang.org/rustc-builds/8eb778d04094d3af4b26580cab327e0413eb1e02/clippy-nightly-x86_64-unknown-linux-gnu.tar.xz>...
+8.00 KB / 5.24 MB [>------------------------------------] 0.15 % 153.39 MB/s 0s 4.69 MB / 5.24 MB [==================================>---] 89.57 % 4.69 MB/s 0s 5.24 MB / 5.24 MB [========================================] 100.00 % 4.75 MB/s 5.24 MB / 5.24 MB [========================================] 100.00 % 4.75 MB/s 
+downloading <https://ci-artifacts.rust-lang.org/rustc-builds/8eb778d04094d3af4b26580cab327e0413eb1e02/rustfmt-nightly-x86_64-unknown-linux-gnu.tar.xz>...
+8.00 KB / 2.42 MB [>------------------------------------] 0.32 % 270.76 MB/s 0s 2.42 MB / 2.42 MB [========================================] 100.00 % 5.51 MB/s 2.42 MB / 2.42 MB [========================================] 100.00 % 5.50 MB/s 
+downloading <https://ci-artifacts.rust-lang.org/rustc-builds/8eb778d04094d3af4b26580cab327e0413eb1e02/rust-std-nightly-x86_64-unknown-linux-gnu.tar.xz>...
+8.00 KB / 31.34 MB [>-----------------------------------] 0.02 % 361.46 MB/s 0s 4.05 MB / 31.34 MB [====>--------------------------------] 12.91 % 4.05 MB/s 7s 9.49 MB / 31.34 MB [===========>-------------------------] 30.30 % 4.75 MB/s 5s 13.29 MB / 31.34 MB [===============>--------------------] 42.42 % 4.43 MB/s 4s 18.09 MB / 31.34 MB [====================>---------------] 57.73 % 4.52 MB/s 3s 20.80 MB / 31.34 MB [=======================>------------] 66.38 % 4.15 MB/s 3s 23.22 MB / 31.34 MB [==========================>---------] 74.09 % 3.86 MB/s 2s 25.66 MB / 31.34 MB [=============================>------] 81.88 % 3.65 MB/s 2s 28.64 MB / 31.34 MB [================================>---] 91.38 % 3.57 MB/s 1s 31.34 MB / 31.34 MB [======================================] 100.00 % 3.74 MB/s 31.34 MB / 31.34 MB [======================================] 100.00 % 3.74 MB/s 
+toolchain `miri-exporter-8eb778d04094` is successfully installed!
+Installed miri-exporter-8eb778d04094 with rustc-dev and rust-src at 8eb778d04094d3af4b26580cab327e0413eb1e02
+587.182 s wall 352.551 s user 31.963 s sys
++ rustc +miri-exporter-8eb778d04094 -vV
+rustc 1.102.0-nightly (8eb778d04 2026-11-12)
+binary: rustc
+commit-hash: 8eb778d04094d3af4b26580cab327e0413eb1e02
+commit-date: 2026-11-12
+host: x86_64-unknown-linux-gnu
+release: 1.102.0-nightly
+LLVM version: 23.1.5
++ du -sh .rustup .cargo
+3.0G	.rustup
+258M	.cargo
++ bash tools/build-exporter.sh
+Build log: /content/lean-miri/scratch/logs/exporter-release-20261208T165902.029455407.log
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling syn v3.0.9
+   Compiling serde_json v1.0.154
+   Compiling serde v1.0.229
+   Compiling serde_derive v1.0.229
+   Compiling itoa v1.0.18
+   Compiling memchr v2.8.3
+   Compiling lean-miri-rustc-mir-exporter v0.1.0 (/content/lean-miri/exporter)
+    Finished `release` profile [optimized] target(s) in 1m 58s
+ℹ [3/3] Built «lean-miri»/exporter (118s)
+info: /content/lean-miri> /content/lean-miri/.cargo/bin/cargo +miri-exporter-8eb778d04094 build --release --locked --offline --manifest-path /content/lean-miri/exporter/Cargo.toml
+121.059 s wall 87.582 s user 3.434 s sys
++ du -sh 'scratch/lake/exporter*'
+du: cannot access 'scratch/lake/exporter*': No such file or directory

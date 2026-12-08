@@ -1,0 +1,8 @@
+command: bash -c wc\ -c\ \'/content/bakeoff/lean/VC_philox_block.lean\'\ \'/content/bakeoff/lean/VC_philox_block.mir.json\'\;\ grep\ -c\ \'\^def\ transfer_\'\ \'/content/bakeoff/lean/VC_philox_block.lean\'\;\ grep\ -c\ \'\^--\ Body\ \'\ \'/content/bakeoff/lean/VC_philox_block.lean\'
+10691640 /content/bakeoff/lean/VC_philox_block.lean
+ 7857687 /content/bakeoff/lean/VC_philox_block.mir.json
+18549327 total
+5196
+507
+0.022 s wall 0.012 s user 0.010 s sys
+status=0

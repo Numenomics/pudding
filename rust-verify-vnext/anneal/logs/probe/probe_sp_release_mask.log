@@ -1,0 +1,36 @@
+WARNING: allowing `sorry` in proof modules (--allow-sorry-in-proof); verification result is TAINTED
+WARNING: running without OS elaborator containment (--allow-unsandboxed-elaboration); verification result is TAINTED
+[1/6] Staging inputs and resolving request ... ok (0 ms)
+[2/6] Capturing Rust MIR (slot_pool) ... ok (333 ms)
+[3/6] Admitting Lean toolchain and locks ... ok (3046 ms)
+[4/6] Checking specification preflight (1 module(s)) ... ok (655 ms)
+[5/6] Elaborating Lean modules (37/37, 33 cached) ... ok (434 ms)
+[6/6] Auditing kernel replay and input bindings ... ok (7472 ms)
+WARNING [anti-vacuity: trivial_property] Spec.specs: Specs.property reduces to a trivially true proposition
+[TAINTED] VERIFIED WITH TAINT -- DO NOT TRUST FOR ASSURANCE (tainted_selected_unit_verified)
+  ! TAINT    : sorry_in_proof (--allow-sorry-in-proof) -- 1 unproven `sorry` declaration(s) in Proof:
+               - Proof.verify
+  ! TAINT    : unsandboxed_elaboration (--allow-unsandboxed-elaboration) -- active sandbox `none`
+  ! WARNING  : [anti-vacuity: trivial_property] Spec.specs: Specs.property reduces to a trivially true proposition
+  ! CAVEAT   : experimental pointer-free MIR semantics
+  Subject    : crate `slot_pool` (edition 2021, target x86_64-unknown-linux-gnu)
+  Selected   : 1 callable body verified (5 required bodies + 0 required owners unverified):
+               - release_mask
+  Spec Bound : Spec.specs (1 spec module(s))  [sha256:ec06d632a9c0ab831fcfc6e061a6deb19f42c67d913689f3d305a50edef45c61]
+  Theorem    : Proof.verify : Expected.claim (Trusted.MirSemantics.UnitTheorem)
+  Containment: NONE (UNSANDBOXED -- hostile Lean elaborator effects uncontained)
+  Axioms     : [propext, sorryAx]  <-- UNSOUND `sorryAx` ADMITTED BY TAINT FLAG
+  Assumptions: 4 Stage-0 TCB assumption(s):
+               - faithful pinned compiler capture
+               - experimental pointer-free MIR semantics
+               - Lean kernel and admitted foundation
+               - intact compiler and verification environment
+  Deferred   : hostile Lean elaborator effects; complete review-surface reporting; source-to-deployed-binary correspondence
+  Req Digest : 56d228fc7e96db28fcb0bd5f5384badd0ae9db7c47acdc611313fbc1ef1319b4
+  Cap Digest : e79bf104e37b0c839340a5c2c77b9abc21a54cc6770c2b5487cb6fcd7172fafd
+  Mdl Digest : ad6fa8ce26c3a5872fc7092e611ec4a678f28fc5f65fcac8f523875b8be73929
+  Timing     : 310 ms capture, 11574 ms proof+audit, 11915 ms total
+  Artifacts  : ~/out/probe_sp_release_mask
+  Receipt    : ~/out/probe_sp_release_mask.receipt.json
+  Notice     : Tainted receipt cannot establish soundness; re-run without `--allow-*` flags.
+EXIT=0 WALL=12.0s

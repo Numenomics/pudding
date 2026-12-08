@@ -1,0 +1,7 @@
+test	status	wall_s	exit
+birthdays_hoisting_and_schur_collapse_equal_dense_marginal	PASS	157.6	0
+flat_ordinal_prefix_uniform_fast_path_exact	PASS	387.7	0
+motorcycle_collapses_mean_gp_exactly_and_keeps_noise_gp	PASS	211.4	0
+ordered_cutpoint_prefix_integration_matches_quadrature	TIMEOUT	420.0	124
+plan_serializes_and_round_trips	PASS	79.5	0
+semidefinite_rw1_prior_schur_marginal_matches_exact	PASS	12.0	0
