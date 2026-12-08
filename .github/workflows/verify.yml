@@ -185,12 +185,37 @@ jobs:
           python3 - <<'PY'
           import pathlib, re, sys
 
+          def skip_lean_ws_and_comments(text: str, j: int) -> int:
+              """Advance past Lean whitespace, -- line comments, and nested /- ... -/ comments."""
+              n = len(text)
+              while j < n:
+                  if text[j].isspace():
+                      j += 1
+                  elif text[j : j + 2] == "--":
+                      while j < n and text[j] != "\n":
+                          j += 1
+                  elif text[j : j + 2] == "/-":
+                      d = 1
+                      j += 2
+                      while j < n and d > 0:
+                          if text[j : j + 2] == "/-":
+                              d += 1
+                              j += 2
+                          elif text[j : j + 2] == "-/":
+                              d -= 1
+                              j += 2
+                          else:
+                              j += 1
+                  else:
+                      break
+              return j
+
           def strip_lean_comments(text: str) -> str:
               """Strip Lean -- and nested /- ... -/ comments (replacing each with a space),
               while lexing raw strings (r#"..."#), character literals ('"', '\\''),
-              interpolated strings (s!"...", m!"...", f!"...", dbg_trace "..."), and plain
-              strings so comment delimiters inside literals never start comments. String
-              interiors are preserved verbatim (fail-closed against any interpolation form)."""
+              interpolated strings (`s! "..."`, `dbg_trace "..."`, allowing intervening
+              whitespace/comments), and plain strings so comment delimiters inside literals
+              never start comments. String interiors are preserved verbatim (fail-closed)."""
               out = []
               i, n, depth = 0, len(text), 0
               interp_stack = []
@@ -230,12 +255,11 @@ jobs:
                       depth == 0
                       and text[i : i + 9] == "dbg_trace"
                       and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'?!"))
-                      and (i + 9 < n and text[i + 9].isspace())
+                      and (i + 9 < n and not (text[i + 9].isalnum() or text[i + 9] in "_'?!"))
                   ):
-                      # Built-in `dbg_trace "..."` supports `{...}` interpolation.
-                      j = i + 9
-                      while j < n and text[j].isspace():
-                          j += 1
+                      # Built-in `dbg_trace "..."` supports `{...}` interpolation, even with
+                      # intervening whitespace or comments before the opening quote.
+                      j = skip_lean_ws_and_comments(text, i + 9)
                       if j < n and text[j] == '"':
                           out.append(" ")
                           interp_stack.append(0)
@@ -244,12 +268,17 @@ jobs:
                           continue
                       out.append(text[i : i + 9])
                       i += 9
-                  elif depth == 0 and text[i : i + 2] == '!"':
-                      # Interpolated string opener (s!"...", m!"...", f!"...", etc.)
-                      interp_stack.append(0)
-                      in_interp_str = True
-                      out.append(" ")
-                      i += 2
+                  elif depth == 0 and text[i] == "!":
+                      # Interpolated string opener (`s!"..."`, `s! "..."`, `m! /- c -/ "..."`, etc.)
+                      j = skip_lean_ws_and_comments(text, i + 1)
+                      if j < n and text[j] == '"':
+                          interp_stack.append(0)
+                          in_interp_str = True
+                          out.append(" ")
+                          i = j + 1
+                          continue
+                      out.append("!")
+                      i += 1
                   elif (
                       depth == 0
                       and text[i] == "r"
