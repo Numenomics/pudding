@@ -2,6 +2,11 @@ import Cascade.Transform
 import Cascade.DefensiveIS
 import Cascade.Rng
 import Cascade.Sanity
+import Cascade.Leapfrog
+import Cascade.TemperedSmc
+import Cascade.SuwaTodo
+import Cascade.DelayedAcceptance
+import Cascade.Milestone2Sanity
 
 /-!
 # Axiom audit
@@ -63,3 +68,44 @@ Each audited theorem has exactly the type of its frozen `Cascade.Spec` statement
 #print axioms Cascade.Sanity.frozen_valid
 #print axioms Cascade.Sanity.dplr_pos
 #print axioms Cascade.Sanity.charts_valid
+
+-- Milestone 2: Leapfrog, ∇ log q_0, & Single-/Multi-Chart HMC (Cascade/Leapfrog.lean)
+#print axioms Cascade.Leapfrog.gradLogQ0_eq
+#print axioms Cascade.Leapfrog.chartResp_valid
+#print axioms Cascade.Leapfrog.leapfrog_volume_preserving
+#print axioms Cascade.Leapfrog.leapfrog_reversible
+#print axioms Cascade.Leapfrog.hmc_mh_invariant
+#print axioms Cascade.Leapfrog.smc_single_chart_hmc_invariant
+#print axioms Cascade.Leapfrog.smc_multichart_aux_hmc_invariant
+
+-- Milestone 2: Systematic / Chart-Sorted Resampling, Waste-Free SMC, & Feynman-Kac (Cascade/TemperedSmc.lean)
+#print axioms Cascade.TemperedSmc.systematic_resample_total_count
+#print axioms Cascade.TemperedSmc.systematic_resample_stratified_bounds
+#print axioms Cascade.TemperedSmc.systematic_resample_unbiased
+#print axioms Cascade.TemperedSmc.chart_sorted_resample_unbiased
+#print axioms Cascade.TemperedSmc.waste_free_preserves_invariant
+#print axioms Cascade.TemperedSmc.feynman_kac_step_unbiased
+#print axioms Cascade.TemperedSmc.tempered_smc_zhat_unbiased
+
+-- Milestone 2: Suwa-Todo Geometric Allocation & Pool-MCMC (Cascade/SuwaTodo.lean)
+#print axioms Cascade.SuwaTodo.suwa_todo_row_sum
+#print axioms Cascade.SuwaTodo.suwa_todo_global_balance
+#print axioms Cascade.SuwaTodo.suwa_todo_zero_rejection
+#print axioms Cascade.SuwaTodo.suwa_todo_rejection_free
+#print axioms Cascade.SuwaTodo.suwa_todo_closed_form
+#print axioms Cascade.SuwaTodo.suwa_todo_pool_mcmc_invariant
+
+-- Milestone 2: Delayed-Acceptance pCN & Speculative Parallel DA (Cascade/DelayedAcceptance.lean)
+#print axioms Cascade.DelayedAcceptance.ho_rotation_volume_preserving
+#print axioms Cascade.DelayedAcceptance.ho_rotation_energy_and_reversible
+#print axioms Cascade.DelayedAcceptance.da_fixed_angle_invariant
+#print axioms Cascade.DelayedAcceptance.da_random_angle_invariant
+#print axioms Cascade.DelayedAcceptance.speculative_da_bit_identical
+#print axioms Cascade.DelayedAcceptance.speculative_da_error_equiv
+
+-- Milestone 2 Anti-vacuity witnesses (Cascade/Milestone2Sanity.lean)
+#print axioms Cascade.Milestone2Sanity.suwa_weights_rej_free
+#print axioms Cascade.Milestone2Sanity.suwa_weights_rej_free_le_half
+#print axioms Cascade.Milestone2Sanity.suwa_weights_heavy
+#print axioms Cascade.Milestone2Sanity.pool_unbiased_nontrivial
+#print axioms Cascade.Milestone2Sanity.ladder2_valid
