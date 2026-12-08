@@ -10,7 +10,7 @@ versions, timings and install steps.
 | Charon (Rust to LLBC, rng + stage only) | `cd rust-verify/extracted && ~/.local/opt/aeneas-dl/aeneas/charon cargo --preset=aeneas --start-from crate::rng --start-from crate::stage --dest-file ../aeneas/llbc/cascade_extracted.llbc` |
 | Aeneas (LLBC to Lean) | `cd rust-verify/aeneas && ~/.local/opt/aeneas-dl/aeneas/aeneas -backend lean -dest . -use-lean-modules false llbc/cascade_extracted.llbc` |
 | Lean proofs on the Aeneas output | `cd rust-verify/aeneas && PATH=$HOME/.elan/bin:$PATH lake build CascadeExtracted && lake env lean RoundProof.lean` |
-| Verus | `~/.local/opt/verus-dl/verus-x86-linux/verus rust-verify/verus/philox_verus.rs && ~/.local/opt/verus-dl/verus-x86-linux/verus rust-verify/verus/plan_verus.rs` |
+| Verus | `~/.local/opt/verus-dl/verus-x86-linux/verus rust-verify/verus/philox_verus.rs && ~/.local/opt/verus-dl/verus-x86-linux/verus rust-verify/verus/plan_verus.rs && ~/.local/opt/verus-dl/verus-x86-linux/verus rust-verify/verus/indexed_event_heap_verus.rs` |
 | Kani (fast harnesses) | `cd rust-verify/kani && for h in stage_chain_id_injective_in_range stage_chain_id_not_injective_unbounded bump_key_injective; do cargo kani --harness harnesses::$h --exact; done` |
 | Hax `into lean` (= Charon + Aeneas, standalone binary) | `cd rust-verify/hax && PATH=$HOME/.local/opt/hax-dl:$PATH cargo hax into lean` |
 | Hax `into legacy-lean` (OCaml engine) | `cd rust-verify/hax && eval $(opam env --switch=hax) && PATH=$HOME/.cargo/bin:$PATH cargo hax into -i '-cascade_extracted::plan::**' legacy-lean` |

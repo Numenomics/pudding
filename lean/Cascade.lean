@@ -15,4 +15,9 @@ import Cascade.MamsInvariance
 import Cascade.Walnuts
 import Cascade.NutsOrbit
 import Cascade.Milestone3Sanity
+import Cascade.Milestone4Spec
+import Cascade.StickyZigZag
+import Cascade.CrownCert
+import Cascade.SteinSosCert
+import Cascade.Milestone4Sanity
 import Cascade.Audit

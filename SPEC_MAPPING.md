@@ -183,3 +183,35 @@ Modelling conventions:
 | `orbitEnergyGuard` | `build_tree`, `nuts_transition` (`:4844–4847, 4963–4967, 5088–5096`) | Energy diameter `max H - min H ≤ Δ` & adjacent edge `\|H_{i+1} - H_i\| ≤ Δ` |
 | `buildTreeProb` | `build_tree` (`:4821–4960`) | Recursive dyadic multinomial merge with `W_R / (W_L + W_R)` |
 | `nutsDoublingKernel`, `nutsOrbitExpect`, `nutsMarginalExpect` | `nuts_transition` (`:5019–5175`) | Uniform direction coins + biased progressive `min(1, W_new / W_old)` + momentum refresh |
+
+## Milestone 4 (`lean/Cascade/Milestone4Spec.lean`, `cascade_pdmp.rs` & `cert.rs`)
+
+### Section 1: Preconditioned Sticky Zig-Zag PDMP (`crates/numenomics-algo/src/cascade_pdmp.rs`)
+
+| Lean item (`Cascade/Milestone4Spec.lean`) | Rust source (`cascade_pdmp.rs`) | Formula / behavior |
+|---|---|---|
+| `linearRateSampleTime` | `LinearRateBound::sample_time` (`:96–139`) | 5-branch closed-form inversion of `∫_0^τ max(0, a + b s) ds = E` |
+| `stickyZigZag1DGenIntegral` | `schedule_coord`, `run_sticky_zigzag` (`:17–20, 798–804, 1080–1091`) | Preconditioned slab drift + reflection + sticky flux at `x = 0` (`r_unstick = s κ`) |
+| `lazyAdvanceStep`, `eagerAdvanceList` | `LazyStats::advance_coord` (`:575–606`), `LazyCoordState::pos` (`:159–161`) | Piecewise-linear continuous-time active time, mean & second-moment integrals |
+| `refDistQuad` | `RefDistTracker` (`:611–722`) | Exact quadratic `∑ a_k² + 2 Δt ∑ a_k b_k + Δt² ∑ b_k²` and single-coordinate update |
+| Verus `IndexedEventHeap` | `IndexedEventHeap` (`:382–551`) | 4-ary indexed min-heap in `rust-verify/verus/indexed_event_heap_verus.rs` |
+
+### Section 2: CROWN-OS* Certified Evidence Verifier (`crates/numenomics-core/src/cert.rs:29–1191`)
+
+| Lean item (`Cascade/Milestone4Spec.lean`) | Rust source (`cert.rs`) | Formula / behavior |
+|---|---|---|
+| `RealInterval.{add, sub, mul, sq}` | `Interval::{add, sub, mul, sq}` (`:85–130`) | Sound interval arithmetic (outward-rounded in IEEE-754) |
+| `boxSet`, `boxVol`, `boxesOverlapStrictly` | `boxes_overlap_strictly`, `crown_cell_mass_bounds` (`:799–811, 921–956`) | Axis-aligned boxes, volumes, and interior disjointness |
+| `BspCovers` | `verify_exact_box_coverage` (`:818–899`) | Recursive axis-aligned BSP coverage check |
+| `millsRatioTailBound`, `gaussianExteriorTailBound` | `QuadraticLogTarget::exterior_tail_upper_bound` (`:549–661`) | Coordinate-wise Mills ratio + union bound on `ℝ^d \ B` |
+| `quadraticMinusAffineMaxSound` | `QuadraticLogTarget::log_target_minus_affine_upper` (`:663–728`) | Exact concave quadratic maximum on `[lo, hi]` |
+| `crownCellIntegralBounds`, `crownOsVerifierSound` | `CrownOsVerifier::verify_result` (`:903–1175`) | Per-cell & global evidence `Z` enclosure `[claimed_lo, claimed_hi]` |
+
+### Section 3: Stein-SOS Certified Expectation Verifier (`crates/numenomics-core/src/cert.rs:1197–1844`)
+
+| Lean item (`Cascade/Milestone4Spec.lean`) | Rust source (`cert.rs`) | Formula / behavior |
+|---|---|---|
+| `DyadicRat.{toReal, add, sub, mul}` | `Dyadic::{add_exact, sub_exact, mul_exact}` (`:1202–1441`) | Exact arbitrary-precision dyadic rational arithmetic |
+| `gramSosPoly` | `reconstruct_sos_poly_exact` (`:1605–1644`) | `s(x) = m(x)ᵀ (L Lᵀ) m(x) = ∑_k (∑_i L_{ik} x^i)² ≥ 0` |
+| `steinOp`, `polyAntideriv`, `ValidSteinOp`, `steinDensity` | `validate_normalizable_stein_operator` (`:1685–1720`) | `(A g)(x) = p_1 g'(x) + p_0(x) g(x)`, `p_1 > 0`, odd `deg p_0 ≥ 1`, leading `< 0` |
+| `steinIdentityZero`, `steinSosVerifierEndToEnd` | `SteinSosVerifier::verify_result` (`:1741–1843`) | Exact `∫ (A g) p = 0` and certified `[verified_lo, verified_hi]` expectation enclosure |
