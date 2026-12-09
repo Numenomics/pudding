@@ -1,0 +1,486 @@
+$ MIRIFLAGS='-Zmiri-many-seeds=0..64' timeout 1800 cargo miri test -p numenomics-gpu --test miri_vnext_soa -- --exact pool_capacity_one_handoff_is_race_free --nocapture
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-core/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-core` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-ir/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-ir` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-diag/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-diag` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.07s
+     Running tests/miri_vnext_soa.rs (target/miri/x86_64-unknown-linux-gnu/debug/build/numenomics-gpu/fdcf6fd8127fefd4/out/miri_vnext_soa-fdcf6fd8127fefd4)
+Trying seed: 0
+Trying seed: 63
+
+running 1 test
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... test pool_capacity_one_handoff_is_race_free ... okok
+
+
+
+test result: test result: okok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.20s; finished in 0.19s
+
+
+
+Trying seed: 1
+Trying seed: 62
+
+running 1 test
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... test pool_capacity_one_handoff_is_race_free ... ok
+ok
+
+test result: 
+test result: okok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.19s
+
+; finished in 0.20s
+
+Trying seed: 61
+Trying seed: 2
+
+running 1 test
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... test pool_capacity_one_handoff_is_race_free ... okok
+
+
+
+test result: test result: okok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.18s; finished in 0.19s
+
+
+
+Trying seed: 60
+Trying seed: 3
+
+running 1 test
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... test pool_capacity_one_handoff_is_race_free ... ok
+ok
+
+test result: ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.18s
+
+. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered outTrying seed: 59
+; finished in 0.19s
+
+Trying seed: 4
+
+running 1 test
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: okok
+
+. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered outtest result: ok; finished in 0.19s
+
+. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered outTrying seed: 58
+; finished in 0.20s
+
+Trying seed: 5
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: okok
+. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out
+test result: ok; finished in 0.20s
+
+. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered outTrying seed: 57
+; finished in 0.19s
+
+Trying seed: 6
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: okok
+
+test result: . 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered outok; finished in 0.23s
+
+. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered outTrying seed: 56
+; finished in 0.19s
+
+Trying seed: 7
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: okok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out
+; finished in 0.19s
+test result: 
+
+okTrying seed: 55
+. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.20s
+
+Trying seed: 8
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: okok
+. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out
+; finished in 0.21stest result: 
+
+okTrying seed: 54
+. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.21s
+
+Trying seed: 9
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+ok
+
+test result: 
+oktest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.25s
+
+; finished in 0.19s
+
+Trying seed: 53
+Trying seed: 10
+
+running 1 test
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: okok
+
+test result: . 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered outok; finished in 0.19s
+
+. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered outTrying seed: 52
+; finished in 0.21s
+
+Trying seed: 11
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.20s
+
+ok
+Trying seed: 51
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.27s
+
+Trying seed: 12
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered outok; finished in 0.19s
+
+
+
+Trying seed: 50
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.20s
+
+Trying seed: 13
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: okok
+. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out
+test result: ; finished in 0.19sok
+
+Trying seed: 49
+. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.19s
+
+Trying seed: 14
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: okok
+
+. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered outtest result: ok; finished in 0.20s
+
+. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered outTrying seed: 48
+; finished in 0.19s
+
+Trying seed: 15
+
+running 1 test
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: okok
+. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out
+test result: ok; finished in 0.19s
+
+. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered outTrying seed: 47
+; finished in 0.23s
+
+Trying seed: 16
+
+running 1 test
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... test pool_capacity_one_handoff_is_race_free ... ok
+ok
+
+test result: ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.20s
+
+; finished in 0.19s
+
+Trying seed: 46
+Trying seed: 17
+
+running 1 test
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... test pool_capacity_one_handoff_is_race_free ... ok
+ok
+
+test result: ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.22s
+
+Trying seed: 45
+; finished in 0.20s
+
+Trying seed: 18
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.19sok
+
+
+Trying seed: 44
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.24s
+
+Trying seed: 19
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: okok
+
+. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered outtest result: ok; finished in 0.23s
+
+. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered outTrying seed: 43
+; finished in 0.19s
+
+Trying seed: 20
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+ok
+
+test result: ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.19s; finished in 0.21s
+
+
+
+Trying seed: 21
+Trying seed: 42
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered outok
+; finished in 0.20s
+
+
+test result: Trying seed: 22
+ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.19s
+
+Trying seed: 41
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.20s
+
+ok
+Trying seed: 23
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.23s
+
+Trying seed: 40
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.22s
+
+Trying seed: 24
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.21s
+
+Trying seed: 39
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.19s
+
+Trying seed: 25
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.19s
+
+Trying seed: 38
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.20s
+
+Trying seed: 26
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.20s
+
+Trying seed: 37
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.19s
+
+Trying seed: 27
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.19s
+
+Trying seed: 36
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.19s
+
+Trying seed: 28
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.27s
+
+Trying seed: 35
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.22s
+
+Trying seed: 29
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.20s
+
+Trying seed: 34
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.19s
+
+Trying seed: 30
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.21s
+
+Trying seed: 33
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.20s
+
+Trying seed: 31
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.20s
+
+Trying seed: 32
+
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... 
+running 1 test
+test pool_capacity_one_handoff_is_race_free ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.19s
+
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.24s
+
+
+[wall 78.2s, exit 0]

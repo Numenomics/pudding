@@ -1,0 +1,3 @@
+command: run_stdout /content/logs/pool_threaded.native.stdout timeout 30 /content/bakeoff/bin/pool_threaded
+0.009 s wall 0.000 s user 0.004 s sys
+status=0

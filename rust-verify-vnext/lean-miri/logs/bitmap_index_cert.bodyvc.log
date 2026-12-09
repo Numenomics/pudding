@@ -1,0 +1,7 @@
+command: bash -c grep\ -c\ \'body_vc:\ outcome\'\ \'/content/logs/bitmap_index_cert.run.log\'\;\ grep\ -c\ \'body_vc:\ no\ certificate\'\ \'/content/logs/bitmap_index_cert.run.log\'\;\ grep\ -o\ \'body_vc:\ .\*\'\ \'/content/logs/bitmap_index_cert.run.log\'\ \|\ sed\ \'s/outcome=.\*\;\ normal=/outcome=...\;\ normal=/\'\ \|\ sort\ \|\ uniq\ -c\;\ grep\ -o\ \'body_vc:\ outcome=Except.error.\*\'\ \'/content/logs/bitmap_index_cert.run.log\'\ \|\ sort\ -u\ \|\ cut\ -c1-400\;\ grep\ -o\ \'\"run:\ \[a-z_\]\*\[\^\"\]\*\'\ \'/content/logs/bitmap_index_cert.control.jsonl\'\ \|\ tail\ -1\ \|\ cut\ -c1-300
+10
+0
+     10 body_vc: outcome=...; normal=true; stopped=false; impossible=false; no_ub=true
+"run: finalized_exit code=0; choice_cursor=6335; main_stage=(some exiting); active_frame=none
+0.060 s wall 0.010 s user 0.015 s sys
+status=0

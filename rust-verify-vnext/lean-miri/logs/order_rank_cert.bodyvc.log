@@ -1,0 +1,5 @@
+command: grep -o \"body_vc:\ \[\^\"\]\*\\\|\"run:\ \[a-z_\]\*\[\^\"\]\* /content/logs/order_rank_cert.control.jsonl
+"run: start
+"run: finalized_exit code=0; choice_cursor=3098; main_stage=(some exiting); active_frame=none
+0.005 s wall 0.002 s user 0.004 s sys
+status=0

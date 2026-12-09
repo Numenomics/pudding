@@ -1,0 +1,4 @@
+command: run_lean bitmap /content/bakeoff/mir/bitmap.json /content/bakeoff/inputs/bitmap.rs
+uncaught exception: control run id must be 32 lowercase hexadecimal digits
+0.068 s wall 0.051 s user 0.017 s sys
+status=1

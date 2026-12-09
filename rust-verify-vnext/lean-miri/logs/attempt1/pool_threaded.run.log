@@ -1,0 +1,4 @@
+command: run_lean pool_threaded /content/bakeoff/mir/pool_threaded.json /content/bakeoff/inputs/pool.rs
+uncaught exception: control run id must be 32 lowercase hexadecimal digits
+0.078 s wall 0.056 s user 0.021 s sys
+status=1

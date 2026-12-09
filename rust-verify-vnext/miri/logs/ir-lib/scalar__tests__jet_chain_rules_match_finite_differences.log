@@ -1,0 +1,55 @@
+$ MIRIFLAGS='-Zmiri-disable-isolation' timeout 420 cargo miri test -p numenomics-ir --lib -- --exact scalar::tests::jet_chain_rules_match_finite_differences --nocapture
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-ir/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-ir` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-diag/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-diag` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-core/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-core` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.16s
+     Running unittests src/lib.rs (target/miri/x86_64-unknown-linux-gnu/debug/build/numenomics-ir/2f837f153c683d5b/out/numenomics_ir-2f837f153c683d5b)
+
+running 1 test
+test scalar::tests::jet_chain_rules_match_finite_differences ... 
+thread 'scalar::tests::jet_chain_rules_match_finite_differences' (73111) panicked at crates/numenomics-ir/src/scalar.rs:552:13:
+assertion failed: (j.v - ff(x0)).abs() < 1e-14
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+note: in Miri, you may have to set `MIRIFLAGS=-Zmiri-env-forward=RUST_BACKTRACE` for the environment variable to have an effect
+FAILED
+
+failures:
+
+failures:
+    scalar::tests::jet_chain_rules_match_finite_differences
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 18 filtered out; finished in 2.21s
+
+error: test failed, to rerun pass `-p numenomics-ir --lib`
+
+[wall 6.9s, exit 101]

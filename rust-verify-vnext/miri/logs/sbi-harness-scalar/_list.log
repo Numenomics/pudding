@@ -1,0 +1,68 @@
+$ MIRIFLAGS='' cargo miri test -p numenomics-sbi --test miri_sbi_scalar -- --list --format terse
+conformal_order_rank_contract_grid: test
+sqrt_alloc_ordinary_and_guard_inputs: test
+sqrt_alloc_overflows_for_large_finite_inputs: test
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-core/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-core` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-ir/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-ir` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-diag/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-diag` (manifest) generated 1 warning
+   Compiling syn v2.0.119
+   Compiling private-gemm-x86 v0.1.22
+   Compiling nano-gemm-c64 v0.2.1
+   Compiling nano-gemm-c32 v0.2.1
+   Compiling nano-gemm-f32 v0.2.1
+   Compiling nano-gemm-f64 v0.2.1
+   Compiling libc v0.2.191
+   Compiling equator-macro v0.2.1
+   Compiling num_cpus v1.17.0
+   Compiling equator v0.2.2
+   Compiling gemm-f64 v0.19.0
+   Compiling gemm-c32 v0.19.0
+   Compiling gemm-c64 v0.19.0
+   Compiling gemm-f32 v0.19.0
+   Compiling qd v0.8.0
+   Compiling zmij v1.0.23
+   Compiling generativity v1.2.1
+   Compiling equator-macro v0.6.0
+   Compiling gemm v0.19.0
+   Compiling faer-traits v0.24.0
+   Compiling equator v0.6.0
+   Compiling nano-gemm v0.2.2
+   Compiling serde_json v1.0.157
+   Compiling faer v0.24.4
+   Compiling memchr v2.8.4
+   Compiling itoa v1.0.19
+   Compiling numenomics-sbi v0.2.0 (/content/numenomics/crates/numenomics-sbi)
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 1m 13s
+     Running tests/miri_sbi_scalar.rs (target/miri/x86_64-unknown-linux-gnu/debug/build/numenomics-sbi/9dfeaa31b8e4d718/out/miri_sbi_scalar-9dfeaa31b8e4d718)
+
+[build+list 75.4s, exit 0]

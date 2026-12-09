@@ -1,0 +1,4 @@
+command: cmp /content/logs/philox.native.stdout /content/logs/philox.stdout
+cmp: EOF on /content/logs/philox.stdout which is empty
+0.001 s wall 0.001 s user 0.000 s sys
+status=1

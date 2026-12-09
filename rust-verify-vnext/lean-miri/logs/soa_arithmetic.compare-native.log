@@ -1,0 +1,3 @@
+command: cmp /content/logs/soa_arithmetic.native.stdout /content/logs/soa_arithmetic.stdout
+0.001 s wall 0.001 s user 0.000 s sys
+status=0

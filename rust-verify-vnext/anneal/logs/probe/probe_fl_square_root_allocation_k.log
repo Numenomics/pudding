@@ -1,0 +1,14 @@
+WARNING: allowing `sorry` in proof modules (--allow-sorry-in-proof); verification result is TAINTED
+WARNING: running without OS elaborator containment (--allow-unsandboxed-elaboration); verification result is TAINTED
+[1/6] Staging inputs and resolving request ... ok (0 ms)
+[FAIL] VERIFICATION FAILED (unsupported in phase `capture`, exit 1)  [TAINTED RUN: sorry_in_proof, unsandboxed_elaboration]
+  ! TAINT    : sorry_in_proof (--allow-sorry-in-proof)
+  ! TAINT    : unsandboxed_elaboration (--allow-unsandboxed-elaboration)
+  Unsupported: 1 required item(s) outside supported MIR profile:
+               - `square_root_allocation_k`: unsupported type: f64
+  Diagnostic : 1 capture message(s):
+               - 1 required obligations are unsupported
+  Hint       : Unsupported MIR in `square_root_allocation_k`: unsupported type: f64. Capture refuses this Rust type. Profile v2 admits scalars, fieldless local enums, tuples, fixed arrays, admitted crate-local structs, `RangeTo<usize>`/`RangeFrom<usize>`, shared `&str`, and single-level references and raw pointers to scalars, fixed arrays, admitted structs, and integer slices; references or pointers to other types (such as `&mut str` or `*const str`) are not supported yet. Refactor the selected function or narrow scope with `--select <fn>`.
+  Artifacts  : ~/out/probe_fl_square_root_allocation_k
+  Receipt    : ~/out/probe_fl_square_root_allocation_k.receipt.json
+EXIT=1 WALL=0.3s

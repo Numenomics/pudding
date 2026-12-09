@@ -1,0 +1,4 @@
+command: bash -c cd\ \'/content/bakeoff/lean\'\ \&\&\ LEAN_PATH=\'/content/lean-miri/.lake/build/lib/lean\'\ timeout\ -k\ 10\ 5400\ lean\ -j1\ VC_philox_round.lean
+Terminated
+2414.753 s wall 1704.551 s user 21.558 s sys
+status=143

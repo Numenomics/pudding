@@ -1,0 +1,6 @@
+test	status	wall_s	exit
+pool_capacity_one_handoff_is_race_free	PASS	41.3	0
+pool_contended_stress_small	PASS	48.2	0
+pool_forgotten_guard_leaks_slot_only	PASS	38.8	0
+pool_guard_moves_across_threads	PASS	41.0	0
+pool_shared_guard_concurrent_reads	PASS	43.2	0

@@ -1,0 +1,3 @@
+command: run_stdout /content/logs/soa_roundtrip.native.stdout timeout 30 /content/bakeoff/bin/soa_roundtrip
+0.007 s wall 0.000 s user 0.003 s sys
+status=0

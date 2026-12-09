@@ -1,0 +1,5 @@
+command: bash -c echo\ body_root_index=1\;\ timeout\ -k\ 10\ 1800\ \'/content/lean-miri/.lake/build/bin/native_runner\'\ \'/content/bakeoff/mir/square_root_extreme_cert.json\'\ --ui-source\ \'/content/bakeoff/inputs/square_root.rs\'\ --ui-flags\ \'\[\"-Zmiri-tree-borrows\"\]\'\ --check-body-vc-root\ 1\ --control-fd\ 3\ --control-run-id\ d6a47bdaacf1392c5c5ab70e8707b666\ 3\>\'/content/logs/square_root_extreme_cert.control.jsonl\'\ \>\'/content/logs/square_root_extreme_cert.stdout\'
+body_root_index=1
+body_vc: no certificate
+37.476 s wall 19.234 s user 0.524 s sys
+status=0

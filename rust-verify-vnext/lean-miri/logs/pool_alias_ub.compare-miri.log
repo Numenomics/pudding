@@ -1,0 +1,3 @@
+command: cmp /content/logs/pool_alias_ub.miri.stdout /content/logs/pool_alias_ub.stdout
+0.001 s wall 0.000 s user 0.001 s sys
+status=0

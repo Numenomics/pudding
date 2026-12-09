@@ -1,0 +1,309 @@
+# Spec mapping: `lean/CascadeVNext/Phase1Spec.lean` and `Phase2Spec.lean` ↔ Rust ↔ `CASCADE_VNEXT_DESIGN.md`
+
+Part I (below) maps Phase 1. [Part II](#part-ii-phase-2-phase2speclean) maps Phase 2 and has its own
+source pin.
+
+Source pin: `Numenomics/numenomics@fec635d` (branch `feat/cascade-vnext`, Phase 1 crates).
+Line numbers refer to that commit. Abbreviations:
+
+| Tag | File |
+|---|---|
+| `W.rs` | `crates/numenomics-ir/src/wiener.rs` |
+| `G.rs` | `crates/numenomics-ir/src/graph.rs` |
+| `PG.rs` | `crates/numenomics-ir/src/planner/gaussian.rs` |
+| `PW.rs` | `crates/numenomics-ir/src/planner/walls.rs` |
+| `PO.rs` | `crates/numenomics-ir/src/planner/ordinal.rs` |
+| `I.rs` | `crates/numenomics-ir/src/interval.rs` |
+| `E.rs` | `crates/numenomics-cert-pdmp/src/enclosure.rs` |
+| `CC.rs` | `crates/numenomics-cert-pdmp/src/cert_core.rs` |
+| `S.rs` | `crates/numenomics-cert-pdmp/src/spdmp.rs` |
+| `CAL.rs` | `crates/numenomics-sbi/src/calibration.rs` |
+| `CAP.rs` | `crates/numenomics-sbi/src/cap.rs` |
+| `NN.rs` | `crates/numenomics-sbi/src/nn.rs` |
+| `D` | `docs/CASCADE_VNEXT_DESIGN.md` |
+
+Finding numbers (`F-n`) refer to `VNEXT_REPORT.md` §4.
+
+## Modelling conventions
+
+* `f64` is exact `ℝ`. `NaN`, overflow and round-to-nearest error are out of scope. Rounding
+  enters only through the abstract pair `Rounding` (`dn x ≤ x ≤ up x`) of the interval
+  section, which models `next_down`/`next_up` applied to a round-to-nearest result.
+* A Rust loop that accumulates into a zero-initialised cell is a finite sum (`∑`). The one
+  fold whose order matters to the statement, `WienerSeriesCache::new`, is a `List.foldl`.
+* A flat `Vec<f64>` of length `d` is `Fin d → ℝ`; a flat row-major `d × d` buffer is
+  `Matrix (Fin d) (Fin d) ℝ`. Lebesgue measure is `volume`.
+* Dimensions, trial counts, cell counts, sample counts, graphs and index sets are arbitrary
+  (`∀ n p d`, `∀ {K : Type} [Fintype K]`, `∀ G : SimpleGraph V`). Nothing is checked at a
+  fixed size.
+* An opaque numerical routine is an opaque function: the Navarro–Fuss series
+  `Real::wiener_log_g` is `logG : ℝ → ℝ → ℝ`, and the theorems hold for every `logG`.
+* Probability spaces are `∀ {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)`.
+
+## Shared scalars
+
+| Lean | Rust / doc | Check |
+|---|---|---|
+| `halfLn2Pi = log(2π)/2` | `special.rs:10` `HALF_LN_2PI`; `CC.rs:24`, `E.rs:25` | The two crates use literals one ULP apart (F-6) |
+| `normalLpdf x mu sigma = -0.5((x-mu)/sigma)² - ln sigma - halfLn2Pi` | `W.rs:572`, `W.rs:574` (`eval_wiener_log_drift_cached`); expanded in `W.rs:538-548` and `PG.rs:382-385` | Spelled term for term as the Rust code |
+
+## 1. Girsanov drift collapse (`W.rs`)
+
+| Lean | Rust / doc | Check |
+|---|---|---|
+| `Wiener.Boundary` | `W.rs:35` `Boundary` | Two constructors |
+| `Wiener.Trial` | `W.rs:416` `WienerTrial` | `rt`, `boundary` |
+| `Wiener.Cache` | `W.rs:426` `WienerSeriesCache` | `log_c`, `b`, `t_sum`; the `series_evaluations` counter is dropped |
+| `Cache.logLik c v = logC + v·b - 0.5·v·v·tSum` | `W.rs:462` `log_lik` | Same expression |
+| `upperLpdfDecisionTime` | `W.rs:282` `upper_lpdf_decision_time` | `-2 ln a + v a (1-w) - v²(0.5 t) + ln g(t/a², 1-w)` |
+| `lpdfBoundary` | `W.rs:320` `wiener_lpdf_boundary` | Lower boundary = upper with `(1-w, -v)`; support guards out of scope |
+| `driftQuadratic` | `W.rs:295` `drift_quadratic` | `(alpha, beta, gamma)` per boundary |
+| `Cache.new` | `W.rs:440` `WienerSeriesCache::new` | One left fold over the trials at `t = rt - ndt` |
+| `GaussianLink`, `DriftPrior`, `DriftCollapse` | `W.rs:469`, `W.rs:482`, `W.rs:491` | Numeric fields only |
+| `collapse` | `W.rs:527-557` `collapse_wiener_drift_person` | Statement by statement: `q0`, `h0`, `k00`, the optional link update, `log_marginal` (`W.rs:550`) |
+| `DriftCollapse.restore D z = h/q + z/√q` | `W.rs:517` `restore` | Same |
+| `linkLog`, `jointLog` | `W.rs:522-525` (doc of `collapse_wiener_drift_person`) | `∏_j f(rt_j \| a, ndt, w, alpha1 + u1) · N(u1 \| 0, tau1²) · [N(y \| m + beta1 u1, sigma)]`, with the product replaced by `Cache.logLik` |
+| `Valid` | `W.rs:527` preconditions | `tSum ≥ 0`, `tau1 > 0`, `sigma > 0`; witness `Sanity.wiener_valid` |
+
+Design formula: D §3 "exact Girsanov Wiener drift collapse" (Include row).
+
+## 2. Constant-basis hoisting and Gaussian elimination (`G.rs`, `PG.rs`)
+
+| Lean | Rust / doc | Check |
+|---|---|---|
+| `Schur.Hoisted` | `G.rs:142` `HoistedStats` | `gram`, `aty`, `at1`, `yty`, `sum_y` |
+| `Schur.hoist` | `G.rs:197-229` `LinearGaussianSpec::hoist` | Upper triangle accumulated (`G.rs:211`), then mirrored (`G.rs:217`) |
+| `Schur.Quadratic`, `Quadratic.eval` | `PG.rs` `Quadratic { p, b, c }` | The form `c + bᵀw - wᵀPw/2` |
+| `Schur.Noise`, `Noise.alpha`, `Noise.gamma` | `PG.rs:381-390` | `SharedSigma → (-ln s - H, s⁻²)`; `PerRowLogVariance → (-lv/2 - H, e^{-lv})` |
+| `Schur.theta` | `PG.rs:302-306`, `PG.rs:369-378` | `cols[j] = Some(k)` reads `w_k`; otherwise the tape value `x_j` |
+| `Schur.rowR0` | `PG.rs:363-377` | `r0 = y_r - offset - Σ_{W-free j} a_rj x_j` |
+| `Schur.perRow` | `PG.rs:361-393` with `add_scalar` (`PG.rs:171`) | One `add_scalar(q, d, coefs, r0, alpha, 0, gamma)` per row, coefficients `-a_rj` |
+| `Schur.hoisted` | `PG.rs:308-359` | `tau`, `g_j = (Aᵀy)_j - o(Aᵀ1)_j`, `rest`, `b`, `P`, `c`, in the Rust order. The `gm != 0.0` skips add zero |
+| `Schur.IsCholesky L P` | `PG.rs:408` `T::cholesky` succeeded | Lower triangular, positive diagonal, `P = L Lᵀ`; witness `Sanity.cholesky_witness` |
+| `Schur.marginalLogDensity c y L` | `PG.rs:399-418` `marginal_log_density` | `c + ½Σy_i² + d·H - ½·chol_log_det`, `chol_log_det = 2Σ ln L_ii` |
+| `Schur.condLogDensity L mu w` | `PG.rs:425` `conditional` | Density of `N(mean, (L Lᵀ)⁻¹)` |
+
+Design formula: D §2.4 (analytic elimination, preserved plate factorisation), D §3 Include row
+(constant-basis hoisting, Stage-0 exact elimination).
+
+## 3. Wall charts, ordered cutpoints, intervals (`PW.rs`, `PO.rs`, `I.rs`, `E.rs`)
+
+| Lean | Rust / doc | Check |
+|---|---|---|
+| `Walls.ndt m h = m·sigmoid h` | `PW.rs:8` (module doc), `PW.rs:258` | `m = min_rt` |
+| `Walls.zOf m c0 c1 h` | `PW.rs:215` `subst` | `(ln m + ln sigmoid(h) - c0) / c1` |
+| `Walls.logJac c1 h` | `PW.rs:235` `jac` | `log_sigmoid(-h) - ln(c1²)·0.5`; the module doc (`PW.rs:9`) writes the same quantity as `ln sigmoid(-h) - ln\|c1\|` |
+| `Ordinal.prefixH w lo` | `PO.rs:9` recursion; `PO.rs:177` `forward` | `H_0 = 1`, `H_{j+1}(t) = ∫_lo^t w_j H_j`. Lean indexes weights from 0. The Rust quadrature of the recursion is not modelled |
+| `prefix_backward_normalized`, `prefix_telescoping` | `PO.rs:13-14`, `PO.rs:292` `sample_conditional` | Backward draws `s_j ~ w_j H_{j-1}` on `(lo, s_{j+1})` |
+| `Interval`, `Interval.Contains` | `I.rs:66` `Interval`, `I.rs:140` `contains` | |
+| `Rounding` | `I.rs:31-46` `down`/`up`; `E.rs:30`, `E.rs:38` | `dn x ≤ x ≤ up x`; witness `Sanity.outwardRounding` |
+| `Interval.add`, `sub`, `neg` | `I.rs:276`, `I.rs:283`, `I.rs:326`; `E.rs:132-147` | Outward-rounded endpoint sums; negation exact |
+| `Interval.mul` | `I.rs:290` with `bound_mul` (`I.rs:60`); `E.rs:165-171` | Min and max of the four endpoint products, rounded outward |
+| `Interval.sq` | `I.rs:178` `square`; `E.rs:199-203` | `0` if the interval straddles zero, else `max(dn(min), 0)` |
+| `Interval.exp` | `I.rs:355` `exp`; `E.rs:243`, `E.rs:257` | `[max(dn(exp lo), 0), up(exp hi)]` |
+
+Design formula: D §2.2 (interval arithmetic in 1D rays and transport residuals), D §2.6 (ordered
+cutpoint prefix integrals), D §3 Include row (wall charts).
+
+## 4. `CertifiedCore` (`E.rs`, `CC.rs`)
+
+| Lean | Rust / doc | Check |
+|---|---|---|
+| `cell_mass_enclosure` | `E.rs:813-994` `compute_cell_mass_bounds`; D §2.5 `a_k = Q_k e^{lo_k}`, `b_k = Q_k e^{hi_k}` | The exact-`ℝ` statement. The floating-point evaluation has gaps (F-7) |
+| `Cert.tvBound M U` | `CC.rs:531-535` | `if m_lower + u_gap > 0 { u_gap/(m_lower+u_gap) } else { 1 }` |
+| `tv_cells` (`M = Σ a_k`, `U = u_ext + Σ(b_k - a_k)`) | `CC.rs:523-530`; `CC.rs:212` `AllEventsTvCertificate`; D §2.5 | `m_lower`, `box_gap`, `u_gap = u_ext + box_gap` |
+| `tv_restoration` | D §2.1 ("B's exactness never depends on A's accuracy"), `W.rs:517` `restore`, `PG.rs:425` `conditional` | Exact conditional restoration is a Markov kernel |
+| `Cert.costH` | `CC.rs:158-160` `predicted_cost`; D §4 row 2 | `(R/h)^d c_cell + (M_p h^p/(2 p! ε))² c_eval` |
+| `Cert.hStar` | `CC.rs:149-150` `raw` | `(d·a / (2p·b))^{1/(d+2p)}`, `a = R^d c_cell`, `b = (M_p/(2 p! ε))² c_eval` |
+| `work_ratio_clamp` | `CC.rs:151-152` `raw.min(root_r)` | F-8 |
+| `Cert.costN`, `Cert.nStar` | D §4 row 2 in the cell count `N = (R/h)^d` | Same law, reparametrised |
+| `Cert.zHat` | `CC.rs:634-656` `run_theorem_b_stratified` | `Σ_k cell_sum_k / n_k` |
+| `theoremB_stratified` (`Σ (b_k-a_k)²/(4 n_k)`) | `CC.rs:637`, `CC.rs:658` | `hoeffding_var += g²/n_k`; `sd_upper_bound = 0.5·√hoeffding_var` |
+| `theoremB_hoeffding` | `CC.rs:243-250` `hoeffding_tail_prob` | `min(1, 2 exp(-2t²/V))` |
+| `theoremB_proportional` | `CC.rs:604-627`; D §2.5 `sd(Ẑ) ≤ Δ/(2√n)` | The idealised `n_k = N g_k/Δ`. The code allocates `1 + ⌊·⌋` plus largest remainders, and reports the bound from the actual counts |
+| `theoremA_*` | D §2.5 "cell-local optimal method selection `argmin_m σ_{m,k}√c_{m,k}`" | No Rust counterpart in Phase 1 (F-3) |
+
+## 5. `AutoHorizon-SPDMP` (`S.rs`)
+
+| Lean | Rust / doc | Check |
+|---|---|---|
+| `Spdmp.barrierTime x v n E` | `S.rs:1444-1462` `analytic_barrier_time`; D §4 row 8 | `(x/(-v))·(-expm1(-E/n))` for `v < 0 < x` |
+| `Spdmp.barrierRate x v n s` | `S.rs:1465-1476` `analytic_barrier_rate_lazy` | Rust returns the value at `s = 0`: `n(-v)/x` |
+| `Spdmp.activeNbrs G S i` | `S.rs:1318-1323` | Neighbours with `pos ≠ 0 ∨ vel ≠ 0` |
+| `Spdmp.stickyRate kappa0 h J G S i` | `S.rs:1314-1325` `sticky_rate_lazy`; `S.rs:1192` | `kappa_0·exp(ising_h + ising_j·active_neighbors)`. The engine releases at `s_i` times this (`S.rs:615-616`); see F-2 |
+| `Spdmp.adjPairs`, `maskLogWeight`, `faceDensity` | `S.rs:1192` doc; D §2.6 "Sticky PDMP for spike-and-slab" | The inclusion-mask weight the release clock balances |
+| `Spdmp.slabEnergy` | `S.rs:1196` `ImplicitIsingLatticeOracle` doc | `½τΣ(x_i-μ_i)² + ½βΣ_{edges}(x_i-x_j)²` |
+| `Spdmp.slabGrad` | `S.rs:1267-1284` `partial_deriv_lazy` | `slab_prec·(x_i-μ_i) + slab_coupling·Σ_{m∈N(i)}(x_i-x_m)` |
+| `Spdmp.slabRateA`, `slabRateB` | `S.rs:1286-1312` `event_bound_and_horizon_lazy` | `a`, `b` of `LinearRateBound::new(a, b)` |
+| `lookahead_bound` | `S.rs:939-944` `run_windowed_parallel_sticky_zigzag` | The classical bound. The code enforces causality by a different rule (F-9) |
+
+## 6. SBI calibration and CAP (`CAL.rs`, `CAP.rs`, `NN.rs`)
+
+| Lean | Rust / doc | Check |
+|---|---|---|
+| `Conformal.orderRank n alpha` | `CAL.rs:518-519` | `ceil((n+1)(1-alpha))` |
+| `Conformal.threshold scores alpha` | `CAL.rs:515-526` `from_scores` | Sort, then `-∞` / `sorted[rank-1]` / `+∞`. `EReal` carries the infinities. The `rank = 0` branch is dead for `alpha ∈ (0,1)` (F-10) |
+| `conformal_contains_iff` | `CAL.rs:626` `contains` | `score <= threshold` |
+| `Conformal.Exchangeable` | `CAL.rs:480-482` doc | Permutation-invariant joint law; witness `Sanity.exchangeable_witness` |
+| `Cap.logAddExp` | `NN.rs:42` `log_add_exp` | `hi + ln_1p(exp(lo - hi))` on finite inputs |
+| `Cap.mixDensity lam qPsi qDef` | `CAP.rs:1200-1218` `log_prob_block` | `log_add_exp(ln(1-λ) + lp_neural, ln λ + lp_def)` |
+| `cap_weight_bounded*` | `CAP.rs:1072` (λ validation), `CAP.rs:933` | F-4 |
+| `Cap.rho1`, `Cap.csirCost`, `Cap.csirCostFresh` | D §4 row 3 `ρ₁ ≈ (1+χ²)/(K+χ²)`; `CAP.rs:1578-1597` | `block_csir_step` evaluates all `K` candidates, incumbent included |
+| `Cap.squareRootAllocationK` | `CAP.rs:1514-1522` `square_root_allocation_k` | `1 + max(⌈√(2(1+max(χ²,0))·c)⌉, 1)`, and `2` when `c ≤ 0`. F-1 |
+
+---
+
+# Part II. Phase 2 (`Phase2Spec.lean`)
+
+Source pin: `Numenomics/numenomics@25a7cae` (branch `feat/cascade-vnext`). Line numbers refer
+to that commit. Targets live in `CascadeVNext.Spec2`; each is proved as
+`CascadeVNext.<name> : Spec2.<name>`. Finding numbers `F-11` and up refer to
+`VNEXT_REPORT.md` §13. Additional abbreviations:
+
+| Tag | File |
+|---|---|
+| `TCE.rs` | `crates/numenomics-vnext/src/tce.rs` |
+| `SMC.rs` | `crates/numenomics-vnext/src/tce/smc.rs` |
+| `HMC.rs` | `crates/numenomics-vnext/src/tce/hmc.rs` |
+| `CPL.rs` | `crates/numenomics-vnext/src/tce/coupled.rs` |
+| `CDO.rs` | `crates/numenomics-vnext/src/tce/cdo.rs` |
+| `POE.rs` | `crates/numenomics-vnext/src/tce/poe.rs` |
+| `SG.rs` | `crates/numenomics-vnext/src/state_graph.rs` |
+| `ILT.rs` | `crates/numenomics-vnext/src/ilt_csir.rs` |
+| `SAMP.rs` | `crates/numenomics-vnext/src/sampling.rs` |
+| `SOA.rs` | `crates/numenomics-gpu/src/vnext_soa.rs` |
+| `CAP.rs`, `S.rs`, `PW.rs` | as in Part I, at the Phase 2 pin |
+
+## Modelling conventions added in Phase 2
+
+* Unnormalised densities and importance weights are `ℝ≥0∞`-valued and expectations are lower
+  Lebesgue integrals. No integrability side condition appears in any SMC, CSIR, bridge or
+  Metropolis statement.
+* One random algorithm step is a Markov `Kernel`. A frozen schedule is a `List`. "Frozen"
+  means the list does not depend on the chain state.
+* The whole particle system of one SMC pass is a measure on `(cloud, Ẑ)`
+  (`Smc.run`), built by `Measure.compProd` from the stage kernels.
+* Floating point enters in one place only, the double-float section: `Dekker.Fmt p` is the
+  set of radix-2 precision-`p` numbers with unbounded exponent (no overflow, no underflow),
+  and `Dekker.IsRN p rn` is any round-to-nearest function with any tie rule. `f32` is
+  `p = 24`, `f64` is `p = 53`. Every theorem holds for every `p ≥ 1` and every such `rn`.
+* The windowed scheduler is modelled on an abstract state `V → S` with read sets and write
+  sets. Events are functions; the event heap is the order of a `List`.
+
+## 7. TCE evidence (`TCE.rs`, `SMC.rs`, `SAMP.rs`)
+
+| Lean | Rust / doc | Check |
+|---|---|---|
+| `Smc.avg f x` | `SMC.rs:281` `log_inc = logsumexp(dl) - ln n` | Equal-weight cloud mean. `avg G` is `exp(log_inc)` |
+| `Smc.Stage` (`G`, `mv`, `κ`) | `SMC.rs:256-351` one loop round | `G = exp(db · aux)`; `mv p` = `p` frozen HMC transitions (`mv 0 = id`, `chain[0] = ancestor`, `SMC.rs:188-203`); `κ` = `systematic_resample` then `mutate` |
+| `Smc.ResampleMove` | `SMC.rs:292` + `SMC.rs:173-218` | Conditional unbiasedness of resample–move. `resample_move_of_marginals` derives it from the waste-free layout `N = lanes × steps_per_lane` and an unbiased ancestor scheme; `systematic_expected_offspring` proves `SAMP.rs:96-114` is one |
+| `Smc.Stage.Valid` | `SMC.rs:231` with `frozen = Some(params)` | HMC step size and mass frozen per stage, so each `mv p` leaves `γ·G` invariant. The adaptive pilot pass (`frozen = None`) is not covered and is not reported (`TCE.rs:469-470`) |
+| `Smc.step`, `Smc.run` | `SMC.rs:282` `log_z += log_inc`, then resample–move | Joint law of `(cloud, Ẑ)` |
+| `Smc.flow` | tempering ladder `fp[t].beta` | `γ_t = γ_{t-1} · G_t` |
+| `smc_frozen_feynman_kac`, `smc_frozen_unbiased` | **S1**; `TCE.rs:476-483` | `E[Ẑ · mean f] = γ_T(f)` for every `N`, `P`, ladder length |
+| `smc_init_iid` | `SMC.rs:100` `initial_cloud` | `N` i.i.d. draws from `q0` |
+| `tempered_flow`, `smc_tempered_unbiased` | **S1**; `SMC.rs:362` `reached_beta_one`, `TCE.rs:482` | A pass that stops at `β_T` is unbiased for `∫ w^{β_T} dq0`; that is `Z` exactly when `β_T = 1`. See F-11 for what the flag conditions on |
+| `island_mean_unbiased`, `island_log_mean` | `TCE.rs:474`, `TCE.rs:487` | `log_z = logsumexp(lz) - ln(len)` |
+| `depth0_fresh_unbiased` | **S2 / S29**; `TCE.rs:429-440` | `prod_n = min(n_particles, remaining)` is a function of the pilot; the batch is fresh (`depth1_is` on production substreams, `SMC.rs:394`). Unbiased on every pilot event |
+| `depth0_pilot_reuse_biased` | **S2** rationale | A batch that also decides its own reporting is biased |
+| `completion_conditioning_biased` | `TCE.rs:441-455`, `SMC.rs:260` | F-11 |
+| `smc_valid_ladder_witness` | — | Anti-vacuity for `Stage.Valid` |
+
+## 8. `L`-lag coupling (`CPL.rs`)
+
+| Lean | Rust / doc | Check |
+|---|---|---|
+| `Coupled.bcCount t k m L` | `CPL.rs:290-299` `bias_correction_weight(t, k, m, lag)` | `j_max = (t-k)/L`, `j_min = max(1, ⌈(t-m)/L⌉)`, `(j_max+1) ∸ j_min`. Rust argument order is `(t, k, m, lag)`; the Rust `lag.max(1)` is the hypothesis `1 ≤ L` |
+| `Coupled.bcWeight` | same | `count / (m - k + 1)` |
+| `bc_count_exact` | **S3**; test `brute_count` `CPL.rs:456` | The count is the number of `l ∈ [k, m]` with `l + L ≤ t`, `L ∣ t - l`, for every `L ≥ 1` |
+| `Coupled.lagEstimator` | `CPL.rs:301-316` `accumulate` | `H_l`, cut at the meeting time |
+| `coupled_single_sum_eq_time_average` | **S3**; test "single-sum == time-average" | Pathwise identity for arbitrary paths |
+| `coupled_weights_telescope`, `coupled_weights_limit` | test "weights telescope" | Applied to marginal means the estimator is an average of late-time means |
+| `coupled_unbiased_bounded_meeting` | `CPL.rs:143` `complete()`, `CPL.rs:349` `summarize` | Unbiased when the pair has met by a deterministic time. F-11 for the capped case |
+| `tv_term_count` | `CPL.rs:162` `tv_upper_bound` | `max(0, ⌈(τ - L - t)/L⌉)` counts the lag steps before meeting |
+
+## 9. `StateGraph` (`SG.rs`)
+
+| Lean | Rust / doc | Check |
+|---|---|---|
+| `Mbar.denom`, `Mbar.weight` | `SG.rs:77-108` closure `weights` | `W[n][k] = exp(g_k + u_kn) / Σ_j N_j exp(g_j + u_jn)`, with `f = -g = ln Z` |
+| `Mbar.SelfConsistent` | `SG.rs:137-150` `grad[k] = N_k col_k - N_k` | Zero gradient on sampled states |
+| `Mbar.objective` | `SG.rs:109-120` closure `objective` | `Σ_n logsumexp_j(ln N_j + g_j + u_jn) - Σ N_j g_j` |
+| `mbar_objective_hasDerivAt` | `SG.rs:137` | Gradient formula |
+| `mbar_selfconsistent_minimizes`, `mbar_minimizer_selfconsistent` | Newton iteration `SG.rs:121-171` | Fixed point ⇔ global minimum of the convex dual |
+| `mbar_weight_shift_invariant`, `mbar_objective_shift_invariant` | gauge `SG.rs:182-185`; input check `SG.rs:68` (`Σ counts = N`) | Additive-shift invariance. The objective needs `Σ N_j = N`, which the code validates |
+| `mbar_fixed_point_form` | doc of `mbar` | `Z_k = Σ_n q_k(x_n) / Σ_j N_j q_j(x_n)/Z_j` |
+| `mbar_unsampled_recovery` | `SG.rs:177-181` | `g[i] -= ln Σ_n W[n][i]` for `counts[i] == 0` |
+| `Gls.inc`, `Gls.residual`, `Gls.chi2` | `SG.rs:461-466` | `r - (φ_to - φ_from)`, `Σ r²/var` |
+| `Gls.lap`, `Gls.rhs`, `gls_laplacian_eq_normal` | `SG.rs:416-441` | The accumulated system is `BᵀWB φ = BᵀW r` on the free vertices; fixed vertices move to the right-hand side |
+| `gls_normal_equations_optimal`, `gls_minimizer_normal`, `gls_pythagoras` | `SG.rs:354` `solve` | Optimality for every graph, cyclic or not |
+| `gls_gauss_markov` | `cov` returned by `solve` | BLUE with covariance `(BᵀD⁻¹B)⁻¹` |
+| `gls_residual_orthogonal`, `gls_zero_residual_iff`, `gls_conservative_zero_holonomy` | `holonomy_chi2`, `dof = E - (V - C)` `SG.rs:468` | Residual ⟂ gauge-fixed potentials; zero residual ⇔ conservative ratios |
+| `gls_triangle_witness` | — | A cycle with `χ² = 1/3` |
+
+## 10. ILT, wall charts, Block CSIR (`ILT.rs`, `CAP.rs`, `SOA.rs`, `PW.rs`)
+
+| Lean | Rust / doc | Check |
+|---|---|---|
+| `Ilt.Anchor` | `ILT.rs:257-273` | `phi_bar`, `mode`, `jac`, `chol_cov` (lower Cholesky `B` of `H⁻¹`), `h_diag`, `scale_prec` |
+| `Anchor.predict` | `ILT.rs:275` | `x̂ + J (φ - φ̄)` |
+| `Anchor.hAt`, `Anchor.scale`, `Anchor.dlnScale` | `ILT.rs:291-317` `scales_grad` | `h = max(h_k - Σb, 0) + Σ b e^{-2(φ-φ̄)}`; skip (`s = 1`) when all `b ≤ 0` or `h ≤ 0`; `s = sqrt(h_k/h)`; `dl = b e / h` |
+| `Anchor.xOf`, `Anchor.epsOf` | `ILT.rs:324`, `ILT.rs:337` | `x = m(φ) + S(φ) B ε` and its inverse. The Rust reads the lower triangle of `chol_cov` only; the spec uses the full matrix (F-18) |
+| `ilt_eps_x_inverse`, `ilt_joint_bijective` | same | Bijectivity for every `φ` |
+| `ilt_block_jacobian_det`, `ilt_log_det`, `ilt_pullback_integral` | `ILT.rs:580` `Pullback::eval` adds `Σ ln s_k` | Exact log-Jacobian; the code drops the constant `ln|det B|` |
+| `ilt_dln_scale` | `ILT.rs:311-314` | Needs `b ≥ 0` (F-18) |
+| `Walls.ndtExp`, `exp_wall_*` | task statement `ndt = min_rt - exp(u)` | Not in the Rust at this pin (F-16). Proved as stated: bijection onto `(-∞, min_rt)` |
+| `wall_ilt_composite_bijective`, `wall_ilt_log_jacobian` | `PW.rs` chart `ndt = min_rt·sigmoid(h)` (Phase 1 `Walls.ndt`) ∘ `x_of` | The chart the code uses, composed with the anchor map |
+| `Csir.expect` | `CAP.rs:1634-1761` `block_csir_step` | Categorical over all `K` candidates with the incumbent in slot 0; `rb_mean` `CAP.rs:1741-1746` |
+| `block_csir_invariant` | **S14**; `ILT.rs:977` (`ks[i]` updated only when `!prod`) | Invariance for every frozen `K` |
+| `block_csir_state_dependent_k_breaks` | **S14** rationale | A `K` that depends on the incumbent breaks invariance |
+| `block_csir_fresh_evidence_unbiased` | **S19**; `CAP.rs:1699`; `SOA.rs:1276` `ev_start = select(0, 1, is_conditional)`; `SOA.rs:3511-3522` | Evidence over the fresh slots `1..K` |
+| `block_csir_incumbent_bias` | **S19** rationale | Including the stationary incumbent adds exactly `Z χ²/K` |
+
+## 11. CDO-Kinetic (`CDO.rs`)
+
+| Lean | Rust / doc | Check |
+|---|---|---|
+| `cdo_sweep_invariant` | `CDO.rs:408-411` | Order: `x_half_step(jit)`, `ordinal_step`, `categorical_step`, `x_half_step(1 - jit)`. F-15 |
+| `cdo_production_invariant` | **S30**; `CDO.rs:376-390` | `(l1, l2)` from `(final_eps, jit)` only |
+| `Cdo.budgetedRun`, `Cdo.sweepsDone`, `cdo_budget_prefix` | **S30**; `CDO.rs:393-399` | `reserved + sweep_worst > cap` stops before the sweep; the stop index depends on costs only |
+| `Cdo.liftAcc`, `lifted_ordinal_*` | `CDO.rs:163-194` `ordinal_step` | Accept iff `ln u < l1 - l0`; flip on rejection or at the boundary (`π = 0` outside `[lo, hi]`) |
+| `Cdo.pre`, `Cdo.flow` | `CDO.rs:85-99` | `s`, `flow(i, j)` with `S_0 := S_n` |
+| `suwa_todo_row_sum`, `suwa_todo_col_sum`, `suwa_todo_global_balance` | `CDO.rs:100-107` numerical check | Exact for every ordering. F-14 |
+| `suwa_todo_rejection_free` | `CDO.rs:81-83` max-first order | No self-flow except `max(2 w_max - Σw, 0)` on the heaviest state |
+| `suwa_todo_perm_balance` | `CDO.rs:113-116` `p[order[j]]` | Balance in the caller's indices |
+
+## 12. Feynman-PoE-Bridge (`POE.rs`)
+
+| Lean | Rust / doc | Check |
+|---|---|---|
+| `Poe.logAlphaRatio`, `poe_log_alpha_ratio` | `POE.rs:121-132` | `Σ ν_k ln A_k - S ln Σ α_k A_k`. The task calls the file `tce/poe_bridge.rs`; it is `tce/poe.rs` (F-16) |
+| `poe_quadratic_completion`, `poe_c_alpha_nonneg` | `POE.rs:86-118` `conditional`; `POE.rs:105` | `P_α`, `b_α`, `m = P_α⁻¹ b_α`, `c_α = c - m·b_α`; the `.max(0.0)` clamp is inactive in exact arithmetic |
+| `poe_bridge_unbiased`, `poe_bridge_batch_unbiased` | `POE.rs:134` `log_weight`, `POE.rs:155` `poe_bridge_is` | Two-rung importance bridge, unbiased for any fitted experts |
+
+## 13. Double-float and velocity-Verlet (`SOA.rs`)
+
+| Lean | Rust / doc | Check |
+|---|---|---|
+| `Dekker.quickTwoSum` | `SOA.rs:703-710`; WGSL `SOA.rs:952` | `s = a+b; e = b - (s - a)` |
+| `Dekker.twoSum` | `SOA.rs:712-741`; WGSL `SOA.rs:958` | `virt = sum - lhs; err = (lhs - (sum - virt)) + (rhs - virt)` |
+| `Dekker.dfAdd` (`dfAddC`, `dfAddV`, `dfAddW`) | `SOA.rs:755-765`; WGSL `SOA.rs:977` | `two_sum(hi,hi)`, `two_sum(lo,lo)`, two renormalising `quick_two_sum` |
+| `Dekker.dfNeg`, `dfSub`, `dfLt` | `SOA.rs:743`, `SOA.rs:767`; WGSL `SOA.rs:984`, `SOA.rs:995` | `d.x < 0 ∨ (d.x == 0 ∧ d.y < 0)` |
+| `Dekker.fromF64`, `Dekker.val` | `SOA.rs:680-701` | `hi = x as f32; lo = (x - hi) as f32`; `to_f64 = hi + lo` |
+| `quick_two_sum_exact`, `two_sum_exact` | — | Error-free transformations for every precision and tie rule |
+| `df_add_error_identity`, `df_lt_exact_sign`, `df_lt_exact_of_small_error` | `Dekker.DfContract` = the unchecked `|a| ≥ |b|` contracts | F-13 |
+| `from_f64_exact_iff`, `from_f64_truncates` | `SOA.rs:680` | F-12 |
+| `Verlet.kick`, `drift`, `rollout` | host `SOA.rs:2803-2870`; WGSL `SOA.rs:1035`, `SOA.rs:1122-1129` | Half kick, then `L` × (drift, kick `eps` or `eps/2` on the last) |
+| `verlet_rollout_reversible`, `verlet_volume_preserving`, `verlet_mh_exact` | **S32** | Any position-only force rule, `f32` or substituted `f64` |
+| `verlet_direction_dependent_not_reversible` | **S32** rationale | A force that reads the momentum breaks reversibility |
+
+## 14. Phase-1 carry-overs (`S.rs`)
+
+| Lean | Rust / doc | Check |
+|---|---|---|
+| `Sched.select` | `S.rs:1054-1088` | Skip when `blocked[c]`, a neighbour is blocked, or not a local minimum; then block `{c} ∪ N(c)` |
+| `sched_greedy_two_hop_independent`, `sched_two_hop_iff` | F-9 | Selected events have disjoint closed neighbourhoods (graph distance ≥ 3) |
+| `sched_round_eq_sequential`, `sched_eval_stable` | `S.rs:972-1215` snapshot evaluation, ordered commit | One round equals the sequential engine |
+| `sched_commute`, `sched_two_hop_read_noncommute` | commit reschedules neighbours | F-17 |
+| `StickyBps.releaseDensity`, `unstickRate` | `S.rs:1826`, `S.rs:1908`, `S.rs:30` | `kappa · SQRT_2_OVER_PI`; `sign · sqrt(-2 ln u)` |
+| `sticky_boundary_balance` and the `sticky_*` lemmas | **S10** | Flux-weighted balance with the two-sided Rayleigh(1) release |

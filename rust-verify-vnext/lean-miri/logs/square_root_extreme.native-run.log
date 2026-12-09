@@ -1,0 +1,9 @@
+command: run_stdout /content/logs/square_root_extreme.native.stdout timeout 30 /content/bakeoff/bin/square_root_extreme
+
+thread 'main' (38629) panicked at /content/bakeoff/inputs/square_root.rs:23:5:
+attempt to add with overflow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+timeout: the monitored command dumped core
+/content/bakeoff/scripts/probe.sh: line 39: 38628 Aborted                 "$@" > "$out"
+0.007 s wall 0.000 s user 0.003 s sys
+status=134

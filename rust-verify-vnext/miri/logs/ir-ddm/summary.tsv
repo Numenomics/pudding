@@ -1,0 +1,6 @@
+test	status	wall_s	exit
+ddm_lifts_to_l2_with_person_plates	TIMEOUT	420.0	124
+ddm_oracle_semantics	TIMEOUT	420.0	124
+ddm_planner_charts_walls_collapses_drift_and_keeps_beta_global	TIMEOUT	420.0	124
+sexp_parser_handles_real_mir_and_errors	TIMEOUT	420.0	124
+unsupported_statements_lower_the_level_honestly	PASS	352.3	0

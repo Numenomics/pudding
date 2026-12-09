@@ -1,0 +1,5 @@
+command: bash -c timeout\ -k\ 10\ 1800\ \'/content/lean-miri/.lake/build/bin/native_runner\'\ \'/content/bakeoff/mir/philox_bump_cert.json\'\ --ui-source\ \'/content/bakeoff/inputs/philox.rs\'\ --ui-flags\ \'\[\"-Zmiri-tree-borrows\"\]\'\ --check-body-vc-root\ 1\ --control-fd\ 3\ --control-run-id\ 46a7a0c93754fb97d37320502aba697b\ 3\>\'/content/logs/philox_bump_cert.control.jsonl\'\ \>\'/content/logs/philox_bump_cert.stdout\'
+body_vc: no certificate
+body_vc: no certificate
+36.172 s wall 28.312 s user 0.488 s sys
+status=0

@@ -1,0 +1,4 @@
+command: run_lean soa_roundtrip /content/bakeoff/mir/soa_roundtrip.json /content/bakeoff/inputs/soa_roundtrip.rs
+uncaught exception: control run id must be 32 lowercase hexadecimal digits
+0.093 s wall 0.052 s user 0.029 s sys
+status=1

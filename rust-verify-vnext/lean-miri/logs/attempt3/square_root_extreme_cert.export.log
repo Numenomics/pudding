@@ -1,0 +1,3 @@
+command: timeout -k 10 600 /content/lean-miri/exporter/target/release/lean-miri-mir-exporter --output /content/bakeoff/mir/square_root_extreme_cert.json --root miri_start --root square_root_allocation_k -- /content/bakeoff/inputs/square_root.rs --crate-type=bin -Cpanic=abort -Cdebug-assertions=no -Coverflow-checks=yes -Zmir-opt-level=0 -Zub-checks=no --edition=2024 --cfg miri_entry --cfg extreme
+2.408 s wall 2.066 s user 0.283 s sys
+status=0

@@ -1,0 +1,5 @@
+command: grep -o \"body_vc:\ \[\^\"\]\*\\\|\"run:\ \[a-z_\]\*\[\^\"\]\* /content/logs/square_root_extreme_cert.control.jsonl
+"run: start
+"run: failed Miri.Interpreter.StepError.machineStop \
+0.011 s wall 0.006 s user 0.005 s sys
+status=0

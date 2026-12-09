@@ -1,0 +1,45 @@
+$ MIRIFLAGS='-Zmiri-disable-isolation' timeout 420 cargo miri test -p numenomics-gpu --test vnext_soa_tests -- --exact wgsl_shaders_validate_and_dekker_double_float_matches_f64 --nocapture
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-ir/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-ir` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-diag/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-diag` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-core/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-core` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.20s
+     Running tests/vnext_soa_tests.rs (target/miri/x86_64-unknown-linux-gnu/debug/build/numenomics-gpu/82e75b864e59793b/out/vnext_soa_tests-82e75b864e59793b)
+
+running 1 test
+test wgsl_shaders_validate_and_dekker_double_float_matches_f64 ... WGSL validation report: WgslValidationReport { static_checks_passed: true, wgpu_compiled: false, adapter_name: "CPU-static-only", entry_points: ["persistent_chees_hmc_soa", "smc_log_weights_soa", "smc_systematic_resample_soa", "batched_block_csir_soa"] }
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 12.40s
+
+
+[wall 16.6s, exit 0]

@@ -1,0 +1,3 @@
+command: cmp /content/logs/pool_threaded.native.stdout /content/logs/pool_threaded.stdout
+0.001 s wall 0.001 s user 0.000 s sys
+status=0

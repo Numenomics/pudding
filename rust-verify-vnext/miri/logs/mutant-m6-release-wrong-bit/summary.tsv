@@ -1,0 +1,7 @@
+test	status	wall_s	exit
+pool_capacity_one_handoff_is_race_free	TIMEOUT	1800.0	124
+pool_contended_stress_small	PASS	13.8	0
+pool_forgotten_guard_leaks_slot_only	PASS	11.0	0
+pool_guard_moves_across_threads	PASS	10.8	0
+pool_shared_guard_concurrent_reads	PASS	9.3	0
+pool_single_thread_exhaust_release_reacquire	FAIL	4.1	101

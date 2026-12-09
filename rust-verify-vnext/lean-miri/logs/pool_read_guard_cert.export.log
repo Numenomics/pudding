@@ -1,0 +1,3 @@
+command: timeout -k 10 600 /content/lean-miri/exporter/target/release/lean-miri-mir-exporter --output /content/bakeoff/mir/pool_read_guard_cert.json --root miri_start --root read_guard -- /content/bakeoff/inputs/pool.rs --crate-type=bin -Cpanic=abort -Cdebug-assertions=no -Coverflow-checks=yes -Zmir-opt-level=0 -Zub-checks=no --edition=2024 --cfg miri_entry
+3.769 s wall 2.384 s user 0.306 s sys
+status=0

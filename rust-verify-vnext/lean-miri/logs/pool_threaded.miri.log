@@ -1,0 +1,3 @@
+command: run_stdout /content/logs/pool_threaded.miri.stdout env MIRI_SYSROOT=/content/lean-miri/scratch/lake/miri-sysroot timeout -k 10 600 /content/lean-miri/scratch/lake/miri-target/debug/miri --sysroot /content/lean-miri/scratch/lake/miri-sysroot -Zmiri-tree-borrows -Zmiri-seed=0 -Cpanic=abort -Cdebug-assertions=no -Coverflow-checks=yes -Zmir-opt-level=0 -Zub-checks=no --edition=2024 --cfg miri_entry --cfg threaded /content/bakeoff/inputs/pool.rs
+0.805 s wall 0.770 s user 0.035 s sys
+status=0

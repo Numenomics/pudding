@@ -1,0 +1,17 @@
+=== 22:13:16 B6 Tree Borrows re-run of the Stacked Borrows UB rows
+test	status	wall_s	exit
+batched_block_csir_recovers_exact_moments_and_unbiased_z_across_100_blocks	TIMEOUT	600.0	124
+persistent_chees_hmc_recovers_20d_rosenbrock_exact_moments	TIMEOUT	600.0	124
+persistent_chees_hmc_recovers_ill_conditioned_gaussian_fp64_and_mixed_f32	TIMEOUT	600.0	124
+waste_free_tempered_smc_recovers_exact_log_z_and_bimodal_weights	TIMEOUT	600.0	124
+
+test	status	wall_s	exit
+spdmp_windowed_parallel_bit_identical_to_sequential	TIMEOUT	1200.0	124
+
+test	status	wall_s	exit
+birthdays_back_sampling_recovers_exact_conditional_with_anticorrelation	TIMEOUT	600.0	124
+
+test	status	wall_s	exit
+interval::tests::elementary_ops_contain_pointwise_results	PASS	1504.9	0
+
+=== 23:08:35 TB_DONE

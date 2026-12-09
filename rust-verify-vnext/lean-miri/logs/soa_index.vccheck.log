@@ -1,0 +1,4 @@
+command: bash -c cd\ \'/content/bakeoff/lean\'\ \&\&\ LEAN_PATH=\'/content/lean-miri/.lake/build/lib/lean\'\ timeout\ -k\ 10\ 1800\ lean\ -j1\ VC_soa_index.lean
+'GeneratedBodySafety.safetySpec' depends on axioms: [propext, Classical.choice, Quot.sound]
+72.679 s wall 60.713 s user 1.532 s sys
+status=0

@@ -1,0 +1,4 @@
+command: cmp /content/logs/pool_alias_ub.native.stdout /content/logs/pool_alias_ub.stdout
+cmp: EOF on /content/logs/pool_alias_ub.stdout which is empty
+0.002 s wall 0.000 s user 0.001 s sys
+status=1

@@ -1,0 +1,40 @@
+command: run_stdout /content/logs/square_root_extreme.miri.stdout env MIRI_SYSROOT=/content/lean-miri/scratch/lake/miri-sysroot timeout -k 10 600 /content/lean-miri/scratch/lake/miri-target/debug/miri --sysroot /content/lean-miri/scratch/lake/miri-sysroot -Zmiri-tree-borrows -Zmiri-seed=0 -Cpanic=abort -Cdebug-assertions=no -Coverflow-checks=yes -Zmir-opt-level=0 -Zub-checks=no --edition=2024 --cfg miri_entry --cfg extreme /content/bakeoff/inputs/square_root.rs
+
+thread '<unnamed>' (1000) panicked at /content/bakeoff/inputs/square_root.rs:23:5:
+attempt to add with overflow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+note: in Miri, you may have to set `MIRIFLAGS=-Zmiri-env-forward=RUST_BACKTRACE` for the environment variable to have an effect
+error: abnormal termination: the program aborted execution
+  --> /content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/std/src/rt.rs:33:5
+   |
+33 |     crate::process::abort();
+   |     ^^^^^^^^^^^^^^^^^^^^^^^ abnormal termination occurred here
+   |
+   = note: stack backtrace:
+           0: std::rt::__rust_abort
+               at /content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/std/src/rt.rs:33:5: 33:28
+           1: panic_abort::__rust_start_panic
+               at /content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/panic_abort/src/lib.rs:46:5: 46:19
+           2: std::panicking::rust_panic
+               at /content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/std/src/panicking.rs:883:16: 883:39
+           3: std::panicking::panic_with_hook
+               at /content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/std/src/panicking.rs:836:5: 836:24
+           4: std::panicking::panic_handler::{closure#0}
+               at /content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/std/src/panicking.rs:678:13: 683:14
+           5: std::sys::backtrace::__rust_end_short_backtrace::<{closure@std::panicking::panic_handler::{closure#0}}, !>
+               at /content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/std/src/sys/backtrace.rs:182:18: 182:21
+           6: std::panicking::panic_handler
+               at /content/lean-miri/.rustup/toolchains/miri-exporter-8eb778d04094/lib/rustlib/src/rust/library/std/src/panicking.rs:676:5: 692:7
+           7: square_root_allocation_k
+               at /content/bakeoff/inputs/square_root.rs:23:5: 23:16
+           8: main
+               at /content/bakeoff/inputs/square_root.rs:47:13: 47:52
+           9: miri_start
+               at /content/bakeoff/inputs/square_root.rs:9:5: 9:11
+
+note: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace
+
+error: aborting due to 1 previous error
+
+0.518 s wall 0.479 s user 0.037 s sys
+status=1

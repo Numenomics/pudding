@@ -1,0 +1,4 @@
+command: run_lean soa_arithmetic /content/bakeoff/mir/soa_arithmetic.json /content/bakeoff/inputs/soa_arithmetic.rs
+uncaught exception: control run id must be 32 lowercase hexadecimal digits
+0.071 s wall 0.058 s user 0.013 s sys
+status=1

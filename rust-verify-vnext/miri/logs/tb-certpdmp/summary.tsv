@@ -1,0 +1,2 @@
+test	status	wall_s	exit
+spdmp_windowed_parallel_bit_identical_to_sequential	TIMEOUT	1200.0	124

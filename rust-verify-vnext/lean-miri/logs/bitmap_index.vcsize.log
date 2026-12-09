@@ -1,0 +1,8 @@
+command: bash -c wc\ -c\ \'/content/bakeoff/lean/VC_bitmap_index.lean\'\ \'/content/bakeoff/lean/VC_bitmap_index.mir.json\'\;\ grep\ -c\ \'\^def\ transfer_\'\ \'/content/bakeoff/lean/VC_bitmap_index.lean\'\;\ grep\ -c\ \'\^--\ Body\ \'\ \'/content/bakeoff/lean/VC_bitmap_index.lean\'
+264532 /content/bakeoff/lean/VC_bitmap_index.lean
+448780 /content/bakeoff/lean/VC_bitmap_index.mir.json
+713312 total
+223
+23
+0.007 s wall 0.002 s user 0.005 s sys
+status=0

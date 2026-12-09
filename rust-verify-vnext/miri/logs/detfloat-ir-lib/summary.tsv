@@ -1,0 +1,5 @@
+test	status	wall_s	exit
+interval::tests::elementary_ops_contain_pointwise_results	TIMEOUT	420.0	124
+scalar::tests::jet_chain_rules_match_finite_differences	PASS	4.9	0
+special::tests::erf_matches_reference_values	PASS	6.9	0
+special::tests::lgamma_and_polygamma_reference_values	PASS	4.7	0

@@ -1,0 +1,31 @@
+command: run_stdout /content/logs/pool_alias_ub.miri.stdout env MIRI_SYSROOT=/content/lean-miri/scratch/lake/miri-sysroot timeout -k 10 600 /content/lean-miri/scratch/lake/miri-target/debug/miri --sysroot /content/lean-miri/scratch/lake/miri-sysroot -Zmiri-tree-borrows -Zmiri-seed=0 -Cpanic=abort -Cdebug-assertions=no -Coverflow-checks=yes -Zmir-opt-level=0 -Zub-checks=no --edition=2024 --cfg miri_entry --cfg alias_ub /content/bakeoff/inputs/pool.rs
+error: Undefined Behavior: read access through <1046> at alloc173[0x0] is forbidden
+   --> /content/bakeoff/inputs/pool.rs:360:5
+    |
+360 |     *b += 1;
+    |     ^^^^^^^ Undefined Behavior occurred here
+    |
+    = help: this indicates a potential bug in the program: it performed an invalid operation, but the Tree Borrows rules it violated are still experimental
+    = help: see https://github.com/rust-lang/unsafe-code-guidelines/blob/master/wip/tree-borrows.md for further information
+    = help: the accessed tag <1046> has state Disabled which forbids this child read access
+help: the accessed tag <1046> was created here, in the initial state Reserved
+   --> /content/bakeoff/inputs/pool.rs:358:13
+    |
+358 |     let b = write_guard(&mut forged);
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^
+help: the accessed tag <1046> later transitioned to Disabled due to a foreign write access at offsets [0x0..0x8]
+   --> /content/bakeoff/inputs/pool.rs:359:5
+    |
+359 |     *a += 1;
+    |     ^^^^^^^
+    = help: this transition corresponds to a loss of read and write permissions
+    = note: stack backtrace:
+            0: main
+                at /content/bakeoff/inputs/pool.rs:360:5: 360:12
+            1: miri_start
+                at /content/bakeoff/inputs/pool.rs:9:5: 9:11
+
+error: aborting due to 1 previous error
+
+0.257 s wall 0.214 s user 0.039 s sys
+status=1

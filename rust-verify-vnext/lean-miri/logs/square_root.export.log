@@ -1,0 +1,3 @@
+command: timeout -k 10 600 /content/lean-miri/exporter/target/release/lean-miri-mir-exporter --output /content/bakeoff/mir/square_root.json --root miri_start -- /content/bakeoff/inputs/square_root.rs --crate-type=bin -Cpanic=abort -Cdebug-assertions=no -Coverflow-checks=yes -Zmir-opt-level=0 -Zub-checks=no --edition=2024 --cfg miri_entry
+1.455 s wall 1.245 s user 0.211 s sys
+status=0

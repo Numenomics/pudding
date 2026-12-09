@@ -1,0 +1,3748 @@
++ case "${1:?stage}" in
++ cd lean-miri
++ bash tools/setup-lean.sh
+Installing elan under /content/lean-miri/.elan
+info: downloading installer
+info: default toolchain set to 'leanprover/lean4:v4.35.0'
+info: downloading https://releases.lean-lang.org/lean4/v4.35.0/lean-4.35.0-linux.tar.zst
+info: installing /content/lean-miri/.elan/toolchains/leanprover--lean4---v4.35.0
+
+leanprover/lean4:v4.35.0 installed - Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+
+Lean toolchain ready: leanprover/lean4:v4.35.0
+59.712 s wall 9.222 s user 4.741 s sys
++ export ELAN_HOME=/content/lean-miri/.elan PATH=/content/lean-miri/.elan/bin:/opt/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/tools/node/bin:/tools/google-cloud-sdk/bin
++ ELAN_HOME=/content/lean-miri/.elan
++ PATH=/content/lean-miri/.elan/bin:/opt/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/tools/node/bin:/tools/google-cloud-sdk/bin
++ lean --version
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
++ lake --version
+Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)
++ lake build Miri.Frontend.ImportMIR Miri.Verification.BodyVCGen native_runner
+✔ [1/7] Built Miri.Memory.Identity (2.6s)
+✔ [2/7] Built Miri.ABI.Size (2.0s)
+✔ [3/10] Built Miri.MIR.Operators (1.0s)
+✔ [4/11] Built Miri.ABI.ExternAbi (2.2s)
+✔ [5/13] Built Miri.Memory.Pointer (2.2s)
+✔ [6/16] Built Miri.Memory.CtfeProvenance (3.5s)
+✔ [7/25] Built Miri.Input.JsonReader (3.0s)
+✔ [8/37] Built Miri.Input.CompilerExternAbi (1.6s)
+✔ [9/37] Built Miri.ABI.Align (2.1s)
+✔ [10/37] Built Miri.ABI.WrappingRange (2.0s)
+✔ [11/41] Built Miri.MIR.Syntax (23s)
+✔ [12/41] Built Miri.ABI.RuntimeLayout (10s)
+✔ [13/41] Built Miri.Input.GenericArgsCodec (2.7s)
+✔ [14/46] Built Miri.Interpreter.Instance (2.2s)
+✔ [15/46] Built Miri.Input.ConcreteFieldShuffle (3.2s)
+✔ [16/46] Built Miri.ABI.Layout (3.3s)
+✔ [17/53] Built Miri.Input.InstanceKindCodec (2.5s)
+✔ [18/55] Built Miri.Memory.NativeBuffer (1.0s)
+✔ [19/55] Built Miri.Memory.AllocRange (3.7s)
+✔ [20/57] Built Miri.Input.Model.Types (20s)
+✔ [21/57] Built Miri.Memory.InitMask (14s)
+✔ [22/60] Built Miri.Memory.QSortProof (750ms)
+✔ [23/60] Built Miri.Input.SourceCastTargetsCodec (3.1s)
+✔ [24/60] Built Miri.Input.SourceHygiene (5.2s)
+✔ [25/60] Built Miri.Input.Model.SourceAbi (2.9s)
+✔ [26/60] Built Miri.Input.Model.SourceVTables (5.3s)
+✔ [27/60] Built Miri.Input.ValidateAllocIdWorld (11s)
+✔ [28/60] Built Miri.Input.Model.Coroutine (2.0s)
+✔ [29/61] Built Miri.Input.Model.SourceTraits (5.8s)
+⚠ [30/61] Built Miri.Memory.ProvenanceMap (9.0s)
+warning: Miri/Memory/ProvenanceMap.lean:340:31: This simp argument is unused:
+  Bool.false_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [zero, beq_iff_eq, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/ProvenanceMap.lean:342:21: This simp argument is unused:
+  positive
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [endEq, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/ProvenanceMap.lean:342:30: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [endEq, positive]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/ProvenanceMap.lean:343:143: This simp argument is unused:
+  zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [new, bind, Bind.bind, EStateM.bind, pure, Pure.pure, EStateM.pure, EStateM.get, EStateM.set,
+    Except.mapError, Except.bind, Except.pure, positive]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/ProvenanceMap.lean:365:4: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [checked, empty, new, insertEntry, bind, Bind.bind, EStateM.bind, EStateM.get, EStateM.set, Pure.pure,
+    EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/ProvenanceMap.lean:365:9: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [checked, empty, new, insertEntry, bind, Bind.bind, EStateM.bind, EStateM.get, EStateM.set, pure,
+    EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/ProvenanceMap.lean:365:19: This simp argument is unused:
+  EStateM.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [checked, empty, new, insertEntry, bind, Bind.bind, EStateM.bind, EStateM.get, EStateM.set, pure,
+    Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/ProvenanceMap.lean:399:50: This simp argument is unused:
+  zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [endEq, noPointers, bind, Bind.bind, EStateM.bind, EStateM.get, EStateM.set, pure, Pure.pure,
+    EStateM.pure, Except.mapError]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/ProvenanceMap.lean:414:74: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [checked, empty, bind, Bind.bind, EStateM.bind, EStateM.get, EStateM.set, Pure.pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/ProvenanceMap.lean:414:79: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [checked, empty, bind, Bind.bind, EStateM.bind, EStateM.get, EStateM.set, pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/ProvenanceMap.lean:414:89: This simp argument is unused:
+  EStateM.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [checked, empty, bind, Bind.bind, EStateM.bind, EStateM.get, EStateM.set, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [31/64] Built Miri.Memory.ScalarInt (2.7s)
+✔ [32/64] Built Miri.Input.Model.Catalogs (14s)
+✔ [33/65] Built Miri.Input.SourceVTablesDecoder (3.5s)
+✔ [34/65] Built Miri.Input.SourceDeclarationQueries (3.8s)
+✔ [35/65] Built Miri.Memory.Scalar (3.1s)
+⚠ [36/65] Built Miri.Memory.KeyedArray (3.5s)
+warning: Miri/Memory/KeyedArray.lean:104:8: automatically included section variable(s) unused in theorem `_private.Miri.Memory.KeyedArray.0.Miri.Memory.KeyedArray.map_modify_preserves`:
+  [BEq K]
+  [Hashable K]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [BEq K] [Hashable K] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Miri/Memory/KeyedArray.lean:199:8: automatically included section variable(s) unused in theorem `_private.Miri.Memory.KeyedArray.0.Miri.Memory.KeyedArray.canonical_size`:
+  [LawfulBEq K]
+  [LawfulHashable K]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [LawfulBEq K] [LawfulHashable K] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+✔ [37/65] Built Miri.Input.Model (4.7s)
+✔ [38/66] Built Miri.Input.CatalogDecoderRuntime (9.9s)
+✔ [39/66] Built Miri.Input.MIRLeaves (7.7s)
+✔ [40/66] Built Miri.Input.ConcreteAggregateLayout (13s)
+✔ [41/66] Built Miri.Input.LocalValidation (7.5s)
+✔ [42/66] Built Miri.Input.MIRParser (6.4s)
+✔ [43/66] Built Miri.Input.ConcreteCoroutineLayout (14s)
+⚠ [44/66] Built Miri.Memory.Allocation (48s)
+warning: Miri/Memory/Allocation.lean:810:18: This simp argument is unused:
+  eta
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [bind, Bind.bind, Except.bind, pure, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:818:40: This simp argument is unused:
+  Size.ofBytes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [allocRange, Size.ZERO]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:819:55: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [UInt64.not_lt_zero, UInt64.lt_irrefl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:822:40: This simp argument is unused:
+  Size.ofBytes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [allocRange, Size.ZERO] at maskEq
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:826:37: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [zero, ↓reduceIte, Except.mapError, pure, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:826:49: This simp argument is unused:
+  Except.mapError
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [zero, ↓reduceIte, Except.bind, pure, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:826:65: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [zero, ↓reduceIte, Except.bind, Except.mapError, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:826:70: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [zero, ↓reduceIte, Except.bind, Except.mapError, pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:826:80: This simp argument is unused:
+  Except.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [zero, ↓reduceIte, Except.bind, Except.mapError, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:829:42: This simp argument is unused:
+  Size.ofBytes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [allocRange, Size.ZERO] at cleared
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:831:21: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [zero, Bind.bind, Except.bind, Except.mapError, pure, Pure.pure, Except.pure, Id.run]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:831:26: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [zero, bind, Except.bind, Except.mapError, pure, Pure.pure, Except.pure, Id.run]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:831:36: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [zero, bind, Bind.bind, Except.mapError, pure, Pure.pure, Except.pure, Id.run]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:831:48: This simp argument is unused:
+  Except.mapError
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [zero, bind, Bind.bind, Except.bind, pure, Pure.pure, Except.pure, Id.run]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:831:64: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [zero, bind, Bind.bind, Except.bind, Except.mapError, Pure.pure, Except.pure, Id.run]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:831:69: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [zero, bind, Bind.bind, Except.bind, Except.mapError, pure, Except.pure, Id.run]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:831:79: This simp argument is unused:
+  Except.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [zero, bind, Bind.bind, Except.bind, Except.mapError, pure, Pure.pure, Id.run]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:831:91: This simp argument is unused:
+  Id.run
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [zero, bind, Bind.bind, Except.bind, Except.mapError, pure, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:853:29: This simp argument is unused:
+  beq_self_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [step, atHead, Bool.not_true, Bool.false_eq_true, ↓reduceIte, pure, Pure.pure, bind, Bind.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:853:46: This simp argument is unused:
+  Bool.not_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [step, atHead, beq_self_eq_true, Bool.false_eq_true, ↓reduceIte, pure, Pure.pure, bind, Bind.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:853:60: This simp argument is unused:
+  Bool.false_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [step, atHead, beq_self_eq_true, Bool.not_true, ↓reduceIte, pure, Pure.pure, bind, Bind.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:853:79: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [step, atHead, beq_self_eq_true, Bool.not_true, Bool.false_eq_true, pure, Pure.pure, bind,
+    Bind.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:924:18: This simp argument is unused:
+  Nat.add_assoc
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [Nat.add_comm, Nat.add_left_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1000:28: This simp argument is unused:
+  Nat.min_eq_left (by omega : range.start.bytes.toNat + range.size.bytes.toNat ≤ allocation.rawBytes.size)
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bytes, Array.size_append, Array.size_extract, Nat.min_eq_left startBound, Nat.min_self,
+    Nat.sub_zero, dataSize]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1010:62: This simp argument is unused:
+  bound
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [storage, endpoint, finishNat, UInt64.lt_iff_toNat_lt, bind, Bind.bind, Except.bind, Except.mapError,
+    pure, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1018:15: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1018:20: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1018:30: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1018:35: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1020:15: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1020:20: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1020:30: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1020:35: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1027:41: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [insert, updated, bytes, mutable, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1027:46: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [insert, updated, bytes, mutable, bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1027:56: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [insert, updated, bytes, mutable, bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:1027:61: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [insert, updated, bytes, mutable, bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:2186:29: This simp argument is unused:
+  noInit
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:2199:33: This simp argument is unused:
+  replaced
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/Allocation.lean:2207:29: This simp argument is unused:
+  noInit
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [45/66] Built Miri.Input.ConcreteEnumLayout (15s)
+✔ [46/66] Built Miri.Input.ValidateTables (14s)
+✔ [47/66] Built Miri.Memory.Access (7.2s)
+⚠ [48/66] Built Miri.Input.TableCore (19s)
+warning: Miri/Input/TableCore.lean:1063:19: Variable name `path` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _path
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [49/66] Built Miri.Input.ConcreteTypeLayout (9.2s)
+✔ [50/66] Built Miri.Input.SourceTraitsDecoder (8.4s)
+✔ [51/66] Built Miri.Input.SourceAbiDecoder (5.2s)
+✔ [52/66] Built Miri.Memory.MemoryState (25s)
+⚠ [53/66] Built Miri.Input.TableTail (14s)
+warning: Miri/Input/TableTail.lean:665:31: Variable name `path` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _path
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [54/67] Built Miri.Input.DecoderValues (3.6s)
+✔ [55/69] Built Miri.Input.RuntimeMetadata (9.5s)
+✔ [56/69] Built Miri.Input.TypeConstCodec (4.2s)
+✔ [57/71] Built Miri.Interpreter.Immediate (2.7s)
+✔ [58/73] Built Miri.Interpreter.PointerOffset (4.9s)
+⚠ [59/75] Built Miri.Memory.AllocationAccess (6.2s)
+warning: Miri/Memory/AllocationAccess.lean:224:13: This simp argument is unused:
+  nonzero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bne_iff_ne, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/AllocationAccess.lean:230:13: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/AllocationAccess.lean:230:18: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/AllocationAccess.lean:230:28: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/AllocationAccess.lean:230:33: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/AllocationAccess.lean:231:13: This simp argument is unused:
+  nonzero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [↓reduceIte, Bool.not_false, Option.map_some]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/AllocationAccess.lean:236:22: This simp argument is unused:
+  cache
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/AllocationAccess.lean:236:28: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [cache, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/AllocationAccess.lean:236:33: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [cache, bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/AllocationAccess.lean:236:43: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [cache, bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Memory/AllocationAccess.lean:236:48: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [cache, bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [60/75] Built Miri.Input.DecodeMIR (22s)
+✔ [61/76] Built Miri.Interpreter.LocalsIdentity (1.5s)
+✔ [62/76] Built Miri.Interpreter.Operand (5.1s)
+✔ [63/76] Built Miri.Interpreter.BodyIdentity (1.9s)
+✔ [64/76] Built Miri.Input.SharedPools (3.8s)
+✔ [65/76] Built Miri.Input.CatalogDecoder (7.8s)
+✔ [66/78] Built Miri.Input.CoroutineCoverage (6.9s)
+✔ [67/81] Built Miri.Input.LowerMIR (3.6s)
+✔ [68/81] Built Miri.Concurrency.Termination (2.9s)
+✔ [69/81] Built Miri.Input.Decoder (8.9s)
+✔ [70/81] Built Miri.Interpreter.HostStdioRequest (1.0s)
+⚠ [71/81] Built Miri.Interpreter.MemoryOperand (12s)
+warning: Miri/Interpreter/MemoryOperand.lean:637:53: This simp argument is unused:
+  Bool.false_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Except.bind, Except.pure, ↓reduceIte, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:637:72: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Except.bind, Except.pure, Bool.false_eq_true, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:637:83: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Except.bind, Except.pure, Bool.false_eq_true, ↓reduceIte, Bind.bind, pure,
+    Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:637:88: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Except.bind, Except.pure, Bool.false_eq_true, ↓reduceIte, bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:637:98: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Except.bind, Except.pure, Bool.false_eq_true, ↓reduceIte, bind, Bind.bind,
+    Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:637:103: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Except.bind, Except.pure, Bool.false_eq_true, ↓reduceIte, bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:690:29: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:690:41: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Except.bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:690:46: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Except.bind, bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:690:56: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Except.bind, bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:690:61: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Except.bind, bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:731:8: This simp argument is unused:
+  contained
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bind, Bind.bind, Except.bind, pure, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:731:18: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [contained, Bind.bind, Except.bind, pure, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:731:23: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [contained, bind, Except.bind, pure, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:731:33: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [contained, bind, Bind.bind, pure, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:731:45: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [contained, bind, Bind.bind, Except.bind, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:731:50: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [contained, bind, Bind.bind, Except.bind, pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:731:60: This simp argument is unused:
+  Except.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [contained, bind, Bind.bind, Except.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:734:8: automatically included section variable(s) unused in theorem `_private.Miri.Interpreter.MemoryOperand.0.Miri.Interpreter.primitive_matches`:
+  [DecidableEq P]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq P] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Miri/Interpreter/MemoryOperand.lean:742:8: automatically included section variable(s) unused in theorem `_private.Miri.Interpreter.MemoryOperand.0.Miri.Interpreter.scalar_at_of_write`:
+  [DecidableEq P]
+  [PointerProvenance P]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq P] [PointerProvenance P] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Miri/Interpreter/MemoryOperand.lean:753:29: This simp argument is unused:
+  Id.run
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:753:36: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Id.run, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:753:41: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Id.run, bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:753:51: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Id.run, bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:753:56: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Except.mapError, Id.run, bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:810:13: This simp argument is unused:
+  backend
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [offsetPositive, bne_iff_ne, beq_iff_eq, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:810:36: This simp argument is unused:
+  bne_iff_ne
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [backend, offsetPositive, beq_iff_eq, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/MemoryOperand.lean:924:0: automatically included section variable(s) unused in theorem `Miri.Interpreter.scalarReadAfterAccess_of_read`:
+  [DecidableEq K]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq K] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Miri/Interpreter/MemoryOperand.lean:941:0: automatically included section variable(s) unused in theorem `Miri.Interpreter.readImmediateAfterAccess_scalar`:
+  [DecidableEq K]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq K] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+✔ [72/86] Built Miri.Interpreter.IntegerOps (4.6s)
+✔ [73/86] Built Miri.Input.AllocationImage (6.9s)
+✔ [74/86] Built Miri.Interpreter.PlaceTypes (4.3s)
+✔ [75/86] Built Miri.Concurrency.VectorClock (3.7s)
+✔ [76/86] Built Miri.Memory.MiriMemoryKind (1.5s)
+✔ [77/89] Built Miri.Input.CompilerGlobals (3.2s)
+✔ [78/89] Built Miri.Interpreter.Stack (8.3s)
+✔ [79/89] Built Miri.Concurrency.Thread (6.2s)
+✔ [80/90] Built Miri.ABI.CallConv (3.2s)
+✔ [81/90] Built Miri.Input.CompilerInstance (4.0s)
+✔ [82/93] Built Miri.ABI.FnAbi (2.3s)
+✔ [83/93] Built Miri.Interpreter.Step (5.8s)
+✔ [84/94] Built Miri.TreeBorrows.Permissions (5.6s)
+✔ [85/94] Built Miri.TreeBorrows.GlobalState (2.7s)
+✔ [86/94] Built Miri.Interpreter.ControlFlow (7.2s)
+✔ [87/95] Built Miri.Interpreter.LayoutCompat (7.5s)
+✔ [88/95] Built Miri.TreeBorrows.UniMap (1.9s)
+✔ [89/95] Built Miri.Interpreter.Projection (4.6s)
+✔ [90/101] Built Miri.Input.CallCompatibility (3.5s)
+✔ [91/103] Built Miri.TreeBorrows.LocationState (2.2s)
+✔ [92/103] Built Miri.Interpreter.Constant (6.2s)
+✔ [93/103] Built Miri.TreeBorrows.Traversal (4.5s)
+✔ [94/104] Built Miri.Interpreter.LocalAccess (8.1s)
+✔ [95/104] Built Miri.Interpreter.ThreadLocal (5.7s)
+✔ [96/104] Built Miri.TreeBorrows.NormalTree (2.9s)
+✔ [97/105] Built Miri.Input.SourceAbi (12s)
+✔ [98/105] Built Miri.Input.CompilerThreadLocal (4.9s)
+✔ [99/108] Built Miri.Input.CompilerPrimitiveFacts (5.4s)
+⚠ [100/111] Built Miri.DataStructures.DedupRangeMap (52s)
+warning: Miri/DataStructures/DedupRangeMap.lean:877:8: automatically included section variable(s) unused in theorem `_private.Miri.DataStructures.DedupRangeMap.0.Miri.DataStructures.DedupRangeMap.findOffset_new_zero`:
+  [DecidableEq A]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq A] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Miri/DataStructures/DedupRangeMap.lean:880:44: This simp argument is unused:
+  Size.ofBytes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [positive, beq_iff_eq, ↓reduceIte, Id.run, bind, Bind.bind, pure, Pure.pure, ForIn.forIn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:882:43: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [segmentAt?, positive, bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:882:48: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [segmentAt?, positive, bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:902:34: This simp argument is unused:
+  segmentAt?
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [new, positive, splitIndex, Id.run, pure, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:902:45: This simp argument is unused:
+  Id.run
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [new, positive, splitIndex, segmentAt?, pure, Pure.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:904:21: This simp argument is unused:
+  Size.ZERO
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [checkedEnd, Size.ofBytes, Size.add, Except.mapError, bind, Bind.bind, Except.bind, pure, Pure.pure,
+    Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:906:23: This simp argument is unused:
+  Size.ofBytes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Size.ZERO, positive, beq_iff_eq, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:918:54: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [scan, new, positive, segmentAt?, bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:918:59: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [scan, new, positive, segmentAt?, bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:920:10: This simp argument is unused:
+  scan
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [new, positive, segmentAt?, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:920:15: This simp argument is unused:
+  new
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [scan, positive, segmentAt?, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:920:19: This simp argument is unused:
+  positive
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [scan, new, segmentAt?, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:920:28: This simp argument is unused:
+  segmentAt?
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [scan, new, positive, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:922:32: This simp argument is unused:
+  segmentAt?
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [new, positive, splitIndex, selectedSlice, Id.run, bind, Bind.bind, pure, Pure.pure, Except.bind,
+    Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:922:57: This simp argument is unused:
+  Id.run
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [new, positive, splitIndex, segmentAt?, selectedSlice, bind, Bind.bind, pure, Pure.pure, Except.bind,
+    Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:923:4: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [new, positive, splitIndex, segmentAt?, selectedSlice, Id.run, Bind.bind, pure, Pure.pure, Except.bind,
+    Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:923:9: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [new, positive, splitIndex, segmentAt?, selectedSlice, Id.run, bind, pure, Pure.pure, Except.bind,
+    Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:923:34: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [new, positive, splitIndex, segmentAt?, selectedSlice, Id.run, bind, Bind.bind, pure, Pure.pure,
+    Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/DataStructures/DedupRangeMap.lean:1321:8: automatically included section variable(s) unused in theorem `_private.Miri.DataStructures.DedupRangeMap.0.Miri.DataStructures.DedupRangeMap.scan_next_reset`:
+  [DecidableEq A]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq A] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Miri/DataStructures/DedupRangeMap.lean:1335:8: automatically included section variable(s) unused in theorem `_private.Miri.DataStructures.DedupRangeMap.0.Miri.DataStructures.DedupRangeMap.scan_next_keep`:
+  [DecidableEq A]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq A] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+✔ [101/114] Built Miri.Concurrency.DataRace (5.1s)
+✔ [102/114] Built Miri.Concurrency.GlobalState (3.1s)
+✔ [103/114] Built Miri.Concurrency.LocalRace (3.2s)
+✔ [104/128] Built Miri.Memory.Validity (24s)
+✔ [105/128] Built Miri.Input.ConcreteTraitQueries (11s)
+✔ [106/129] Built Miri.Input.ConcreteTypeQueries (9.8s)
+✔ [107/134] Built Miri.Interpreter.IntegerCast (3.7s)
+✔ [108/150] Built Miri.Interpreter.Float (4.2s)
+✔ [109/162] Built Miri.Input.ProducerEvidence (4.8s)
+✔ [110/162] Built Miri.Interpreter.RunLoop (3.7s)
+✔ [111/165] Built Miri.Concurrency.Scheduler (1.1s)
+⚠ [112/168] Built Miri.TreeBorrows.TreeState (72s)
+warning: Miri/TreeBorrows/TreeState.lean:3005:19: This simp argument is unused:
+  result
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [wildcardLoopStep, bind, Bind.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3031:74: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [past, ↓reduceIte, wildcardLoopStep, wildcardLoopState, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3031:80: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [past, ↓reduceIte, wildcardLoopStep, wildcardLoopState, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3036:24: This simp argument is unused:
+  head
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [wildcardLoopState, wildcardLoopStep, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3041:23: This simp argument is unused:
+  head
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_true, Bool.not_false, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3043:28: This simp argument is unused:
+  nodeAt
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [wildcardLoopState, wildcardLoopStep, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3050:62: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only [commitWildcardPermission, wildcardLoopState, wildcardLoopStep, bind, Bind.bind, pure,
+    Pure.pure, Id.run]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3058:35: This simp argument is unused:
+  wildcardLoopState
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only [wildcardLoopStep, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3058:54: This simp argument is unused:
+  wildcardLoopStep
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only [wildcardLoopState, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3083:37: This simp argument is unused:
+  cache
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3087:37: This simp argument is unused:
+  cache
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3089:57: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [active, wildcardLoopStep, wildcardLoopState, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3089:63: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [active, wildcardLoopStep, wildcardLoopState, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3096:59: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only [Bool.false_eq_true, ↓reduceIte, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3096:65: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only [Bool.false_eq_true, ↓reduceIte, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3219:26: This simp argument is unused:
+  actual
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3221:17: This simp argument is unused:
+  actual
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, Bind.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:3583:36: This simp argument is unused:
+  Bool.false_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [changed, ↓reduceIte, normalCacheAfter]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4155:26: This simp argument is unused:
+  found
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4159:28: This simp argument is unused:
+  found
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [effect]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4163:30: This simp argument is unused:
+  found
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [effect, written]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4202:25: This simp argument is unused:
+  nodeEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4204:17: This simp argument is unused:
+  nodeEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4242:25: This simp argument is unused:
+  nodeEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4244:17: This simp argument is unused:
+  nodeEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4301:42: This simp argument is unused:
+  selected
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Id.run, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4307:19: This simp argument is unused:
+  actual
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4314:21: This simp argument is unused:
+  present
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4371:28: This simp argument is unused:
+  removed
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4371:37: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [removed, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4371:43: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [removed, bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4372:24: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [useless]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4374:20: This simp argument is unused:
+  selected
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4376:17: This simp argument is unused:
+  selected
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4379:23: This simp argument is unused:
+  removed
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4379:32: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [removed, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4379:38: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [removed, bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4383:16: This simp argument is unused:
+  removed
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [found, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4383:25: This simp argument is unused:
+  found
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [removed, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4383:32: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [removed, found, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4383:38: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [removed, found, bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4431:21: This simp argument is unused:
+  childResult
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [checkedFinishNode]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4476:17: This simp argument is unused:
+  childResult
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4550:19: This simp argument is unused:
+  empty
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_false, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4555:31: This simp argument is unused:
+  top
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [finish, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4558:23: This simp argument is unused:
+  top
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4560:33: This simp argument is unused:
+  found
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [finish, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4562:25: This simp argument is unused:
+  found
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4566:37: This simp argument is unused:
+  childEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [finish, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4589:93: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [checkedFinishNode, foundAfter, continueLoop, bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4589:99: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [checkedFinishNode, foundAfter, continueLoop, bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4593:19: This simp argument is unused:
+  empty
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, finish, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4634:26: This simp argument is unused:
+  processed
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4923:14: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp only [result, insertChildSegments, bind, Bind.bind, Id.run, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: Miri/TreeBorrows/TreeState.lean:4893:17: This simp argument is unused:
+  initial
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_false, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4895:17: This simp argument is unused:
+  initial
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4898:19: This simp argument is unused:
+  expected
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4901:19: This simp argument is unused:
+  expected
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4903:25: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4905:25: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4908:23: This simp argument is unused:
+  shifted
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4911:23: This simp argument is unused:
+  shifted
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4918:25: This simp argument is unused:
+  result
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4945:19: This simp argument is unused:
+  initialized
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_false, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4947:19: This simp argument is unused:
+  initialized
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4949:21: This simp argument is unused:
+  unique
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4952:23: This simp argument is unused:
+  sifa
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4955:23: This simp argument is unused:
+  sifa
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [finishInsertedChildPre]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4970:27: This simp argument is unused:
+  found
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4974:27: This simp argument is unused:
+  found
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/TreeBorrows/TreeState.lean:4978:21: This simp argument is unused:
+  unique
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [113/168] Built Miri.Memory.AllocAddresses.AddressGenerator (1.7s)
+✔ [114/175] Built Miri.Memory.AllocAddresses.ReusePool (2.7s)
+✔ [115/175] Built Miri.TreeBorrows.RetagPolicy (4.0s)
+✔ [116/175] Built Miri.Memory.AllocAddresses.GlobalState (4.3s)
+✔ [117/175] Built Miri.DataStructures.RangeObjectMap (4.4s)
+✔ [118/175] Built Miri.Interpreter.Rvalue (4.0s)
+✔ [119/176] Built Miri.Memory.AllocAddresses (995ms)
+✔ [120/176] Built Miri.TreeBorrows.RetagPipeline (7.9s)
+✔ [121/176] Built Miri.Concurrency.WeakMemory (2.8s)
+✔ [122/176] Built Miri.Interpreter.ForeignItems (5.3s)
+✔ [123/176] Built Miri.Interpreter.ScalarOps (4.2s)
+✔ [124/179] Built Miri.Input.RuntimeArrayTypes (5.0s)
+✔ [125/179] Built Miri.TreeBorrows.RetagPipelineEffectful (4.9s)
+✔ [126/179] Built Miri.Interpreter.UnixMemory (6.1s)
+⚠ [127/179] Built Miri.Interpreter.Call (20s)
+warning: Miri/Interpreter/Call.lean:643:51: This simp argument is unused:
+  EStateM.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bind, Bind.bind, EStateM.bind, pure, Pure.pure, immediate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/Call.lean:686:51: This simp argument is unused:
+  EStateM.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bind, Bind.bind, EStateM.bind, pure, Pure.pure, indirect]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [128/179] Built Miri.Interpreter.FloatOps (2.8s)
+✔ [129/179] Built Miri.Interpreter.MemoryErrors (2.6s)
+✔ [130/181] Built Miri.Interpreter.Discriminant (3.5s)
+✔ [131/181] Built Miri.Interpreter.MemoryShims (3.8s)
+✔ [132/181] Built Miri.Interpreter.VTable (4.2s)
+✔ [133/182] Built Miri.TreeBorrows.FreezeVisitor (3.6s)
+✔ [134/182] Built Miri.Interpreter.OsStrings (4.4s)
+✔ [135/182] Built Miri.Interpreter.MachineHooks (6.8s)
+✔ [136/182] Built Miri.Input.ConcreteVTable (2.8s)
+✔ [137/183] Built Miri.Interpreter.DynamicLayout (3.9s)
+✔ [138/183] Built Miri.TreeBorrows.FreezeMap (2.4s)
+✔ [139/183] Built Miri.Interpreter.Backtrace (4.5s)
+✔ [140/183] Built Miri.Interpreter.PointerMachine (4.9s)
+✔ [141/183] Built Miri.Interpreter.ThreadStacks (5.2s)
+✔ [142/183] Built Miri.Interpreter.Place (4.0s)
+✔ [143/183] Built Miri.Interpreter.CpuAffinity (3.7s)
+✔ [144/183] Built Miri.Interpreter.TypedRetag (4.3s)
+⚠ [145/183] Built Miri.Interpreter.FrameRelevance (4.4s)
+warning: Miri/Interpreter/FrameRelevance.lean:192:44: This simp argument is unused:
+  EStateM.modifyGet
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [afterStackPush, MachineHooks.currentFrame, Stack.currentFrame?, active, setCache, current, cached,
+    selected, pushedMachine, get, getThe, MonadStateOf.get, EStateM.get, bind, EStateM.bind, pure, EStateM.pure, modify,
+    modifyGet, MonadStateOf.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/FrameRelevance.lean:193:22: This simp argument is unused:
+  get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [getThe, MonadStateOf.get, EStateM.get, bind, EStateM.bind, pure, EStateM.pure, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/FrameRelevance.lean:193:26: This simp argument is unused:
+  getThe
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [get, MonadStateOf.get, EStateM.get, bind, EStateM.bind, pure, EStateM.pure, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/FrameRelevance.lean:193:33: This simp argument is unused:
+  MonadStateOf.get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [get, getThe, EStateM.get, bind, EStateM.bind, pure, EStateM.pure, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/FrameRelevance.lean:193:62: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [get, getThe, MonadStateOf.get, EStateM.get, EStateM.bind, pure, EStateM.pure, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/FrameRelevance.lean:193:80: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [get, getThe, MonadStateOf.get, EStateM.get, bind, EStateM.bind, EStateM.pure, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/FrameRelevance.lean:194:4: This simp argument is unused:
+  modify
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [get, getThe, MonadStateOf.get, EStateM.get, bind, EStateM.bind, pure, EStateM.pure, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/FrameRelevance.lean:194:11: This simp argument is unused:
+  modifyGet
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [get, getThe, MonadStateOf.get, EStateM.get, bind, EStateM.bind, pure, EStateM.pure, modify,
+    MonadStateOf.modifyGet, EStateM.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/FrameRelevance.lean:194:21: This simp argument is unused:
+  MonadStateOf.modifyGet
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [get, getThe, MonadStateOf.get, EStateM.get, bind, EStateM.bind, pure, EStateM.pure, modify,
+    modifyGet, EStateM.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [146/184] Built Miri.Interpreter.Cast (7.7s)
+✔ [147/188] Built Miri.Interpreter.PlaceDynamic (5.4s)
+✔ [148/188] Built Miri.Concurrency.AtomicAccess (3.3s)
+⚠ [149/188] Built Miri.Interpreter.PlaceMachine (6.0s)
+warning: Miri/Interpreter/PlaceMachine.lean:419:20: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Id.run, Bind.bind, pure, Pure.pure, MachineHooks.memoryRaceAccess, noClocks]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:419:25: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Id.run, bind, pure, Pure.pure, MachineHooks.memoryRaceAccess, noClocks]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:422:18: This simp argument is unused:
+  tracked
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [sync, bind, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:422:31: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [tracked, sync, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:422:36: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [tracked, sync, bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:422:46: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [tracked, sync, bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:422:51: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [tracked, sync, bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:425:15: This simp argument is unused:
+  tracked
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [allocRange, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:428:15: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [sync, Bind.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:428:20: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [sync, bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:428:30: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [sync, bind, Bind.bind, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:428:35: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [sync, bind, Bind.bind, pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:453:32: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [commit, finish, retain, modify, modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, pure, Pure.pure,
+    EStateM.pure, Bind.bind, EStateM.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:453:37: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [commit, finish, retain, modify, modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, pure, Pure.pure,
+    EStateM.pure, bind, EStateM.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/PlaceMachine.lean:453:47: This simp argument is unused:
+  EStateM.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [commit, finish, retain, modify, modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, pure, Pure.pure,
+    EStateM.pure, bind, Bind.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [150/188] Built Miri.Concurrency.AtomicDispatch (4.1s)
+✔ [151/191] Built Miri.OperationalSafety (2.0s)
+✔ [152/191] Built Miri.Interpreter.RawMemoryMachine (5.9s)
+✔ [153/191] Built Miri.Concurrency.SyncObject (4.1s)
+✔ [154/196] Built Miri.Concurrency.AtomicScalarMemory (9.2s)
+⚠ [155/196] Built Miri.Interpreter.ValidityVisitor (29s)
+warning: Miri/Interpreter/ValidityVisitor.lean:637:15: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bind.bind, EStateM.bind, padding, pure, Pure.pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ValidityVisitor.lean:637:21: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, EStateM.bind, padding, pure, Pure.pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ValidityVisitor.lean:637:55: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, Bind.bind, EStateM.bind, padding, Pure.pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ValidityVisitor.lean:637:61: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, Bind.bind, EStateM.bind, padding, pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ValidityVisitor.lean:714:91: This simp argument is unused:
+  EStateM.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [resetPadding, ranges, forced, dynamic, size, bind, Bind.bind, EStateM.bind, pure, Pure.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ValidityVisitor.lean:717:15: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bind.bind, EStateM.bind, padding, pure, Pure.pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ValidityVisitor.lean:717:20: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, EStateM.bind, padding, pure, Pure.pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ValidityVisitor.lean:717:51: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, Bind.bind, EStateM.bind, padding, Pure.pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ValidityVisitor.lean:717:56: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, Bind.bind, EStateM.bind, padding, pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [156/196] Built Miri.Interpreter.Clock (3.5s)
+✔ [157/196] Built Miri.Interpreter.IntrinsicAtomic (5.1s)
+✔ [158/196] Built Miri.Interpreter.TypedMachineBindings (3.5s)
+✔ [159/196] Built Miri.Input.CompilerFacts (4.7s)
+✔ [160/196] Built Miri.Input.RuntimeArrayQueries (3.7s)
+✔ [161/196] Built Miri.Interpreter.MemoryExtras (4.2s)
+✔ [162/196] Built Miri.Interpreter.Unwind (4.0s)
+✔ [163/204] Built Miri.Input.CompilerFactAdapters (5.7s)
+✔ [164/205] Built Miri.Input.SourceAbiRuntime (4.5s)
+✔ [165/205] Built Miri.Interpreter.AllocationMachine (6.3s)
+✔ [166/205] Built Miri.Interpreter.ProvenanceGC (6.7s)
+✔ [167/205] Built Miri.Interpreter.FunctionCalls (4.3s)
+✔ [168/205] Built Miri.Interpreter.FunctionPointers (5.3s)
+✔ [169/205] Built Miri.Input.CompilerVTableFacts (3.4s)
+✔ [170/205] Built Miri.Input.CompilerPaths (4.3s)
+✔ [171/206] Built Miri.Concurrency.Lifecycle (1.8s)
+⚠ [172/206] Built Miri.Input.CallResolution (7.3s)
+warning: Miri/Input/CallResolution.lean:70:33: Variable name `profile` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _profile
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [173/206] Built Miri.Interpreter.MiriShims (7.1s)
+✔ [174/206] Built Miri.Interpreter.TerminatorMachine (4.0s)
+✔ [175/207] Built Miri.Interpreter.VirtualCalls (6.5s)
+✔ [176/207] Built Miri.Input.CompilerVTableQueries (5.4s)
+✔ [177/209] Built Miri.Interpreter.ThreadExit (5.6s)
+✔ [178/209] Built Miri.Input.CompilerNamedConstants (4.3s)
+✔ [179/209] Built Miri.Input.CompilerNamedShimAbi (3.5s)
+✔ [180/209] Built Miri.Input.CompilerInstanceAbi (3.6s)
+✔ [181/209] Built Miri.Input.CompilerShimAbi (3.0s)
+✔ [182/209] Built Miri.Interpreter.BacktraceMachine (5.2s)
+✔ [183/209] Built Miri.Interpreter.FrameMetadata (5.1s)
+⚠ [184/209] Built Miri.Interpreter.ExecutionChoices (11s)
+warning: Miri/Interpreter/ExecutionChoices.lean:444:4: This simp argument is unused:
+  get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [index, source, consume, current, supported, nonzero, getThe, MonadStateOf.get, EStateM.get, modify,
+    modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, bind, EStateM.bind, pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ExecutionChoices.lean:444:8: This simp argument is unused:
+  getThe
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [index, source, consume, current, supported, nonzero, get, MonadStateOf.get, EStateM.get, modify,
+    modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, bind, EStateM.bind, pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ExecutionChoices.lean:444:15: This simp argument is unused:
+  MonadStateOf.get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [index, source, consume, current, supported, nonzero, get, getThe, EStateM.get, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet, bind, EStateM.bind, pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ExecutionChoices.lean:444:32: This simp argument is unused:
+  EStateM.get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [index, source, consume, current, supported, nonzero, get, getThe, MonadStateOf.get, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet, bind, EStateM.bind, pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ExecutionChoices.lean:457:4: This simp argument is unused:
+  get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bernoulli, source, consume, current, probability, supported, getThe, MonadStateOf.get, EStateM.get,
+    modify, modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, bind, EStateM.bind, pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ExecutionChoices.lean:457:8: This simp argument is unused:
+  getThe
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bernoulli, source, consume, current, probability, supported, get, MonadStateOf.get, EStateM.get, modify,
+    modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, bind, EStateM.bind, pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ExecutionChoices.lean:457:15: This simp argument is unused:
+  MonadStateOf.get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bernoulli, source, consume, current, probability, supported, get, getThe, EStateM.get, modify,
+    modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, bind, EStateM.bind, pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Interpreter/ExecutionChoices.lean:457:32: This simp argument is unused:
+  EStateM.get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bernoulli, source, consume, current, probability, supported, get, getThe, MonadStateOf.get, modify,
+    modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, bind, EStateM.bind, pure, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [185/209] Built Miri.Input.CompilerScopes (4.7s)
+✔ [186/209] Built Miri.Interpreter.ThreadTls (5.9s)
+✔ [187/209] Built Miri.Interpreter.IoError (7.4s)
+✔ [188/209] Built Miri.Input.CompilerLibcConstants (4.3s)
+✔ [189/209] Built Miri.Input.CompilerBacktraceSource (3.9s)
+✔ [190/209] Built Miri.Interpreter.CallMachine (3.9s)
+✔ [191/210] Built Miri.Interpreter.FrameMetadataBindings (2.8s)
+✔ [192/210] Built Miri.Interpreter.ExecutionAddressChoices (2.2s)
+✔ [193/210] Built Miri.Input.CompilerRuntimeQueries (2.6s)
+✔ [194/210] Built Miri.Interpreter.TlsDestructors (3.2s)
+✔ [195/210] Built Miri.Input.CompilerUnixMemoryQueries (2.9s)
+⚠ [196/210] Built Miri.Input.CompilerLifecycle (2.5s)
+warning: Miri/Input/CompilerLifecycle.lean:90:4: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [requiredConstants, entry, lift, row, contents, evidence, MachineHooks.currentFrame, Stack.currentFrame?,
+    identity, function, get, getThe, MonadStateOf.get, EStateM.get, bind, EStateM.bind, pure, EStateM.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [197/210] Built Miri.Interpreter.ShimSignatures (2.7s)
+✔ [198/210] Built Miri.Interpreter.AllocationDriver (1.9s)
+✔ [199/212] Built Miri.Input.CompilerVirtualFacts (1.8s)
+✔ [200/212] Built Miri.Input.CompilerVTableRuntime (1.8s)
+✔ [201/212] Built Miri.Interpreter.ThreadMachine (2.6s)
+✔ [202/213] Built Miri.Interpreter.CpuAffinityMachine (1.9s)
+✔ [203/214] Built Miri.Interpreter.ValidityMemory (2.5s)
+✔ [204/214] Built Miri.Input.CompilerCallPipeline (1.8s)
+✔ [205/215] Built Miri.Interpreter.CpuAffinityDispatch (1.8s)
+✔ [206/215] Built Miri.Interpreter.IntrinsicFloat (2.9s)
+✔ [207/216] Built Miri.Interpreter.ValidityMachine (4.4s)
+✔ [208/216] Built Miri.Interpreter.IntrinsicTypeId (2.9s)
+✔ [209/216] Built Miri.Input.CompilerBacktraceFacts (1.7s)
+⚠ [210/216] Built Miri.Input.CompilerFrameMetadata (2.8s)
+warning: Miri/Input/CompilerFrameMetadata.lean:73:32: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [EStateM.bind, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [211/216] Built Miri.Input.CompilerCpuAffinity (1.7s)
+✔ [212/216] Built Miri.Interpreter.IntrinsicVarArgs (2.7s)
+✔ [213/223] Built Miri.Input.CompilerLifecyclePipeline (2.0s)
+✔ [214/223] Built Miri.Input.CompilerFunctionPointers (3.3s)
+✔ [215/227] Built Miri.Interpreter.IntrinsicSimd (10s)
+✔ [216/227] Built Miri.Interpreter.Math.Float (2.4s)
+✔ [217/227] Built Miri.Interpreter.MemoryCopyMachine (2.0s)
+✔ [218/227] Built Miri.Interpreter.Math.Runtime (2.6s)
+✔ [219/244] Built Miri.Interpreter.GlobalMemoryCopyMachine (2.2s)
+✔ [220/244] Built Miri.Interpreter.Math.Fixed (1.0s)
+✔ [221/245] Built Miri.Interpreter.IntrinsicCrypto (1.8s)
+✔ [222/248] Built Miri.Interpreter.Math.Dispatch (2.3s)
+✔ [223/249] Built Miri.Interpreter.RaceMode (407ms)
+✔ [224/251] Built Miri.Interpreter.IntrinsicArchitecture (3.8s)
+✔ [225/251] Built Miri.Interpreter.FunctionPointerConsumers (3.2s)
+✔ [226/251] Built Miri.Interpreter.Intrinsics (7.3s)
+✔ [227/251] Built Miri.Interpreter.IntrinsicX86.Basic (2.3s)
+✔ [228/251] Built Miri.Interpreter.VTableMachine (2.3s)
+✔ [229/251] Built Miri.Interpreter.PointerMachineBindings (2.4s)
+✔ [230/251] Built Miri.Interpreter.IntrinsicBackend (4.5s)
+✔ [231/251] Built Miri.Interpreter.IntrinsicX86.Aes (2.3s)
+✔ [232/251] Built Miri.Interpreter.IntrinsicX86.Float (2.4s)
+✔ [233/252] Built Miri.Interpreter.AtomicMachine (2.6s)
+✔ [234/252] Built Miri.Interpreter.CallDispatchMachine (2.6s)
+✔ [235/253] Built Miri.Interpreter.IntrinsicMachine (2.3s)
+✔ [236/253] Built Miri.Interpreter.IntrinsicX86.Integer (3.2s)
+✔ [237/253] Built Miri.Interpreter.EnvVars (2.7s)
+✔ [238/253] Built Miri.Interpreter.PointerPlaceMachine (2.7s)
+✔ [239/257] Built Miri.Interpreter.ExternStatic (2.4s)
+✔ [240/258] Built Miri.Interpreter.IntrinsicX86.Chunks (2.4s)
+✔ [241/258] Built Miri.Interpreter.ExecutionCallLeaves (2.2s)
+✔ [242/258] Built Miri.Interpreter.ProgramExit (1.0s)
+✔ [243/258] Built Miri.Interpreter.IntrinsicX86.Strings (2.0s)
+✔ [244/258] Built Miri.Interpreter.ThreadTlsMachine (2.0s)
+✔ [245/258] Built Miri.Interpreter.GlobalConstructors (2.7s)
+✔ [246/258] Built Miri.Input.CompilerVTableMachine (3.4s)
+✔ [247/263] Built Miri.Interpreter.IntrinsicX86.Crypto (2.9s)
+✔ [248/265] Built Miri.Interpreter.MainThread (2.5s)
+✔ [249/267] Built Miri.Interpreter.IoCompletionData (1.6s)
+✔ [250/267] Built Miri.Interpreter.IntrinsicX86.Extras (2.7s)
+✔ [251/267] Built Miri.Interpreter.GCRoots (2.0s)
+✔ [252/267] Built Miri.Interpreter.Files (2.6s)
+✔ [253/270] Built Miri.Interpreter.ReallocationDriver (2.6s)
+✔ [254/270] Built Miri.Interpreter.IntrinsicX86.DispatchFloat (2.9s)
+✔ [255/270] Built Miri.Interpreter.FileOwnership (3.2s)
+✔ [256/270] Built Miri.Interpreter.UnixFsMetadata (3.6s)
+✔ [257/270] Built Miri.Interpreter.ThreadTerminationMachine (2.3s)
+✔ [258/272] Built Miri.Interpreter.IntrinsicX86.DispatchVector (2.5s)
+✔ [259/273] Built Miri.Interpreter.UnixFsPaths (2.5s)
+✔ [260/273] Built Miri.Interpreter.ThreadLoops (2.1s)
+✔ [261/273] Built Miri.Interpreter.IntrinsicX86 (1.0s)
+✔ [262/273] Built Miri.Interpreter.Panic (2.3s)
+✔ [263/273] Built Miri.Interpreter.UnixDirectories (2.6s)
+✔ [264/273] Built Miri.Input.CompilerFunctionFacts (2.0s)
+✔ [265/275] Built Miri.Interpreter.Math.Bindings (2.3s)
+✔ [266/275] Built Miri.Input.CompilerPanicFacts (2.9s)
+✔ [267/275] Built Miri.Interpreter.MachineGCRoots (3.3s)
+✔ [268/276] Built Miri.Interpreter.IntrinsicVectorMachine (2.0s)
+✔ [269/276] Built Miri.Interpreter.OperandMachine (2.2s)
+✔ [270/278] Built Miri.Interpreter.ShimSignatureMachine (1.8s)
+✔ [271/278] Built Miri.Interpreter.EntryArguments (3.1s)
+✔ [272/278] Built Miri.Input.CompilerIntrinsicFacts (1.8s)
+✔ [273/278] Built Miri.Interpreter.ExecutionCalls (2.1s)
+✔ [274/279] Built Miri.Input.CompilerShimSignatures (1.6s)
+✔ [275/280] Built Miri.Interpreter.ExecutionControl (1.7s)
+⚠ [276/280] Built Miri.Interpreter.ExecutionCast (2.1s)
+warning: Miri/Interpreter/ExecutionCast.lean:59:46: Variable name `allocation` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _allocation
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [277/284] Built Miri.Interpreter.MainMachine (4.3s)
+✔ [278/284] Built Miri.Interpreter.ExecutionScalar (4.0s)
+✔ [279/288] Built Miri.Interpreter.ExecutionLeaves (1.7s)
+✔ [280/289] Built Miri.Interpreter.Aggregate (2.1s)
+✔ [281/289] Built Miri.Input.CompilerMain (2.2s)
+✔ [282/290] Built Miri.Input.CompilerContextSpan (1.5s)
+✔ [283/294] Built Miri.Interpreter.ExecutionMachine (3.4s)
+✔ [284/294] Built Miri.Input.CompilerLinkSections (2.3s)
+✔ [285/294] Built Miri.Input.CompilerIntrinsicConstants (2.0s)
+✔ [286/294] Built Miri.Input.CompilerForeignSymbolTables (2.5s)
+✔ [287/294] Built Miri.Input.CompilerRetagQueries (2.4s)
+✔ [288/294] Built Miri.Input.CompilerExternStatic (3.9s)
+✔ [289/297] Built Miri.Input.CompilerNamedGlobals (2.6s)
+✔ [290/297] Built Miri.Interpreter.IntrinsicSymbolsMachine (2.2s)
+✔ [291/297] Built Miri.Input.CompilerExecutionFacts (1.8s)
+✔ [292/297] Built Miri.Interpreter.GlobalByteMachine (1.8s)
+✔ [293/304] Built Miri.Input.CompilerProviders (2.2s)
+✔ [294/304] Built Miri.Input.CompilerGlobalBytes (2.7s)
+✔ [295/305] Built Miri.Input.CompilerIntrinsicSymbols (2.4s)
+✔ [296/307] Built Miri.Interpreter.UnixEnvironment (2.3s)
+✔ [297/307] Built Miri.Interpreter.WindowsHandles (2.4s)
+✔ [298/307] Built Miri.Input.EvalBootstrap (2.8s)
+✔ [299/307] Built Miri.Interpreter.ExecutionSafety (2.6s)
+✔ [300/307] Built Miri.Interpreter.WindowsEnvironment (2.4s)
+✔ [301/308] Built Miri.Interpreter.HostStdioReplay (2.8s)
+✔ [302/310] Built Miri.Interpreter.WindowsPlatform (2.2s)
+✔ [303/315] Built Miri.Interpreter.ExecutionStateTransport (2.0s)
+✔ [304/316] Built Miri.Interpreter.WindowsPlatformMachine (2.1s)
+✔ [305/316] Built Miri.Interpreter.CompilerExecutionProviders (2.2s)
+✔ [306/317] Built Miri.Input.CompilerDiscriminantFacts (2.0s)
+✔ [307/319] Built Miri.Interpreter.WindowsPlatformDispatch (2.7s)
+✔ [308/319] Built Miri.Interpreter.ExecutionIntrinsic (2.6s)
+✔ [309/320] Built Miri.Interpreter.TypedValidityProviders (2.4s)
+✔ [310/320] Built Miri.Interpreter.ExecutionChoiceBindings (3.1s)
+✔ [311/320] Built Miri.Interpreter.WindowsExitMachine (3.5s)
+✔ [312/320] Built Miri.Input.RuntimeArrayFacts (2.2s)
+✔ [313/323] Built Miri.Interpreter.TypedMemoryProviders (2.1s)
+✔ [314/323] Built Miri.Input.EvalWorld (1.0s)
+✔ [315/323] Built Miri.Input.CompilerLibcTypeLayouts (1.5s)
+✔ [316/323] Built Miri.Interpreter.UnixThread (2.1s)
+✔ [317/323] Built Miri.Input.InitialMachine (1.0s)
+✔ [318/324] Built Miri.Input.EvalBackendMachine (1.8s)
+✔ [319/329] Built Miri.Input.CompilerUnixThread (1.8s)
+✔ [320/329] Built Miri.Concurrency.SyncClock (475ms)
+✔ [321/334] Built Miri.Input.EvalAllocationMachine (2.2s)
+✔ [322/334] Built Miri.Concurrency.Deadline (988ms)
+✔ [323/334] Built Miri.Interpreter.RandomMemory (2.8s)
+✔ [324/338] Built Miri.Input.EvalProjectionMachine (3.8s)
+✔ [325/338] Built Miri.Concurrency.Sync (4.1s)
+✔ [326/338] Built Miri.Interpreter.AppleThreadId (1.8s)
+✔ [327/338] Built Miri.Input.EvalCoreMachine (5.8s)
+✔ [328/342] Built Miri.Interpreter.UnixThreadMachine (1.7s)
+⚠ [329/342] Built Miri.Interpreter.UnixThreadDispatch (2.3s)
+warning: Miri/Interpreter/UnixThreadDispatch.lean:55:8: Variable name `args` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _args
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [330/342] Built Miri.Concurrency.SyncRuntime (3.3s)
+✔ [331/343] Built Miri.Interpreter.UnixRandomDispatch (2.6s)
+✔ [332/343] Built Miri.Interpreter.WindowsRandomDispatch (2.6s)
+✔ [333/343] Built Miri.Input.CompilerUnixThreadDispatch (2.5s)
+✔ [334/343] Built Miri.Interpreter.Readiness (3.8s)
+✔ [335/343] Built Miri.Interpreter.TimeShims (3.3s)
+✔ [336/343] Built Miri.Interpreter.RandomDispatchMachine (1.9s)
+✔ [337/345] Built Miri.Interpreter.BlockingIo (2.4s)
+✔ [338/345] Built Miri.Interpreter.EventFd (2.4s)
+✔ [339/345] Built Miri.Input.CompilerRandomDispatch (1.7s)
+✔ [340/348] Built Miri.Interpreter.LinuxFutex (2.3s)
+✔ [341/351] Built Miri.Interpreter.UnixFd (2.4s)
+✔ [342/351] Built Miri.Interpreter.LinuxSyscall (3.3s)
+✔ [343/351] Built Miri.Interpreter.FileMachine (2.6s)
+✔ [344/351] Built Miri.Interpreter.UnixOpen (3.9s)
+✔ [345/351] Built Miri.Interpreter.Scheduling (1.7s)
+✔ [346/353] Built Miri.Concurrency.FutexRuntime (2.0s)
+✔ [347/354] Built Miri.Input.CompilerLinuxSyscall (1.8s)
+✔ [348/354] Built Miri.Interpreter.UnixFdDispatch (2.4s)
+✔ [349/354] Built Miri.Interpreter.DeadlineMachine (2.8s)
+✔ [350/355] Built Miri.Concurrency.InitOnce (1.0s)
+✔ [351/357] Built Miri.Interpreter.TerminatorControl (1.7s)
+✔ [352/357] Built Miri.Interpreter.ReadinessMachine (2.8s)
+✔ [353/357] Built Miri.Concurrency.TypedSyncRuntime (4.4s)
+✔ [354/358] Built Miri.Interpreter.IoCompletion (3.6s)
+✔ [355/361] Built Miri.Interpreter.PollShims (2.5s)
+✔ [356/361] Built Miri.Interpreter.VirtualSocket (3.0s)
+✔ [357/361] Built Miri.Interpreter.OwnedIoRuntime (2.4s)
+✔ [358/369] Built Miri.Interpreter.SocketAddress (2.8s)
+✔ [359/369] Built Miri.Interpreter.OwnedBlockingIo (1.9s)
+✔ [360/370] Built Miri.Interpreter.OwnedSocketCompletion (1.9s)
+✔ [361/370] Built Miri.Interpreter.SocketOptions (2.5s)
+✔ [362/374] Built Miri.Interpreter.OwnedVirtualSocket (2.9s)
+✔ [363/375] Built Miri.Interpreter.WindowsSync (2.9s)
+✔ [364/375] Built Miri.Interpreter.PthreadObjects (3.2s)
+✔ [365/375] Built Miri.Interpreter.Socket (3.8s)
+✔ [366/378] Built Miri.Input.EvalCompilerMachine (1.9s)
+✔ [367/378] Built Miri.Interpreter.PthreadSync (2.7s)
+✔ [368/378] Built Miri.Interpreter.SyncMachine (1.9s)
+✔ [369/378] Built Miri.Interpreter.TcpSocket (4.0s)
+✔ [370/378] Built Miri.Interpreter.TimeShimMachine (1.8s)
+✔ [371/380] Built Miri.Interpreter.LinuxFutexMachine (3.3s)
+✔ [372/380] Built Miri.Input.CompilerVirtualLeaves (2.9s)
+✔ [373/383] Built Miri.Interpreter.OwnedTcpSocket (4.2s)
+✔ [374/383] Built Miri.Input.CompilerCallFacts (2.0s)
+✔ [375/385] Built Miri.Interpreter.OwnedIoStore (1.9s)
+✔ [376/386] Built Miri.Input.CompilerTargetFeatures (1.7s)
+✔ [377/388] Built Miri.Input.HostRuntime (1.0s)
+✔ [378/388] Built Miri.Input.CompilerFrameContext (2.3s)
+✔ [379/388] Built Miri.Input.CompilerExecutionCallLeaves (1.9s)
+✔ [380/388] Built Miri.Input.CompilerCopy (1.8s)
+✔ [381/388] Built Miri.Input.EvalSyncMachine (2.6s)
+✔ [382/388] Built Miri.Input.MachineConstruction (1.0s)
+✔ [383/388] Built Miri.Input.EvalRetagMachine (1.9s)
+✔ [384/391] Built Miri.Input.CompilerStorage (2.0s)
+✔ [385/392] Built Miri.Input.CompilerCallConstruction (3.0s)
+✔ [386/393] Built Miri.Input.EvalHostMachine (2.9s)
+✔ [387/393] Built Miri.Interpreter.NativeIsolatedAlloc (2.5s)
+✔ [388/393] Built Miri.Input.EvalConfiguration (2.0s)
+✔ [389/393] Built Miri.Interpreter.LeakCheck (1.7s)
+✔ [390/397] Built Miri.Interpreter.ConcurrencyErrors (1.5s)
+✔ [391/397] Built Miri.Interpreter.NativeAllocBytes (1.0s)
+✔ [392/397] Built Miri.Interpreter.GlobalAllocationMachine (2.3s)
+✔ [393/399] Built Miri.Input.EvalDynamicMemory (1.0s)
+✔ [394/399] Built Miri.Interpreter.NativeAllocationLifecycle (2.1s)
+✔ [395/400] Built Miri.Input.EvalGlobalAllocationMachine (1.7s)
+✔ [396/400] Built Miri.Input.EvalAccessMachine (2.9s)
+✔ [397/403] Built Miri.Interpreter.MachineAddress (4.4s)
+✔ [398/403] Built Miri.Interpreter.NativePreparedGlobals (2.2s)
+✔ [399/416] Built Miri.Interpreter.PointerSource (2.1s)
+✔ [400/416] Built Miri.Interpreter.Native.Types (2.3s)
+✔ [401/418] Built Miri.Input.EvalForeignExit (2.1s)
+✔ [402/418] Built Miri.Input.CompilerBodySpan (1.7s)
+✔ [403/418] Built Miri.Interpreter.Native.Trace (3.1s)
+✔ [404/422] Built Miri.Interpreter.Native.Pipeline (2.6s)
+✔ [405/423] Built Miri.Interpreter.NativeAbi (1.9s)
+✔ [406/423] Built Miri.Interpreter.Native.Supervisor (3.4s)
+✔ [407/424] Built Miri.Interpreter.MemoryShimMachine (2.0s)
+✔ [408/424] Built Miri.Input.ConcreteCovariance (7.7s)
+✔ [409/425] Built Miri.Interpreter.NativeAddressSource (1.9s)
+✔ [410/425] Built Miri.Interpreter.Native.Runtime (2.1s)
+✔ [411/426] Built Miri.Input.EvalTerminatorMachine (2.1s)
+✔ [412/426] Built Miri.Input.CompilerCovariance (1.7s)
+✔ [413/427] Built Miri.Input.CompilerRetagOptions (1.7s)
+✔ [414/428] Built Miri.Interpreter.Native.Bindings (1.5s)
+✔ [415/428] Built Miri.Input.CompilerExecutionBounds (1.5s)
+✔ [416/429] Built Miri.Input.EvalForeignConstruction (3.4s)
+✔ [417/429] Built Miri.Input.EvalCallRuntime (2.4s)
+✔ [418/429] Built Miri.Input.CompilerForeignSymbols (2.7s)
+✔ [419/431] Built Miri.Interpreter.NativeMachine (4.4s)
+✔ [420/431] Built Miri.Input.EvalPlaceConstruction (2.2s)
+✔ [421/431] Built Miri.Input.EvalPanicMachine (1.7s)
+✔ [422/431] Built Miri.Interpreter.NativeExecutor (1.7s)
+✔ [423/433] Built Miri.Interpreter.ExecutionValidity (1.8s)
+✔ [424/433] Built Miri.Input.EvalNativeMachine (2.0s)
+✔ [425/433] Built Miri.Input.EvalValidityMachine (1.7s)
+✔ [426/435] Built Miri.Interpreter.ExecutionMath (1.8s)
+✔ [427/435] Built Miri.Input.EvalNativeConstruction (1.0s)
+✔ [428/436] Built Miri.Input.EvalMathMachine (1.8s)
+✔ [429/438] Built Miri.Input.CompilerArchitectureFacts (3.1s)
+✔ [430/439] Built Miri.Input.CompilerNative (3.4s)
+✔ [431/439] Built Miri.Input.CompilerCastLeaves (1.9s)
+✔ [432/440] Built Miri.Input.EvalArchitectureMachine (5.2s)
+✔ [433/440] Built Miri.Input.ConcreteCastQueries (4.4s)
+✔ [434/440] Built Miri.Input.CompilerNativeSignatures (2.7s)
+✔ [435/442] Built Miri.Input.CompilerScalarLeaves (2.5s)
+✔ [436/442] Built Miri.Input.CompilerPlaceTypes (1.8s)
+✔ [437/443] Built Miri.Input.CompilerCastQueries (2.1s)
+✔ [438/444] Built Miri.Input.CompilerCtfeValidity (2.0s)
+✔ [439/445] Built Miri.Input.EvalPointerSource (4.1s)
+✔ [440/445] Built Miri.Input.CompilerVTableLeaves (1.8s)
+✔ [441/446] Built Miri.Input.CompilerValidityLeaves (1.8s)
+✔ [442/446] Built Miri.Input.CompilerSignatureAbi (1.7s)
+✔ [443/447] Built Miri.Input.EvalThreadLocalSource (2.6s)
+✔ [444/448] Built Miri.Interpreter.ConstantMachine (1.9s)
+✔ [445/448] Built Miri.Input.CompilerAllocationBacktrace (1.9s)
+✔ [446/450] Built Miri.Input.CompilerCoreIntrinsic (1.8s)
+✔ [447/451] Built Miri.Input.CompilerValueConstants (1.8s)
+✔ [448/451] Built Miri.Input.CallerLocationConstruction (1.9s)
+✔ [449/452] Built Miri.Input.CompilerVarArgsLeaves (2.0s)
+✔ [450/455] Built Miri.Input.EvalCallerLocationConstruction (2.7s)
+✔ [451/455] Built Miri.Input.CompilerNamedFields (3.1s)
+✔ [452/458] Built Miri.Interpreter.OsStringMachine (2.5s)
+✔ [453/458] Built Miri.Interpreter.UnixDynamic (1.0s)
+✔ [454/463] Built Miri.Interpreter.ExecutionMemoryTransport (1.8s)
+✔ [455/463] Built Miri.Interpreter.ExecutionCallTransport (2.1s)
+✔ [456/465] Built Miri.Input.EvalHostRuntimeConstruction (2.7s)
+✔ [457/465] Built Miri.Input.CompilerWindowsConstants (1.9s)
+✔ [458/467] Built Miri.Input.EvalEntryMachine (2.3s)
+✔ [459/469] Built Miri.Input.EvalExecutable (1.9s)
+✔ [460/469] Built Miri.Input.CompilerAllocIdWorld (1.9s)
+✔ [461/469] Built Miri.Input.EvalEntrySymbols (1.7s)
+⚠ [462/469] Built Miri.Interpreter.UnixEnvironmentDispatch (3.8s)
+warning: Miri/Interpreter/UnixEnvironmentDispatch.lean:53:65: Variable name `legacy` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _legacy
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [463/469] Built Miri.Input.EvalRuntimeConstruction (3.9s)
+✔ [464/469] Built Miri.Input.EvalStartupRuntimeConstruction (2.1s)
+✔ [465/475] Built Miri.Input.EvalPreparation (2.8s)
+✔ [466/475] Built Miri.Input.EvalStartupWindows (2.5s)
+✔ [467/476] Built Miri.Interpreter.TypedSyncMachine (3.8s)
+✔ [468/479] Built Miri.Interpreter.MacOsSync (5.6s)
+✔ [469/479] Built Miri.Input.EvalStartupAssembly (6.8s)
+✔ [470/479] Built Miri.Interpreter.TypedSyncMetadata (5.2s)
+✔ [471/479] Built Miri.Interpreter.FreeBsdSync (4.0s)
+✔ [472/483] Built Miri.Interpreter.TypedSyncObjectMachine (4.6s)
+✔ [473/483] Built Miri.Input.EvalUnixConstruction (10s)
+✔ [474/486] Built Miri.Interpreter.TypedSyncFactories (5.7s)
+✔ [475/486] Built Miri.Interpreter.ArrayProjection (4.1s)
+✔ [476/486] Built Miri.Interpreter.TypedSyncTransport (2.0s)
+⚠ [477/487] Built Miri.Interpreter.TypedSyncBytes (2.8s)
+warning: Miri/Interpreter/TypedSyncBytes.lean:14:53: Variable name `choice` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _choice
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Miri/Interpreter/TypedSyncBytes.lean:15:5: Variable name `u8Layout` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _u8Layout
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [478/487] Built Miri.Interpreter.EpollShims (3.8s)
+✔ [479/487] Built Miri.Interpreter.TypedSyncNat (2.9s)
+✔ [480/487] Built Miri.Interpreter.UnixVectored (4.2s)
+✔ [481/488] Built Miri.Interpreter.ForeignSyncMachine (4.7s)
+✔ [482/491] Built Miri.Interpreter.EventFdMachine (4.8s)
+✔ [483/491] Built Miri.Interpreter.OwnedIoMachine (4.9s)
+✔ [484/491] Built Miri.Interpreter.UnixVectoredMachine (2.7s)
+✔ [485/491] Built Miri.Input.EvalTypedSyncMachine (3.5s)
+✔ [486/491] Built Miri.Interpreter.OwnedSocketMachine (2.8s)
+✔ [487/496] Built Miri.Interpreter.SocketMachine (5.2s)
+✔ [488/496] Built Miri.Input.EvalVectoredMachine (4.4s)
+✔ [489/497] Built Miri.Interpreter.OwnedSocketOperations (4.7s)
+✔ [490/499] Built Miri.Interpreter.PollDispatch (3.5s)
+✔ [491/499] Built Miri.Input.EvalOwnedIoMachine (4.2s)
+✔ [492/499] Built Miri.Interpreter.PollMachine (2.8s)
+✔ [493/503] Built Miri.Interpreter.UnixFdControl (3.2s)
+✔ [494/505] Built Miri.Interpreter.SourceOther (2.8s)
+✔ [495/505] Built Miri.Interpreter.UnixFdControlDispatch (4.2s)
+✔ [496/505] Built Miri.Interpreter.UnixFsFd (4.9s)
+✔ [497/506] Built Miri.Interpreter.UnixVectoredDispatch (2.6s)
+✔ [498/508] Built Miri.Input.EvalSocketStorage (3.3s)
+✔ [499/508] Built Miri.Interpreter.UnixFileOperations (2.7s)
+✔ [500/510] Built Miri.Interpreter.LinuxMemory (2.6s)
+✔ [501/510] Built Miri.Input.EvalSourceOtherDestruction (3.7s)
+✔ [502/510] Built Miri.Input.EvalUnixFdConstruction (4.9s)
+✔ [503/510] Built Miri.Interpreter.UnixFdControlMachine (4.8s)
+✔ [504/512] Built Miri.Interpreter.UnixMemoryMachine (7.2s)
+✔ [505/512] Built Miri.Interpreter.LinuxForeign (2.0s)
+✔ [506/513] Built Miri.Input.EvalUnixIoConstruction (4.8s)
+✔ [507/515] Built Miri.Input.EvalUnixMemoryConstruction (4.2s)
+✔ [508/515] Built Miri.Interpreter.UnixTlsDispatch (3.4s)
+✔ [509/516] Built Miri.Interpreter.UnixThreadDispatchMachine (4.5s)
+✔ [510/516] Built Miri.Input.EvalUnixNativeFdConstruction (7.0s)
+✔ [511/516] Built Miri.Input.CompilerUnixTls (2.3s)
+✔ [512/516] Built Miri.Interpreter.UnixTlsMachine (3.1s)
+✔ [513/517] Built Miri.Interpreter.StdOnlyShims (3.4s)
+✔ [514/519] Built Miri.Input.EvalUnixLinuxConstruction (3.6s)
+✔ [515/520] Built Miri.Interpreter.UnixFsTimes (2.9s)
+✔ [516/521] Built Miri.Input.EvalUnixThreadTlsConstruction (6.5s)
+✔ [517/522] Built Miri.Interpreter.UnixTempFile (4.4s)
+✔ [518/523] Built Miri.Interpreter.PthreadDispatch (4.0s)
+✔ [519/523] Built Miri.Interpreter.SocketDispatch (3.7s)
+✔ [520/524] Built Miri.Interpreter.EventFdDispatch (2.4s)
+✔ [521/525] Built Miri.Interpreter.UnixFsDispatch (5.2s)
+✔ [522/526] Built Miri.Interpreter.LinuxSyscallDispatch (2.8s)
+✔ [523/527] Built Miri.Interpreter.TimeShimDispatch (5.3s)
+✔ [524/528] Built Miri.Interpreter.FreeBsdForeign (4.4s)
+✔ [525/531] Built Miri.Interpreter.NetBsdForeign (3.3s)
+✔ [526/531] Built Miri.Interpreter.SolarishForeign (3.8s)
+✔ [527/533] Built Miri.Interpreter.AndroidForeign (2.9s)
+✔ [528/534] Built Miri.Interpreter.MacOsForeign (4.6s)
+✔ [529/536] Built Miri.Interpreter.UnixFsMachine (4.4s)
+✔ [530/536] Built Miri.Interpreter.FreeBsdSyncMachine (5.5s)
+✔ [531/536] Built Miri.Interpreter.MacOsForeignMachine (3.4s)
+✔ [532/536] Built Miri.Interpreter.LinuxForeignMachine (3.3s)
+⚠ [533/542] Built Miri.Interpreter.UnixForeign (9.2s)
+warning: Miri/Interpreter/UnixForeign.lean:171:25: Variable name `env` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _env
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [534/542] Built Miri.Interpreter.UnixForeignMachine (6.2s)
+✔ [535/543] Built Miri.Interpreter.WindowsFiles (6.7s)
+✔ [536/547] Built Miri.Interpreter.WindowsThread (3.8s)
+⚠ [537/547] Built Miri.Input.EvalUnixSourceConstruction (7.3s)
+warning: Miri/Input/EvalUnixSourceConstruction.lean:295:6: Variable name `registry` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _registry
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [538/549] Built Miri.Interpreter.WindowsPaths (4.8s)
+✔ [539/549] Built Miri.Interpreter.WindowsEnvironmentDispatch (4.9s)
+✔ [540/556] Built Miri.Interpreter.WindowsThreadMachine (4.9s)
+✔ [541/556] Built Miri.Interpreter.WindowsSyncDispatch (5.6s)
+✔ [542/556] Built Miri.Interpreter.WindowsFileDispatch (6.2s)
+✔ [543/556] Built Miri.Interpreter.OwnedIoTransport (3.8s)
+✔ [544/559] Built Miri.Interpreter.WindowsThreadDispatch (4.6s)
+✔ [545/560] Built Miri.Interpreter.OwnedSocketTransport (4.2s)
+✔ [546/562] Built Miri.Interpreter.WindowsForeign (6.2s)
+✔ [547/562] Built Miri.Input.EvalSyncPayload (5.5s)
+✔ [548/563] Built Miri.Interpreter.WindowsForeignMachine (4.9s)
+✔ [549/564] Built Miri.Input.EvalUnixFsConstruction (10s)
+✔ [550/564] Built Miri.Input.EvalTimeConstruction (8.5s)
+✔ [551/564] Built Miri.Input.EvalSyncObjectAccess (5.1s)
+✔ [552/566] Built Miri.Input.EvalForeignSyncMachine (4.4s)
+✔ [553/566] Built Miri.Input.EvalUnixLinuxMemoryDispatchConstruction (4.4s)
+✔ [554/566] Built Miri.Input.EvalCallbackSyncConstruction (5.3s)
+✔ [555/569] Built Miri.Input.EvalForeignIoMachine (6.1s)
+✔ [556/570] Built Miri.Interpreter.UnixFdChoices (5.3s)
+✔ [557/571] Built Miri.Input.EvalForeignSocketMachine (4.9s)
+✔ [558/572] Built Miri.Interpreter.MiriShimMachine (4.9s)
+✔ [559/573] Built Miri.Input.EvalSocketAddressConstruction (5.5s)
+✔ [560/573] Built Miri.Input.EvalPortableForeignConstruction (7.0s)
+✔ [561/573] Built Miri.Input.EvalCallbackMachine (11s)
+✔ [562/574] Built Miri.Input.EvalUnixPthreadConstruction (5.6s)
+✔ [563/574] Built Miri.Input.EvalUnixDynamicConstruction (4.8s)
+✔ [564/574] Built Miri.Input.EvalPortableForeignRuntime (4.5s)
+✔ [565/575] Built Miri.Input.EvalCallbackFutexConstruction (4.8s)
+✔ [566/576] Built Miri.Input.EvalCallbackSourceConstruction (5.5s)
+✔ [567/576] Built Miri.Input.EvalUnixAffinityConstruction (4.4s)
+✔ [568/577] Built Miri.Input.EvalCallbackOperationConstruction (3.2s)
+✔ [569/578] Built Miri.Input.EvalUnixSolarishConstruction (3.5s)
+✔ [570/578] Built Miri.Input.EvalUnixFreeBsdConstruction (3.3s)
+✔ [571/580] Built Miri.Input.EvalCallbackSocketSeed (3.5s)
+✔ [572/580] Built Miri.Interpreter.LinuxSyscallPartialDispatch (4.3s)
+✔ [573/582] Built Miri.Input.EvalUnixMacOsConstruction (6.1s)
+✔ [574/583] Built Miri.Input.EvalNativeSourceConstruction (2.8s)
+✔ [575/584] Built Miri.Input.EvalCallbackSocketRegistry (5.5s)
+⚠ [576/584] Built Miri.Input.EvalRunConstruction (6.2s)
+warning: Miri/Input/EvalRunConstruction.lean:279:5: Variable name `clock` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _clock
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Miri/Input/EvalRunConstruction.lean:281:5: Variable name `systemDurationSince` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _systemDurationSince
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [577/584] Built Miri.Input.EvalCallbackSocketConstruction (6.6s)
+✔ [578/584] Built Miri.Input.EvalSourceHostEffects (4.6s)
+✔ [579/587] Built Miri.Input.CompilerMiriEntry (3.9s)
+✔ [580/589] Built Miri.Interpreter.ChronoTzData (2.5s)
+✔ [581/590] Built Miri.Interpreter.ChronoTz (3.4s)
+✔ [582/590] Built Miri.Input.EvalMiriHostEffectsConstruction (5.1s)
+⚠ [583/594] Built Miri.Input.EvalCallDispatchConstruction (15s)
+warning: Miri/Input/EvalCallDispatchConstruction.lean:716:6: Variable name `event` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _event
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [584/594] Built Miri.Input.EvalMiriSourceRuntime (4.5s)
+✔ [585/594] Built Miri.Input.EvalChronoTimeSource (4.1s)
+✔ [586/596] Built Miri.TreeBorrows.DiagnosticsRender (4.2s)
+✔ [587/598] Built Miri.Interpreter.EntryResult (5.2s)
+✔ [588/599] Built Miri.Input.CompilerWindowsTypeLayouts (3.4s)
+✔ [589/601] Built Miri.Input.EvalWindowsEnvironmentConstruction (4.7s)
+✔ [590/602] Built Miri.Input.EvalWindowsEnvironmentDispatchConstruction (5.6s)
+✔ [591/603] Built Miri.Input.EvalConfigurationCore (27s)
+✔ [592/604] Built Miri.Interpreter.WindowsFileMachine (3.5s)
+✔ [593/604] Built Miri.Input.EvalMiriSourceConstruction (4.2s)
+✔ [594/605] Built Miri.Input.EvalStartupMemoryConstruction (3.7s)
+✔ [595/605] Built Miri.Input.EvalWindowsRandomConstruction (3.5s)
+✔ [596/605] Built Miri.Input.EvalWindowsFileConstruction (7.6s)
+✔ [597/605] Built Miri.Input.EvalWindowsThreadConstruction (6.7s)
+✔ [598/606] Built Miri.Input.EvalWindowsStdOnlyConstruction (3.0s)
+✔ [599/606] Built Miri.Input.EvalMiriTreeDiagnostics (4.1s)
+✔ [600/607] Built Miri.Input.EvalSyncObjectConstruction (4.4s)
+✔ [601/607] Built Miri.Input.EvalWindowsIoErrorConstruction (5.3s)
+✔ [602/607] Built Miri.Input.EvalMiriConnectedSourceConstruction (5.4s)
+✔ [603/608] Built Miri.Input.EvalWindowsSyncTimeConstruction (7.3s)
+✔ [604/608] Built Miri.Input.EvalWindowsPlatformConstruction (5.2s)
+⚠ [605/609] Built Miri.Input.EvalSourceRunConstruction (6.7s)
+warning: Miri/Input/EvalSourceRunConstruction.lean:163:58: Variable name `Raw` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _Raw
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Miri/Input/EvalSourceRunConstruction.lean:163:62: Variable name `Listener` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _Listener
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Miri/Input/EvalSourceRunConstruction.lean:163:71: Variable name `TcpStream` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _TcpStream
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Miri/Input/EvalSourceRunConstruction.lean:163:81: Variable name `Error` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _Error
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Miri/Input/EvalSourceRunConstruction.lean:214:31: Variable name `ClockHost` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ClockHost
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Miri/Input/EvalSourceRunConstruction.lean:550:40: Variable name `selected` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _selected
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [606/609] Built Miri.Input.EvalWindowsSourceConstruction (6.9s)
+✔ [607/613] Built Miri.Input.EvalWindowsCallbackSourceConstruction (6.4s)
+✔ [608/617] Built Miri.Input.EvalSourceRunFinalization (4.6s)
+✔ [609/618] Built Miri.Interpreter.ExecutionForeignTransport (3.5s)
+✔ [610/622] Built Miri.Input.EvalWindowsRunConstruction (4.6s)
+✔ [611/622] Built Miri.Input.EvalWindowsCallDispatchConstruction (9.9s)
+✔ [612/622] Built Miri.Input.NativeMathHost (6.8s)
+✔ [613/622] Built Miri.Input.EvalWindowsIoSourceConstruction (6.2s)
+✔ [614/628] Built Miri.Input.EvalWindowsConfigurationCore (5.5s)
+✔ [615/628] Built Miri.Verification.FunctionBody (3.4s)
+✔ [616/630] Built Miri.Input.EvalWindowsCallbackAssembly (7.4s)
+⚠ [617/631] Built Miri.Input.EvalWindowsConnectedSourceAssembly (3.0s)
+warning: Miri/Input/EvalWindowsConnectedSourceAssembly.lean:123:35: Variable name `Zone` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _Zone
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Miri/Input/EvalWindowsConnectedSourceAssembly.lean:123:40: Variable name `Timestamp` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _Timestamp
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Miri/Input/EvalWindowsConnectedSourceAssembly.lean:126:5: Variable name `options` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _options
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [618/631] Built Miri.Verification.InstructionWP (15s)
+warning: Miri/Verification/InstructionWP.lean:264:44: This simp argument is unused:
+  finishReturnPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cleaned, resultPre]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/InstructionWP.lean:264:61: This simp argument is unused:
+  resultPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cleaned, finishReturnPre]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/InstructionWP.lean:268:59: This simp argument is unused:
+  resultPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [cleaned, finishReturnPre, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/InstructionWP.lean:278:64: This simp argument is unused:
+  resultPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cleaned, finishReturnPre]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/InstructionWP.lean:280:59: This simp argument is unused:
+  resultPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [cleaned, finishReturnPre]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/InstructionWP.lean:285:42: This simp argument is unused:
+  finishReturnPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cleaned, resultPre]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/InstructionWP.lean:285:59: This simp argument is unused:
+  resultPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cleaned, finishReturnPre]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/InstructionWP.lean:289:57: This simp argument is unused:
+  resultPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [cleaned, finishReturnPre, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/InstructionWP.lean:294:62: This simp argument is unused:
+  resultPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cleaned, finishReturnPre]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/InstructionWP.lean:295:65: This simp argument is unused:
+  resultPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cleaned, finishReturnPre]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [619/633] Built Miri.Input.EvalWindowsSourceRunConstruction (6.6s)
+✔ [620/635] Built Miri.Verification.StepWP (8.0s)
+✔ [621/635] Built Miri.Input.EvalWindowsRawSourceEntry (4.7s)
+✔ [622/636] Built Miri.Verification.TreeBorrowsWP (7.9s)
+✔ [623/638] Built Miri.Input.EvalWindowsSourceRunFinalization (4.0s)
+✔ [624/638] Built Miri.Verification.EffectSpecs (12s)
+✔ [625/638] Built Miri.Input (2.6s)
+✔ [626/639] Built Miri.Verification.MemoryWP (12s)
+✔ [627/640] Built Miri.Verification.RvalueWP (16s)
+✔ [628/640] Built Miri.Verification.BranchControlWP (6.5s)
+✔ [629/640] Built Miri.Frontend.ImportMIR (16s)
+✔ [630/640] Built Miri.Verification.CallLifecycleWP (5.4s)
+✔ [631/640] Built Miri.Verification.ProtectorReleaseWP (17s)
+✔ [632/643] Built Miri.Verification.AggregateWP (12s)
+⚠ [633/643] Built Miri.Verification.CallWP (24s)
+warning: Miri/Verification/CallWP.lean:186:6: This simp argument is unused:
+  actionPre_pure_fun
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ordinaryArgumentsPre, Call.initFrameArgumentStep, ordinary, actionPre_bind_fun, setSpanPre_eq_actionPre,
+    ordinaryArgumentPre_eq_wp, ← actionPre_eq_wp, map_eq_pure_bind, -bind_pure_comp]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:187:6: This simp argument is unused:
+  map_eq_pure_bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ordinaryArgumentsPre, Call.initFrameArgumentStep, ordinary, actionPre_bind_fun, actionPre_pure_fun,
+    setSpanPre_eq_actionPre, ordinaryArgumentPre_eq_wp, ← actionPre_eq_wp, -bind_pure_comp]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:617:19: This simp argument is unused:
+  actionPre_pure_fun
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [finishFramePre, Call.finishFrameInit, setSpanPre_eq_actionPre, actionPre_bind_fun, actionPre_ite,
+    actionPre_throw_fun, Call.require_eq]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:625:34: This simp argument is unused:
+  Bool.not_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_false, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:625:49: This simp argument is unused:
+  Bool.not_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:628:91: This simp argument is unused:
+  Call.require_eq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [actionPre_bind_fun, actionPre_ite, actionPre_pure_fun, actionPre_throw_fun]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:700:73: This simp argument is unused:
+  Bool.not_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bne, beq_self_eq_true, Bool.not_true, Bool.false_eq_true, ↓reduceIte, actionPre_bind_fun,
+    actionPre_pure_fun, actionPre_throw_fun]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:701:6: This simp argument is unused:
+  actionPre_bind_fun
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bne, beq_self_eq_true, Bool.not_true, Bool.false_eq_true, Bool.not_false, ↓reduceIte,
+    actionPre_pure_fun, actionPre_throw_fun]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:701:26: This simp argument is unused:
+  actionPre_pure_fun
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bne, beq_self_eq_true, Bool.not_true, Bool.false_eq_true, Bool.not_false, ↓reduceIte,
+    actionPre_bind_fun, actionPre_throw_fun]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:701:46: This simp argument is unused:
+  actionPre_throw_fun
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bne, beq_self_eq_true, Bool.not_true, Bool.false_eq_true, Bool.not_false, ↓reduceIte,
+    actionPre_bind_fun, actionPre_pure_fun]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:709:17: This simp argument is unused:
+  convention
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_false, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:712:19: This simp argument is unused:
+  variadic
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_false, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/CallWP.lean:729:19: This simp argument is unused:
+  arity
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.not_false, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [634/643] Built Miri.Memory.ProvenanceMapVerification (2.7s)
+✔ [635/643] Built Miri.Memory.InitMaskVerification (20s)
+✔ [636/643] Built Miri.Verification.CanonicalStepWP (13s)
+✔ [637/643] Built Miri.Memory.AllocationVerification (16s)
+✔ [638/643] Built Miri.Verification.NondivergingIntrinsicWP (8.3s)
+✔ [639/643] Built Miri.Verification.CallDispatchWP (33s)
+✔ [640/644] Built Miri.Verification.DiscriminantWP (10s)
+✔ [641/644] Built Miri.Verification.AssertPanicWP (11s)
+⚠ [642/652] Built Miri.Verification.CopyMemoryWP (13s)
+warning: Miri/Verification/CopyMemoryWP.lean:255:23: This simp argument is unused:
+  actionPre_bind_fun
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [643/656] Built Miri.Verification.TreeRangeOutcomeWP (3.3s)
+✔ [644/657] Built Miri.Verification.TreeVisitWP (6.6s)
+✔ [645/657] Built Miri.Verification.InitialWPAttr (1.1s)
+✔ [646/657] Built Miri.Verification.ScalarMemoryWP (8.3s)
+✔ [647/657] Built Miri.Verification.TreeReadWriteWP (3.0s)
+✔ [648/659] Built Miri.Verification.DropWP (7.1s)
+✔ [649/659] Built Miri.Verification.MemoryObservationWP (6.4s)
+✔ [650/661] Built Miri.Verification.FieldProjectionWP (5.0s)
+✔ [651/661] Built Miri.Verification.TreeRangeAccess (11s)
+✔ [652/663] Built Miri.Verification.PlaceMentionWP (4.6s)
+✔ [653/663] Built Miri.Verification.TreeRangePointwiseWP (8.6s)
+✔ [654/663] Built Miri.Verification.PlaceReadWriteWP (16s)
+⚠ [655/663] Built Miri.Verification.StackAllocationWP (37s)
+warning: Miri/Verification/StackAllocationWP.lean:95:57: This simp argument is unused:
+  EStateM.get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [actionPre, get, getThe, MonadStateOf.get, bind, Bind.bind, EStateM.bind, pure, Pure.pure,
+    EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:112:6: This simp argument is unused:
+  EStateM.modifyGet
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [get, getThe, MonadStateOf.get, EStateM.get, modify, modifyGet, MonadStateOf.modifyGet, set,
+    MonadStateOf.set, EStateM.set, pure, Pure.pure, EStateM.pure, Bind.bind, EStateM.bind, throw, MonadExceptOf.throw,
+    EStateM.throw, tryCatch, tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch, EStateM.Backtrackable.restore,
+    throwThe, EStateM.nonBacktrackable, EStateM.dummyRestore, EarlyReturn.runK, EarlyReturnT.return, ExceptT.run,
+    exceeds, ite_true, ite_false]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:113:6: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [get, getThe, MonadStateOf.get, EStateM.get, modify, modifyGet, MonadStateOf.modifyGet,
+    EStateM.modifyGet, set, MonadStateOf.set, EStateM.set, pure, Pure.pure, EStateM.pure, EStateM.bind, throw,
+    MonadExceptOf.throw, EStateM.throw, tryCatch, tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch,
+    EStateM.Backtrackable.restore, throwThe, EStateM.nonBacktrackable, EStateM.dummyRestore, EarlyReturn.runK,
+    EarlyReturnT.return, ExceptT.run, exceeds, ite_true, ite_false]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:115:16: This simp argument is unused:
+  EStateM.nonBacktrackable
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [get, getThe, MonadStateOf.get, EStateM.get, modify, modifyGet, MonadStateOf.modifyGet,
+    EStateM.modifyGet, set, MonadStateOf.set, EStateM.set, pure, Pure.pure, EStateM.pure, Bind.bind, EStateM.bind,
+    throw, MonadExceptOf.throw, EStateM.throw, tryCatch, tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch,
+    EStateM.Backtrackable.restore, throwThe, EStateM.dummyRestore, EarlyReturn.runK, EarlyReturnT.return, ExceptT.run,
+    exceeds, ite_true, ite_false]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:128:91: This simp argument is unused:
+  initialized
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:131:23: This simp argument is unused:
+  initialized
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [EStateM.modifyGet, EStateM.get, rootTagForStackAllocation]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:139:78: This simp argument is unused:
+  actionPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [insertStackAllocation, EStateM.bind, EStateM.pure, tracked, adjusted, ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:147:29: This simp argument is unused:
+  insertStackAllocation
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [EStateM.bind, EStateM.pure, actionPre, tracked, adjusted, ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:147:52: This simp argument is unused:
+  EStateM.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [insertStackAllocation, EStateM.pure, actionPre, tracked, adjusted, ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:147:80: This simp argument is unused:
+  actionPre
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [insertStackAllocation, EStateM.bind, EStateM.pure, tracked, adjusted, ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:147:91: This simp argument is unused:
+  tracked
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [insertStackAllocation, EStateM.bind, EStateM.pure, actionPre, adjusted, ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:154:19: This simp argument is unused:
+  insertStackAllocation
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:157:17: This simp argument is unused:
+  native
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [↓reduceIte, EStateM.get, EStateM.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:157:25: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [native, EStateM.get, EStateM.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:159:31: This simp argument is unused:
+  owned
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [↓reduceIte, EStateM.bind, EStateM.throw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:159:38: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [owned, EStateM.bind, EStateM.throw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:162:27: This simp argument is unused:
+  drops
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [EStateM.bind, EStateM.throw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:164:21: This simp argument is unused:
+  drops
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [actionPre, EStateM.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:169:30: This simp argument is unused:
+  native
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [↓reduceIte, EStateM.bind, EStateM.throw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:169:38: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [native, EStateM.bind, EStateM.throw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:210:71: This simp argument is unused:
+  EStateM.set
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [initStackExtraPre, PlaceMachine.initStackExtra, machinePre, bind, Bind.bind, EStateM.bind, get,
+    getThe, MonadStateOf.get, EStateM.get, set, MonadStateOf.set, pure, Pure.pure, EStateM.pure, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:211:21: This simp argument is unused:
+  EStateM.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [initStackExtraPre, PlaceMachine.initStackExtra, machinePre, bind, Bind.bind, EStateM.bind, get,
+    getThe, MonadStateOf.get, EStateM.get, set, MonadStateOf.set, EStateM.set, pure, Pure.pure, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:211:78: This simp argument is unused:
+  EStateM.modifyGet
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [initStackExtraPre, PlaceMachine.initStackExtra, machinePre, bind, Bind.bind, EStateM.bind, get,
+    getThe, MonadStateOf.get, EStateM.get, set, MonadStateOf.set, EStateM.set, pure, Pure.pure, EStateM.pure, modify,
+    modifyGet, MonadStateOf.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:214:15: This simp argument is unused:
+  tracked
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:216:35: This simp argument is unused:
+  rooted
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:219:17: This simp argument is unused:
+  rooted
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [EStateM.bind, EStateM.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:226:27: This simp argument is unused:
+  action
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [tracked, race]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:226:35: This simp argument is unused:
+  tracked
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [action, race]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:226:44: This simp argument is unused:
+  race
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [action, tracked]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:230:34: This simp argument is unused:
+  active
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:233:19: This simp argument is unused:
+  active
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [EStateM.bind, EStateM.pure, EStateM.modifyGet, EStateM.set]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:233:74: This simp argument is unused:
+  EStateM.set
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [active, EStateM.bind, EStateM.pure, EStateM.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:236:37: This simp argument is unused:
+  tracked
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [action, race]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:236:46: This simp argument is unused:
+  race
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [action, tracked]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:275:39: This simp argument is unused:
+  EStateM.nonBacktrackable
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [tryCatch, tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch, EStateM.Backtrackable.restore,
+    EStateM.dummyRestore, EarlyReturn.runK, EarlyReturnT.return, ExceptT.run, ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:276:60: This simp argument is unused:
+  ExceptT.mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [tryCatch, tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch, EStateM.Backtrackable.restore,
+    EStateM.nonBacktrackable, EStateM.dummyRestore, EarlyReturn.runK, EarlyReturnT.return, ExceptT.run]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:281:47: This simp argument is unused:
+  ran
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:283:21: This simp argument is unused:
+  ran
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:284:87: This simp argument is unused:
+  span
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:287:80: This simp argument is unused:
+  span
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:295:87: This simp argument is unused:
+  EStateM.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [discarded, throw, throwThe, MonadExceptOf.throw, EStateM.throw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:327:68: This simp argument is unused:
+  pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [get, getThe, MonadStateOf.get, EStateM.get, bind, Bind.bind, EStateM.bind, duplicate, global,
+    localClocks, Bool.false_eq_true, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false, ↓reduceIte, tryCatch,
+    tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch, EStateM.Backtrackable.restore, EStateM.dummyRestore, throw,
+    throwThe, MonadExceptOf.throw, EStateM.throw, set, MonadStateOf.set, EStateM.set, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet, Pure.pure, EStateM.pure, EarlyReturn.runK, EarlyReturnT.return,
+    ExceptT.run, ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:327:74: This simp argument is unused:
+  Pure.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [get, getThe, MonadStateOf.get, EStateM.get, bind, Bind.bind, EStateM.bind, duplicate, global,
+    localClocks, Bool.false_eq_true, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false, ↓reduceIte, tryCatch,
+    tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch, EStateM.Backtrackable.restore, EStateM.dummyRestore, throw,
+    throwThe, MonadExceptOf.throw, EStateM.throw, set, MonadStateOf.set, EStateM.set, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet, pure, EStateM.pure, EarlyReturn.runK, EarlyReturnT.return, ExceptT.run,
+    ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:327:85: This simp argument is unused:
+  EStateM.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [get, getThe, MonadStateOf.get, EStateM.get, bind, Bind.bind, EStateM.bind, duplicate, global,
+    localClocks, Bool.false_eq_true, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false, ↓reduceIte, tryCatch,
+    tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch, EStateM.Backtrackable.restore, EStateM.dummyRestore, throw,
+    throwThe, MonadExceptOf.throw, EStateM.throw, set, MonadStateOf.set, EStateM.set, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet, pure, Pure.pure, EarlyReturn.runK, EarlyReturnT.return, ExceptT.run,
+    ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:328:6: This simp argument is unused:
+  EarlyReturn.runK
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [get, getThe, MonadStateOf.get, EStateM.get, bind, Bind.bind, EStateM.bind, duplicate, global,
+    localClocks, Bool.false_eq_true, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false, ↓reduceIte, tryCatch,
+    tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch, EStateM.Backtrackable.restore, EStateM.dummyRestore, throw,
+    throwThe, MonadExceptOf.throw, EStateM.throw, set, MonadStateOf.set, EStateM.set, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet, pure, Pure.pure, EStateM.pure, EarlyReturnT.return, ExceptT.run,
+    ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:328:24: This simp argument is unused:
+  EarlyReturnT.return
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [get, getThe, MonadStateOf.get, EStateM.get, bind, Bind.bind, EStateM.bind, duplicate, global,
+    localClocks, Bool.false_eq_true, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false, ↓reduceIte, tryCatch,
+    tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch, EStateM.Backtrackable.restore, EStateM.dummyRestore, throw,
+    throwThe, MonadExceptOf.throw, EStateM.throw, set, MonadStateOf.set, EStateM.set, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet, pure, Pure.pure, EStateM.pure, EarlyReturn.runK, ExceptT.run, ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:328:45: This simp argument is unused:
+  ExceptT.run
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [get, getThe, MonadStateOf.get, EStateM.get, bind, Bind.bind, EStateM.bind, duplicate, global,
+    localClocks, Bool.false_eq_true, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false, ↓reduceIte, tryCatch,
+    tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch, EStateM.Backtrackable.restore, EStateM.dummyRestore, throw,
+    throwThe, MonadExceptOf.throw, EStateM.throw, set, MonadStateOf.set, EStateM.set, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet, pure, Pure.pure, EStateM.pure, EarlyReturn.runK, EarlyReturnT.return,
+    ExceptT.mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:328:58: This simp argument is unused:
+  ExceptT.mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [get, getThe, MonadStateOf.get, EStateM.get, bind, Bind.bind, EStateM.bind, duplicate, global,
+    localClocks, Bool.false_eq_true, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false, ↓reduceIte, tryCatch,
+    tryCatchThe, MonadExceptOf.tryCatch, EStateM.tryCatch, EStateM.Backtrackable.restore, EStateM.dummyRestore, throw,
+    throwThe, MonadExceptOf.throw, EStateM.throw, set, MonadStateOf.set, EStateM.set, modify, modifyGet,
+    MonadStateOf.modifyGet, EStateM.modifyGet, pure, Pure.pure, EStateM.pure, EarlyReturn.runK, EarlyReturnT.return,
+    ExceptT.run]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/StackAllocationWP.lean:557:27: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [domain]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [656/666] Built Miri.Verification.TreeWildcardPairWP (12s)
+✔ [657/666] Built Miri.Verification.TreeRangeCursorsWP (4.7s)
+✔ [658/666] Built Miri.Verification.TreeMutationWP (4.0s)
+✔ [659/669] Built Miri.Verification.StorageLiveWP (10s)
+⚠ [660/669] Built Miri.Verification.TypedRetagWP (9.2s)
+warning: Miri/Verification/TypedRetagWP.lean:83:21: This simp argument is unused:
+  status
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [effectPre, pure, Pure.pure, EStateM.pure, throw, throwThe, MonadExceptOf.throw, EStateM.throw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [661/671] Built Miri.Verification.TreeOverlapWP (21s)
+✔ [662/671] Built Miri.Verification.TreeObservationWP (17s)
+✔ [663/671] Built Miri.Verification.CopyTreeWP (5.8s)
+✔ [664/672] Built Miri.Verification.OperandPlaceWP (38s)
+⚠ [665/672] Built Miri.Verification.TreeBorrowSetupWP (8.4s)
+warning: Miri/Verification/TreeBorrowSetupWP.lean:164:19: This simp argument is unused:
+  EStateM.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/TreeBorrowSetupWP.lean:175:25: This simp argument is unused:
+  EStateM.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Miri/Verification/TreeBorrowSetupWP.lean:179:27: This simp argument is unused:
+  EStateM.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [666/672] Built Miri.Verification.TreeDiagnosticWP (5.1s)
+✔ [667/672] Built Miri.Verification.CopyLoadObservationWP (4.4s)
+✔ [668/675] Built Miri.Verification.TreeEffectsWP (4.0s)
+✔ [669/675] Built Miri.Verification.PointerFormationWP (7.3s)
+✔ [670/677] Built Miri.Verification.TreeNormalCommitWP (6.7s)
+✔ [671/677] Built Miri.Verification.CopyInitialWP (8.7s)
+✔ [672/680] Built Miri.Verification.TreeRangeInitWP (2.4s)
+✔ [673/680] Built Miri.Verification.TreeTopologyWP (3.7s)
+✔ [674/680] Built Miri.Verification.PointerSuccessorWP (3.4s)
+✔ [675/681] Built Miri.Verification.TreeNormalRangeWP (4.2s)
+✔ [676/682] Built Miri.Verification.BodyCFG (8.5s)
+✔ [677/682] Built Miri.Verification.ExactWP (6.3s)
+✔ [678/683] Built Miri.Input.ExecutionChoicePolicy (4.8s)
+✔ [679/686] Built NativeStdioHost (3.6s)
+✔ [681/1343] Built Miri.Verification.WholeBodyWP (5.9s)
+✔ [682/1343] Built NativeStdioProtocol (3.3s)
+✔ [683/1343] Built Miri.Memory.Identity:c.o (1.1s)
+✔ [684/1343] Built Miri.ABI.Size:c.o (2.4s)
+✔ [685/1343] Built Miri.Memory.CtfeProvenance:c.o (702ms)
+✔ [686/1343] Built Miri.Memory.Pointer:c.o (2.1s)
+✔ [687/1343] Built Miri.MIR.Operators:c.o (3.2s)
+✔ [688/1343] Built Miri.ABI.ExternAbi:c.o (2.1s)
+✔ [689/1343] Built Miri.Interpreter.Instance:c.o (2.1s)
+✔ [690/1343] Built Miri.Input.Model.Types:c.o (13s)
+✔ [691/1343] Built Miri.MIR.Syntax:c.o (18s)
+✔ [692/1343] Built Miri.Input.Model.Coroutine:c.o (270ms)
+✔ [693/1343] Built Miri.Input.Model.SourceTraits:c.o (2.4s)
+✔ [694/1343] Built Miri.Input.Model.SourceVTables:c.o (619ms)
+✔ [695/1343] Built Miri.Input.Model.SourceAbi:c.o (144ms)
+✔ [696/1343] Built Miri.Input.Model:c.o (209ms)
+✔ [697/1343] Built Miri.Input.JsonReader:c.o (1.1s)
+✔ [698/1343] Built Miri.Input.Model.Catalogs:c.o (7.5s)
+✔ [699/1343] Built Miri.Input.GenericArgsCodec:c.o (1.0s)
+✔ [700/1343] Built Miri.Input.MIRParser:c.o (1.5s)
+✔ [701/1343] Built Miri.Input.LocalValidation:c.o (732ms)
+✔ [702/1343] Built Miri.Input.MIRLeaves:c.o (7.1s)
+✔ [703/1343] Built Miri.Input.ValidateAllocIdWorld:c.o (3.9s)
+✔ [704/1343] Built Miri.Input.CompilerExternAbi:c.o (883ms)
+✔ [705/1343] Built Miri.Input.InstanceKindCodec:c.o (2.7s)
+✔ [706/1343] Built Miri.Input.TableTail:c.o (11s)
+✔ [707/1343] Built Miri.Input.DecoderValues:c.o (115ms)
+✔ [708/1343] Built Miri.Input.TableCore:c.o (17s)
+✔ [709/1343] Built Miri.Input.LowerMIR:c.o (667ms)
+✔ [710/1343] Built Miri.ABI.Align:c.o (446ms)
+✔ [711/1343] Built Miri.ABI.WrappingRange:c.o (925ms)
+✔ [712/1343] Built Miri.ABI.RuntimeLayout:c.o (4.1s)
+✔ [713/1343] Built Miri.ABI.Layout:c.o (1.9s)
+✔ [714/1343] Built Miri.Input.ConcreteFieldShuffle:c.o (645ms)
+✔ [715/1343] Built Miri.Input.ConcreteAggregateLayout:c.o (3.4s)
+✔ [716/1343] Built Miri.Input.DecodeMIR:c.o (17s)
+✔ [717/1343] Built Miri.Input.ConcreteEnumLayout:c.o (3.3s)
+✔ [718/1343] Built Miri.Input.SourceDeclarationQueries:c.o (840ms)
+✔ [719/1343] Built Miri.Input.ConcreteCoroutineLayout:c.o (1.5s)
+✔ [720/1343] Built Miri.Input.ConcreteTypeLayout:c.o (3.6s)
+✔ [721/1343] Built Miri.Memory.NativeBuffer:c.o (225ms)
+✔ [722/1343] Built Miri.Memory.AllocRange:c.o (749ms)
+✔ [723/1343] Built Miri.Input.RuntimeMetadata:c.o (5.4s)
+✔ [724/1343] Built Miri.Memory.QSortProof:c.o (286ms)
+✔ [725/1343] Built Miri.Memory.InitMask:c.o (3.1s)
+✔ [726/1343] Built Miri.Memory.ScalarInt:c.o (1.1s)
+✔ [727/1343] Built Miri.Memory.ProvenanceMap:c.o (3.7s)
+✔ [728/1343] Built Miri.Memory.Scalar:c.o (1.3s)
+✔ [729/1343] Built Miri.Memory.Access:c.o (1.3s)
+✔ [730/1343] Built Miri.Memory.KeyedArray:c.o (435ms)
+✔ [731/1343] Built Miri.Memory.Allocation:c.o (4.5s)
+✔ [732/1343] Built Miri.Input.AllocationImage:c.o (1.7s)
+✔ [733/1343] Built Miri.Memory.MemoryState:c.o (7.7s)
+✔ [734/1343] Built Miri.Input.TypeConstCodec:c.o (1.8s)
+✔ [735/1343] Built Miri.Input.ValidateTables:c.o (6.6s)
+✔ [736/1343] Built Miri.Input.CatalogDecoder:c.o (7.9s)
+✔ [737/1343] Built Miri.Input.SharedPools:c.o (383ms)
+✔ [738/1343] Built Miri.Input.CatalogDecoderRuntime:c.o (12s)
+✔ [739/1343] Built Miri.Input.CoroutineCoverage:c.o (4.6s)
+✔ [740/1343] Built Miri.Input.SourceVTablesDecoder:c.o (1.4s)
+✔ [741/1343] Built Miri.Input.SourceAbiDecoder:c.o (1.6s)
+✔ [742/1343] Built Miri.Input.SourceCastTargetsCodec:c.o (453ms)
+✔ [743/1343] Built Miri.Input.SourceHygiene:c.o (681ms)
+✔ [744/1343] Built Miri.Input.SourceTraitsDecoder:c.o (5.8s)
+✔ [745/1343] Built Miri.Input.CompilerGlobals:c.o (189ms)
+✔ [746/1343] Built Miri.Input.CompilerInstance:c.o (271ms)
+✔ [747/1343] Built Miri.ABI.CallConv:c.o (965ms)
+✔ [748/1343] Built Miri.ABI.FnAbi:c.o (848ms)
+✔ [749/1343] Built Miri.Interpreter.Immediate:c.o (616ms)
+✔ [750/1343] Built Miri.Interpreter.PointerOffset:c.o (214ms)
+✔ [751/1343] Built Miri.Interpreter.Operand:c.o (755ms)
+✔ [752/1343] Built Miri.Memory.AllocationAccess:c.o (916ms)
+✔ [753/1343] Built Miri.Interpreter.MemoryOperand:c.o (3.0s)
+✔ [754/1343] Built Miri.Interpreter.LocalsIdentity:c.o (384ms)
+✔ [755/1343] Built Miri.Input.Decoder:c.o (8.4s)
+✔ [756/1343] Built Miri.Interpreter.BodyIdentity:c.o (351ms)
+✔ [757/1343] Built Miri.Interpreter.PlaceTypes:c.o (1.1s)
+✔ [758/1343] Built Miri.Concurrency.Termination:c.o (967ms)
+✔ [759/1343] Built Miri.Interpreter.HostStdioRequest:c.o (364ms)
+✔ [760/1343] Built Miri.Interpreter.Stack:c.o (2.3s)
+✔ [761/1343] Built Miri.Interpreter.Step:c.o (1.1s)
+✔ [762/1343] Built Miri.Interpreter.IntegerOps:c.o (1.1s)
+✔ [763/1343] Built Miri.Interpreter.Projection:c.o (1.2s)
+✔ [764/1343] Built Miri.TreeBorrows.GlobalState:c.o (967ms)
+✔ [765/1343] Built Miri.TreeBorrows.Permissions:c.o (2.1s)
+✔ [766/1343] Built Miri.TreeBorrows.UniMap:c.o (787ms)
+✔ [767/1343] Built Miri.TreeBorrows.LocationState:c.o (698ms)
+✔ [768/1343] Built Miri.TreeBorrows.Traversal:c.o (754ms)
+✔ [769/1343] Built Miri.TreeBorrows.NormalTree:c.o (966ms)
+✔ [770/1343] Built Miri.DataStructures.DedupRangeMap:c.o (2.1s)
+✔ [771/1343] Built Miri.TreeBorrows.RetagPolicy:c.o (731ms)
+✔ [772/1343] Built Miri.Interpreter.Rvalue:c.o (1.4s)
+✔ [773/1343] Built Miri.Interpreter.ForeignItems:c.o (4.6s)
+✔ [774/1343] Built Miri.Interpreter.ControlFlow:c.o (1.1s)
+✔ [775/1343] Built Miri.Interpreter.LocalAccess:c.o (1.1s)
+✔ [776/1343] Built Miri.TreeBorrows.TreeState:c.o (13s)
+✔ [777/1343] Built Miri.Concurrency.VectorClock:c.o (1.3s)
+✔ [778/1343] Built Miri.Interpreter.Call:c.o (6.1s)
+✔ [779/1343] Built Miri.Concurrency.DataRace:c.o (2.5s)
+✔ [780/1343] Built Miri.Concurrency.Thread:c.o (3.7s)
+✔ [781/1343] Built Miri.Concurrency.GlobalState:c.o (3.3s)
+✔ [782/1343] Built Miri.Concurrency.LocalRace:c.o (847ms)
+✔ [783/1343] Built Miri.TreeBorrows.RetagPipelineEffectful:c.o (1.0s)
+✔ [784/1343] Built Miri.TreeBorrows.RetagPipeline:c.o (2.8s)
+✔ [785/1343] Built Miri.Interpreter.MachineHooks:c.o (2.2s)
+✔ [786/1343] Built Miri.Interpreter.Backtrace:c.o (1.9s)
+✔ [787/1343] Built Miri.Interpreter.FrameRelevance:c.o (867ms)
+✔ [788/1343] Built Miri.TreeBorrows.FreezeMap:c.o (248ms)
+✔ [789/1343] Built Miri.TreeBorrows.FreezeVisitor:c.o (719ms)
+✔ [790/1343] Built Miri.Interpreter.TypedRetag:c.o (1.7s)
+✔ [791/1343] Built Miri.Interpreter.Place:c.o (2.4s)
+✔ [792/1343] Built Miri.Interpreter.ScalarOps:c.o (1.5s)
+✔ [793/1343] Built Miri.Interpreter.VTable:c.o (1.1s)
+✔ [794/1343] Built Miri.Interpreter.DynamicLayout:c.o (979ms)
+✔ [795/1343] Built Miri.Interpreter.PlaceDynamic:c.o (1.3s)
+✔ [796/1343] Built Miri.Interpreter.PlaceMachine:c.o (1.8s)
+✔ [797/1343] Built Miri.Interpreter.Constant:c.o (1.7s)
+✔ [798/1343] Built Miri.Interpreter.MemoryErrors:c.o (504ms)
+✔ [799/1343] Built Miri.Interpreter.Discriminant:c.o (3.2s)
+✔ [800/1343] Built Miri.Interpreter.ValidityVisitor:c.o (7.4s)
+✔ [801/1343] Built Miri.Interpreter.TypedMachineBindings:c.o (708ms)
+✔ [802/1343] Built Miri.Memory.Validity:c.o (8.8s)
+✔ [803/1343] Built Miri.Interpreter.Unwind:c.o (824ms)
+✔ [804/1343] Built Miri.Memory.AllocAddresses.AddressGenerator:c.o (476ms)
+✔ [805/1343] Built Miri.Memory.AllocAddresses.ReusePool:c.o (1.2s)
+✔ [806/1343] Built Miri.Memory.AllocAddresses:c.o (124ms)
+✔ [807/1343] Built Miri.Interpreter.PointerMachine:c.o (1.6s)
+✔ [808/1343] Built Miri.Memory.AllocAddresses.GlobalState:c.o (3.3s)
+✔ [809/1343] Built Miri.Interpreter.RunLoop:c.o (836ms)
+✔ [810/1343] Built Miri.Concurrency.Scheduler:c.o (1.1s)
+✔ [811/1343] Built Miri.Interpreter.ThreadStacks:c.o (2.3s)
+✔ [812/1343] Built Miri.DataStructures.RangeObjectMap:c.o (1.6s)
+✔ [813/1343] Built Miri.Interpreter.ProvenanceGC:c.o (877ms)
+✔ [814/1343] Built Miri.Concurrency.WeakMemory:c.o (1.4s)
+✔ [815/1343] Built Miri.Concurrency.AtomicAccess:c.o (745ms)
+✔ [816/1343] Built Miri.Interpreter.MiriShims:c.o (1.8s)
+✔ [817/1343] Built Miri.OperationalSafety:c.o (179ms)
+✔ [818/1343] Built Miri.Concurrency.AtomicDispatch:c.o (1.2s)
+✔ [819/1343] Built Miri.Concurrency.AtomicScalarMemory:c.o (1.4s)
+✔ [820/1343] Built Miri.Concurrency.SyncObject:c.o (835ms)
+✔ [821/1343] Built Miri.Interpreter.IntrinsicAtomic:c.o (3.1s)
+✔ [822/1343] Built Miri.Interpreter.MemoryExtras:c.o (1.4s)
+✔ [823/1343] Built Miri.Memory.MiriMemoryKind:c.o (356ms)
+✔ [824/1343] Built Miri.Interpreter.ThreadLocal:c.o (860ms)
+✔ [825/1343] Built Miri.Concurrency.Lifecycle:c.o (456ms)
+✔ [826/1343] Built Miri.Interpreter.ThreadExit:c.o (827ms)
+✔ [827/1343] Built Miri.Interpreter.ThreadTls:c.o (1.4s)
+✔ [828/1343] Built Miri.Interpreter.ExternStatic:c.o (1.4s)
+✔ [829/1343] Built Miri.Interpreter.EnvVars:c.o (2.4s)
+✔ [830/1343] Built Miri.Interpreter.ProgramExit:c.o (1.1s)
+✔ [831/1343] Built Miri.Interpreter.TlsDestructors:c.o (1.9s)
+✔ [832/1343] Built Miri.Interpreter.GlobalConstructors:c.o (623ms)
+✔ [833/1343] Built Miri.Interpreter.GCRoots:c.o (505ms)
+✔ [834/1343] Built Miri.Interpreter.MainThread:c.o (1.3s)
+✔ [835/1343] Built Miri.Interpreter.FunctionCalls:c.o (534ms)
+✔ [836/1343] Built Miri.Interpreter.AllocationMachine:c.o (619ms)
+✔ [837/1343] Built Miri.Interpreter.Clock:c.o (867ms)
+✔ [838/1343] Built Miri.Interpreter.TerminatorMachine:c.o (483ms)
+✔ [839/1343] Built Miri.Interpreter.Float:c.o (1.7s)
+✔ [840/1343] Built Miri.Interpreter.ExecutionAddressChoices:c.o (756ms)
+✔ [841/1343] Built Miri.Interpreter.AllocationDriver:c.o (347ms)
+✔ [842/1343] Built Miri.Interpreter.ExecutionChoices:c.o (2.3s)
+✔ [843/1343] Built Miri.Interpreter.ThreadMachine:c.o (1.4s)
+✔ [844/1343] Built Miri.Interpreter.ThreadTlsMachine:c.o (1.1s)
+✔ [845/1343] Built Miri.Interpreter.IoCompletionData:c.o (211ms)
+✔ [846/1343] Built Miri.Interpreter.Files:c.o (1.3s)
+✔ [847/1343] Built Miri.Interpreter.IoError:c.o (1.8s)
+✔ [848/1343] Built Miri.Interpreter.MemoryShims:c.o (1.7s)
+✔ [849/1343] Built Miri.Interpreter.UnixFsMetadata:c.o (2.2s)
+✔ [850/1343] Built Miri.Interpreter.OsStrings:c.o (1.1s)
+✔ [851/1343] Built Miri.Interpreter.UnixFsPaths:c.o (1.0s)
+✔ [852/1343] Built Miri.Interpreter.FileOwnership:c.o (976ms)
+✔ [853/1343] Built Miri.Interpreter.UnixDirectories:c.o (2.9s)
+✔ [854/1343] Built Miri.Interpreter.IntegerCast:c.o (1.7s)
+✔ [855/1343] Built Miri.Interpreter.FloatOps:c.o (1.5s)
+✔ [856/1343] Built Miri.Interpreter.FunctionPointers:c.o (1.5s)
+✔ [857/1343] Built Miri.Interpreter.MachineGCRoots:c.o (709ms)
+✔ [858/1343] Built Miri.Interpreter.MemoryCopyMachine:c.o (595ms)
+✔ [859/1343] Built Miri.Interpreter.GlobalMemoryCopyMachine:c.o (994ms)
+✔ [860/1343] Built Miri.Interpreter.Cast:c.o (4.8s)
+✔ [861/1343] Built Miri.Interpreter.ReallocationDriver:c.o (1.2s)
+✔ [862/1343] Built Miri.Interpreter.RawMemoryMachine:c.o (796ms)
+✔ [863/1343] Built Miri.Interpreter.ThreadTerminationMachine:c.o (654ms)
+✔ [864/1343] Built Miri.Interpreter.ThreadLoops:c.o (642ms)
+✔ [865/1343] Built Miri.Interpreter.MainMachine:c.o (2.5s)
+✔ [866/1343] Built Miri.Interpreter.EntryArguments:c.o (4.4s)
+✔ [867/1343] Built Miri.Input.CompilerMain:c.o (715ms)
+✔ [868/1343] Built Miri.Interpreter.FrameMetadata:c.o (567ms)
+✔ [869/1343] Built Miri.Interpreter.CallMachine:c.o (1.2s)
+✔ [870/1343] Built Miri.Input.CompilerLifecycle:c.o (646ms)
+✔ [871/1343] Built Miri.Interpreter.VirtualCalls:c.o (2.7s)
+✔ [872/1343] Built Miri.Interpreter.BacktraceMachine:c.o (855ms)
+✔ [873/1343] Built Miri.Input.CompilerBacktraceSource:c.o (952ms)
+✔ [874/1343] Built Miri.Input.CompilerPrimitiveFacts:c.o (422ms)
+✔ [875/1343] Built Miri.Interpreter.LayoutCompat:c.o (2.6s)
+✔ [876/1343] Built Miri.Input.ConcreteTraitQueries:c.o (2.9s)
+✔ [877/1343] Built Miri.Input.CompilerFacts:c.o (891ms)
+✔ [878/1343] Built Miri.Input.ConcreteTypeQueries:c.o (2.4s)
+✔ [879/1343] Built Miri.Input.CompilerVTableFacts:c.o (275ms)
+✔ [880/1343] Built Miri.Input.CompilerFactAdapters:c.o (1.6s)
+✔ [881/1343] Built Miri.Input.CompilerScopes:c.o (383ms)
+✔ [882/1343] Built Miri.Input.CompilerVirtualFacts:c.o (406ms)
+✔ [883/1343] Built Miri.Input.CompilerRuntimeQueries:c.o (693ms)
+✔ [884/1343] Built Miri.Input.CompilerVTableRuntime:c.o (372ms)
+✔ [885/1343] Built Miri.Input.ConcreteVTable:c.o (736ms)
+✔ [886/1343] Built Miri.Input.CallCompatibility:c.o (445ms)
+✔ [887/1343] Built Miri.Input.SourceAbiRuntime:c.o (1.1s)
+✔ [888/1343] Built Miri.Input.SourceAbi:c.o (2.0s)
+✔ [889/1343] Built Miri.Input.CallResolution:c.o (1.8s)
+✔ [890/1343] Built Miri.Input.CompilerCallPipeline:c.o (403ms)
+✔ [891/1343] Built Miri.Input.CompilerShimAbi:c.o (510ms)
+✔ [892/1343] Built Miri.Input.CompilerBacktraceFacts:c.o (370ms)
+✔ [893/1343] Built Miri.Interpreter.FrameMetadataBindings:c.o (182ms)
+✔ [894/1343] Built Miri.Input.CompilerFrameMetadata:c.o (881ms)
+✔ [895/1343] Built Miri.Input.CompilerInstanceAbi:c.o (525ms)
+✔ [896/1343] Built Miri.Input.CompilerLifecyclePipeline:c.o (530ms)
+✔ [897/1343] Built Miri.Interpreter.UnixMemory:c.o (3.7s)
+✔ [898/1343] Built Miri.Input.CompilerFunctionPointers:c.o (1.6s)
+✔ [899/1343] Built Miri.Interpreter.ValidityMemory:c.o (1.1s)
+✔ [900/1343] Built Miri.Interpreter.IntrinsicFloat:c.o (880ms)
+✔ [901/1343] Built Miri.Interpreter.ValidityMachine:c.o (2.0s)
+✔ [902/1343] Built Miri.Interpreter.IntrinsicTypeId:c.o (1.3s)
+✔ [903/1343] Built Miri.Interpreter.IntrinsicVarArgs:c.o (1.5s)
+✔ [904/1343] Built Miri.Interpreter.Math.Float:c.o (698ms)
+✔ [905/1343] Built Miri.Interpreter.Math.Runtime:c.o (1.5s)
+✔ [906/1343] Built Miri.Interpreter.Math.Fixed:c.o (1.3s)
+✔ [907/1343] Built Miri.Interpreter.Math.Dispatch:c.o (2.4s)
+✔ [908/1343] Built Miri.Interpreter.IntrinsicSimd:c.o (13s)
+✔ [909/1343] Built Miri.Interpreter.PointerMachineBindings:c.o (2.6s)
+✔ [910/1343] Built Miri.Interpreter.AtomicMachine:c.o (540ms)
+✔ [911/1343] Built Miri.Interpreter.IntrinsicMachine:c.o (401ms)
+✔ [912/1343] Built Miri.Interpreter.Intrinsics:c.o (11s)
+✔ [913/1343] Built Miri.Interpreter.IntrinsicCrypto:c.o (501ms)
+✔ [914/1343] Built Miri.Interpreter.PointerPlaceMachine:c.o (1.6s)
+✔ [915/1343] Built Miri.Interpreter.IntrinsicX86.Basic:c.o (1.2s)
+✔ [916/1343] Built Miri.Interpreter.IntrinsicX86.Float:c.o (2.9s)
+✔ [917/1343] Built Miri.Interpreter.IntrinsicArchitecture:c.o (5.8s)
+✔ [918/1343] Built Miri.Interpreter.IntrinsicX86.Integer:c.o (3.5s)
+✔ [919/1343] Built Miri.Interpreter.IntrinsicX86.Chunks:c.o (2.6s)
+✔ [920/1343] Built Miri.Interpreter.IntrinsicX86.Aes:c.o (559ms)
+✔ [921/1343] Built Miri.Interpreter.IntrinsicX86.Strings:c.o (2.1s)
+✔ [922/1343] Built Miri.Interpreter.IntrinsicX86.Crypto:c.o (2.9s)
+✔ [923/1343] Built Miri.Interpreter.IntrinsicX86.Extras:c.o (3.3s)
+✔ [924/1343] Built Miri.Interpreter.IntrinsicX86.DispatchFloat:c.o (1.6s)
+✔ [925/1343] Built Miri.Interpreter.IntrinsicX86:c.o (1.0s)
+✔ [926/1343] Built Miri.Interpreter.Math.Bindings:c.o (492ms)
+✔ [927/1343] Built Miri.Interpreter.IntrinsicX86.DispatchVector:c.o (2.1s)
+✔ [928/1343] Built Miri.Interpreter.IntrinsicVectorMachine:c.o (946ms)
+✔ [929/1343] Built Miri.Input.CompilerLinkSections:c.o (1.6s)
+✔ [930/1343] Built Miri.Interpreter.Panic:c.o (1.5s)
+✔ [931/1343] Built Miri.Input.CompilerPanicFacts:c.o (779ms)
+✔ [932/1343] Built Miri.Input.CompilerFunctionFacts:c.o (882ms)
+✔ [933/1343] Built Miri.Input.CompilerIntrinsicFacts:c.o (846ms)
+✔ [934/1343] Built Miri.Interpreter.RaceMode:c.o (191ms)
+✔ [935/1343] Built Miri.Interpreter.OperandMachine:c.o (2.8s)
+✔ [936/1343] Built Miri.Interpreter.CallDispatchMachine:c.o (327ms)
+✔ [937/1343] Built Miri.Interpreter.ExecutionCallLeaves:c.o (356ms)
+✔ [938/1343] Built Miri.Interpreter.ExecutionCalls:c.o (749ms)
+✔ [939/1343] Built Miri.Interpreter.ExecutionControl:c.o (148ms)
+✔ [940/1343] Built Miri.Interpreter.FunctionPointerConsumers:c.o (497ms)
+✔ [941/1343] Built Miri.Interpreter.ExecutionCast:c.o (272ms)
+✔ [942/1343] Built Miri.Interpreter.ExecutionScalar:c.o (2.9s)
+✔ [943/1343] Built Miri.Interpreter.ExecutionLeaves:c.o (132ms)
+✔ [944/1343] Built Miri.Interpreter.Aggregate:c.o (800ms)
+✔ [945/1343] Built Miri.Interpreter.ExecutionMachine:c.o (1.9s)
+✔ [946/1343] Built Miri.Input.CompilerIntrinsicConstants:c.o (879ms)
+✔ [947/1343] Built Miri.Input.CompilerExecutionFacts:c.o (376ms)
+✔ [948/1343] Built Miri.Input.CompilerNamedConstants:c.o (893ms)
+✔ [949/1343] Built Miri.Input.CompilerNamedGlobals:c.o (582ms)
+✔ [950/1343] Built Miri.Input.CompilerNamedShimAbi:c.o (488ms)
+✔ [951/1343] Built Miri.Input.CompilerVTableQueries:c.o (514ms)
+✔ [952/1343] Built Miri.Interpreter.VTableMachine:c.o (888ms)
+✔ [953/1343] Built Miri.Input.CompilerVTableMachine:c.o (2.2s)
+✔ [954/1343] Built Miri.Input.CompilerThreadLocal:c.o (365ms)
+✔ [955/1343] Built Miri.Input.RuntimeArrayTypes:c.o (1.2s)
+✔ [956/1343] Built Miri.Input.RuntimeArrayQueries:c.o (470ms)
+✔ [957/1343] Built Miri.Input.CompilerContextSpan:c.o (158ms)
+✔ [958/1343] Built Miri.Input.CompilerExternStatic:c.o (1.1s)
+✔ [959/1343] Built Miri.Input.CompilerForeignSymbolTables:c.o (1.1s)
+✔ [960/1343] Built Miri.Input.CompilerRetagQueries:c.o (180ms)
+✔ [961/1343] Built Miri.Input.CompilerProviders:c.o (1.0s)
+✔ [962/1343] Built Miri.Interpreter.IntrinsicSymbolsMachine:c.o (936ms)
+✔ [963/1343] Built Miri.Input.CompilerIntrinsicSymbols:c.o (611ms)
+✔ [964/1343] Built Miri.Interpreter.GlobalByteMachine:c.o (591ms)
+✔ [965/1343] Built Miri.Input.CompilerGlobalBytes:c.o (2.7s)
+✔ [966/1343] Built Miri.Input.EvalBootstrap:c.o (527ms)
+✔ [967/1343] Built Miri.Interpreter.UnixEnvironment:c.o (1.4s)
+✔ [968/1343] Built Miri.Interpreter.IntrinsicBackend:c.o (29s)
+✔ [969/1343] Built Miri.Interpreter.WindowsEnvironment:c.o (693ms)
+✔ [970/1343] Built Miri.Interpreter.WindowsHandles:c.o (1.1s)
+✔ [971/1343] Built Miri.Interpreter.WindowsPlatform:c.o (1.2s)
+✔ [972/1343] Built Miri.Interpreter.WindowsPlatformDispatch:c.o (2.2s)
+✔ [973/1343] Built Miri.Interpreter.WindowsPlatformMachine:c.o (3.0s)
+✔ [974/1343] Built Miri.Interpreter.ExecutionSafety:c.o (121ms)
+✔ [975/1343] Built Miri.Interpreter.WindowsExitMachine:c.o (1.1s)
+✔ [976/1343] Built Miri.Interpreter.HostStdioReplay:c.o (932ms)
+✔ [977/1343] Built Miri.Input.EvalWorld:c.o (787ms)
+✔ [978/1343] Built Miri.Interpreter.ExecutionStateTransport:c.o (435ms)
+✔ [979/1343] Built Miri.Input.CompilerPaths:c.o (510ms)
+✔ [980/1343] Built Miri.Interpreter.TypedValidityProviders:c.o (696ms)
+✔ [981/1343] Built Miri.Input.CompilerDiscriminantFacts:c.o (660ms)
+✔ [982/1343] Built Miri.Interpreter.CompilerExecutionProviders:c.o (1.8s)
+✔ [983/1343] Built Miri.Input.EvalBackendMachine:c.o (204ms)
+✔ [984/1343] Built Miri.Input.EvalAllocationMachine:c.o (430ms)
+✔ [985/1343] Built Miri.Input.EvalProjectionMachine:c.o (1.9s)
+✔ [986/1343] Built Miri.Interpreter.TypedMemoryProviders:c.o (3.0s)
+✔ [987/1343] Built Miri.Interpreter.ExecutionIntrinsic:c.o (1.6s)
+✔ [988/1343] Built Miri.Interpreter.ExecutionChoiceBindings:c.o (1.3s)
+✔ [989/1343] Built Miri.Input.RuntimeArrayFacts:c.o (736ms)
+✔ [990/1343] Built Miri.Input.EvalCompilerMachine:c.o (384ms)
+✔ [991/1343] Built Miri.Interpreter.ExecutionMemoryTransport:c.o (495ms)
+✔ [992/1343] Built Miri.Interpreter.ExecutionCallTransport:c.o (389ms)
+✔ [993/1343] Built Miri.Input.EvalEntryMachine:c.o (809ms)
+✔ [994/1343] Built Miri.Input.EvalExecutable:c.o (314ms)
+✔ [995/1343] Built Miri.Input.EvalRuntimeConstruction:c.o (616ms)
+✔ [996/1343] Built Miri.Input.EvalStartupRuntimeConstruction:c.o (241ms)
+✔ [997/1343] Built Miri.Input.CompilerWindowsConstants:c.o (188ms)
+✔ [998/1343] Built Miri.Input.EvalStartupWindows:c.o (159ms)
+✔ [999/1343] Built Miri.Input.CompilerAllocIdWorld:c.o (869ms)
+✔ [1000/1343] Built Miri.Input.EvalPreparation:c.o (972ms)
+✔ [1001/1343] Built Miri.Input.EvalEntrySymbols:c.o (191ms)
+✔ [1002/1343] Built Miri.Interpreter.OsStringMachine:c.o (438ms)
+✔ [1003/1343] Built Miri.Interpreter.ShimSignatures:c.o (2.1s)
+✔ [1004/1343] Built Miri.Interpreter.UnixDynamic:c.o (622ms)
+✔ [1005/1343] Built Miri.Input.EvalHostRuntimeConstruction:c.o (2.1s)
+✔ [1006/1343] Built Miri.Input.EvalForeignExit:c.o (1.3s)
+✔ [1007/1343] Built Miri.Input.CompilerVirtualLeaves:c.o (490ms)
+✔ [1008/1343] Built Miri.Input.CompilerCallFacts:c.o (377ms)
+✔ [1009/1343] Built Miri.Input.CompilerTargetFeatures:c.o (234ms)
+✔ [1010/1343] Built Miri.Input.CompilerExecutionCallLeaves:c.o (323ms)
+✔ [1011/1343] Built Miri.Input.CompilerCallConstruction:c.o (279ms)
+✔ [1012/1343] Built Miri.Input.CompilerFrameContext:c.o (777ms)
+✔ [1013/1343] Built Miri.Input.CompilerStorage:c.o (348ms)
+✔ [1014/1343] Built Miri.Input.CompilerCopy:c.o (264ms)
+✔ [1015/1343] Built Miri.Input.EvalRetagMachine:c.o (435ms)
+✔ [1016/1343] Built Miri.Input.EvalConfiguration:c.o (443ms)
+✔ [1017/1343] Built Miri.Input.CompilerBodySpan:c.o (150ms)
+✔ [1018/1343] Built Miri.Input.ConcreteCovariance:c.o (5.0s)
+✔ [1019/1343] Built Miri.Input.CompilerCovariance:c.o (190ms)
+✔ [1020/1343] Built Miri.Interpreter.MemoryShimMachine:c.o (367ms)
+✔ [1021/1343] Built Miri.Interpreter.RandomMemory:c.o (246ms)
+✔ [1022/1343] Built Miri.Interpreter.UnixRandomDispatch:c.o (448ms)
+✔ [1023/1343] Built Miri.Interpreter.WindowsRandomDispatch:c.o (672ms)
+✔ [1024/1343] Built Miri.Input.EvalCoreMachine:c.o (24s)
+✔ [1025/1343] Built Miri.Interpreter.RandomDispatchMachine:c.o (788ms)
+✔ [1026/1343] Built Miri.Input.CompilerForeignSymbols:c.o (453ms)
+✔ [1027/1343] Built Miri.Input.EvalStartupAssembly:c.o (1.5s)
+✔ [1028/1343] Built Miri.Concurrency.SyncClock:c.o (443ms)
+✔ [1029/1343] Built Miri.Input.EvalForeignConstruction:c.o (3.6s)
+✔ [1030/1343] Built Miri.Concurrency.Deadline:c.o (1.2s)
+✔ [1031/1343] Built Miri.Concurrency.Sync:c.o (3.5s)
+✔ [1032/1343] Built Miri.Concurrency.SyncRuntime:c.o (3.9s)
+✔ [1033/1343] Built Miri.Interpreter.BlockingIo:c.o (1.7s)
+✔ [1034/1343] Built Miri.Interpreter.UnixFd:c.o (1.1s)
+✔ [1035/1343] Built Miri.Interpreter.Readiness:c.o (3.4s)
+✔ [1036/1343] Built Miri.Interpreter.FileMachine:c.o (600ms)
+✔ [1037/1343] Built Miri.Interpreter.UnixOpen:c.o (2.0s)
+✔ [1038/1343] Built Miri.Interpreter.UnixFdDispatch:c.o (1.6s)
+✔ [1039/1343] Built Miri.Interpreter.Scheduling:c.o (324ms)
+✔ [1040/1343] Built Miri.Interpreter.ReadinessMachine:c.o (1.8s)
+✔ [1041/1343] Built Miri.Interpreter.DeadlineMachine:c.o (2.3s)
+✔ [1042/1343] Built Miri.Concurrency.FutexRuntime:c.o (1.4s)
+✔ [1043/1343] Built Miri.Concurrency.InitOnce:c.o (1.4s)
+✔ [1044/1343] Built Miri.Interpreter.TerminatorControl:c.o (195ms)
+✔ [1045/1343] Built Miri.Interpreter.IoCompletion:c.o (452ms)
+✔ [1046/1343] Built Miri.Interpreter.EventFd:c.o (1.3s)
+✔ [1047/1343] Built Miri.Concurrency.TypedSyncRuntime:c.o (3.5s)
+✔ [1048/1343] Built Miri.Interpreter.PollShims:c.o (1.5s)
+✔ [1049/1343] Built Miri.Interpreter.OwnedIoRuntime:c.o (1.2s)
+✔ [1050/1343] Built Miri.Interpreter.VirtualSocket:c.o (2.8s)
+✔ [1051/1343] Built Miri.Interpreter.OwnedSocketCompletion:c.o (379ms)
+✔ [1052/1343] Built Miri.Interpreter.SocketAddress:c.o (3.2s)
+✔ [1053/1343] Built Miri.Interpreter.OwnedVirtualSocket:c.o (1.8s)
+✔ [1054/1343] Built Miri.Interpreter.SocketOptions:c.o (1.6s)
+✔ [1055/1343] Built Miri.Interpreter.Socket:c.o (2.7s)
+✔ [1056/1343] Built Miri.Interpreter.OwnedBlockingIo:c.o (813ms)
+✔ [1057/1343] Built Miri.Interpreter.TcpSocket:c.o (5.0s)
+✔ [1058/1343] Built Miri.Interpreter.OwnedIoStore:c.o (294ms)
+✔ [1059/1343] Built Miri.Interpreter.OwnedTcpSocket:c.o (3.4s)
+✔ [1060/1343] Built Miri.Input.HostRuntime:c.o (626ms)
+✔ [1061/1343] Built Miri.Interpreter.SyncMachine:c.o (242ms)
+✔ [1062/1343] Built Miri.Interpreter.LinuxFutex:c.o (1.7s)
+✔ [1063/1343] Built Miri.Interpreter.TimeShims:c.o (2.5s)
+✔ [1064/1343] Built Miri.Interpreter.LinuxFutexMachine:c.o (1.6s)
+✔ [1065/1343] Built Miri.Input.EvalSyncMachine:c.o (1.0s)
+✔ [1066/1343] Built Miri.Interpreter.TypedSyncMachine:c.o (836ms)
+✔ [1067/1343] Built Miri.Interpreter.PthreadObjects:c.o (1.1s)
+✔ [1068/1343] Built Miri.Interpreter.WindowsSync:c.o (1.4s)
+✔ [1069/1343] Built Miri.Interpreter.TypedSyncMetadata:c.o (560ms)
+✔ [1070/1343] Built Miri.Interpreter.MacOsSync:c.o (2.3s)
+✔ [1071/1343] Built Miri.Interpreter.TypedSyncObjectMachine:c.o (799ms)
+✔ [1072/1343] Built Miri.Interpreter.TypedSyncBytes:c.o (255ms)
+✔ [1073/1343] Built Miri.Interpreter.TypedSyncFactories:c.o (403ms)
+✔ [1074/1343] Built Miri.Interpreter.TypedSyncTransport:c.o (422ms)
+✔ [1075/1343] Built Miri.Interpreter.FreeBsdSync:c.o (1.6s)
+✔ [1076/1343] Built Miri.Interpreter.ForeignSyncMachine:c.o (498ms)
+✔ [1077/1343] Built Miri.Input.EvalTypedSyncMachine:c.o (1.5s)
+✔ [1078/1343] Built Miri.Interpreter.PthreadSync:c.o (3.6s)
+✔ [1079/1343] Built Miri.Interpreter.UnixFsTimes:c.o (1.0s)
+✔ [1080/1343] Built Miri.Interpreter.UnixFsFd:c.o (1.5s)
+✔ [1081/1343] Built Miri.Interpreter.UnixFileOperations:c.o (454ms)
+✔ [1082/1343] Built Miri.Interpreter.UnixTempFile:c.o (530ms)
+✔ [1083/1343] Built Miri.Interpreter.EpollShims:c.o (1.8s)
+✔ [1084/1343] Built Miri.Interpreter.PollDispatch:c.o (892ms)
+✔ [1085/1343] Built Miri.Interpreter.UnixFsDispatch:c.o (4.2s)
+✔ [1086/1343] Built Miri.Interpreter.PthreadDispatch:c.o (1.0s)
+✔ [1087/1343] Built Miri.Interpreter.SocketMachine:c.o (2.7s)
+✔ [1088/1343] Built Miri.Interpreter.SocketDispatch:c.o (2.3s)
+✔ [1089/1343] Built Miri.Interpreter.UnixThread:c.o (993ms)
+✔ [1090/1343] Built Miri.Interpreter.AppleThreadId:c.o (391ms)
+✔ [1091/1343] Built Miri.Interpreter.UnixEnvironmentDispatch:c.o (1.8s)
+✔ [1092/1343] Built Miri.Interpreter.UnixThreadMachine:c.o (426ms)
+✔ [1093/1343] Built Miri.Interpreter.UnixThreadDispatch:c.o (1.8s)
+✔ [1094/1343] Built Miri.Interpreter.CpuAffinity:c.o (2.5s)
+✔ [1095/1343] Built Miri.Interpreter.CpuAffinityMachine:c.o (984ms)
+✔ [1096/1343] Built Miri.Interpreter.CpuAffinityDispatch:c.o (951ms)
+✔ [1097/1343] Built Miri.Interpreter.EventFdDispatch:c.o (513ms)
+✔ [1098/1343] Built Miri.Interpreter.EventFdMachine:c.o (1.6s)
+✔ [1099/1343] Built Miri.Interpreter.LinuxSyscallDispatch:c.o (221ms)
+✔ [1100/1343] Built Miri.Interpreter.LinuxSyscall:c.o (1.0s)
+✔ [1101/1343] Built Miri.Interpreter.TimeShimDispatch:c.o (1.9s)
+✔ [1102/1343] Built Miri.Interpreter.FreeBsdForeign:c.o (320ms)
+✔ [1103/1343] Built Miri.Interpreter.SolarishForeign:c.o (936ms)
+✔ [1104/1343] Built Miri.Interpreter.StdOnlyShims:c.o (1.9s)
+✔ [1105/1343] Built Miri.Interpreter.NetBsdForeign:c.o (432ms)
+✔ [1106/1343] Built Miri.Interpreter.UnixTlsDispatch:c.o (865ms)
+✔ [1107/1343] Built Miri.Interpreter.MacOsForeign:c.o (1.8s)
+✔ [1108/1343] Built Miri.Interpreter.UnixFdControl:c.o (973ms)
+✔ [1109/1343] Built Miri.Interpreter.ArrayProjection:c.o (533ms)
+✔ [1110/1343] Built Miri.Interpreter.UnixFdControlDispatch:c.o (1.0s)
+✔ [1111/1343] Built Miri.Interpreter.UnixVectoredDispatch:c.o (299ms)
+✔ [1112/1343] Built Miri.Interpreter.UnixVectored:c.o (1.2s)
+✔ [1113/1343] Built Miri.Interpreter.LinuxMemory:c.o (509ms)
+✔ [1114/1343] Built Miri.Interpreter.AndroidForeign:c.o (229ms)
+✔ [1115/1343] Built Miri.Interpreter.LinuxForeign:c.o (1.1s)
+✔ [1116/1343] Built Miri.Interpreter.UnixThreadDispatchMachine:c.o (294ms)
+✔ [1117/1343] Built Miri.Interpreter.UnixFsMachine:c.o (913ms)
+✔ [1118/1343] Built Miri.Interpreter.PollMachine:c.o (517ms)
+✔ [1119/1343] Built Miri.Interpreter.FreeBsdSyncMachine:c.o (419ms)
+✔ [1120/1343] Built Miri.Interpreter.MacOsForeignMachine:c.o (807ms)
+✔ [1121/1343] Built Miri.Interpreter.UnixForeign:c.o (4.2s)
+✔ [1122/1343] Built Miri.Interpreter.UnixTlsMachine:c.o (979ms)
+✔ [1123/1343] Built Miri.Interpreter.LinuxForeignMachine:c.o (796ms)
+✔ [1124/1343] Built Miri.Interpreter.UnixForeignMachine:c.o (1.8s)
+✔ [1125/1343] Built Miri.Interpreter.UnixMemoryMachine:c.o (6.3s)
+✔ [1126/1343] Built Miri.Interpreter.WindowsFiles:c.o (3.8s)
+✔ [1127/1343] Built Miri.Interpreter.WindowsPaths:c.o (809ms)
+✔ [1128/1343] Built Miri.Interpreter.WindowsThread:c.o (1.2s)
+✔ [1129/1343] Built Miri.Interpreter.WindowsThreadMachine:c.o (521ms)
+✔ [1130/1343] Built Miri.Interpreter.WindowsFileDispatch:c.o (2.2s)
+✔ [1131/1343] Built Miri.Interpreter.WindowsThreadDispatch:c.o (1.4s)
+✔ [1132/1343] Built Miri.Interpreter.WindowsEnvironmentDispatch:c.o (1.5s)
+✔ [1133/1343] Built Miri.Interpreter.WindowsSyncDispatch:c.o (1.0s)
+✔ [1134/1343] Built Miri.Interpreter.WindowsForeign:c.o (966ms)
+✔ [1135/1343] Built Miri.Interpreter.WindowsForeignMachine:c.o (526ms)
+✔ [1136/1343] Built Miri.Input.EvalForeignSyncMachine:c.o (342ms)
+✔ [1137/1343] Built Miri.Input.CompilerLibcTypeLayouts:c.o (269ms)
+✔ [1138/1343] Built Miri.Input.CompilerNamedFields:c.o (349ms)
+✔ [1139/1343] Built Miri.Interpreter.UnixVectoredMachine:c.o (882ms)
+✔ [1140/1343] Built Miri.Input.EvalVectoredMachine:c.o (905ms)
+✔ [1141/1343] Built Miri.Interpreter.OwnedIoMachine:c.o (946ms)
+✔ [1142/1343] Built Miri.Interpreter.TypedSyncNat:c.o (746ms)
+✔ [1143/1343] Built Miri.Interpreter.OwnedSocketMachine:c.o (1.1s)
+✔ [1144/1343] Built Miri.Interpreter.OwnedSocketOperations:c.o (1.3s)
+✔ [1145/1343] Built Miri.Interpreter.OwnedIoTransport:c.o (217ms)
+✔ [1146/1343] Built Miri.Input.EvalForeignIoMachine:c.o (633ms)
+✔ [1147/1343] Built Miri.Interpreter.SourceOther:c.o (253ms)
+✔ [1148/1343] Built Miri.Input.EvalOwnedIoMachine:c.o (1.6s)
+✔ [1149/1343] Built Miri.Input.EvalSocketStorage:c.o (718ms)
+✔ [1150/1343] Built Miri.Interpreter.OwnedSocketTransport:c.o (458ms)
+✔ [1151/1343] Built Miri.Input.InitialMachine:c.o (319ms)
+✔ [1152/1343] Built Miri.Input.EvalForeignSocketMachine:c.o (369ms)
+✔ [1153/1343] Built Miri.Interpreter.TimeShimMachine:c.o (308ms)
+✔ [1154/1343] Built Miri.Input.MachineConstruction:c.o (504ms)
+✔ [1155/1343] Built Miri.Input.EvalHostMachine:c.o (233ms)
+✔ [1156/1343] Built Miri.Input.CompilerArchitectureFacts:c.o (356ms)
+✔ [1157/1343] Built Miri.Input.EvalCallbackMachine:c.o (4.6s)
+✔ [1158/1343] Built Miri.Input.EvalRunConstruction:c.o (1.4s)
+✔ [1159/1343] Built Miri.Input.CompilerMiriEntry:c.o (507ms)
+✔ [1160/1343] Built Miri.Input.CompilerLibcConstants:c.o (202ms)
+✔ [1161/1343] Built Miri.Input.CompilerUnixMemoryQueries:c.o (300ms)
+✔ [1162/1343] Built Miri.Input.EvalUnixConstruction:c.o (4.3s)
+✔ [1163/1343] Built Miri.Input.EvalUnixFdConstruction:c.o (1.5s)
+✔ [1164/1343] Built Miri.Input.EvalSourceOtherDestruction:c.o (940ms)
+✔ [1165/1343] Built Miri.Interpreter.UnixFdControlMachine:c.o (765ms)
+✔ [1166/1343] Built Miri.Input.EvalUnixIoConstruction:c.o (1.4s)
+✔ [1167/1343] Built Miri.Input.EvalUnixNativeFdConstruction:c.o (1.3s)
+✔ [1168/1343] Built Miri.Input.EvalUnixMemoryConstruction:c.o (1.5s)
+✔ [1169/1343] Built Miri.Input.EvalUnixLinuxConstruction:c.o (608ms)
+✔ [1170/1343] Built Miri.Input.CompilerUnixThread:c.o (197ms)
+✔ [1171/1343] Built Miri.Input.CompilerUnixThreadDispatch:c.o (178ms)
+✔ [1172/1343] Built Miri.Input.CompilerUnixTls:c.o (223ms)
+✔ [1173/1343] Built Miri.Input.EvalUnixThreadTlsConstruction:c.o (1.0s)
+✔ [1174/1343] Built Miri.Input.EvalPlaceConstruction:c.o (1.0s)
+✔ [1175/1343] Built Miri.Input.EvalUnixSourceConstruction:c.o (2.1s)
+✔ [1176/1343] Built Miri.Interpreter.NativeIsolatedAlloc:c.o (1.6s)
+✔ [1177/1343] Built Miri.Input.EvalArchitectureMachine:c.o (27s)
+✔ [1178/1343] Built Miri.Interpreter.NativeAllocBytes:c.o (488ms)
+✔ [1179/1343] Built Miri.Interpreter.LeakCheck:c.o (453ms)
+✔ [1180/1343] Built Miri.Interpreter.NativeAllocationLifecycle:c.o (723ms)
+✔ [1181/1343] Built Miri.Interpreter.ConcurrencyErrors:c.o (201ms)
+✔ [1182/1343] Built Miri.Input.EvalGlobalAllocationMachine:c.o (151ms)
+✔ [1183/1343] Built Miri.Interpreter.GlobalAllocationMachine:c.o (683ms)
+✔ [1184/1343] Built Miri.Input.EvalDynamicMemory:c.o (504ms)
+✔ [1185/1343] Built Miri.Input.EvalAccessMachine:c.o (168ms)
+✔ [1186/1343] Built Miri.Interpreter.PointerSource:c.o (520ms)
+✔ [1187/1343] Built Miri.Interpreter.MachineAddress:c.o (848ms)
+✔ [1188/1343] Built Miri.Interpreter.NativePreparedGlobals:c.o (663ms)
+✔ [1189/1343] Built Miri.Interpreter.Native.Types:c.o (655ms)
+✔ [1190/1343] Built Miri.Interpreter.NativeAbi:c.o (397ms)
+✔ [1191/1343] Built Miri.Interpreter.NativeAddressSource:c.o (414ms)
+✔ [1192/1343] Built Miri.Interpreter.Native.Pipeline:c.o (1.8s)
+✔ [1193/1343] Built Miri.Interpreter.Native.Trace:c.o (2.0s)
+✔ [1194/1343] Built Miri.Interpreter.Native.Runtime:c.o (997ms)
+✔ [1195/1343] Built Miri.Interpreter.Native.Bindings:c.o (180ms)
+✔ [1196/1343] Built Miri.Interpreter.Native.Supervisor:c.o (1.9s)
+✔ [1197/1343] Built Miri.Interpreter.NativeMachine:c.o (3.1s)
+✔ [1198/1343] Built Miri.Interpreter.NativeExecutor:c.o (432ms)
+✔ [1199/1343] Built Miri.Input.EvalNativeConstruction:c.o (612ms)
+✔ [1200/1343] Built Miri.Input.CompilerNative:c.o (598ms)
+✔ [1201/1343] Built Miri.Input.CompilerNativeSignatures:c.o (478ms)
+✔ [1202/1343] Built Miri.Input.EvalPointerSource:c.o (1.7s)
+✔ [1203/1343] Built Miri.Input.EvalThreadLocalSource:c.o (1.0s)
+✔ [1204/1343] Built Miri.Input.EvalTerminatorMachine:c.o (562ms)
+✔ [1205/1343] Built Miri.Input.CompilerRetagOptions:c.o (201ms)
+✔ [1206/1343] Built Miri.Input.CompilerExecutionBounds:c.o (137ms)
+✔ [1207/1343] Built Miri.Input.EvalCallRuntime:c.o (466ms)
+✔ [1208/1343] Built Miri.Input.EvalPanicMachine:c.o (168ms)
+✔ [1209/1343] Built Miri.Interpreter.ExecutionValidity:c.o (282ms)
+✔ [1210/1343] Built Miri.Input.EvalValidityMachine:c.o (142ms)
+✔ [1211/1343] Built Miri.Interpreter.ExecutionMath:c.o (317ms)
+✔ [1212/1343] Built Miri.Input.EvalNativeMachine:c.o (9.0s)
+✔ [1213/1343] Built Miri.Input.CompilerCastLeaves:c.o (237ms)
+✔ [1214/1343] Built Miri.Input.EvalMathMachine:c.o (427ms)
+✔ [1215/1343] Built Miri.Input.CompilerCastQueries:c.o (503ms)
+✔ [1216/1343] Built Miri.Input.CompilerScalarLeaves:c.o (290ms)
+✔ [1217/1343] Built Miri.Input.CompilerPlaceTypes:c.o (346ms)
+✔ [1218/1343] Built Miri.Input.CompilerCtfeValidity:c.o (355ms)
+✔ [1219/1343] Built Miri.Input.CompilerValidityLeaves:c.o (325ms)
+✔ [1220/1343] Built Miri.Input.CompilerVTableLeaves:c.o (341ms)
+✔ [1221/1343] Built Miri.Input.ConcreteCastQueries:c.o (2.4s)
+✔ [1222/1343] Built Miri.Input.CompilerSignatureAbi:c.o (179ms)
+✔ [1223/1343] Built Miri.Interpreter.ConstantMachine:c.o (336ms)
+✔ [1224/1343] Built Miri.Input.CompilerAllocationBacktrace:c.o (425ms)
+✔ [1225/1343] Built Miri.Input.CompilerCoreIntrinsic:c.o (291ms)
+✔ [1226/1343] Built Miri.Input.CompilerValueConstants:c.o (271ms)
+✔ [1227/1343] Built Miri.Input.EvalCallerLocationConstruction:c.o (561ms)
+✔ [1228/1343] Built Miri.Input.CallerLocationConstruction:c.o (789ms)
+✔ [1229/1343] Built Miri.Input.CompilerVarArgsLeaves:c.o (348ms)
+✔ [1230/1343] Built Miri.Input.EvalCallbackSourceConstruction:c.o (276ms)
+✔ [1231/1343] Built Miri.Input.EvalCallbackSocketSeed:c.o (121ms)
+✔ [1232/1343] Built Miri.Input.EvalCallbackOperationConstruction:c.o (585ms)
+✔ [1233/1343] Built Miri.Input.EvalSyncPayload:c.o (321ms)
+✔ [1234/1343] Built Miri.Input.EvalCallbackSocketRegistry:c.o (1.1s)
+✔ [1235/1343] Built Miri.Input.EvalSyncObjectAccess:c.o (669ms)
+✔ [1236/1343] Built Miri.Input.EvalCallbackSyncConstruction:c.o (778ms)
+✔ [1237/1343] Built Miri.Input.EvalTimeConstruction:c.o (2.0s)
+✔ [1238/1343] Built Miri.Input.EvalSourceHostEffects:c.o (130ms)
+✔ [1239/1343] Built Miri.Interpreter.ShimSignatureMachine:c.o (289ms)
+✔ [1240/1343] Built Miri.Input.EvalUnixFsConstruction:c.o (3.1s)
+✔ [1241/1343] Built Miri.Input.CompilerShimSignatures:c.o (160ms)
+✔ [1242/1343] Built Miri.Input.EvalUnixLinuxMemoryDispatchConstruction:c.o (490ms)
+✔ [1243/1343] Built Miri.Interpreter.UnixFdChoices:c.o (173ms)
+✔ [1244/1343] Built Miri.Input.EvalCallbackSocketConstruction:c.o (1.8s)
+✔ [1245/1343] Built Miri.Interpreter.MiriShimMachine:c.o (1.0s)
+✔ [1246/1343] Built Miri.Input.EvalPortableForeignConstruction:c.o (423ms)
+✔ [1247/1343] Built Miri.Input.EvalPortableForeignRuntime:c.o (344ms)
+✔ [1248/1343] Built Miri.Input.EvalCallDispatchConstruction:c.o (3.0s)
+✔ [1249/1343] Built Miri.Input.EvalSocketAddressConstruction:c.o (1.2s)
+✔ [1250/1343] Built Miri.Input.EvalCallbackFutexConstruction:c.o (417ms)
+✔ [1251/1343] Built Miri.Input.EvalUnixDynamicConstruction:c.o (395ms)
+✔ [1252/1343] Built Miri.Input.EvalUnixAffinityConstruction:c.o (653ms)
+✔ [1253/1343] Built Miri.Input.EvalUnixPthreadConstruction:c.o (1.3s)
+✔ [1254/1343] Built Miri.Input.EvalUnixSolarishConstruction:c.o (525ms)
+✔ [1255/1343] Built Miri.Input.EvalUnixFreeBsdConstruction:c.o (1.0s)
+✔ [1256/1343] Built Miri.Interpreter.LinuxSyscallPartialDispatch:c.o (182ms)
+✔ [1257/1343] Built Miri.Input.CompilerLinuxSyscall:c.o (366ms)
+✔ [1258/1343] Built Miri.Input.EvalNativeSourceConstruction:c.o (224ms)
+✔ [1259/1343] Built Miri.Input.EvalUnixMacOsConstruction:c.o (1.7s)
+✔ [1260/1343] Built Miri.Interpreter.ChronoTzData:c.o (235ms)
+✔ [1261/1343] Built Miri.Interpreter.ChronoTz:c.o (888ms)
+✔ [1262/1343] Built Miri.Input.EvalChronoTimeSource:c.o (317ms)
+✔ [1263/1343] Built Miri.Input.EvalMiriSourceConstruction:c.o (617ms)
+✔ [1264/1343] Built Miri.Input.EvalMiriHostEffectsConstruction:c.o (575ms)
+✔ [1265/1343] Built Miri.Input.EvalMiriSourceRuntime:c.o (346ms)
+✔ [1266/1343] Built Miri.TreeBorrows.DiagnosticsRender:c.o (994ms)
+✔ [1267/1343] Built Miri.Input.EvalMiriTreeDiagnostics:c.o (847ms)
+✔ [1268/1343] Built Miri.Input.EvalMiriConnectedSourceConstruction:c.o (315ms)
+✔ [1269/1343] Built Miri.Input.EvalSourceRunConstruction:c.o (1.9s)
+✔ [1270/1343] Built Miri.Interpreter.EntryResult:c.o (327ms)
+✔ [1271/1343] Built Miri.Input.EvalSourceRunFinalization:c.o (464ms)
+✔ [1272/1343] Built Miri.Input.ExecutionChoicePolicy:c.o (149ms)
+✔ [1273/1343] Built Miri.Input.NativeMathHost:c.o (780ms)
+✔ [1274/1343] Built NativeStdioHost:c.o (470ms)
+✔ [1275/1343] Built Miri.Verification.FunctionBody:c.o (127ms)
+✔ [1276/1343] Built Miri.Input.EvalConfigurationCore:c.o (10s)
+✔ [1277/1343] Built Miri.Verification.InstructionWP:c.o (1.4s)
+✔ [1278/1343] Built Miri.Verification.StepWP:c.o (725ms)
+✔ [1279/1343] Built Miri.Verification.RvalueWP:c.o (624ms)
+✔ [1280/1343] Built Miri.Verification.AggregateWP:c.o (673ms)
+✔ [1281/1343] Built Miri.Verification.EffectSpecs:c.o (2.5s)
+✔ [1282/1343] Built Miri.Verification.CallWP:c.o (1.9s)
+✔ [1283/1343] Built Miri.Verification.CallLifecycleWP:c.o (662ms)
+✔ [1284/1343] Built Miri.Verification.TreeBorrowsWP:c.o (951ms)
+✔ [1285/1343] Built Miri.Verification.ProtectorReleaseWP:c.o (1.5s)
+✔ [1286/1343] Built Miri.Verification.CallDispatchWP:c.o (4.4s)
+✔ [1287/1343] Built Miri.Verification.BranchControlWP:c.o (976ms)
+✔ [1288/1343] Built Miri.Verification.CanonicalStepWP:c.o (1.7s)
+✔ [1289/1343] Built Miri.Verification.AssertPanicWP:c.o (1.1s)
+✔ [1290/1343] Built Miri.Verification.MemoryWP:c.o (1.2s)
+✔ [1291/1343] Built Miri.Verification.DiscriminantWP:c.o (1.1s)
+✔ [1292/1343] Built Miri.Verification.NondivergingIntrinsicWP:c.o (464ms)
+✔ [1293/1343] Built Miri.Memory.ProvenanceMapVerification:c.o (125ms)
+✔ [1294/1343] Built Miri.Memory.InitMaskVerification:c.o (665ms)
+✔ [1295/1343] Built Miri.Memory.AllocationVerification:c.o (293ms)
+✔ [1296/1343] Built Miri.Verification.TreeRangeOutcomeWP:c.o (192ms)
+✔ [1297/1343] Built Miri.Verification.TreeVisitWP:c.o (320ms)
+✔ [1298/1343] Built Miri.Verification.TreeReadWriteWP:c.o (316ms)
+✔ [1299/1343] Built Miri.Verification.CopyMemoryWP:c.o (1.1s)
+✔ [1300/1343] Built Miri.Verification.TreeRangePointwiseWP:c.o (308ms)
+✔ [1301/1343] Built Miri.Verification.TreeRangeAccess:c.o (841ms)
+✔ [1302/1343] Built Miri.Verification.TreeRangeCursorsWP:c.o (337ms)
+✔ [1303/1343] Built Miri.Verification.TreeWildcardPairWP:c.o (448ms)
+✔ [1304/1343] Built Miri.Verification.TreeOverlapWP:c.o (345ms)
+✔ [1305/1343] Built Miri.Verification.CopyTreeWP:c.o (547ms)
+✔ [1306/1343] Built Miri.Verification.ScalarMemoryWP:c.o (519ms)
+✔ [1307/1343] Built Miri.Verification.InitialWPAttr:c.o (164ms)
+✔ [1308/1343] Built Miri.Verification.CopyLoadObservationWP:c.o (422ms)
+✔ [1309/1343] Built Miri.Verification.MemoryObservationWP:c.o (996ms)
+✔ [1310/1343] Built Miri.Verification.FieldProjectionWP:c.o (211ms)
+✔ [1311/1343] Built Miri.Verification.DropWP:c.o (1.0s)
+✔ [1312/1343] Built Miri.Verification.PlaceMentionWP:c.o (559ms)
+✔ [1313/1343] Built Miri.Verification.StorageLiveWP:c.o (831ms)
+✔ [1314/1343] Built Miri.Verification.StackAllocationWP:c.o (1.2s)
+✔ [1315/1343] Built Miri.Verification.PlaceReadWriteWP:c.o (709ms)
+✔ [1316/1343] Built Miri.Verification.TreeMutationWP:c.o (120ms)
+✔ [1317/1343] Built Miri.Verification.OperandPlaceWP:c.o (1.9s)
+✔ [1318/1343] Built Miri.Verification.TypedRetagWP:c.o (1.4s)
+✔ [1319/1343] Built Miri.Verification.PointerFormationWP:c.o (1.0s)
+✔ [1320/1343] Built Miri.Verification.TreeObservationWP:c.o (2.8s)
+✔ [1321/1343] Built Miri.Verification.CopyInitialWP:c.o (1.9s)
+✔ [1322/1343] Built Miri.Verification.PointerSuccessorWP:c.o (421ms)
+✔ [1323/1343] Built Miri.Verification.TreeBorrowSetupWP:c.o (466ms)
+✔ [1324/1343] Built Miri.Verification.TreeDiagnosticWP:c.o (395ms)
+✔ [1325/1343] Built Miri.Verification.TreeEffectsWP:c.o (431ms)
+✔ [1326/1343] Built Miri.Verification.TreeNormalCommitWP:c.o (341ms)
+✔ [1327/1343] Built Miri.Verification.TreeNormalRangeWP:c.o (125ms)
+✔ [1328/1343] Built Miri.Verification.TreeTopologyWP:c.o (478ms)
+✔ [1329/1343] Built Miri.Verification.TreeRangeInitWP:c.o (170ms)
+✔ [1330/1343] Built Miri.Verification.ExactWP:c.o (224ms)
+✔ [1331/1343] Built Miri.Verification.WholeBodyWP:c.o (445ms)
+✔ [1332/1343] Built NativeStdioProtocol:c.o (311ms)
+✔ [1333/1343] Built Miri.Verification.BodyCFG:c.o (1.7s)
+✔ [1334/1343] Built «lean-miri»/nativeStdioHost (625ms)
+✔ [1335/1343] Built «lean-miri»/nativeMathLgamma.static (156ms)
+✔ [1337/1343] Built Miri.Verification.BodyVCGen (2.8s)
+✔ [1338/1343] Built Miri.Verification.BodyVCGen:c.o (803ms)
+✔ [1339/1343] Built MiriTests.Verification.WholeBodyReplay (2.3s)
+✔ [1340/1343] Built MiriTests.Verification.WholeBodyReplay:c.o (589ms)
+⚠ [1341/1343] Built NativeRunner (11s)
+warning: tools/NativeRunner.lean:818:10: Variable name `cursor` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _cursor
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [1342/1343] Built NativeRunner:c.o (21s)
+✔ [1343/1343] Built native_runner:exe (4.0s)
+Build completed successfully (1343 jobs).
+2256.494 s wall 2537.931 s user 356.573 s sys
++ du -sh .elan .lake/build
+3.0G	.elan
+1.1G	.lake/build

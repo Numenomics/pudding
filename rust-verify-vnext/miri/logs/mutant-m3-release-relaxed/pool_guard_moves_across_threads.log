@@ -1,0 +1,125 @@
+$ MIRIFLAGS='-Zmiri-many-seeds=0..8' timeout 1800 cargo miri test -p numenomics-gpu --test miri_vnext_soa -- --exact pool_guard_moves_across_threads --nocapture
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-core/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-core` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-ir/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-ir` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-diag/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-diag` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.08s
+     Running tests/miri_vnext_soa.rs (target/miri/x86_64-unknown-linux-gnu/debug/build/numenomics-gpu/fdcf6fd8127fefd4/out/miri_vnext_soa-fdcf6fd8127fefd4)
+Trying seed: 0
+Trying seed: 7
+
+running 1 test
+
+running 1 test
+test pool_guard_moves_across_threads ... test pool_guard_moves_across_threads ... error: Undefined Behavior: Data race detected between (1) retag write on thread `unnamed-2` and (2) retag read of type `std::vec::Vec<u32>` on thread `pool_guard_move` at alloc80858
+   --> crates/numenomics-gpu/src/vnext_soa.rs:610:25
+    |
+    = note: (2) just happened here
+help: and (1) occurred earlier here
+   --> crates/numenomics-gpu/tests/miri_vnext_soa.rs:183:15
+    |
+183 |             g0[1] += 1;
+    |               ^^^
+    = help: retags occur on all (re)borrows and as well as when references are copied or moved
+    = help: retags permit optimizations that insert speculative reads or writes
+    = help: therefore from the perspective of data races, a retag has the same implications as a read or write
+    = help: this indicates a bug in the program: it performed an invalid operation, and caused Undefined Behavior
+    = help: see https://doc.rust-lang.org/nightly/reference/behavior-considered-undefined.html for further information
+    = note: this is on thread `pool_guard_move`
+    = note: stack backtrace:
+            0: <numenomics_gpu::vnext_soa::ScratchSlotGuard<'_, std::vec::Vec<u32>> as std::ops::Deref>::deref
+                at crates/numenomics-gpu/src/vnext_soa.rs:610:26: 610:55
+            1: pool_guard_moves_across_threads::{closure#1}
+                at crates/numenomics-gpu/tests/miri_vnext_soa.rs:191:32: 191:33
+            2: std::thread::scope::<'_, {closure@crates/numenomics-gpu/tests/miri_vnext_soa.rs:177:19: 177:22}, ()>::{closure#0}
+                at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/thread/scoped.rs:158:51: 158:60
+            3: <std::panic::AssertUnwindSafe<{closure@std::thread::scope<'_, {closure@crates/numenomics-gpu/tests/miri_vnext_soa.rs:177:19: 177:22}, ()>::{closure#0}}> as std::ops::FnOnce<()>>::call_once
+                at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/panic/unwind_safe.rs:272:9: 272:19
+            4: std::panicking::catch_unwind::do_call::<std::panic::AssertUnwindSafe<{closure@std::thread::scope<'_, {closure@crates/numenomics-gpu/tests/miri_vnext_soa.rs:177:19: 177:22}, ()>::{closure#0}}>, ()>
+                at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/panicking.rs:583:43: 583:46
+            5: std::panicking::catch_unwind::<(), std::panic::AssertUnwindSafe<{closure@std::thread::scope<'_, {closure@crates/numenomics-gpu/tests/miri_vnext_soa.rs:177:19: 177:22}, ()>::{closure#0}}>>
+                at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/panicking.rs:551:19: 551:77
+            6: std::panic::catch_unwind::<std::panic::AssertUnwindSafe<{closure@std::thread::scope<'_, {closure@crates/numenomics-gpu/tests/miri_vnext_soa.rs:177:19: 177:22}, ()>::{closure#0}}>, ()>
+                at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/panic.rs:359:14: 359:40
+            7: pool_guard_moves_across_threads
+                at crates/numenomics-gpu/tests/miri_vnext_soa.rs:177:5: 202:7
+            8: pool_guard_moves_across_threads::{closure#0}
+                at crates/numenomics-gpu/tests/miri_vnext_soa.rs:175:37: 175:37
+
+note: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace
+
+FAILING SEED: 7
+error: Undefined Behavior: Data race detected between (1) retag write on thread `unnamed-2` and (2) retag read of type `std::vec::Vec<u32>` on thread `pool_guard_move` at alloc80859
+   --> crates/numenomics-gpu/src/vnext_soa.rs:610:25
+    |
+    = note: (2) just happened here
+help: and (1) occurred earlier here
+   --> crates/numenomics-gpu/tests/miri_vnext_soa.rs:183:15
+    |
+183 |             g0[1] += 1;
+    |               ^^^
+    = help: retags occur on all (re)borrows and as well as when references are copied or moved
+    = help: retags permit optimizations that insert speculative reads or writes
+    = help: therefore from the perspective of data races, a retag has the same implications as a read or write
+    = help: this indicates a bug in the program: it performed an invalid operation, and caused Undefined Behavior
+    = help: see https://doc.rust-lang.org/nightly/reference/behavior-considered-undefined.html for further information
+    = note: this is on thread `pool_guard_move`
+    = note: stack backtrace:
+            0: <numenomics_gpu::vnext_soa::ScratchSlotGuard<'_, std::vec::Vec<u32>> as std::ops::Deref>::deref
+                at crates/numenomics-gpu/src/vnext_soa.rs:610:26: 610:55
+            1: pool_guard_moves_across_threads::{closure#1}
+                at crates/numenomics-gpu/tests/miri_vnext_soa.rs:191:32: 191:33
+            2: std::thread::scope::<'_, {closure@crates/numenomics-gpu/tests/miri_vnext_soa.rs:177:19: 177:22}, ()>::{closure#0}
+                at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/thread/scoped.rs:158:51: 158:60
+            3: <std::panic::AssertUnwindSafe<{closure@std::thread::scope<'_, {closure@crates/numenomics-gpu/tests/miri_vnext_soa.rs:177:19: 177:22}, ()>::{closure#0}}> as std::ops::FnOnce<()>>::call_once
+                at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/panic/unwind_safe.rs:272:9: 272:19
+            4: std::panicking::catch_unwind::do_call::<std::panic::AssertUnwindSafe<{closure@std::thread::scope<'_, {closure@crates/numenomics-gpu/tests/miri_vnext_soa.rs:177:19: 177:22}, ()>::{closure#0}}>, ()>
+                at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/panicking.rs:583:43: 583:46
+            5: std::panicking::catch_unwind::<(), std::panic::AssertUnwindSafe<{closure@std::thread::scope<'_, {closure@crates/numenomics-gpu/tests/miri_vnext_soa.rs:177:19: 177:22}, ()>::{closure#0}}>>
+                at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/panicking.rs:551:19: 551:77
+            6: std::panic::catch_unwind::<std::panic::AssertUnwindSafe<{closure@std::thread::scope<'_, {closure@crates/numenomics-gpu/tests/miri_vnext_soa.rs:177:19: 177:22}, ()>::{closure#0}}>, ()>
+                at /content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/panic.rs:359:14: 359:40
+            7: pool_guard_moves_across_threads
+                at crates/numenomics-gpu/tests/miri_vnext_soa.rs:177:5: 202:7
+            8: pool_guard_moves_across_threads::{closure#0}
+                at crates/numenomics-gpu/tests/miri_vnext_soa.rs:175:37: 175:37
+
+note: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace
+ |
+ = note: duplicate diagnostic emitted due to `-Z deduplicate-diagnostics=no`
+
+error: test failed, to rerun pass `-p numenomics-gpu --test miri_vnext_soa`
+
+Caused by:
+  process didn't exit successfully: `/content/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/bin/cargo-miri runner /content/numenomics-mut/target/miri/x86_64-unknown-linux-gnu/debug/build/numenomics-gpu/fdcf6fd8127fefd4/out/miri_vnext_soa-fdcf6fd8127fefd4 --exact pool_guard_moves_across_threads --nocapture` (exit status: 1)
+
+[wall 2.7s, exit 1]

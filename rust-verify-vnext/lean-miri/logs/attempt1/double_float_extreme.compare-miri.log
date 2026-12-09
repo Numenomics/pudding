@@ -1,0 +1,4 @@
+command: cmp /content/logs/double_float_extreme.miri.stdout /content/logs/double_float_extreme.stdout
+cmp: EOF on /content/logs/double_float_extreme.stdout which is empty
+0.002 s wall 0.001 s user 0.000 s sys
+status=1

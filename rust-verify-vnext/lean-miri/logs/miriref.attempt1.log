@@ -1,0 +1,16 @@
++ ls -la exporter/target/release/lean-miri-mir-exporter
+-rwxr-xr-x 2 root root 3263576 Dec  8 17:01 exporter/target/release/lean-miri-mir-exporter
++ du -sh .rustup .cargo exporter/target
+3.0G	.rustup
+314M	.cargo
+28M	exporter/target
++ bash tools/setup-miri-reference.sh
+error: rustup could not choose a version of cargo to run, because one wasn't specified explicitly, and no default is configured.
+help: run 'rustup default stable' to download the latest stable release of Rust and set it as your default toolchain.
+✖ [1/1] Building «lean-miri»/sourceAudit (45ms)
+info: /content/lean-miri> /content/lean-miri/.cargo/bin/cargo fetch --locked --manifest-path /content/lean-miri/tools/source-analysis/Cargo.toml
+error: external command '/content/lean-miri/.cargo/bin/cargo' exited with code 1
+Some required targets logged failures:
+- «lean-miri»/sourceAudit
+error: build failed
+1.728 s wall 0.536 s user 0.385 s sys

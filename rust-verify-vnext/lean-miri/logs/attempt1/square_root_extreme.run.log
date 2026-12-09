@@ -1,0 +1,4 @@
+command: run_lean square_root_extreme /content/bakeoff/mir/square_root_extreme.json /content/bakeoff/inputs/square_root.rs
+uncaught exception: control run id must be 32 lowercase hexadecimal digits
+0.076 s wall 0.058 s user 0.017 s sys
+status=1

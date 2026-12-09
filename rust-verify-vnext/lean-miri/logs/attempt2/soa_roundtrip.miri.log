@@ -1,0 +1,17 @@
+command: run_stdout /content/logs/soa_roundtrip.miri.stdout env MIRI_SYSROOT=/content/lean-miri/scratch/lake/miri-sysroot timeout -k 10 600 /content/lean-miri/scratch/lake/miri-target/debug/miri --sysroot /content/lean-miri/scratch/lake/miri-sysroot -Zmiri-tree-borrows -Zmiri-seed=0 -Cpanic=abort -Cdebug-assertions=no -Coverflow-checks=yes -Zmir-opt-level=0 -Zub-checks=no --edition=2024 --cfg miri_entry /content/bakeoff/inputs/soa_roundtrip.rs
+warning: suspicious definition of the runtime `write` symbol used by the standard library
+ --> /content/bakeoff/inputs/report.rs:3:5
+  |
+3 |     fn write(fd: i32, buf: *const u8, count: usize) -> isize;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: expected `unsafe extern "C" fn(i32, *const std::ffi::c_void, usize) -> isize` (for the current target)
+             found `unsafe extern "C" fn(i32, *const u8, usize) -> isize`
+  = help: either fix the signature or remove any attributes like `#[unsafe(no_mangle)]`, `#[unsafe(export_name = "write")]`, or `#[link_name = "write"]`
+  = help: allow this lint if the signature is compatible
+  = note: `#[warn(suspicious_runtime_symbol_definitions)]` on by default
+
+warning: 1 warning emitted
+
+0.342 s wall 0.312 s user 0.029 s sys
+status=0

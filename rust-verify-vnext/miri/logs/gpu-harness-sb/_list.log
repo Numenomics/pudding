@@ -1,0 +1,69 @@
+$ MIRIFLAGS='' cargo miri test -p numenomics-gpu --test miri_vnext_soa -- --list --format terse
+dekker_ops_accuracy_and_bit_digest: test
+dekker_results_are_normalized: test
+dekker_split_overflow_gives_nan_for_large_finite_operands: test
+pool_capacity_one_handoff_is_race_free: test
+pool_contended_stress_small: test
+pool_forgotten_guard_leaks_slot_only: test
+pool_guard_moves_across_threads: test
+pool_shared_guard_concurrent_reads: test
+pool_single_thread_exhaust_release_reacquire: test
+soa_get_out_of_range_particle_is_caught_by_debug_assert: test
+soa_new_panics_instead_of_err_when_byte_len_overflows: test
+soa_new_rejects_arithmetic_overflow: test
+soa_stride_index_contract_grid: test
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-core/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-core` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-ir/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-ir` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/numenomics-diag/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `numenomics-diag` (manifest) generated 1 warning
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling serde_core v1.0.229
+   Compiling syn v3.0.10
+   Compiling serde v1.0.229
+   Compiling crossbeam-deque v0.8.8
+   Compiling thiserror v2.0.21
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_derive v1.0.229
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling rayon v1.12.0
+   Compiling numenomics-core v0.2.0 (/content/numenomics/crates/numenomics-core)
+   Compiling numenomics-diag v0.2.0 (/content/numenomics/crates/numenomics-diag)
+   Compiling numenomics-gpu v0.2.0 (/content/numenomics/crates/numenomics-gpu)
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 50.43s
+     Running tests/miri_vnext_soa.rs (target/miri/x86_64-unknown-linux-gnu/debug/build/numenomics-gpu/fdcf6fd8127fefd4/out/miri_vnext_soa-fdcf6fd8127fefd4)
+
+[build+list 53.7s, exit 0]

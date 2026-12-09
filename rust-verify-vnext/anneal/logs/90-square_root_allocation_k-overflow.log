@@ -1,0 +1,19 @@
+## rustc -C overflow-checks=on -> rc=0 
+chi2_hat=0e0 c_ratio=1e40 inner=2e40 sqrt.ceil=1.4142135623730951e20 as_usize=18446744073709551615
+
+thread 'main' (16376) panicked at /content/bug/k.rs:10:5:
+attempt to add with overflow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ rc= 101
+## rustc -O -> rc=0 
+chi2_hat=0e0 c_ratio=1e40 inner=2e40 sqrt.ceil=1.4142135623730951e20 as_usize=18446744073709551615
+  k = 0
+chi2_hat=1e308 c_ratio=1e308 inner=inf sqrt.ceil=inf as_usize=18446744073709551615
+  k = 0
+chi2_hat=0e0 c_ratio=1.7e38 inner=3.4e38 sqrt.ceil=1.8439088914585774e19 as_usize=18439088914585774080
+  k = 18439088914585774081
+chi2_hat=0e0 c_ratio=1.6e38 inner=3.2e38 sqrt.ceil=1.7888543819998317e19 as_usize=17888543819998316544
+  k = 17888543819998316545
+ rc= 0
+rustc 1.100.1 (20ddd0171 2026-11-25)
+

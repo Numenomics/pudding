@@ -1,0 +1,5 @@
+command: grep -o \"body_vc:\ \[\^\"\]\*\\\|\"run:\ \[a-z_\]\*\[\^\"\]\* /content/logs/float_two_prod_extreme_cert.control.jsonl
+"run: start
+"run: finalized_exit code=0; choice_cursor=1570; main_stage=(some exiting); active_frame=none
+0.004 s wall 0.002 s user 0.002 s sys
+status=0

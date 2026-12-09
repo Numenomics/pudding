@@ -1,0 +1,8 @@
+command: bash -c wc\ -c\ \'/content/bakeoff/lean/VC_float_add.lean\'\ \'/content/bakeoff/lean/VC_float_add.mir.json\'\;\ grep\ -c\ \'\^def\ transfer_\'\ \'/content/bakeoff/lean/VC_float_add.lean\'\;\ grep\ -c\ \'\^--\ Body\ \'\ \'/content/bakeoff/lean/VC_float_add.lean\'
+114779 /content/bakeoff/lean/VC_float_add.lean
+124059 /content/bakeoff/lean/VC_float_add.mir.json
+238838 total
+82
+4
+0.006 s wall 0.002 s user 0.003 s sys
+status=0

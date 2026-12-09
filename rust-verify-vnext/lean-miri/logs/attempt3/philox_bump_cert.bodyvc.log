@@ -1,0 +1,5 @@
+command: grep -o \"body_vc:\ \[\^\"\]\*\\\|\"run:\ \[a-z_\]\*\[\^\"\]\* /content/logs/philox_bump_cert.control.jsonl
+"run: start
+"run: finalized_exit code=0; choice_cursor=9257; main_stage=(some exiting); active_frame=none
+0.016 s wall 0.007 s user 0.009 s sys
+status=0

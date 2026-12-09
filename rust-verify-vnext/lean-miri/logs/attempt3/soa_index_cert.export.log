@@ -1,0 +1,3 @@
+command: timeout -k 10 600 /content/lean-miri/exporter/target/release/lean-miri-mir-exporter --output /content/bakeoff/mir/soa_index_cert.json --root miri_start --root index -- /content/bakeoff/inputs/soa_arithmetic.rs --crate-type=bin -Cpanic=abort -Cdebug-assertions=no -Coverflow-checks=yes -Zmir-opt-level=0 -Zub-checks=no --edition=2024 --cfg miri_entry
+3.097 s wall 2.135 s user 0.287 s sys
+status=0

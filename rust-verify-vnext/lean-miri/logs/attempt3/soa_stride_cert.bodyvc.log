@@ -1,0 +1,5 @@
+command: grep -o \"body_vc:\ \[\^\"\]\*\\\|\"run:\ \[a-z_\]\*\[\^\"\]\* /content/logs/soa_stride_cert.control.jsonl
+"run: start
+"run: finalized_exit code=0; choice_cursor=9903; main_stage=(some exiting); active_frame=none
+0.017 s wall 0.007 s user 0.010 s sys
+status=0

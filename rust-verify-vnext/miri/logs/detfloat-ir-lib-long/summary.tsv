@@ -1,0 +1,2 @@
+test	status	wall_s	exit
+interval::tests::elementary_ops_contain_pointwise_results	PASS	1504.9	0

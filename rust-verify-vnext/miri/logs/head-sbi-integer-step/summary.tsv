@@ -1,0 +1,4 @@
+test	status	wall_s	exit
+integer_step_guards_and_ties	PASS	6.8	0
+integer_step_is_the_discrete_argmin	PASS	18.3	0
+integer_step_overflows_for_large_finite_inputs	PASS	10.2	0
