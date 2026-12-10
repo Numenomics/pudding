@@ -333,3 +333,13 @@ Verified on Lean 4.36.0 (`CascadeVNext.Phase3Transform`, all 8 theorems dependin
 | `funnel_triangular_log_jacobian` | `numenomics-algo/src/transform.rs` `FunnelTransform` ($T_{\mathrm{nc}}$) | Triangular Jacobian determinant $\log\|\det D(z)\| = \sum_i \log \sigma_i(z)$ |
 | `split_pilot_is_unbiased_given_half_a` | `tce.rs` `fit_candidate_transform`, `reweighted_pilot`, `run_tce` | Split-pilot F-11 unbiasedness of IS evidence conditional on Half-A-frozen $T$ |
 | `chi2_dominance_monotone_in_second_moment`, `log_weight_variance_gate_monotone` | `tce.rs` `transform_beats_identity` | Zero-magic-number Half-B gate at confidence $1 - \alpha$ on $\widehat{\mathrm{Var}}_{q_0}(\ln w)$ and ESS / $\hat{k}$ |
+
+## 17. Phase 3 Method Optimization (`Phase3MethodOpt.lean` ↔ `numenomics-vnext` Upgrade B)
+
+| Lean (`CascadeVNext.Phase3MethodOpt`) | Rust (`crates/numenomics-vnext/src/`) | Check |
+|---|---|---|
+| `affineTeleport`, `affine_teleport_involution` | `tce/proposal.rs` `GaussianProposal::{whiten, unwhiten}`; `tce/stationary.rs` `affine_mode_teleport_step` | Exact involution `T_{j -> i}(T_{i -> j}(x)) = x` for `y = c_j + L_j L_i^{-1} (x - c_i)` |
+| `affine_teleport_detailed_balance`, `affine_teleport_matched_acceptance_one` | `tce/stationary.rs` `affine_mode_teleport_step` | Exact Jacobian-weighted MH detailed balance `π(x) q(i\|x) p(j\|i) α_{i→j}(x) = π(y) q(j\|y) p(i\|j) α_{j→i}(y) (|\det L_j| / |\det L_i|)` |
+| `per_chart_mixture_reversible`, `per_chart_mixture_invariant`, `kernel_comp_invariant` | `tce/smc.rs` `StageParams::chart_eps`, `eps_of_move`, `mutate`, `smc_pass_with`; `tce/stationary.rs` `global_q0_step` | Convex mixtures and finite compositions of `π`-reversible per-chart kernels (`ε_c`, `M_c`) preserve `π`-invariance; frozen `chart_eps` preserves F-11 unbiasedness |
+| `kantorovichDual`, `kantorovichDual_concave` | `tce/pathfinder.rs` `kantorovich_dual_solve`, `eval_kantorovich_dual` | Concavity of `g(ψ) = ∑_i p_i min_k (cost(i, k) - ψ_k) + ∑_k ν_k ψ_k` |
+| `laguerreCellMass`, `laguerre_cell_supergradient`, `laguerre_mass_balance_global_optimum` | `tce/pathfinder.rs` `kantorovich_dual_solve`, `semi_discrete_ot_refine`; `tce.rs` `reweighted_pilot` | Exact supergradient `ν - m(ψ)` and global optimality at Laguerre mass balance `m_k(ψ) = ν_k`; gated strictly on Half-A `empirical_second_moment_log_ratio` improvement when `k_hat >= PARETO_K_FINITE_VAR` (`0.5`) |
