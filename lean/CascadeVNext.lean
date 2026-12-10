@@ -65,4 +65,10 @@ import CascadeVNext.Phase3SMCAndResamplingSpec
 import CascadeVNext.Phase3SMCAndResampling
 import CascadeVNext.Phase3ProbMatrixSpec
 import CascadeVNext.Phase3ProbMatrix
+import CascadeVNext.Phase3LangevinDiffusionSpec
+import CascadeVNext.Phase3LangevinDiffusion
+import CascadeVNext.Phase3SequentialBayesSpec
+import CascadeVNext.Phase3SequentialBayes
+import CascadeVNext.Phase3NonparamAndKernelSpec
+import CascadeVNext.Phase3NonparamAndKernel
 import CascadeVNext.Phase3Audit
