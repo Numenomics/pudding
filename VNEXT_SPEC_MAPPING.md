@@ -307,3 +307,17 @@ to that commit. Targets live in `CascadeVNext.Spec2`; each is proved as
 | `sched_commute`, `sched_two_hop_read_noncommute` | commit reschedules neighbours | F-17 |
 | `StickyBps.releaseDensity`, `unstickRate` | `S.rs:1826`, `S.rs:1908`, `S.rs:30` | `kappa · SQRT_2_OVER_PI`; `sign · sqrt(-2 ln u)` |
 | `sticky_boundary_balance` and the `sticky_*` lemmas | **S10** | Flux-weighted balance with the two-sided Rayleigh(1) release |
+
+## 15. Phase-3 Proof-Backed Rust Implementations (`numenomics` `e21a163`)
+
+Following the Phase 3 Lean formalization (`CascadeVNext.Phase3Audit`, 190 audited theorems across Pilot + Waves 1–8), seven proof-backed improvements were implemented and merged into `Numenomics/numenomics` `main` (PRs `#19`, `#20`, `#21`, commits `ff02611`..`e21a163`):
+
+| Lean (`CascadeVNext`) | Rust (`numenomics` `e21a163`) | Check |
+|---|---|---|
+| `stratified_rao_blackwell_pythagoras`, `measure_law_of_total_variance` | `cert-pdmp/src/cert_core.rs` `VarianceSplit`, `TheoremBStratifiedEstimate::empirical_sd`; `tce/hmc.rs` `RbMoments::variance_split`; `dispatcher.rs` (PR `#19`, `ff02611`) | Exact within/between Pythagorean split, `empirical_sd() ≤ sd_upper_bound`, `rao_blackwell_reduction` (within/total) and `stratification_reduction` (between/total) |
+| `second_moment_reweight_monotone`, `is_kahn_marshall_optimal` | `tce/proposal.rs` `MixtureProposal::responsibilities`; `tce/pathfinder.rs` `second_moment_reweight`; `tce.rs` `reweighted_pilot` (PR `#20`, `408dc7d`) | Multiplicative update `λ_c⁺ ∝ √(λ_c⁰ E[w² r_c])` keeping defensive weight `α` fixed; split pilot (`seed ^ PILOT_SPLIT_TAG`) preserves F-11 unbiasedness |
+| `defensive_ess_floor_general`, `defensive_domination_ess_tv`, `tv_le_half_sqrt_chi2`, `measure_defensive_mixture_kl_bound` | `tce/proposal.rs` `DominationCertificate`, `defensive_kl_upper`; `num.rs` `chi2_hat`, `tv_from_chi2`; `tce/smc.rs` `IsRun::{chi2_hat,tv_hat}`; `tce.rs` `TceOutput` (PR `#20`, `408dc7d`) | Certified population bounds `ESS/M ≥ (1-λ)/C`, `TV ≤ ½√(C/(1-λ)-1)`, `KL ≤ -ln(1-α)` kept separate from empirical `chi2_hat`/`tv_hat` |
+| `mis_balance_heuristic_unbiased` | `tce/proposal.rs` `MixtureProposal::balance_weights` (PR `#20`, `408dc7d`) | Veach–Guibas balance weights `w_k(x) = c_k q_k(x) / q_mix(x)` summing to 1 |
+| `feynman_poe_dirichlet_norm_two`, `poe_beta_transform_pushforward`, `feynman_poe_dirichlet_norm_three` | `tce/poe.rs` `PoeModel::sample_alpha_given_theta`, `log_alpha_conditional`, `PoeError`; `error.rs` `VNextError::Poe` (PR `#21`, `e21a163`) | Exact log-space Möbius Beta/Dirichlet conditional sampler for `α \| θ`; explicit `PoeError` replaces silent `Err(_) => -inf` |
+| `residual_resampling_variance_le_multinomial`, `resampling_unbiased_expectation`, `smc_ess_threshold_max_weight_bound` | `sampling.rs` `residual_resample`; `num.rs` `ess_max_weight_bound`, `ess_max_weight_invariant`, `normalize_log_weights` (PR `#21`, `e21a163`) | Deterministic `⌊m w_i⌋` copies + systematic residual resampling; `max_i w_i ≤ 1/√ESS` debug-asserted in `poe_bridge_is`; max-shifted weight normalization |
+| `optimal_bridge_sampling_mse` | `tce/bridge.rs` `bridge_log_evidence`, `bridge_log_evidence_from_batches` (PR `#21`, `e21a163`) | Log-space Meng–Wong iterative optimal bridge `log Z` + Frühwirth-Schnatter SE reusing stored proposal/posterior batches without extra target evaluations |

@@ -265,3 +265,9 @@ for every `bit < 64`.
 - `logs/`: install, probes, verify runs, AutoProve refusals, mutants, defect repro.
 
 The Colab session `fable_rv_anneal` was stopped at the end (`colab … stop -s fable_rv_anneal`).
+
+## 8. Sync check against `numenomics` `e21a163` (2026-12-10)
+
+Checked against `Numenomics/numenomics` `main` at `e21a163` (after PRs `#19`, `#20`, `#21` implementing Phase 3 proof-backed changes `#12`–`#18`):
+- None of the three verified scalar integer/bit-op units (`slot_pool`, `soa_index`, `philox`) changed between `5dbf238` and `e21a163`; existing receipts in `RECEIPT_SHA256SUMS` remain valid.
+- All newly added functions in PRs `#19`–`#21` (`VarianceSplit`, `second_moment_reweight`, `DominationCertificate`, `sample_alpha_given_theta`, `residual_resample`, `ess_max_weight_invariant`, `bridge_log_evidence`) operate on `f64` floats and slices/vectors, which remain outside `cargo-anneal 0.2.0-alpha.16` Profile v1's scalar integer subset. Their mathematical invariants are tracked in `VNEXT_SPEC_MAPPING.md` §15 and verified by unit/integration tests + `CascadeVNext.Phase3Audit` (190 Lean theorems).
