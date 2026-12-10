@@ -31,3 +31,10 @@ import CascadeVNext.Phase3OptBoundsSpec
 import CascadeVNext.Phase3OptBounds
 import CascadeVNext.Phase3BayesTheorySpec
 import CascadeVNext.Phase3BayesTheory
+import CascadeVNext.Phase3CascadeDeepSpec
+import CascadeVNext.Phase3CascadeDeep
+import CascadeVNext.Phase3ExpFamilySpec
+import CascadeVNext.Phase3ExpFamily
+import CascadeVNext.Phase3BayesMoreSpec
+import CascadeVNext.Phase3BayesMore
+import CascadeVNext.Phase3Audit
