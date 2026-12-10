@@ -10,9 +10,12 @@ import CascadeVNext.Phase3DecisionTheory
 import CascadeVNext.Phase3InfoGeom
 import CascadeVNext.Phase3CascadeBounds
 import CascadeVNext.Phase3Asymptotics
+import CascadeVNext.Phase3BayesianCore
+import CascadeVNext.Phase3CascadeDeepV2
+import CascadeVNext.Phase3MeasureMCT
 
 /-!
-# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (94 Theorems)
+# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (118 Theorems)
 
 Every declaration below is checked for exact frozen-spec type equality via
 `example : <SpecProp> := <Theorem>` and audited with `#print axioms`.
@@ -137,6 +140,36 @@ example : CascadeVNext.Phase3AsymptoticsSpec.variance_sum_uncorrelated := Cascad
 example : CascadeVNext.Phase3AsymptoticsSpec.popoviciu_variance_bound := CascadeVNext.Phase3Asymptotics.popoviciu_variance_bound
 example : CascadeVNext.Phase3AsymptoticsSpec.dirichlet_marginal_variance_sum := CascadeVNext.Phase3Asymptotics.dirichlet_marginal_variance_sum
 
+-- Wave 5 Batch L: Core Bayesian Statistics, PAC-Bayes & Divergences (8)
+example : CascadeVNext.Phase3BayesianCoreSpec.DonskerVaradhanKLFiniteProp := CascadeVNext.Phase3BayesianCore.donsker_varadhan_kl_finite
+example : CascadeVNext.Phase3BayesianCoreSpec.GibbsPosteriorPacBayesOptimalProp := CascadeVNext.Phase3BayesianCore.gibbs_posterior_pac_bayes_optimal
+example : CascadeVNext.Phase3BayesianCoreSpec.CramerRaoFiniteProp := CascadeVNext.Phase3BayesianCore.cramer_rao_finite
+example : CascadeVNext.Phase3BayesianCoreSpec.LeCamTVBhattacharyyaBoundsProp := CascadeVNext.Phase3BayesianCore.le_cam_tv_bhattacharyya_bounds
+example : CascadeVNext.Phase3BayesianCoreSpec.HellingerSqLeHalfKLProp := CascadeVNext.Phase3BayesianCore.hellinger_sq_le_half_kl
+example : CascadeVNext.Phase3BayesianCoreSpec.CgfConvexFiniteProp := CascadeVNext.Phase3BayesianCore.cgf_convex_finite
+example : CascadeVNext.Phase3BayesianCoreSpec.BetaBinomialShrinkageAndOverdispersionProp := CascadeVNext.Phase3BayesianCore.beta_binomial_shrinkage_and_overdispersion
+example : CascadeVNext.Phase3BayesianCoreSpec.GammaPoissonShrinkageAndOverdispersionProp := CascadeVNext.Phase3BayesianCore.gamma_poisson_shrinkage_and_overdispersion
+
+-- Wave 5 Batch M: Deeper Cascade vNext & Monte Carlo Theory (8)
+example : CascadeVNext.Phase3CascadeDeepV2Spec.PoeGaussianKExpertsPrecisionAndMeanProp := CascadeVNext.Phase3CascadeDeepV2.poe_gaussian_k_experts_precision_and_mean
+example : CascadeVNext.Phase3CascadeDeepV2Spec.HarmonicMeanPosteriorIdentityAndAmHmProp := CascadeVNext.Phase3CascadeDeepV2.harmonic_mean_posterior_identity_and_am_hm
+example : CascadeVNext.Phase3CascadeDeepV2Spec.ThermodynamicIntegrationLogZProp := CascadeVNext.Phase3CascadeDeepV2.thermodynamic_integration_log_z
+example : CascadeVNext.Phase3CascadeDeepV2Spec.MetropolisHastingsDetailedBalanceProp := CascadeVNext.Phase3CascadeDeepV2.metropolis_hastings_detailed_balance
+example : CascadeVNext.Phase3CascadeDeepV2Spec.PeskunDirichletFormDominanceProp := CascadeVNext.Phase3CascadeDeepV2.peskun_dirichlet_form_dominance
+example : CascadeVNext.Phase3CascadeDeepV2Spec.AntitheticVariatesVarianceReductionProp := CascadeVNext.Phase3CascadeDeepV2.antithetic_variates_variance_reduction
+example : CascadeVNext.Phase3CascadeDeepV2Spec.ControlVariatesOptimalReductionProp := CascadeVNext.Phase3CascadeDeepV2.control_variates_optimal_reduction
+example : CascadeVNext.Phase3CascadeDeepV2Spec.KishEssBoundsProp := CascadeVNext.Phase3CascadeDeepV2.kish_ess_bounds
+
+-- Wave 5 Batch N: Measure-Theoretic Monte Carlo & Probabilistic Inequalities (8)
+example : CascadeVNext.Phase3MeasureMCTSpec.MeasureVarianceNonnegAndAffineProp := CascadeVNext.Phase3MeasureMCT.measure_variance_nonneg_and_affine
+example : CascadeVNext.Phase3MeasureMCTSpec.MeasureChebyshevInequalityProp := CascadeVNext.Phase3MeasureMCT.measure_chebyshev_inequality
+example : CascadeVNext.Phase3MeasureMCTSpec.MeasureCovarianceCauchySchwarzProp := CascadeVNext.Phase3MeasureMCT.measure_covariance_cauchy_schwarz
+example : CascadeVNext.Phase3MeasureMCTSpec.MeasureLawOfTotalVarianceProp := CascadeVNext.Phase3MeasureMCT.measure_law_of_total_variance
+example : CascadeVNext.Phase3MeasureMCTSpec.MeasureIsUnbiasedAndVarianceProp := CascadeVNext.Phase3MeasureMCT.measure_is_unbiased_and_variance
+example : CascadeVNext.Phase3MeasureMCTSpec.MeasureInvolutiveHmcInvarianceProp := CascadeVNext.Phase3MeasureMCT.measure_involutive_hmc_invariance
+example : CascadeVNext.Phase3MeasureMCTSpec.MeasureDefensiveMixtureKLBoundProp := CascadeVNext.Phase3MeasureMCT.measure_defensive_mixture_kl_bound
+example : CascadeVNext.Phase3MeasureMCTSpec.MeasureKantorovichRubinsteinWeakDualityProp := CascadeVNext.Phase3MeasureMCT.measure_kantorovich_rubinstein_weak_duality
+
 #print axioms CascadeVNext.defensive_ess_floor_general
 #print axioms CascadeVNext.is_kahn_marshall_optimal
 #print axioms CascadeVNext.tv_le_half_sqrt_chi2
@@ -231,3 +264,27 @@ example : CascadeVNext.Phase3AsymptoticsSpec.dirichlet_marginal_variance_sum := 
 #print axioms CascadeVNext.Phase3Asymptotics.variance_sum_uncorrelated
 #print axioms CascadeVNext.Phase3Asymptotics.popoviciu_variance_bound
 #print axioms CascadeVNext.Phase3Asymptotics.dirichlet_marginal_variance_sum
+#print axioms CascadeVNext.Phase3BayesianCore.donsker_varadhan_kl_finite
+#print axioms CascadeVNext.Phase3BayesianCore.gibbs_posterior_pac_bayes_optimal
+#print axioms CascadeVNext.Phase3BayesianCore.cramer_rao_finite
+#print axioms CascadeVNext.Phase3BayesianCore.le_cam_tv_bhattacharyya_bounds
+#print axioms CascadeVNext.Phase3BayesianCore.hellinger_sq_le_half_kl
+#print axioms CascadeVNext.Phase3BayesianCore.cgf_convex_finite
+#print axioms CascadeVNext.Phase3BayesianCore.beta_binomial_shrinkage_and_overdispersion
+#print axioms CascadeVNext.Phase3BayesianCore.gamma_poisson_shrinkage_and_overdispersion
+#print axioms CascadeVNext.Phase3CascadeDeepV2.poe_gaussian_k_experts_precision_and_mean
+#print axioms CascadeVNext.Phase3CascadeDeepV2.harmonic_mean_posterior_identity_and_am_hm
+#print axioms CascadeVNext.Phase3CascadeDeepV2.thermodynamic_integration_log_z
+#print axioms CascadeVNext.Phase3CascadeDeepV2.metropolis_hastings_detailed_balance
+#print axioms CascadeVNext.Phase3CascadeDeepV2.peskun_dirichlet_form_dominance
+#print axioms CascadeVNext.Phase3CascadeDeepV2.antithetic_variates_variance_reduction
+#print axioms CascadeVNext.Phase3CascadeDeepV2.control_variates_optimal_reduction
+#print axioms CascadeVNext.Phase3CascadeDeepV2.kish_ess_bounds
+#print axioms CascadeVNext.Phase3MeasureMCT.measure_variance_nonneg_and_affine
+#print axioms CascadeVNext.Phase3MeasureMCT.measure_chebyshev_inequality
+#print axioms CascadeVNext.Phase3MeasureMCT.measure_covariance_cauchy_schwarz
+#print axioms CascadeVNext.Phase3MeasureMCT.measure_law_of_total_variance
+#print axioms CascadeVNext.Phase3MeasureMCT.measure_is_unbiased_and_variance
+#print axioms CascadeVNext.Phase3MeasureMCT.measure_involutive_hmc_invariance
+#print axioms CascadeVNext.Phase3MeasureMCT.measure_defensive_mixture_kl_bound
+#print axioms CascadeVNext.Phase3MeasureMCT.measure_kantorovich_rubinstein_weak_duality
