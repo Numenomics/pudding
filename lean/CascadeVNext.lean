@@ -25,3 +25,9 @@ import CascadeVNext.Sanity2
 import CascadeVNext.Phase2Audit
 import CascadeVNext.Phase3PilotSpec
 import CascadeVNext.Phase3Pilot
+import CascadeVNext.Phase3CascadeSpec
+import CascadeVNext.Phase3Cascade
+import CascadeVNext.Phase3OptBoundsSpec
+import CascadeVNext.Phase3OptBounds
+import CascadeVNext.Phase3BayesTheorySpec
+import CascadeVNext.Phase3BayesTheory
