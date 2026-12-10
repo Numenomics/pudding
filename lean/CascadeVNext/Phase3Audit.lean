@@ -16,9 +16,12 @@ import CascadeVNext.Phase3MeasureMCT
 import CascadeVNext.Phase3MCMCErgodic
 import CascadeVNext.Phase3BayesInference
 import CascadeVNext.Phase3Concentration
+import CascadeVNext.Phase3Variational
+import CascadeVNext.Phase3SMCAndResampling
+import CascadeVNext.Phase3ProbMatrix
 
 /-!
-# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (142 Theorems)
+# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (166 Theorems)
 
 Every declaration below is checked for exact frozen-spec type equality via
 `example : <SpecProp> := <Theorem>` and audited with `#print axioms`.
@@ -203,6 +206,36 @@ example : CascadeVNext.Phase3ConcentrationSpec.ShannonEntropyConcaveFiniteProp :
 example : CascadeVNext.Phase3ConcentrationSpec.KLPythagoreanInequalityFiniteProp := CascadeVNext.Phase3Concentration.kl_pythagorean_inequality_finite
 example : CascadeVNext.Phase3ConcentrationSpec.BennettExpQuadraticBoundProp := CascadeVNext.Phase3Concentration.bennett_exp_quadratic_bound
 
+-- Wave 7 Batch R: Variational Inference, IWAE, Optimal Transport & Laplace (8)
+example : CascadeVNext.Phase3VariationalSpec.MeanFieldCaviCoordinateOptimalProp := CascadeVNext.Phase3Variational.mean_field_cavi_coordinate_optimal
+example : CascadeVNext.Phase3VariationalSpec.TemperedElboIdentityAndBoundProp := CascadeVNext.Phase3Variational.tempered_elbo_identity_and_bound
+example : CascadeVNext.Phase3VariationalSpec.IwelboTwoSampleTighteningProp := CascadeVNext.Phase3Variational.iwelbo_two_sample_tightening
+example : CascadeVNext.Phase3VariationalSpec.MixtureForwardKLJsDecompositionProp := CascadeVNext.Phase3Variational.mixture_forward_kl_js_decomposition
+example : CascadeVNext.Phase3VariationalSpec.Chi2NonnegZeroIffAndRenyi2Prop := CascadeVNext.Phase3Variational.chi2_nonneg_zero_iff_and_renyi2
+example : CascadeVNext.Phase3VariationalSpec.EntropicOtGibbsOptimalProp := CascadeVNext.Phase3Variational.entropic_ot_gibbs_optimal
+example : CascadeVNext.Phase3VariationalSpec.NaturalGradientReparamInvariance1DProp := CascadeVNext.Phase3Variational.natural_gradient_reparam_invariance_1d
+example : CascadeVNext.Phase3VariationalSpec.LaplaceEvidenceGaussian1DProp := CascadeVNext.Phase3Variational.laplace_evidence_gaussian_1d
+
+-- Wave 7 Batch S: Sequential Monte Carlo, MIS, Resampling & Diagnostics (8)
+example : CascadeVNext.Phase3SMCAndResamplingSpec.ResamplingUnbiasedExpectationProp := CascadeVNext.Phase3SMCAndResampling.resampling_unbiased_expectation
+example : CascadeVNext.Phase3SMCAndResamplingSpec.EssWeightTemperingMaxAtZeroProp := CascadeVNext.Phase3SMCAndResampling.ess_weight_tempering_max_at_zero
+example : CascadeVNext.Phase3SMCAndResamplingSpec.SmcEssThresholdMaxWeightBoundProp := CascadeVNext.Phase3SMCAndResampling.smc_ess_threshold_max_weight_bound
+example : CascadeVNext.Phase3SMCAndResamplingSpec.ParticleWeightDegeneracyProductProp := CascadeVNext.Phase3SMCAndResampling.particle_weight_degeneracy_product
+example : CascadeVNext.Phase3SMCAndResamplingSpec.MisBalanceHeuristicUnbiasedProp := CascadeVNext.Phase3SMCAndResampling.mis_balance_heuristic_unbiased
+example : CascadeVNext.Phase3SMCAndResamplingSpec.RaoBlackwellizedIsVarianceReductionProp := CascadeVNext.Phase3SMCAndResampling.rao_blackwellized_is_variance_reduction
+example : CascadeVNext.Phase3SMCAndResamplingSpec.SplitRhatWithinBetweenBoundsProp := CascadeVNext.Phase3SMCAndResampling.split_rhat_within_between_bounds
+example : CascadeVNext.Phase3SMCAndResamplingSpec.McseEssScalingBoundProp := CascadeVNext.Phase3SMCAndResampling.mcse_ess_scaling_bound
+
+-- Wave 7 Batch T: Multivariate Algebra, Linear Models & Tail/Duality Inequalities (8)
+example : CascadeVNext.Phase3ProbMatrixSpec.SchurComplement2x2PdProp := CascadeVNext.Phase3ProbMatrix.schur_complement_2x2_pd
+example : CascadeVNext.Phase3ProbMatrixSpec.BivariateGaussianConditionalVarReductionProp := CascadeVNext.Phase3ProbMatrix.bivariate_gaussian_conditional_var_reduction
+example : CascadeVNext.Phase3ProbMatrixSpec.ShermanMorrisonRank1IdentityProp := CascadeVNext.Phase3ProbMatrix.sherman_morrison_rank1_identity
+example : CascadeVNext.Phase3ProbMatrixSpec.ExpectedQuadraticFormIdentityProp := CascadeVNext.Phase3ProbMatrix.expected_quadratic_form_identity
+example : CascadeVNext.Phase3ProbMatrixSpec.RidgeRegressionOptimalLambdaProp := CascadeVNext.Phase3ProbMatrix.ridge_regression_optimal_lambda
+example : CascadeVNext.Phase3ProbMatrixSpec.PaleyZygmundInequalityFiniteProp := CascadeVNext.Phase3ProbMatrix.paley_zygmund_inequality_finite
+example : CascadeVNext.Phase3ProbMatrixSpec.CantelliOneSidedChebyshevFiniteProp := CascadeVNext.Phase3ProbMatrix.cantelli_one_sided_chebyshev_finite
+example : CascadeVNext.Phase3ProbMatrixSpec.FenchelYoungLogExpDualityProp := CascadeVNext.Phase3ProbMatrix.fenchel_young_log_exp_duality
+
 #print axioms CascadeVNext.defensive_ess_floor_general
 #print axioms CascadeVNext.is_kahn_marshall_optimal
 #print axioms CascadeVNext.tv_le_half_sqrt_chi2
@@ -345,3 +378,27 @@ example : CascadeVNext.Phase3ConcentrationSpec.BennettExpQuadraticBoundProp := C
 #print axioms CascadeVNext.Phase3Concentration.shannon_entropy_concave_finite
 #print axioms CascadeVNext.Phase3Concentration.kl_pythagorean_inequality_finite
 #print axioms CascadeVNext.Phase3Concentration.bennett_exp_quadratic_bound
+#print axioms CascadeVNext.Phase3Variational.mean_field_cavi_coordinate_optimal
+#print axioms CascadeVNext.Phase3Variational.tempered_elbo_identity_and_bound
+#print axioms CascadeVNext.Phase3Variational.iwelbo_two_sample_tightening
+#print axioms CascadeVNext.Phase3Variational.mixture_forward_kl_js_decomposition
+#print axioms CascadeVNext.Phase3Variational.chi2_nonneg_zero_iff_and_renyi2
+#print axioms CascadeVNext.Phase3Variational.entropic_ot_gibbs_optimal
+#print axioms CascadeVNext.Phase3Variational.natural_gradient_reparam_invariance_1d
+#print axioms CascadeVNext.Phase3Variational.laplace_evidence_gaussian_1d
+#print axioms CascadeVNext.Phase3SMCAndResampling.resampling_unbiased_expectation
+#print axioms CascadeVNext.Phase3SMCAndResampling.ess_weight_tempering_max_at_zero
+#print axioms CascadeVNext.Phase3SMCAndResampling.smc_ess_threshold_max_weight_bound
+#print axioms CascadeVNext.Phase3SMCAndResampling.particle_weight_degeneracy_product
+#print axioms CascadeVNext.Phase3SMCAndResampling.mis_balance_heuristic_unbiased
+#print axioms CascadeVNext.Phase3SMCAndResampling.rao_blackwellized_is_variance_reduction
+#print axioms CascadeVNext.Phase3SMCAndResampling.split_rhat_within_between_bounds
+#print axioms CascadeVNext.Phase3SMCAndResampling.mcse_ess_scaling_bound
+#print axioms CascadeVNext.Phase3ProbMatrix.schur_complement_2x2_pd
+#print axioms CascadeVNext.Phase3ProbMatrix.bivariate_gaussian_conditional_var_reduction
+#print axioms CascadeVNext.Phase3ProbMatrix.sherman_morrison_rank1_identity
+#print axioms CascadeVNext.Phase3ProbMatrix.expected_quadratic_form_identity
+#print axioms CascadeVNext.Phase3ProbMatrix.ridge_regression_optimal_lambda
+#print axioms CascadeVNext.Phase3ProbMatrix.paley_zygmund_inequality_finite
+#print axioms CascadeVNext.Phase3ProbMatrix.cantelli_one_sided_chebyshev_finite
+#print axioms CascadeVNext.Phase3ProbMatrix.fenchel_young_log_exp_duality
