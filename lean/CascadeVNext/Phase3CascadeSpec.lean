@@ -53,7 +53,7 @@ def second_moment_reweight_monotone : Prop :=
     (∀ c x, 0 < q c x) →
     (∀ x, 0 ≤ p x) →
     let qLam : Ω → ℝ := fun x => ∑ c, lam c * q c x
-    let s : Fin K → ℝ := fun c => Real.sqrt (lam c * ∫ x, (p x / qLam x) ^ 2 * (q c x) ∂μ)
+    let s : Fin K → ℝ := fun c => Real.sqrt (lam c * (lam c * ∫ x, (p x / qLam x) ^ 2 * (q c x) ∂μ))
     let S : ℝ := ∑ c, s c
     0 < S →
     (∀ c, 0 < s c) →
@@ -95,8 +95,8 @@ def feynman_poe_dirichlet_norm_three : Prop :=
 
 def coupled_mcmc_unbiased_telescoping : Prop :=
   ∀ {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    (T k : ℕ), k ≤ T →
-    (hX hY : ℕ → Ω → ℝ) (τ : Ω → ℕ),
+    (T k : ℕ) (hX hY : ℕ → Ω → ℝ) (τ : Ω → ℕ),
+    k ≤ T →
     (∀ ω, τ ω ≤ T) →
     (∀ t ω, τ ω ≤ t → hX t ω = hY (t - 1) ω) →
     (∀ t ≤ T, Integrable (hX t) μ) →
