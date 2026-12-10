@@ -47,4 +47,10 @@ import CascadeVNext.Phase3CascadeBoundsSpec
 import CascadeVNext.Phase3CascadeBounds
 import CascadeVNext.Phase3AsymptoticsSpec
 import CascadeVNext.Phase3Asymptotics
+import CascadeVNext.Phase3BayesianCoreSpec
+import CascadeVNext.Phase3BayesianCore
+import CascadeVNext.Phase3CascadeDeepV2Spec
+import CascadeVNext.Phase3CascadeDeepV2
+import CascadeVNext.Phase3MeasureMCTSpec
+import CascadeVNext.Phase3MeasureMCT
 import CascadeVNext.Phase3Audit
