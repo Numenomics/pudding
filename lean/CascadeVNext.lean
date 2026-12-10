@@ -23,3 +23,5 @@ import CascadeVNext.VerletReversibility
 import CascadeVNext.SpdmpCarryover
 import CascadeVNext.Sanity2
 import CascadeVNext.Phase2Audit
+import CascadeVNext.Phase3PilotSpec
+import CascadeVNext.Phase3Pilot
