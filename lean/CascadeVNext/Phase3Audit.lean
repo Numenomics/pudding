@@ -19,9 +19,12 @@ import CascadeVNext.Phase3Concentration
 import CascadeVNext.Phase3Variational
 import CascadeVNext.Phase3SMCAndResampling
 import CascadeVNext.Phase3ProbMatrix
+import CascadeVNext.Phase3LangevinDiffusion
+import CascadeVNext.Phase3SequentialBayes
+import CascadeVNext.Phase3NonparamAndKernel
 
 /-!
-# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (166 Theorems)
+# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (190 Theorems)
 
 Every declaration below is checked for exact frozen-spec type equality via
 `example : <SpecProp> := <Theorem>` and audited with `#print axioms`.
@@ -236,6 +239,36 @@ example : CascadeVNext.Phase3ProbMatrixSpec.PaleyZygmundInequalityFiniteProp := 
 example : CascadeVNext.Phase3ProbMatrixSpec.CantelliOneSidedChebyshevFiniteProp := CascadeVNext.Phase3ProbMatrix.cantelli_one_sided_chebyshev_finite
 example : CascadeVNext.Phase3ProbMatrixSpec.FenchelYoungLogExpDualityProp := CascadeVNext.Phase3ProbMatrix.fenchel_young_log_exp_duality
 
+-- Wave 8 Batch U: Langevin Dynamics, HMC Leapfrog, Symplectic Geometry & Diffusion (8)
+example : CascadeVNext.Phase3LangevinDiffusionSpec.LeapfrogSymplecticAreaPreservingProp := CascadeVNext.Phase3LangevinDiffusion.leapfrog_symplectic_area_preserving
+example : CascadeVNext.Phase3LangevinDiffusionSpec.LeapfrogTimeReversibility1DProp := CascadeVNext.Phase3LangevinDiffusion.leapfrog_time_reversibility_1d
+example : CascadeVNext.Phase3LangevinDiffusionSpec.HarmonicOscillatorLeapfrogModifiedHamiltonianProp := CascadeVNext.Phase3LangevinDiffusion.harmonic_oscillator_leapfrog_modified_hamiltonian
+example : CascadeVNext.Phase3LangevinDiffusionSpec.OuProcessStationaryVarianceExactProp := CascadeVNext.Phase3LangevinDiffusion.ou_process_stationary_variance_exact
+example : CascadeVNext.Phase3LangevinDiffusionSpec.UlaGaussianAsymptoticBiasProp := CascadeVNext.Phase3LangevinDiffusion.ula_gaussian_asymptotic_bias
+example : CascadeVNext.Phase3LangevinDiffusionSpec.MalaGaussianLogAcceptanceErrorProp := CascadeVNext.Phase3LangevinDiffusion.mala_gaussian_log_acceptance_error
+example : CascadeVNext.Phase3LangevinDiffusionSpec.GaussianFisherDivergenceClosedFormProp := CascadeVNext.Phase3LangevinDiffusion.gaussian_fisher_divergence_closed_form
+example : CascadeVNext.Phase3LangevinDiffusionSpec.GaussianLogSobolevShiftEqualityProp := CascadeVNext.Phase3LangevinDiffusion.gaussian_log_sobolev_shift_equality
+
+-- Wave 8 Batch V: Sequential Analysis, Martingales, Bandits & Calibration (8)
+example : CascadeVNext.Phase3SequentialBayesSpec.OptionalStoppingTwoStepFiniteProp := CascadeVNext.Phase3SequentialBayes.optional_stopping_two_step_finite
+example : CascadeVNext.Phase3SequentialBayesSpec.DoobMaximalTwoStepSubmartingaleProp := CascadeVNext.Phase3SequentialBayes.doob_maximal_two_step_submartingale
+example : CascadeVNext.Phase3SequentialBayesSpec.BanditSimpleRegretOptimalityProp := CascadeVNext.Phase3SequentialBayes.bandit_simple_regret_optimality
+example : CascadeVNext.Phase3SequentialBayesSpec.UcbHoeffdingRadiusMonotonicityProp := CascadeVNext.Phase3SequentialBayes.ucb_hoeffding_radius_monotonicity
+example : CascadeVNext.Phase3SequentialBayesSpec.HedgeExponentialWeightsPotentialProp := CascadeVNext.Phase3SequentialBayes.hedge_exponential_weights_potential
+example : CascadeVNext.Phase3SequentialBayesSpec.ConformalPredictionFiniteCoverageProp := CascadeVNext.Phase3SequentialBayes.conformal_prediction_finite_coverage
+example : CascadeVNext.Phase3SequentialBayesSpec.EceSquaredLeBrierCalibrationProp := CascadeVNext.Phase3SequentialBayes.ece_squared_le_brier_calibration
+example : CascadeVNext.Phase3SequentialBayesSpec.NormalNormalBayesFactorOccamProp := CascadeVNext.Phase3SequentialBayes.normal_normal_bayes_factor_occam
+
+-- Wave 8 Batch W: Kernels, RKHS, Stein Discrepancy & Nonparametrics (8)
+example : CascadeVNext.Phase3NonparamAndKernelSpec.PsdKernelCauchySchwarzProp := CascadeVNext.Phase3NonparamAndKernel.psd_kernel_cauchy_schwarz
+example : CascadeVNext.Phase3NonparamAndKernelSpec.MmdSquaredNonnegAndExpansionProp := CascadeVNext.Phase3NonparamAndKernel.mmd_squared_nonneg_and_expansion
+example : CascadeVNext.Phase3NonparamAndKernelSpec.GaussianRbfKernelPropertiesProp := CascadeVNext.Phase3NonparamAndKernel.gaussian_rbf_kernel_properties
+example : CascadeVNext.Phase3NonparamAndKernelSpec.KernelPsdConeAndFeatureClosureProp := CascadeVNext.Phase3NonparamAndKernel.kernel_psd_cone_and_feature_closure
+example : CascadeVNext.Phase3NonparamAndKernelSpec.KsdSquaredNonnegFiniteProp := CascadeVNext.Phase3NonparamAndKernel.ksd_squared_nonneg_finite
+example : CascadeVNext.Phase3NonparamAndKernelSpec.EmpiricalCdfMonotoneBoundsProp := CascadeVNext.Phase3NonparamAndKernel.empirical_cdf_monotone_bounds
+example : CascadeVNext.Phase3NonparamAndKernelSpec.KaplanMeierSurvivalNelsonAalenBoundProp := CascadeVNext.Phase3NonparamAndKernel.kaplan_meier_survival_nelson_aalen_bound
+example : CascadeVNext.Phase3NonparamAndKernelSpec.DirichletProcessStickBreakingSumProp := CascadeVNext.Phase3NonparamAndKernel.dirichlet_process_stick_breaking_sum
+
 #print axioms CascadeVNext.defensive_ess_floor_general
 #print axioms CascadeVNext.is_kahn_marshall_optimal
 #print axioms CascadeVNext.tv_le_half_sqrt_chi2
@@ -402,3 +435,27 @@ example : CascadeVNext.Phase3ProbMatrixSpec.FenchelYoungLogExpDualityProp := Cas
 #print axioms CascadeVNext.Phase3ProbMatrix.paley_zygmund_inequality_finite
 #print axioms CascadeVNext.Phase3ProbMatrix.cantelli_one_sided_chebyshev_finite
 #print axioms CascadeVNext.Phase3ProbMatrix.fenchel_young_log_exp_duality
+#print axioms CascadeVNext.Phase3LangevinDiffusion.leapfrog_symplectic_area_preserving
+#print axioms CascadeVNext.Phase3LangevinDiffusion.leapfrog_time_reversibility_1d
+#print axioms CascadeVNext.Phase3LangevinDiffusion.harmonic_oscillator_leapfrog_modified_hamiltonian
+#print axioms CascadeVNext.Phase3LangevinDiffusion.ou_process_stationary_variance_exact
+#print axioms CascadeVNext.Phase3LangevinDiffusion.ula_gaussian_asymptotic_bias
+#print axioms CascadeVNext.Phase3LangevinDiffusion.mala_gaussian_log_acceptance_error
+#print axioms CascadeVNext.Phase3LangevinDiffusion.gaussian_fisher_divergence_closed_form
+#print axioms CascadeVNext.Phase3LangevinDiffusion.gaussian_log_sobolev_shift_equality
+#print axioms CascadeVNext.Phase3SequentialBayes.optional_stopping_two_step_finite
+#print axioms CascadeVNext.Phase3SequentialBayes.doob_maximal_two_step_submartingale
+#print axioms CascadeVNext.Phase3SequentialBayes.bandit_simple_regret_optimality
+#print axioms CascadeVNext.Phase3SequentialBayes.ucb_hoeffding_radius_monotonicity
+#print axioms CascadeVNext.Phase3SequentialBayes.hedge_exponential_weights_potential
+#print axioms CascadeVNext.Phase3SequentialBayes.conformal_prediction_finite_coverage
+#print axioms CascadeVNext.Phase3SequentialBayes.ece_squared_le_brier_calibration
+#print axioms CascadeVNext.Phase3SequentialBayes.normal_normal_bayes_factor_occam
+#print axioms CascadeVNext.Phase3NonparamAndKernel.psd_kernel_cauchy_schwarz
+#print axioms CascadeVNext.Phase3NonparamAndKernel.mmd_squared_nonneg_and_expansion
+#print axioms CascadeVNext.Phase3NonparamAndKernel.gaussian_rbf_kernel_properties
+#print axioms CascadeVNext.Phase3NonparamAndKernel.kernel_psd_cone_and_feature_closure
+#print axioms CascadeVNext.Phase3NonparamAndKernel.ksd_squared_nonneg_finite
+#print axioms CascadeVNext.Phase3NonparamAndKernel.empirical_cdf_monotone_bounds
+#print axioms CascadeVNext.Phase3NonparamAndKernel.kaplan_meier_survival_nelson_aalen_bound
+#print axioms CascadeVNext.Phase3NonparamAndKernel.dirichlet_process_stick_breaking_sum
