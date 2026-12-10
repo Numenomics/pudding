@@ -13,9 +13,12 @@ import CascadeVNext.Phase3Asymptotics
 import CascadeVNext.Phase3BayesianCore
 import CascadeVNext.Phase3CascadeDeepV2
 import CascadeVNext.Phase3MeasureMCT
+import CascadeVNext.Phase3MCMCErgodic
+import CascadeVNext.Phase3BayesInference
+import CascadeVNext.Phase3Concentration
 
 /-!
-# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (118 Theorems)
+# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (142 Theorems)
 
 Every declaration below is checked for exact frozen-spec type equality via
 `example : <SpecProp> := <Theorem>` and audited with `#print axioms`.
@@ -170,6 +173,36 @@ example : CascadeVNext.Phase3MeasureMCTSpec.MeasureInvolutiveHmcInvarianceProp :
 example : CascadeVNext.Phase3MeasureMCTSpec.MeasureDefensiveMixtureKLBoundProp := CascadeVNext.Phase3MeasureMCT.measure_defensive_mixture_kl_bound
 example : CascadeVNext.Phase3MeasureMCTSpec.MeasureKantorovichRubinsteinWeakDualityProp := CascadeVNext.Phase3MeasureMCT.measure_kantorovich_rubinstein_weak_duality
 
+-- Wave 6 Batch O: MCMC Convergence, Coupling, Spectral Theory & EM (8)
+example : CascadeVNext.Phase3MCMCErgodicSpec.CouplingTVInequalityFiniteProp := CascadeVNext.Phase3MCMCErgodic.coupling_tv_inequality_finite
+example : CascadeVNext.Phase3MCMCErgodicSpec.ReversibleTwoStepPsdAndVarContractionProp := CascadeVNext.Phase3MCMCErgodic.reversible_two_step_psd_and_var_contraction
+example : CascadeVNext.Phase3MCMCErgodicSpec.LazyReversibleKernelPsdProp := CascadeVNext.Phase3MCMCErgodic.lazy_reversible_kernel_psd
+example : CascadeVNext.Phase3MCMCErgodicSpec.DobrushinNStepTVContractionProp := CascadeVNext.Phase3MCMCErgodic.dobrushin_n_step_tv_contraction
+example : CascadeVNext.Phase3MCMCErgodicSpec.CheegerIndicatorDirichletIdentityProp := CascadeVNext.Phase3MCMCErgodic.cheeger_indicator_dirichlet_identity
+example : CascadeVNext.Phase3MCMCErgodicSpec.GibbsTwoBlockInvarianceProp := CascadeVNext.Phase3MCMCErgodic.gibbs_two_block_invariance
+example : CascadeVNext.Phase3MCMCErgodicSpec.SliceSamplingAuxiliaryReversiblePsdProp := CascadeVNext.Phase3MCMCErgodic.slice_sampling_auxiliary_reversible_psd
+example : CascadeVNext.Phase3MCMCErgodicSpec.EmMonotoneMarginalLogLikelihoodProp := CascadeVNext.Phase3MCMCErgodic.em_monotone_marginal_log_likelihood
+
+-- Wave 6 Batch P: Classical & Modern Bayesian Inference and E-Values (8)
+example : CascadeVNext.Phase3BayesInferenceSpec.LaplaceRuleOfSuccessionProp := CascadeVNext.Phase3BayesInference.laplace_rule_of_succession
+example : CascadeVNext.Phase3BayesInferenceSpec.NormalNormalSequentialInvarianceProp := CascadeVNext.Phase3BayesInference.normal_normal_sequential_invariance
+example : CascadeVNext.Phase3BayesInferenceSpec.BmaLawOfTotalVarianceProp := CascadeVNext.Phase3BayesInference.bma_law_of_total_variance
+example : CascadeVNext.Phase3BayesInferenceSpec.NormalNormalEmpiricalBayesRiskDominanceProp := CascadeVNext.Phase3BayesInference.normal_normal_empirical_bayes_risk_dominance
+example : CascadeVNext.Phase3BayesInferenceSpec.DirichletCategoricalPosteriorPredictiveProp := CascadeVNext.Phase3BayesInference.dirichlet_categorical_posterior_predictive
+example : CascadeVNext.Phase3BayesInferenceSpec.PredictiveCrossEntropyKLDecompositionProp := CascadeVNext.Phase3BayesInference.predictive_cross_entropy_kl_decomposition
+example : CascadeVNext.Phase3BayesInferenceSpec.LikelihoodRatioEValueAndMarkovProp := CascadeVNext.Phase3BayesInference.likelihood_ratio_evalue_and_markov
+example : CascadeVNext.Phase3BayesInferenceSpec.EValueConvexAndProductClosureProp := CascadeVNext.Phase3BayesInference.evalue_convex_and_product_closure
+
+-- Wave 6 Batch Q: Concentration, Information Geometry & Convexity Bounds (8)
+example : CascadeVNext.Phase3ConcentrationSpec.EfronSteinTwoVariableFiniteProp := CascadeVNext.Phase3Concentration.efron_stein_two_variable_finite
+example : CascadeVNext.Phase3ConcentrationSpec.LogSumExpSmoothMaxSandwichProp := CascadeVNext.Phase3Concentration.log_sum_exp_smooth_max_sandwich
+example : CascadeVNext.Phase3ConcentrationSpec.RenyiHalfKLTwoOrderProp := CascadeVNext.Phase3Concentration.renyi_half_kl_two_order
+example : CascadeVNext.Phase3ConcentrationSpec.LogSumInequalityFiniteProp := CascadeVNext.Phase3Concentration.log_sum_inequality_finite
+example : CascadeVNext.Phase3ConcentrationSpec.KLJointlyConvexFiniteProp := CascadeVNext.Phase3Concentration.kl_jointly_convex_finite
+example : CascadeVNext.Phase3ConcentrationSpec.ShannonEntropyConcaveFiniteProp := CascadeVNext.Phase3Concentration.shannon_entropy_concave_finite
+example : CascadeVNext.Phase3ConcentrationSpec.KLPythagoreanInequalityFiniteProp := CascadeVNext.Phase3Concentration.kl_pythagorean_inequality_finite
+example : CascadeVNext.Phase3ConcentrationSpec.BennettExpQuadraticBoundProp := CascadeVNext.Phase3Concentration.bennett_exp_quadratic_bound
+
 #print axioms CascadeVNext.defensive_ess_floor_general
 #print axioms CascadeVNext.is_kahn_marshall_optimal
 #print axioms CascadeVNext.tv_le_half_sqrt_chi2
@@ -288,3 +321,27 @@ example : CascadeVNext.Phase3MeasureMCTSpec.MeasureKantorovichRubinsteinWeakDual
 #print axioms CascadeVNext.Phase3MeasureMCT.measure_involutive_hmc_invariance
 #print axioms CascadeVNext.Phase3MeasureMCT.measure_defensive_mixture_kl_bound
 #print axioms CascadeVNext.Phase3MeasureMCT.measure_kantorovich_rubinstein_weak_duality
+#print axioms CascadeVNext.Phase3MCMCErgodic.coupling_tv_inequality_finite
+#print axioms CascadeVNext.Phase3MCMCErgodic.reversible_two_step_psd_and_var_contraction
+#print axioms CascadeVNext.Phase3MCMCErgodic.lazy_reversible_kernel_psd
+#print axioms CascadeVNext.Phase3MCMCErgodic.dobrushin_n_step_tv_contraction
+#print axioms CascadeVNext.Phase3MCMCErgodic.cheeger_indicator_dirichlet_identity
+#print axioms CascadeVNext.Phase3MCMCErgodic.gibbs_two_block_invariance
+#print axioms CascadeVNext.Phase3MCMCErgodic.slice_sampling_auxiliary_reversible_psd
+#print axioms CascadeVNext.Phase3MCMCErgodic.em_monotone_marginal_log_likelihood
+#print axioms CascadeVNext.Phase3BayesInference.laplace_rule_of_succession
+#print axioms CascadeVNext.Phase3BayesInference.normal_normal_sequential_invariance
+#print axioms CascadeVNext.Phase3BayesInference.bma_law_of_total_variance
+#print axioms CascadeVNext.Phase3BayesInference.normal_normal_empirical_bayes_risk_dominance
+#print axioms CascadeVNext.Phase3BayesInference.dirichlet_categorical_posterior_predictive
+#print axioms CascadeVNext.Phase3BayesInference.predictive_cross_entropy_kl_decomposition
+#print axioms CascadeVNext.Phase3BayesInference.likelihood_ratio_evalue_and_markov
+#print axioms CascadeVNext.Phase3BayesInference.evalue_convex_and_product_closure
+#print axioms CascadeVNext.Phase3Concentration.efron_stein_two_variable_finite
+#print axioms CascadeVNext.Phase3Concentration.log_sum_exp_smooth_max_sandwich
+#print axioms CascadeVNext.Phase3Concentration.renyi_half_kl_two_order
+#print axioms CascadeVNext.Phase3Concentration.log_sum_inequality_finite
+#print axioms CascadeVNext.Phase3Concentration.kl_jointly_convex_finite
+#print axioms CascadeVNext.Phase3Concentration.shannon_entropy_concave_finite
+#print axioms CascadeVNext.Phase3Concentration.kl_pythagorean_inequality_finite
+#print axioms CascadeVNext.Phase3Concentration.bennett_exp_quadratic_bound

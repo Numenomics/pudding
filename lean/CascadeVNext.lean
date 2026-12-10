@@ -53,4 +53,10 @@ import CascadeVNext.Phase3CascadeDeepV2Spec
 import CascadeVNext.Phase3CascadeDeepV2
 import CascadeVNext.Phase3MeasureMCTSpec
 import CascadeVNext.Phase3MeasureMCT
+import CascadeVNext.Phase3MCMCErgodicSpec
+import CascadeVNext.Phase3MCMCErgodic
+import CascadeVNext.Phase3BayesInferenceSpec
+import CascadeVNext.Phase3BayesInference
+import CascadeVNext.Phase3ConcentrationSpec
+import CascadeVNext.Phase3Concentration
 import CascadeVNext.Phase3Audit
