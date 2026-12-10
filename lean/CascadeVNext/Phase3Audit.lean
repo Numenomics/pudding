@@ -5,9 +5,14 @@ import CascadeVNext.Phase3BayesTheory
 import CascadeVNext.Phase3CascadeDeep
 import CascadeVNext.Phase3ExpFamily
 import CascadeVNext.Phase3BayesMore
+import CascadeVNext.Phase3CascadeVNext
+import CascadeVNext.Phase3DecisionTheory
+import CascadeVNext.Phase3InfoGeom
+import CascadeVNext.Phase3CascadeBounds
+import CascadeVNext.Phase3Asymptotics
 
 /-!
-# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (54 Theorems)
+# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (94 Theorems)
 
 Every declaration below is checked for exact frozen-spec type equality via
 `example : <SpecProp> := <Theorem>` and audited with `#print axioms`.
@@ -82,6 +87,56 @@ example : CascadeVNext.Phase3BayesMoreSpec.law_of_total_variance_finite := Casca
 example : CascadeVNext.Phase3BayesMoreSpec.kl_chain_rule_finite := CascadeVNext.kl_chain_rule_finite
 example : CascadeVNext.Phase3BayesMoreSpec.f_divergence_nonneg_finite := CascadeVNext.f_divergence_nonneg_finite
 
+-- Wave 3 Batch G: Bridge Sampling, MLMC, Stein, Resampling, Laplace & AIS (8)
+example : CascadeVNext.Phase3CascadeVNextSpec.optimal_bridge_sampling_mse := CascadeVNext.optimal_bridge_sampling_mse
+example : CascadeVNext.Phase3CascadeVNextSpec.multilevel_mc_optimal_allocation := CascadeVNext.multilevel_mc_optimal_allocation
+example : CascadeVNext.Phase3CascadeVNextSpec.stein_gaussian_identity_1d := CascadeVNext.stein_gaussian_identity_1d
+example : CascadeVNext.Phase3CascadeVNextSpec.residual_resampling_variance_le_multinomial := CascadeVNext.residual_resampling_variance_le_multinomial
+example : CascadeVNext.Phase3CascadeVNextSpec.log_concave_superlevel_convex := CascadeVNext.log_concave_superlevel_convex
+example : CascadeVNext.Phase3CascadeVNextSpec.laplace_quadratic_sandwich := CascadeVNext.laplace_quadratic_sandwich
+example : CascadeVNext.Phase3CascadeVNextSpec.f_divergence_dpi_finite := CascadeVNext.f_divergence_dpi_finite
+example : CascadeVNext.Phase3CascadeVNextSpec.tempered_ais_jarzynski_unbiased := CascadeVNext.tempered_ais_jarzynski_unbiased
+
+-- Wave 3 Batch H: Bayesian Decision Theory & Proper Scoring Rules (8)
+example : CascadeVNext.Phase3DecisionTheorySpec.brier_score_strictly_proper := CascadeVNext.Phase3DecisionTheory.brier_score_strictly_proper
+example : CascadeVNext.Phase3DecisionTheorySpec.log_score_strictly_proper := CascadeVNext.Phase3DecisionTheory.log_score_strictly_proper
+example : CascadeVNext.Phase3DecisionTheorySpec.bayes_risk_optimal_action_finite := CascadeVNext.Phase3DecisionTheory.bayes_risk_optimal_action_finite
+example : CascadeVNext.Phase3DecisionTheorySpec.minimax_le_bayes_risk := CascadeVNext.Phase3DecisionTheory.minimax_le_bayes_risk
+example : CascadeVNext.Phase3DecisionTheorySpec.quantile_loss_pinball_optimal := CascadeVNext.Phase3DecisionTheory.quantile_loss_pinball_optimal
+example : CascadeVNext.Phase3DecisionTheorySpec.quadratic_loss_vector_mean := CascadeVNext.Phase3DecisionTheory.quadratic_loss_vector_mean
+example : CascadeVNext.Phase3DecisionTheorySpec.brier_calibration_refinement_finite := CascadeVNext.Phase3DecisionTheory.brier_calibration_refinement_finite
+example : CascadeVNext.Phase3DecisionTheorySpec.rao_blackwell_convex_loss_finite := CascadeVNext.Phase3DecisionTheory.rao_blackwell_convex_loss_finite
+
+-- Wave 3 Batch I: Entropy, Divergences & Sub-Gaussian Concentration (8)
+example : CascadeVNext.Phase3InfoGeomSpec.shannon_entropy_bounds_finite := CascadeVNext.Phase3InfoGeom.shannon_entropy_bounds_finite
+example : CascadeVNext.Phase3InfoGeomSpec.conditioning_reduces_entropy_finite := CascadeVNext.Phase3InfoGeom.conditioning_reduces_entropy_finite
+example : CascadeVNext.Phase3InfoGeomSpec.subadditivity_entropy_finite := CascadeVNext.Phase3InfoGeom.subadditivity_entropy_finite
+example : CascadeVNext.Phase3InfoGeomSpec.js_divergence_symmetric_bounded := CascadeVNext.Phase3InfoGeom.js_divergence_symmetric_bounded
+example : CascadeVNext.Phase3InfoGeomSpec.hoeffding_lemma_bounded_rv := CascadeVNext.Phase3InfoGeom.hoeffding_lemma_bounded_rv
+example : CascadeVNext.Phase3InfoGeomSpec.subgaussian_tail_bound := CascadeVNext.Phase3InfoGeom.subgaussian_tail_bound
+example : CascadeVNext.Phase3InfoGeomSpec.total_variation_metric_finite := CascadeVNext.Phase3InfoGeom.total_variation_metric_finite
+example : CascadeVNext.Phase3InfoGeomSpec.hellinger_le_half_chi2 := CascadeVNext.Phase3InfoGeom.hellinger_le_half_chi2
+
+-- Wave 4 Batch J: Cascade Quantitative Error & Geometry Bounds (8)
+example : CascadeVNext.Phase3CascadeBoundsSpec.snis_ratio_error_envelope := CascadeVNext.Phase3CascadeBounds.snis_ratio_error_envelope
+example : CascadeVNext.Phase3CascadeBoundsSpec.harmonic_mean_estimator_upward_bias := CascadeVNext.Phase3CascadeBounds.harmonic_mean_estimator_upward_bias
+example : CascadeVNext.Phase3CascadeBoundsSpec.gelman_rubin_anova_identity := CascadeVNext.Phase3CascadeBounds.gelman_rubin_anova_identity
+example : CascadeVNext.Phase3CascadeBoundsSpec.mixture_chi2_convex_in_alpha := CascadeVNext.Phase3CascadeBounds.mixture_chi2_convex_in_alpha
+example : CascadeVNext.Phase3CascadeBoundsSpec.involutive_hmc_detailed_balance := CascadeVNext.Phase3CascadeBounds.involutive_hmc_detailed_balance
+example : CascadeVNext.Phase3CascadeBoundsSpec.smc_log_evidence_telescoping := CascadeVNext.Phase3CascadeBounds.smc_log_evidence_telescoping
+example : CascadeVNext.Phase3CascadeBoundsSpec.poe_precision_pd_loewner := CascadeVNext.Phase3CascadeBounds.poe_precision_pd_loewner
+example : CascadeVNext.Phase3CascadeBoundsSpec.wasserstein1_le_diam_mul_tv := CascadeVNext.Phase3CascadeBounds.wasserstein1_le_diam_mul_tv
+
+-- Wave 4 Batch K: Bayesian Asymptotics, DPI & Variance Bounds (8)
+example : CascadeVNext.Phase3AsymptoticsSpec.bernstein_von_mises_normal_variance := CascadeVNext.Phase3Asymptotics.bernstein_von_mises_normal_variance
+example : CascadeVNext.Phase3AsymptoticsSpec.posterior_consistency_normal_mse := CascadeVNext.Phase3Asymptotics.posterior_consistency_normal_mse
+example : CascadeVNext.Phase3AsymptoticsSpec.kl_data_processing_finite := CascadeVNext.Phase3Asymptotics.kl_data_processing_finite
+example : CascadeVNext.Phase3AsymptoticsSpec.tv_data_processing_finite := CascadeVNext.Phase3Asymptotics.tv_data_processing_finite
+example : CascadeVNext.Phase3AsymptoticsSpec.cauchy_schwarz_cov_bound := CascadeVNext.Phase3Asymptotics.cauchy_schwarz_cov_bound
+example : CascadeVNext.Phase3AsymptoticsSpec.variance_sum_uncorrelated := CascadeVNext.Phase3Asymptotics.variance_sum_uncorrelated
+example : CascadeVNext.Phase3AsymptoticsSpec.popoviciu_variance_bound := CascadeVNext.Phase3Asymptotics.popoviciu_variance_bound
+example : CascadeVNext.Phase3AsymptoticsSpec.dirichlet_marginal_variance_sum := CascadeVNext.Phase3Asymptotics.dirichlet_marginal_variance_sum
+
 #print axioms CascadeVNext.defensive_ess_floor_general
 #print axioms CascadeVNext.is_kahn_marshall_optimal
 #print axioms CascadeVNext.tv_le_half_sqrt_chi2
@@ -136,3 +191,43 @@ example : CascadeVNext.Phase3BayesMoreSpec.f_divergence_nonneg_finite := Cascade
 #print axioms CascadeVNext.law_of_total_variance_finite
 #print axioms CascadeVNext.kl_chain_rule_finite
 #print axioms CascadeVNext.f_divergence_nonneg_finite
+#print axioms CascadeVNext.optimal_bridge_sampling_mse
+#print axioms CascadeVNext.multilevel_mc_optimal_allocation
+#print axioms CascadeVNext.stein_gaussian_identity_1d
+#print axioms CascadeVNext.residual_resampling_variance_le_multinomial
+#print axioms CascadeVNext.log_concave_superlevel_convex
+#print axioms CascadeVNext.laplace_quadratic_sandwich
+#print axioms CascadeVNext.f_divergence_dpi_finite
+#print axioms CascadeVNext.tempered_ais_jarzynski_unbiased
+#print axioms CascadeVNext.Phase3DecisionTheory.brier_score_strictly_proper
+#print axioms CascadeVNext.Phase3DecisionTheory.log_score_strictly_proper
+#print axioms CascadeVNext.Phase3DecisionTheory.bayes_risk_optimal_action_finite
+#print axioms CascadeVNext.Phase3DecisionTheory.minimax_le_bayes_risk
+#print axioms CascadeVNext.Phase3DecisionTheory.quantile_loss_pinball_optimal
+#print axioms CascadeVNext.Phase3DecisionTheory.quadratic_loss_vector_mean
+#print axioms CascadeVNext.Phase3DecisionTheory.brier_calibration_refinement_finite
+#print axioms CascadeVNext.Phase3DecisionTheory.rao_blackwell_convex_loss_finite
+#print axioms CascadeVNext.Phase3InfoGeom.shannon_entropy_bounds_finite
+#print axioms CascadeVNext.Phase3InfoGeom.conditioning_reduces_entropy_finite
+#print axioms CascadeVNext.Phase3InfoGeom.subadditivity_entropy_finite
+#print axioms CascadeVNext.Phase3InfoGeom.js_divergence_symmetric_bounded
+#print axioms CascadeVNext.Phase3InfoGeom.hoeffding_lemma_bounded_rv
+#print axioms CascadeVNext.Phase3InfoGeom.subgaussian_tail_bound
+#print axioms CascadeVNext.Phase3InfoGeom.total_variation_metric_finite
+#print axioms CascadeVNext.Phase3InfoGeom.hellinger_le_half_chi2
+#print axioms CascadeVNext.Phase3CascadeBounds.snis_ratio_error_envelope
+#print axioms CascadeVNext.Phase3CascadeBounds.harmonic_mean_estimator_upward_bias
+#print axioms CascadeVNext.Phase3CascadeBounds.gelman_rubin_anova_identity
+#print axioms CascadeVNext.Phase3CascadeBounds.mixture_chi2_convex_in_alpha
+#print axioms CascadeVNext.Phase3CascadeBounds.involutive_hmc_detailed_balance
+#print axioms CascadeVNext.Phase3CascadeBounds.smc_log_evidence_telescoping
+#print axioms CascadeVNext.Phase3CascadeBounds.poe_precision_pd_loewner
+#print axioms CascadeVNext.Phase3CascadeBounds.wasserstein1_le_diam_mul_tv
+#print axioms CascadeVNext.Phase3Asymptotics.bernstein_von_mises_normal_variance
+#print axioms CascadeVNext.Phase3Asymptotics.posterior_consistency_normal_mse
+#print axioms CascadeVNext.Phase3Asymptotics.kl_data_processing_finite
+#print axioms CascadeVNext.Phase3Asymptotics.tv_data_processing_finite
+#print axioms CascadeVNext.Phase3Asymptotics.cauchy_schwarz_cov_bound
+#print axioms CascadeVNext.Phase3Asymptotics.variance_sum_uncorrelated
+#print axioms CascadeVNext.Phase3Asymptotics.popoviciu_variance_bound
+#print axioms CascadeVNext.Phase3Asymptotics.dirichlet_marginal_variance_sum

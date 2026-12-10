@@ -37,4 +37,14 @@ import CascadeVNext.Phase3ExpFamilySpec
 import CascadeVNext.Phase3ExpFamily
 import CascadeVNext.Phase3BayesMoreSpec
 import CascadeVNext.Phase3BayesMore
+import CascadeVNext.Phase3CascadeVNextSpec
+import CascadeVNext.Phase3CascadeVNext
+import CascadeVNext.Phase3DecisionTheorySpec
+import CascadeVNext.Phase3DecisionTheory
+import CascadeVNext.Phase3InfoGeomSpec
+import CascadeVNext.Phase3InfoGeom
+import CascadeVNext.Phase3CascadeBoundsSpec
+import CascadeVNext.Phase3CascadeBounds
+import CascadeVNext.Phase3AsymptoticsSpec
+import CascadeVNext.Phase3Asymptotics
 import CascadeVNext.Phase3Audit
