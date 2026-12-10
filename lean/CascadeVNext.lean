@@ -59,4 +59,10 @@ import CascadeVNext.Phase3BayesInferenceSpec
 import CascadeVNext.Phase3BayesInference
 import CascadeVNext.Phase3ConcentrationSpec
 import CascadeVNext.Phase3Concentration
+import CascadeVNext.Phase3VariationalSpec
+import CascadeVNext.Phase3Variational
+import CascadeVNext.Phase3SMCAndResamplingSpec
+import CascadeVNext.Phase3SMCAndResampling
+import CascadeVNext.Phase3ProbMatrixSpec
+import CascadeVNext.Phase3ProbMatrix
 import CascadeVNext.Phase3Audit
