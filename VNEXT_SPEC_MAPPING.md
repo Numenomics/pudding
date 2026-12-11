@@ -334,7 +334,6 @@ Verified on Lean 4.36.0 (`CascadeVNext.Phase3Transform`, all 8 theorems dependin
 | `split_pilot_is_unbiased_given_half_a` | `tce.rs` `fit_candidate_transform`, `reweighted_pilot`, `run_tce` | Split-pilot F-11 unbiasedness of IS evidence conditional on Half-A-frozen $T$ |
 | `chi2_dominance_monotone_in_second_moment`, `log_weight_variance_gate_monotone` | `tce.rs` `transform_beats_identity` | Zero-magic-number Half-B gate at confidence $1 - \alpha$ on $\widehat{\mathrm{Var}}_{q_0}(\ln w)$ and ESS / $\hat{k}$ |
 
-<<<<<<< HEAD
 ## 17. Phase 3 Method Optimization (`Phase3MethodOpt.lean` ↔ `numenomics-vnext` Upgrade B)
 
 | Lean (`CascadeVNext.Phase3MethodOpt`) | Rust (`crates/numenomics-vnext/src/`) | Check |
@@ -385,3 +384,15 @@ Formalized in [`lean/CascadeVNext/Phase3CurvedPmrSpec.lean`](lean/CascadeVNext/P
 | `unimodal_fast_path_f11_unbiased` | `tce.rs` `run_tce` (`initial_unimodal_certified`) | F-11 stream independence: conditioning on a pilot stopping decision leaves fresh-stream $\hat{Z}$ unconditionally unbiased |
 | `pareto_k_finite_variance_threshold` | `tce.rs` `k_gate` (`min(0.5, 1 - 1/log10(S))`) | For $S \ge 100$, $0 < k_{\text{gate}} \le 0.5 < 0.7$, certifying finite importance-weight variance |
 | `laplace_box_tail_domination` | `dispatcher.rs` `laplace_box` | Tail-aware box expansion bounds exterior exponential-tail mass by $2 w M \exp(-\lambda r)$ |
+
+## 21. IR Charts & Crossed Plate Families (`CascadeVNext.Phase3IrCharts`)
+
+Formalized in [`lean/CascadeVNext/Phase3IrChartsSpec.lean`](lean/CascadeVNext/Phase3IrChartsSpec.lean) and [`lean/CascadeVNext/Phase3IrCharts.lean`](lean/CascadeVNext/Phase3IrCharts.lean) (5 theorems, zero `sorry`/custom axioms, verified on Lean 4.36.0 via `lake build CascadeVNext.Phase3Audit` and `lake env lean CascadeVNext/Phase3Audit.lean` with axioms `{propext, Classical.choice, Quot.sound}`):
+
+| Lean Theorem | Rust Implementation (`numenomics-ir`) | Invariant / Exactness Claim |
+|---|---|---|
+| `intercept_collapse_bijection_and_unit_jacobian` | `planner/charts.rs` `apply_intercept_collapse_chart` | Exact bijection $(b_0, c) \leftrightarrow (b_0, c - b_0)$ with unit lower-triangular Jacobian $\det J = 1$, $\log\|\det J\| = 0$ |
+| `intercept_collapse_prior_marginalization` | `planner/charts.rs` `apply_intercept_collapse_chart` | Exact prior-only marginalization of $b_0$ once likelihood depends only on $d_k = c_k - b_0$ |
+| `ratio_chart_bijection_and_jacobian` | `planner/charts.rs` `apply_ratio_chart` | Exact bijection $(d', \log M) \leftrightarrow (\log d', \log \text{meta-}d')$ with triangular Jacobian $\det J = e^{u_0} > 0$, $\log\|\det J\| = u_0$ |
+| `partial_non_center_bijection_and_jacobian` | `planner/charts.rs` `apply_partial_non_center_chart` | Exact bijection for $\lambda^*$ partial non-centering with $\log\|\det J\| = \sum_j (\lambda_j s + \beta_j)$ |
+| `crossed_plate_conditional_independence` | `graph/structure.rs` `detect_plate_families` | Exact conditional independence factorization of subject block given item block (and vice versa) in crossed designs |
