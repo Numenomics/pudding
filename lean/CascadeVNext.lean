@@ -86,4 +86,6 @@ import CascadeVNext.Phase3HierWiringSpec
 import CascadeVNext.Phase3HierWiring
 import CascadeVNext.Phase3RosenbrockHsgpSpec
 import CascadeVNext.Phase3RosenbrockHsgp
+import CascadeVNext.Phase3GpCertSpec
+import CascadeVNext.Phase3GpCert
 import CascadeVNext.Phase3Audit
