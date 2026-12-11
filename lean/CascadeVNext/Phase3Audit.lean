@@ -26,9 +26,11 @@ import CascadeVNext.Phase3CurvedPmr
 import CascadeVNext.Phase3IrCharts
 import CascadeVNext.Phase3PseudoMarginalAsis
 import CascadeVNext.Phase3CellAggregation
+import CascadeVNext.Phase3HierWiringSpec
+import CascadeVNext.Phase3HierWiring
 
 /-!
-# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (195 Theorems)
+# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (260 Theorems)
 
 Every declaration below is checked for exact frozen-spec type equality via
 `example : <SpecProp> := <Theorem>` and audited with `#print axioms`.
@@ -301,6 +303,14 @@ example : CascadeVNext.Phase3CellAggregationSpec.log_diff_exp_identity := Cascad
 example : CascadeVNext.Phase3CellAggregationSpec.log_diff_exp_monotone := CascadeVNext.log_diff_exp_monotone
 example : CascadeVNext.Phase3CellAggregationSpec.normal_cdf_symmetry := CascadeVNext.normal_cdf_symmetry
 example : CascadeVNext.Phase3CellAggregationSpec.normal_lccdf_symmetry := CascadeVNext.normal_lccdf_symmetry
+-- Hierarchical Wiring & ASIS Composition (7)
+example : CascadeVNext.Phase3HierWiringSpec.TwoParentFunnelBijectionProp := CascadeVNext.Phase3HierWiring.two_parent_funnel_bijection
+example : CascadeVNext.Phase3HierWiringSpec.ComposedFunnelAffineLogJacobianProp := CascadeVNext.Phase3HierWiring.composed_funnel_affine_log_jacobian
+example : CascadeVNext.Phase3HierWiringSpec.ComposedFunnelEvidenceInvarianceProp := CascadeVNext.Phase3HierWiring.composed_funnel_evidence_invariance
+example : CascadeVNext.Phase3HierWiringSpec.AsisKernelCompositionInvariantProp := CascadeVNext.Phase3HierWiring.asis_kernel_composition_invariant
+example : CascadeVNext.Phase3HierWiringSpec.FunnelMappedAsisDetailedBalanceProp := CascadeVNext.Phase3HierWiring.funnel_mapped_asis_detailed_balance
+example : CascadeVNext.Phase3HierWiringSpec.HelmertOrthogonalNormPreservingProp := CascadeVNext.Phase3HierWiring.helmert_orthogonal_norm_preserving
+example : CascadeVNext.Phase3HierWiringSpec.BonferroniFGateMonotoneProp := CascadeVNext.Phase3HierWiring.bonferroni_f_gate_monotone
 
 #print axioms CascadeVNext.defensive_ess_floor_general
 #print axioms CascadeVNext.is_kahn_marshall_optimal
@@ -514,3 +524,10 @@ example : CascadeVNext.Phase3CellAggregationSpec.normal_lccdf_symmetry := Cascad
 #print axioms CascadeVNext.log_diff_exp_monotone
 #print axioms CascadeVNext.normal_cdf_symmetry
 #print axioms CascadeVNext.normal_lccdf_symmetry
+#print axioms CascadeVNext.Phase3HierWiring.two_parent_funnel_bijection
+#print axioms CascadeVNext.Phase3HierWiring.composed_funnel_affine_log_jacobian
+#print axioms CascadeVNext.Phase3HierWiring.composed_funnel_evidence_invariance
+#print axioms CascadeVNext.Phase3HierWiring.asis_kernel_composition_invariant
+#print axioms CascadeVNext.Phase3HierWiring.funnel_mapped_asis_detailed_balance
+#print axioms CascadeVNext.Phase3HierWiring.helmert_orthogonal_norm_preserving
+#print axioms CascadeVNext.Phase3HierWiring.bonferroni_f_gate_monotone

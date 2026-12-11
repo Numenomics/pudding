@@ -419,3 +419,16 @@ Formalized in [`lean/CascadeVNext/Phase3CellAggregationSpec.lean`](lean/CascadeV
 | `log_diff_exp_monotone` | `special::log_diff_exp` | Monotone in `a` on `b < a`, and `log_diff_exp a b ≤ a` |
 | `normal_cdf_symmetry` | `special::normal_lcdf/normal_lccdf`, `graph/expr.rs` `UnOp::NormalLcdf/NormalLccdf` | Exact tail symmetry `1 − Φ(x) = Φ(−x)` for the standard normal CDF |
 | `normal_lccdf_symmetry` | `special::normal_lccdf` | `ln(1 − Φ(x)) = ln Φ(−x)` whenever `Φ(−x) > 0` |
+## 24. Hierarchical Wiring & ASIS Composition (`CascadeVNext.Phase3HierWiring`)
+
+Verified on Lean 4.36.0 (`CascadeVNext.Phase3HierWiring`, 7 theorems depending only on `{propext, Classical.choice, Quot.sound}` or empty axioms):
+
+| Lean (`CascadeVNext.Phase3HierWiring`) | Rust (`numenomics-vnext/src/`) | Check |
+|---|---|---|
+| `two_parent_funnel_bijection` | `tce/hier.rs` `FunnelEdge::loc_parent`, `FunnelTransform::{forward, inverse}` | Exact global bijection $T(T^{-1}(x)) = x$, $T^{-1}(T(z)) = z$ for 2-parent location-scale edges with arbitrary signed `a` |
+| `composed_funnel_affine_log_jacobian` | `target.rs` `TransformedTarget::with_funnel` | Exact additive log-Jacobian $\ln\|DF\| + \ln\|DT\|$ for `FunnelTransform ∘ FrozenTransform` |
+| `composed_funnel_evidence_invariance` | `target.rs` `TransformedTarget::with_funnel`, `tce.rs` `run_tce` | Exact pushforward $\pi$-invariance and evidence invariance under `FunnelTransform ∘ FrozenTransform` |
+| `asis_kernel_composition_invariant` | `tce/stationary.rs` `run_nuts`, `run_chees` (`asis_blocks`) | Exact $\pi$-invariance of ASIS-interwoven HMC/NUTS kernel composition |
+| `funnel_mapped_asis_detailed_balance` | `tce/hier.rs` `asis_interweave_step_grad` (`funnel = Some(ft)`) | Exact Jacobian-corrected detailed balance when ASIS proposes in $x$-space and maps back via $T^{-1}$ |
+| `helmert_orthogonal_norm_preserving` | `tce/hier.rs` `BarycentricOrtho` | Exact Euclidean norm/variance preservation $\|Qz\|^2 = \|z\|^2$ for orthogonal $Q^T Q = I$ |
+| `bonferroni_f_gate_monotone` | `tce/hier.rs` `FunnelTransform::fit_from_draws`, `detect_asis_blocks` | Zero-magic-number $F(1, N-2)$ gate nonnegativity and monotonicity in $R^2$ |
