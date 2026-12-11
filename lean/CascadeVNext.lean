@@ -79,4 +79,6 @@ import CascadeVNext.Phase3CurvedPmrSpec
 import CascadeVNext.Phase3CurvedPmr
 import CascadeVNext.Phase3IrChartsSpec
 import CascadeVNext.Phase3IrCharts
+import CascadeVNext.Phase3PseudoMarginalAsisSpec
+import CascadeVNext.Phase3PseudoMarginalAsis
 import CascadeVNext.Phase3Audit

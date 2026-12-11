@@ -24,9 +24,10 @@ import CascadeVNext.Phase3SequentialBayes
 import CascadeVNext.Phase3NonparamAndKernel
 import CascadeVNext.Phase3CurvedPmr
 import CascadeVNext.Phase3IrCharts
+import CascadeVNext.Phase3PseudoMarginalAsis
 
 /-!
-# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (190 Theorems)
+# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (195 Theorems)
 
 Every declaration below is checked for exact frozen-spec type equality via
 `example : <SpecProp> := <Theorem>` and audited with `#print axioms`.
@@ -285,6 +286,13 @@ example : CascadeVNext.Phase3IrChartsSpec.RatioChartBijectionAndJacobianProp := 
 example : CascadeVNext.Phase3IrChartsSpec.PartialNonCenterBijectionAndJacobianProp := CascadeVNext.Phase3IrCharts.partial_non_center_bijection_and_jacobian
 example : CascadeVNext.Phase3IrChartsSpec.CrossedPlateConditionalIndependenceProp := CascadeVNext.Phase3IrCharts.crossed_plate_conditional_independence
 
+-- Pseudo-Marginal ASIS (5)
+example : CascadeVNext.Phase3PseudoMarginalAsisSpec.pm_extended_detailed_balance := CascadeVNext.Phase3PseudoMarginalAsis.pm_extended_detailed_balance
+example : CascadeVNext.Phase3PseudoMarginalAsisSpec.pm_extended_kernel_invariance := CascadeVNext.Phase3PseudoMarginalAsis.pm_extended_kernel_invariance
+example : CascadeVNext.Phase3PseudoMarginalAsisSpec.pm_marginal_pi_invariance := CascadeVNext.Phase3PseudoMarginalAsis.pm_marginal_pi_invariance
+example : CascadeVNext.Phase3PseudoMarginalAsisSpec.asis_composition_invariance := CascadeVNext.Phase3PseudoMarginalAsis.asis_composition_invariance
+example : CascadeVNext.Phase3PseudoMarginalAsisSpec.pm_log_z_var_cap_pos_and_mono := CascadeVNext.Phase3PseudoMarginalAsis.pm_log_z_var_cap_pos_and_mono
+
 #print axioms CascadeVNext.defensive_ess_floor_general
 #print axioms CascadeVNext.is_kahn_marshall_optimal
 #print axioms CascadeVNext.tv_le_half_sqrt_chi2
@@ -486,3 +494,8 @@ example : CascadeVNext.Phase3IrChartsSpec.CrossedPlateConditionalIndependencePro
 #print axioms CascadeVNext.Phase3IrCharts.ratio_chart_bijection_and_jacobian
 #print axioms CascadeVNext.Phase3IrCharts.partial_non_center_bijection_and_jacobian
 #print axioms CascadeVNext.Phase3IrCharts.crossed_plate_conditional_independence
+#print axioms CascadeVNext.Phase3PseudoMarginalAsis.pm_extended_detailed_balance
+#print axioms CascadeVNext.Phase3PseudoMarginalAsis.pm_extended_kernel_invariance
+#print axioms CascadeVNext.Phase3PseudoMarginalAsis.pm_marginal_pi_invariance
+#print axioms CascadeVNext.Phase3PseudoMarginalAsis.asis_composition_invariance
+#print axioms CascadeVNext.Phase3PseudoMarginalAsis.pm_log_z_var_cap_pos_and_mono

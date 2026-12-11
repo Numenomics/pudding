@@ -396,3 +396,14 @@ Formalized in [`lean/CascadeVNext/Phase3IrChartsSpec.lean`](lean/CascadeVNext/Ph
 | `ratio_chart_bijection_and_jacobian` | `planner/charts.rs` `apply_ratio_chart` | Exact bijection $(d', \log M) \leftrightarrow (\log d', \log \text{meta-}d')$ with triangular Jacobian $\det J = e^{u_0} > 0$, $\log\|\det J\| = u_0$ |
 | `partial_non_center_bijection_and_jacobian` | `planner/charts.rs` `apply_partial_non_center_chart` | Exact bijection for $\lambda^*$ partial non-centering with $\log\|\det J\| = \sum_j (\lambda_j s + \beta_j)$ |
 | `crossed_plate_conditional_independence` | `graph/structure.rs` `detect_plate_families` | Exact conditional independence factorization of subject block given item block (and vice versa) in crossed designs |
+## 22. Pseudo-Marginal ASIS Hyperparameter Kernel (`CascadeVNext.Phase3PseudoMarginalAsis`)
+
+Formalized in [`lean/CascadeVNext/Phase3PseudoMarginalAsisSpec.lean`](lean/CascadeVNext/Phase3PseudoMarginalAsisSpec.lean) and [`lean/CascadeVNext/Phase3PseudoMarginalAsis.lean`](lean/CascadeVNext/Phase3PseudoMarginalAsis.lean) (5 theorems, zero `sorry`/axioms, verified on Lean 4.36.0 with axioms `{propext, Classical.choice, Quot.sound}`):
+
+| Lean Theorem | Rust Implementation (`numenomics-vnext`) | Invariant / Optimality Claim |
+|---|---|---|
+| `pm_extended_detailed_balance` | `ilt_csir.rs` `pseudo_marginal_mh_step`, `pm_asis_sweep` | Exact Andrieu–Roberts (2009) extended-space detailed balance for PM MH with any nonnegative unbiased `Z_hat` (`E[Z_hat | phi] = Z(phi)`); the `psi` factors cancel against the proposal, leaving the estimator ratio |
+| `pm_extended_kernel_invariance` | `ilt_csir.rs` `pm_asis_sweep` (stored `pm_log_z` on `ChainState`) | The PM kernel leaves the extended target `E(phi,u) = pi(phi) Z_hat/Z psi` invariant; the denominator is the stored accepted estimate, never re-estimated |
+| `pm_marginal_pi_invariance` | `ilt_csir.rs` `run_ilt_pm_asis` | Marginal `pi`-invariance of PM MH for any unbiased estimator, and of the phi-marginal after one PM step from stationarity |
+| `asis_composition_invariance` | `ilt_csir.rs` `ChainState::advance` (PM sweep ∘ conditional `phi | eps` HMC + CSIR) | Yu–Meng ASIS: finite composition `K_cond ∘ K_marg` of `pi`-invariant kernels is `pi`-invariant |
+| `pm_log_z_var_cap_pos_and_mono` | `laws.rs` `pseudo_marginal_log_z_var_cap`, `pseudo_marginal_required_particles` | Pitt–dos Santos–Giordani cap `2 ln(1 + eps)` is positive for `eps > 0` and strictly increasing; `K` is sized from measured `Var(log Z_hat)` to meet it with no magic constants |
