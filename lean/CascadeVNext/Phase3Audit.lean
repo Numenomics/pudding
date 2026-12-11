@@ -26,14 +26,11 @@ import CascadeVNext.Phase3CurvedPmr
 import CascadeVNext.Phase3IrCharts
 import CascadeVNext.Phase3PseudoMarginalAsis
 import CascadeVNext.Phase3CellAggregation
-
-/-!
-# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (195 Theorems)
 import CascadeVNext.Phase3HierWiringSpec
 import CascadeVNext.Phase3HierWiring
 
 /-!
-# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (197 Theorems)
+# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (260 Theorems)
 
 Every declaration below is checked for exact frozen-spec type equality via
 `example : <SpecProp> := <Theorem>` and audited with `#print axioms`.
