@@ -442,3 +442,13 @@ Formalized in [`lean/CascadeVNext/Phase3RosenbrockHsgpSpec.lean`](lean/CascadeVN
 | `rosenbrock_multi_pair_rank_bound` | `numenomics-algo/src/transform.rs` `fit_quadratic_shear` (`r_cap = n_free`) | For $K$ coupled Rosenbrock pairs ($d = 2K$), any rank cap $r < 2K$ leaves $2K - r > 0$ unflattened coordinates; full rank $2K$ is necessary |
 | `rosenbrock_multi_pair_shear_bijection` | `numenomics-algo/src/transform.rs` `QuadraticShear::{forward, inverse}` | Multi-pair quadratic shear $(z_e, z_o) \mapsto (z_e, z_o + c z_e^2)$ on `Fin K -> R x R` is a global bijection with explicit inverse |
 | `hsgp_per_row_log_var_deriv` | `numenomics-ir/src/planner/gaussian.rs` `MarginalAdjoint::try_slot_grads` | Exact derivative $-\frac{1}{2} + \frac{1}{2}\exp(-\mathrm{lv}) q$ of the heteroscedastic per-row log-variance marginal term |
+## 26. GP Marginalization, State-Space Matérn & CertifiedCore Exterior Ceilings (`CascadeVNext.Phase3GpCert`)
+
+Formalized in [`lean/CascadeVNext/Phase3GpCertSpec.lean`](lean/CascadeVNext/Phase3GpCertSpec.lean) and [`lean/CascadeVNext/Phase3GpCert.lean`](lean/CascadeVNext/Phase3GpCert.lean) (4 theorems, audited in `CascadeVNext.Phase3Audit` on Lean 4.36.0 with axioms `{propext, Classical.choice, Quot.sound}`):
+
+| Lean (`CascadeVNext.Phase3GpCert`) | Rust (`numenomics-ir`, `numenomics-vnext`) | Invariant / Soundness Claim |
+|---|---|---|
+| `latent_gaussian_marginal_identity` | `planner/gp_marginal.rs` `GpMarginalModel::{marginal_log_density, marginal_log_density_grad, back_sample}` | Exact latent-Gaussian marginalization $Z(\theta) = \mathcal{N}(y; m(\theta), K(\theta) + \sigma^2 I)$ |
+| `matern12_markov_kalman_factorization` | `planner/gp_marginal.rs` `StateSpaceMatern::{kalman_log_density, rts_back_sample}` | Exact 1-D Matérn-1/2 Markov / Kalman precision factorization and stationary covariance $a^2 \alpha^2 + q = \alpha^2$ |
+| `geometric_slab_exterior_tail_1d` | `dispatcher.rs` `IrEnclosureTarget::exterior_tail_upper_bound` (`exterior_tail_1d`) | Soundness of 1-D geometric-slab + exponential-tail exterior integral upper bound |
+| `quadrant_exponential_tail_2d` | `dispatcher.rs` `IrEnclosureTarget::exterior_tail_upper_bound` (`exterior_tail_2d`) | Soundness of 2-D quadrant exponential-tail majorization $C / (\alpha \beta)$ |

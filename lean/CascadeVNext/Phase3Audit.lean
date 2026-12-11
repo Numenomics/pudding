@@ -30,9 +30,11 @@ import CascadeVNext.Phase3HierWiringSpec
 import CascadeVNext.Phase3HierWiring
 import CascadeVNext.Phase3RosenbrockHsgpSpec
 import CascadeVNext.Phase3RosenbrockHsgp
+import CascadeVNext.Phase3GpCertSpec
+import CascadeVNext.Phase3GpCert
 
 /-!
-# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (264 Theorems)
+# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (268 Theorems)
 
 Every declaration below is checked for exact frozen-spec type equality via
 `example : <SpecProp> := <Theorem>` and audited with `#print axioms`.
@@ -318,6 +320,11 @@ example : CascadeVNext.Phase3HierWiringSpec.AsisKernelCompositionInvariantProp :
 example : CascadeVNext.Phase3HierWiringSpec.FunnelMappedAsisDetailedBalanceProp := CascadeVNext.Phase3HierWiring.funnel_mapped_asis_detailed_balance
 example : CascadeVNext.Phase3HierWiringSpec.HelmertOrthogonalNormPreservingProp := CascadeVNext.Phase3HierWiring.helmert_orthogonal_norm_preserving
 example : CascadeVNext.Phase3HierWiringSpec.BonferroniFGateMonotoneProp := CascadeVNext.Phase3HierWiring.bonferroni_f_gate_monotone
+-- GP Marginalization & CertifiedCore Exterior Ceilings (4)
+example : CascadeVNext.Phase3GpCertSpec.LatentGaussianMarginalIdentityProp := CascadeVNext.Phase3GpCert.latent_gaussian_marginal_identity
+example : CascadeVNext.Phase3GpCertSpec.Matern12MarkovKalmanFactorizationProp := CascadeVNext.Phase3GpCert.matern12_markov_kalman_factorization
+example : CascadeVNext.Phase3GpCertSpec.GeometricSlabExteriorTail1dProp := CascadeVNext.Phase3GpCert.geometric_slab_exterior_tail_1d
+example : CascadeVNext.Phase3GpCertSpec.QuadrantExponentialTail2dProp := CascadeVNext.Phase3GpCert.quadrant_exponential_tail_2d
 
 #print axioms CascadeVNext.defensive_ess_floor_general
 #print axioms CascadeVNext.is_kahn_marshall_optimal
@@ -542,3 +549,7 @@ example : CascadeVNext.Phase3HierWiringSpec.BonferroniFGateMonotoneProp := Casca
 #print axioms CascadeVNext.Phase3RosenbrockHsgp.rosenbrock_multi_pair_rank_bound
 #print axioms CascadeVNext.Phase3RosenbrockHsgp.rosenbrock_multi_pair_shear_bijection
 #print axioms CascadeVNext.Phase3RosenbrockHsgp.hsgp_per_row_log_var_deriv
+#print axioms CascadeVNext.Phase3GpCert.latent_gaussian_marginal_identity
+#print axioms CascadeVNext.Phase3GpCert.matern12_markov_kalman_factorization
+#print axioms CascadeVNext.Phase3GpCert.geometric_slab_exterior_tail_1d
+#print axioms CascadeVNext.Phase3GpCert.quadrant_exponential_tail_2d
