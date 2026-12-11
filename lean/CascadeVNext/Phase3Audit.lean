@@ -28,9 +28,11 @@ import CascadeVNext.Phase3PseudoMarginalAsis
 import CascadeVNext.Phase3CellAggregation
 import CascadeVNext.Phase3HierWiringSpec
 import CascadeVNext.Phase3HierWiring
+import CascadeVNext.Phase3RosenbrockHsgpSpec
+import CascadeVNext.Phase3RosenbrockHsgp
 
 /-!
-# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (260 Theorems)
+# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (264 Theorems)
 
 Every declaration below is checked for exact frozen-spec type equality via
 `example : <SpecProp> := <Theorem>` and audited with `#print axioms`.
@@ -288,6 +290,11 @@ example : CascadeVNext.Phase3IrChartsSpec.InterceptCollapsePriorMarginalizationP
 example : CascadeVNext.Phase3IrChartsSpec.RatioChartBijectionAndJacobianProp := CascadeVNext.Phase3IrCharts.ratio_chart_bijection_and_jacobian
 example : CascadeVNext.Phase3IrChartsSpec.PartialNonCenterBijectionAndJacobianProp := CascadeVNext.Phase3IrCharts.partial_non_center_bijection_and_jacobian
 example : CascadeVNext.Phase3IrChartsSpec.CrossedPlateConditionalIndependenceProp := CascadeVNext.Phase3IrCharts.crossed_plate_conditional_independence
+-- Rosenbrock 20D Quadratic Shear & HSGP Reverse Adjoint (4)
+example : CascadeVNext.Phase3RosenbrockHsgpSpec.rosenbrock_shear_flattening_exact := CascadeVNext.Phase3RosenbrockHsgp.rosenbrock_shear_flattening_exact
+example : CascadeVNext.Phase3RosenbrockHsgpSpec.rosenbrock_multi_pair_rank_bound := CascadeVNext.Phase3RosenbrockHsgp.rosenbrock_multi_pair_rank_bound
+example : CascadeVNext.Phase3RosenbrockHsgpSpec.rosenbrock_multi_pair_shear_bijection := CascadeVNext.Phase3RosenbrockHsgp.rosenbrock_multi_pair_shear_bijection
+example : CascadeVNext.Phase3RosenbrockHsgpSpec.hsgp_per_row_log_var_deriv := CascadeVNext.Phase3RosenbrockHsgp.hsgp_per_row_log_var_deriv
 
 -- Pseudo-Marginal ASIS (5)
 example : CascadeVNext.Phase3PseudoMarginalAsisSpec.pm_extended_detailed_balance := CascadeVNext.Phase3PseudoMarginalAsis.pm_extended_detailed_balance
@@ -531,3 +538,7 @@ example : CascadeVNext.Phase3HierWiringSpec.BonferroniFGateMonotoneProp := Casca
 #print axioms CascadeVNext.Phase3HierWiring.funnel_mapped_asis_detailed_balance
 #print axioms CascadeVNext.Phase3HierWiring.helmert_orthogonal_norm_preserving
 #print axioms CascadeVNext.Phase3HierWiring.bonferroni_f_gate_monotone
+#print axioms CascadeVNext.Phase3RosenbrockHsgp.rosenbrock_shear_flattening_exact
+#print axioms CascadeVNext.Phase3RosenbrockHsgp.rosenbrock_multi_pair_rank_bound
+#print axioms CascadeVNext.Phase3RosenbrockHsgp.rosenbrock_multi_pair_shear_bijection
+#print axioms CascadeVNext.Phase3RosenbrockHsgp.hsgp_per_row_log_var_deriv

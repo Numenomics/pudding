@@ -432,3 +432,13 @@ Verified on Lean 4.36.0 (`CascadeVNext.Phase3HierWiring`, 7 theorems depending o
 | `funnel_mapped_asis_detailed_balance` | `tce/hier.rs` `asis_interweave_step_grad` (`funnel = Some(ft)`) | Exact Jacobian-corrected detailed balance when ASIS proposes in $x$-space and maps back via $T^{-1}$ |
 | `helmert_orthogonal_norm_preserving` | `tce/hier.rs` `BarycentricOrtho` | Exact Euclidean norm/variance preservation $\|Qz\|^2 = \|z\|^2$ for orthogonal $Q^T Q = I$ |
 | `bonferroni_f_gate_monotone` | `tce/hier.rs` `FunnelTransform::fit_from_draws`, `detect_asis_blocks` | Zero-magic-number $F(1, N-2)$ gate nonnegativity and monotonicity in $R^2$ |
+## 25. Rosenbrock 20D Quadratic Shear & HSGP Reverse Adjoint (`CascadeVNext.Phase3RosenbrockHsgp`)
+
+Formalized in [`lean/CascadeVNext/Phase3RosenbrockHsgpSpec.lean`](lean/CascadeVNext/Phase3RosenbrockHsgpSpec.lean) and [`lean/CascadeVNext/Phase3RosenbrockHsgp.lean`](lean/CascadeVNext/Phase3RosenbrockHsgp.lean) (4 theorems, zero `sorry`/custom axioms, verified via `lake build CascadeVNext.Phase3Audit` and `lake env lean CascadeVNext/Phase3Audit.lean` with axioms `{propext, Classical.choice, Quot.sound}`):
+
+| Lean Theorem | Rust Implementation (`numenomics-algo`, `numenomics-ir`, `numenomics-vnext`) | Invariant / Exactness Claim |
+|---|---|---|
+| `rosenbrock_shear_flattening_exact` | `numenomics-algo/src/transform.rs` `QuadraticShear` | Mode-centered whitened shear $w_o = z_o / s + z_e^2$ ($s^2 = 2b$) flattens the Rosenbrock valley identically to $-\frac{1}{2}(z_e^2 + z_o^2)$ |
+| `rosenbrock_multi_pair_rank_bound` | `numenomics-algo/src/transform.rs` `fit_quadratic_shear` (`r_cap = n_free`) | For $K$ coupled Rosenbrock pairs ($d = 2K$), any rank cap $r < 2K$ leaves $2K - r > 0$ unflattened coordinates; full rank $2K$ is necessary |
+| `rosenbrock_multi_pair_shear_bijection` | `numenomics-algo/src/transform.rs` `QuadraticShear::{forward, inverse}` | Multi-pair quadratic shear $(z_e, z_o) \mapsto (z_e, z_o + c z_e^2)$ on `Fin K -> R x R` is a global bijection with explicit inverse |
+| `hsgp_per_row_log_var_deriv` | `numenomics-ir/src/planner/gaussian.rs` `MarginalAdjoint::try_slot_grads` | Exact derivative $-\frac{1}{2} + \frac{1}{2}\exp(-\mathrm{lv}) q$ of the heteroscedastic per-row log-variance marginal term |
