@@ -407,3 +407,15 @@ Formalized in [`lean/CascadeVNext/Phase3PseudoMarginalAsisSpec.lean`](lean/Casca
 | `pm_marginal_pi_invariance` | `ilt_csir.rs` `run_ilt_pm_asis` | Marginal `pi`-invariance of PM MH for any unbiased estimator, and of the phi-marginal after one PM step from stationarity |
 | `asis_composition_invariance` | `ilt_csir.rs` `ChainState::advance` (PM sweep ∘ conditional `phi | eps` HMC + CSIR) | Yu–Meng ASIS: finite composition `K_cond ∘ K_marg` of `pi`-invariant kernels is `pi`-invariant |
 | `pm_log_z_var_cap_pos_and_mono` | `laws.rs` `pseudo_marginal_log_z_var_cap`, `pseudo_marginal_required_particles` | Pitt–dos Santos–Giordani cap `2 ln(1 + eps)` is positive for `eps > 0` and strictly increasing; `K` is sized from measured `Var(log Z_hat)` to meet it with no magic constants |
+## 23. Stan-MIR Categorical/Ordinal/hmetad Lifting, Stable Log-CDF Primitives & Exact Cell Aggregation (`CascadeVNext.Phase3CellAggregation`)
+
+Formalized in [`lean/CascadeVNext/Phase3CellAggregationSpec.lean`](lean/CascadeVNext/Phase3CellAggregationSpec.lean) and [`lean/CascadeVNext/Phase3CellAggregation.lean`](lean/CascadeVNext/Phase3CellAggregation.lean) (6 theorems, verified on Lean 4.36.0, axioms `{propext, Classical.choice, Quot.sound}` only; Colab session `pudding_cell_agg_5b` allocation returned HTTP 503 capacity errors throughout the attempt window, so the identical `lake build CascadeVNext.Phase3Audit` and `lake env lean CascadeVNext/Phase3Audit.lean` commands were run on the local Lean 4.36.0 toolchain — see `rust-verify-vnext/anneal/NOTES.md` §14):
+
+| Lean Theorem | Rust Implementation (`numenomics-ir`) | Invariant / Optimality Claim |
+|---|---|---|
+| `cell_aggregation_identity` | `planner/cell_agg.rs` | Exact identity `∑_{i in cell} log p = n_cell · log p` and the multinomial sum `∑_c n_c · log p_c` across cells (constant-coefficient corrections kept explicit) |
+| `cell_aggregation_gradient` | `planner/cell_agg.rs`, `graph/factor.rs` (`AggregatedCell`) | Aggregated gradient is the cell multiplicity times the member gradient, `∇(n·l) = n·∇l` |
+| `log_diff_exp_identity` | `special::log_diff_exp`, `graph/expr.rs` `BinOp::LogDiffExp` | For `b < a`: `ln(e^a − e^b) = a + ln(1 − e^{b−a})` (the `ordered_probit`/`hmetad` cell-probability identity) |
+| `log_diff_exp_monotone` | `special::log_diff_exp` | Monotone in `a` on `b < a`, and `log_diff_exp a b ≤ a` |
+| `normal_cdf_symmetry` | `special::normal_lcdf/normal_lccdf`, `graph/expr.rs` `UnOp::NormalLcdf/NormalLccdf` | Exact tail symmetry `1 − Φ(x) = Φ(−x)` for the standard normal CDF |
+| `normal_lccdf_symmetry` | `special::normal_lccdf` | `ln(1 − Φ(x)) = ln Φ(−x)` whenever `Φ(−x) > 0` |
