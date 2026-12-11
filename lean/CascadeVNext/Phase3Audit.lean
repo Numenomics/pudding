@@ -40,9 +40,10 @@ import CascadeVNext.Phase3RqmcPolishSpec
 import CascadeVNext.Phase3RqmcPolish
 import CascadeVNext.Phase3MciBarker
 import CascadeVNext.Phase3ShearStein
+import CascadeVNext.Phase3SymmetryNrpt
 
 /-!
-# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (281 Theorems)
+# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (295 Theorems)
 
 Every declaration below is checked for exact frozen-spec type equality via
 `example : <SpecProp> := <Theorem>` and audited with `#print axioms`.
@@ -336,6 +337,11 @@ example : CascadeVNext.Phase3MciBarkerSpec.barker_detailed_balance := CascadeVNe
 example : CascadeVNext.Phase3MciBarkerSpec.barker_kernel_invariant := CascadeVNext.Phase3MciBarker.barker_kernel_invariant_proof
 example : CascadeVNext.Phase3MciBarkerSpec.barker_symmetric_accept_eq_barker := CascadeVNext.Phase3MciBarker.barker_symmetric_accept_eq_barker_proof
 
+-- Symmetry-Quotiented Fundamental Domains & Non-Reversible PT (3)
+example : CascadeVNext.Phase3SymmetryNrptSpec.fundamental_domain_pushforward_exact := CascadeVNext.fundamental_domain_pushforward_exact
+example : CascadeVNext.Phase3SymmetryNrptSpec.deo_swap_preserves_product_measure := CascadeVNext.deo_swap_preserves_product_measure
+example : CascadeVNext.Phase3SymmetryNrptSpec.syed_round_trip_rate_bound := CascadeVNext.syed_round_trip_rate_bound
+
 -- Cell Aggregation, Stable Log-CDF Primitives & Stan-MIR Categorical Lifting (6)
 example : CascadeVNext.Phase3CellAggregationSpec.cell_aggregation_identity := CascadeVNext.cell_aggregation_identity
 example : CascadeVNext.Phase3CellAggregationSpec.cell_aggregation_gradient := CascadeVNext.cell_aggregation_gradient
@@ -614,3 +620,6 @@ example : CascadeVNext.Phase3HighDBnnSpec.HighDSymT2MixtureInvarianceProp := Cas
 #print axioms CascadeVNext.Phase3ShearStein.polynomial_shear_bijection_unit_jacobian
 #print axioms CascadeVNext.Phase3ShearStein.stein_control_variate_unbiased
 #print axioms CascadeVNext.Phase3ShearStein.stein_zv_variance_reduction
+#print axioms CascadeVNext.fundamental_domain_pushforward_exact
+#print axioms CascadeVNext.deo_swap_preserves_product_measure
+#print axioms CascadeVNext.syed_round_trip_rate_bound
