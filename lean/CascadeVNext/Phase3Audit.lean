@@ -36,9 +36,11 @@ import CascadeVNext.Phase3AtlasSotaSpec
 import CascadeVNext.Phase3AtlasSota
 import CascadeVNext.Phase3HighDBnnSpec
 import CascadeVNext.Phase3HighDBnn
+import CascadeVNext.Phase3RqmcPolishSpec
+import CascadeVNext.Phase3RqmcPolish
 
 /-!
-# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (277 Theorems)
+# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (281 Theorems)
 
 Every declaration below is checked for exact frozen-spec type equality via
 `example : <SpecProp> := <Theorem>` and audited with `#print axioms`.
@@ -316,6 +318,12 @@ example : CascadeVNext.Phase3AtlasSotaSpec.systematic_stratum_offspring_bounds :
 example : CascadeVNext.Phase3AtlasSotaSpec.hamilton_apportionment_exact_sum_and_bound := CascadeVNext.Phase3AtlasSota.hamilton_apportionment_exact_sum_and_bound_proof
 example : CascadeVNext.Phase3AtlasSotaSpec.shrinkage_and_quantile_laws_monotone := CascadeVNext.Phase3AtlasSota.shrinkage_and_quantile_laws_monotone_proof
 
+-- RQMC Polish, Diagonal Shrinkage & Adaptive Tail (4)
+example : CascadeVNext.Phase3RqmcPolishSpec.cranley_patterson_fract_bijection := CascadeVNext.Phase3RqmcPolish.cranley_patterson_fract_bijection_proof
+example : CascadeVNext.Phase3RqmcPolishSpec.rqmc_mixture_is_unbiased := CascadeVNext.Phase3RqmcPolish.rqmc_mixture_is_unbiased_proof
+example : CascadeVNext.Phase3RqmcPolishSpec.diagonal_shrinkage_pd_and_trace := CascadeVNext.Phase3RqmcPolish.diagonal_shrinkage_pd_and_trace_proof
+example : CascadeVNext.Phase3RqmcPolishSpec.student_t_tail_domination := CascadeVNext.Phase3RqmcPolish.student_t_tail_domination_proof
+
 -- Cell Aggregation, Stable Log-CDF Primitives & Stan-MIR Categorical Lifting (6)
 example : CascadeVNext.Phase3CellAggregationSpec.cell_aggregation_identity := CascadeVNext.cell_aggregation_identity
 example : CascadeVNext.Phase3CellAggregationSpec.cell_aggregation_gradient := CascadeVNext.cell_aggregation_gradient
@@ -579,3 +587,7 @@ example : CascadeVNext.Phase3HighDBnnSpec.HighDSymT2MixtureInvarianceProp := Cas
 #print axioms CascadeVNext.Phase3HighDBnn.centered_funnel_sufficient_stats
 #print axioms CascadeVNext.Phase3HighDBnn.low_rank_diag_spd
 #print axioms CascadeVNext.Phase3HighDBnn.high_d_sym_t2_mixture_invariance
+#print axioms CascadeVNext.Phase3RqmcPolish.cranley_patterson_fract_bijection_proof
+#print axioms CascadeVNext.Phase3RqmcPolish.rqmc_mixture_is_unbiased_proof
+#print axioms CascadeVNext.Phase3RqmcPolish.diagonal_shrinkage_pd_and_trace_proof
+#print axioms CascadeVNext.Phase3RqmcPolish.student_t_tail_domination_proof

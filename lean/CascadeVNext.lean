@@ -92,4 +92,6 @@ import CascadeVNext.Phase3AtlasSotaSpec
 import CascadeVNext.Phase3AtlasSota
 import CascadeVNext.Phase3HighDBnnSpec
 import CascadeVNext.Phase3HighDBnn
+import CascadeVNext.Phase3RqmcPolishSpec
+import CascadeVNext.Phase3RqmcPolish
 import CascadeVNext.Phase3Audit
