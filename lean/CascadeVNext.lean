@@ -84,4 +84,6 @@ import CascadeVNext.Phase3PseudoMarginalAsis
 import CascadeVNext.Phase3CellAggregation
 import CascadeVNext.Phase3HierWiringSpec
 import CascadeVNext.Phase3HierWiring
+import CascadeVNext.Phase3RosenbrockHsgpSpec
+import CascadeVNext.Phase3RosenbrockHsgp
 import CascadeVNext.Phase3Audit
