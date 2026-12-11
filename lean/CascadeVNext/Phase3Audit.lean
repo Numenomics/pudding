@@ -25,6 +25,7 @@ import CascadeVNext.Phase3NonparamAndKernel
 import CascadeVNext.Phase3CurvedPmr
 import CascadeVNext.Phase3IrCharts
 import CascadeVNext.Phase3PseudoMarginalAsis
+import CascadeVNext.Phase3CellAggregation
 
 /-!
 # Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (195 Theorems)
@@ -293,6 +294,14 @@ example : CascadeVNext.Phase3PseudoMarginalAsisSpec.pm_marginal_pi_invariance :=
 example : CascadeVNext.Phase3PseudoMarginalAsisSpec.asis_composition_invariance := CascadeVNext.Phase3PseudoMarginalAsis.asis_composition_invariance
 example : CascadeVNext.Phase3PseudoMarginalAsisSpec.pm_log_z_var_cap_pos_and_mono := CascadeVNext.Phase3PseudoMarginalAsis.pm_log_z_var_cap_pos_and_mono
 
+-- Cell Aggregation, Stable Log-CDF Primitives & Stan-MIR Categorical Lifting (6)
+example : CascadeVNext.Phase3CellAggregationSpec.cell_aggregation_identity := CascadeVNext.cell_aggregation_identity
+example : CascadeVNext.Phase3CellAggregationSpec.cell_aggregation_gradient := CascadeVNext.cell_aggregation_gradient
+example : CascadeVNext.Phase3CellAggregationSpec.log_diff_exp_identity := CascadeVNext.log_diff_exp_identity
+example : CascadeVNext.Phase3CellAggregationSpec.log_diff_exp_monotone := CascadeVNext.log_diff_exp_monotone
+example : CascadeVNext.Phase3CellAggregationSpec.normal_cdf_symmetry := CascadeVNext.normal_cdf_symmetry
+example : CascadeVNext.Phase3CellAggregationSpec.normal_lccdf_symmetry := CascadeVNext.normal_lccdf_symmetry
+
 #print axioms CascadeVNext.defensive_ess_floor_general
 #print axioms CascadeVNext.is_kahn_marshall_optimal
 #print axioms CascadeVNext.tv_le_half_sqrt_chi2
@@ -499,3 +508,9 @@ example : CascadeVNext.Phase3PseudoMarginalAsisSpec.pm_log_z_var_cap_pos_and_mon
 #print axioms CascadeVNext.Phase3PseudoMarginalAsis.pm_marginal_pi_invariance
 #print axioms CascadeVNext.Phase3PseudoMarginalAsis.asis_composition_invariance
 #print axioms CascadeVNext.Phase3PseudoMarginalAsis.pm_log_z_var_cap_pos_and_mono
+#print axioms CascadeVNext.cell_aggregation_identity
+#print axioms CascadeVNext.cell_aggregation_gradient
+#print axioms CascadeVNext.log_diff_exp_identity
+#print axioms CascadeVNext.log_diff_exp_monotone
+#print axioms CascadeVNext.normal_cdf_symmetry
+#print axioms CascadeVNext.normal_lccdf_symmetry
