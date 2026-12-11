@@ -23,6 +23,7 @@ import CascadeVNext.Phase3LangevinDiffusion
 import CascadeVNext.Phase3SequentialBayes
 import CascadeVNext.Phase3NonparamAndKernel
 import CascadeVNext.Phase3CurvedPmr
+import CascadeVNext.Phase3IrCharts
 
 /-!
 # Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (190 Theorems)
@@ -277,6 +278,12 @@ example : CascadeVNext.Phase3CurvedPmrSpec.pmr_ar1_autocorr_time_monotone := Cas
 example : CascadeVNext.Phase3CurvedPmrSpec.unimodal_fast_path_f11_unbiased := CascadeVNext.Phase3CurvedPmr.unimodal_fast_path_f11_unbiased
 example : CascadeVNext.Phase3CurvedPmrSpec.pareto_k_finite_variance_threshold := CascadeVNext.Phase3CurvedPmr.pareto_k_finite_variance_threshold
 example : CascadeVNext.Phase3CurvedPmrSpec.laplace_box_tail_domination := CascadeVNext.Phase3CurvedPmr.laplace_box_tail_domination
+-- IR Charts & Crossed Plates (5)
+example : CascadeVNext.Phase3IrChartsSpec.InterceptCollapseBijectionAndUnitJacobianProp := CascadeVNext.Phase3IrCharts.intercept_collapse_bijection_and_unit_jacobian
+example : CascadeVNext.Phase3IrChartsSpec.InterceptCollapsePriorMarginalizationProp := CascadeVNext.Phase3IrCharts.intercept_collapse_prior_marginalization
+example : CascadeVNext.Phase3IrChartsSpec.RatioChartBijectionAndJacobianProp := CascadeVNext.Phase3IrCharts.ratio_chart_bijection_and_jacobian
+example : CascadeVNext.Phase3IrChartsSpec.PartialNonCenterBijectionAndJacobianProp := CascadeVNext.Phase3IrCharts.partial_non_center_bijection_and_jacobian
+example : CascadeVNext.Phase3IrChartsSpec.CrossedPlateConditionalIndependenceProp := CascadeVNext.Phase3IrCharts.crossed_plate_conditional_independence
 
 #print axioms CascadeVNext.defensive_ess_floor_general
 #print axioms CascadeVNext.is_kahn_marshall_optimal
@@ -474,3 +481,8 @@ example : CascadeVNext.Phase3CurvedPmrSpec.laplace_box_tail_domination := Cascad
 #print axioms CascadeVNext.Phase3CurvedPmr.unimodal_fast_path_f11_unbiased
 #print axioms CascadeVNext.Phase3CurvedPmr.pareto_k_finite_variance_threshold
 #print axioms CascadeVNext.Phase3CurvedPmr.laplace_box_tail_domination
+#print axioms CascadeVNext.Phase3IrCharts.intercept_collapse_bijection_and_unit_jacobian
+#print axioms CascadeVNext.Phase3IrCharts.intercept_collapse_prior_marginalization
+#print axioms CascadeVNext.Phase3IrCharts.ratio_chart_bijection_and_jacobian
+#print axioms CascadeVNext.Phase3IrCharts.partial_non_center_bijection_and_jacobian
+#print axioms CascadeVNext.Phase3IrCharts.crossed_plate_conditional_independence
