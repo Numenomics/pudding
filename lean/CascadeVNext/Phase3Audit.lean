@@ -39,6 +39,7 @@ import CascadeVNext.Phase3HighDBnn
 import CascadeVNext.Phase3RqmcPolishSpec
 import CascadeVNext.Phase3RqmcPolish
 import CascadeVNext.Phase3MciBarker
+import CascadeVNext.Phase3ShearStein
 
 /-!
 # Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (281 Theorems)
@@ -610,3 +611,6 @@ example : CascadeVNext.Phase3HighDBnnSpec.HighDSymT2MixtureInvarianceProp := Cas
 #print axioms CascadeVNext.Phase3MciBarker.barker_detailed_balance_proof
 #print axioms CascadeVNext.Phase3MciBarker.barker_kernel_invariant_proof
 #print axioms CascadeVNext.Phase3MciBarker.barker_symmetric_accept_eq_barker_proof
+#print axioms CascadeVNext.Phase3ShearStein.polynomial_shear_bijection_unit_jacobian
+#print axioms CascadeVNext.Phase3ShearStein.stein_control_variate_unbiased
+#print axioms CascadeVNext.Phase3ShearStein.stein_zv_variance_reduction
