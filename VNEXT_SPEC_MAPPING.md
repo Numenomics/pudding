@@ -321,3 +321,15 @@ Following the Phase 3 Lean formalization (`CascadeVNext.Phase3Audit`, 190 audite
 | `feynman_poe_dirichlet_norm_two`, `poe_beta_transform_pushforward`, `feynman_poe_dirichlet_norm_three` | `tce/poe.rs` `PoeModel::sample_alpha_given_theta`, `log_alpha_conditional`, `PoeError`; `error.rs` `VNextError::Poe` (PR `#21`, `e21a163`) | Exact log-space Möbius Beta/Dirichlet conditional sampler for `α \| θ`; explicit `PoeError` replaces silent `Err(_) => -inf` |
 | `residual_resampling_variance_le_multinomial`, `resampling_unbiased_expectation`, `smc_ess_threshold_max_weight_bound` | `sampling.rs` `residual_resample`; `num.rs` `ess_max_weight_bound`, `ess_max_weight_invariant`, `normalize_log_weights` (PR `#21`, `e21a163`) | Deterministic `⌊m w_i⌋` copies + systematic residual resampling; `max_i w_i ≤ 1/√ESS` debug-asserted in `poe_bridge_is`; max-shifted weight normalization |
 | `optimal_bridge_sampling_mse` | `tce/bridge.rs` `bridge_log_evidence`, `bridge_log_evidence_from_batches` (PR `#21`, `e21a163`) | Log-space Meng–Wong iterative optimal bridge `log Z` + Frühwirth-Schnatter SE reusing stored proposal/posterior batches without extra target evaluations |
+
+## 16. Upgrade A: Split-Pilot `FrozenTransform` Lift + Full-Metric Preservation (`CascadeVNext.Phase3Transform`)
+
+Verified on Lean 4.36.0 (`CascadeVNext.Phase3Transform`, all 8 theorems depending only on `{propext, Classical.choice, Quot.sound}`):
+
+| Lean (`CascadeVNext.Transform`) | Rust (`numenomics-vnext`) | Check |
+|---|---|---|
+| `pushforward_pi_invariance`, `pushforward_evidence_invariant` | `target.rs` `TransformedTarget`, `tce.rs` `run_tce` (`push_forward_batch`) | Exact change-of-variables $\pi$-invariance and normalizing-constant invariance under $\tilde{\ell}(z) = \ell(T(z)) + \log\|\det DT(z)\|$ |
+| `unit_jacobian_shear_det_one`, `unit_jacobian_shear_log_det_zero` | `numenomics-algo/src/transform.rs` `QuadraticShear` ($T_{\mathrm{qtm}}$) | Strictly lower-triangular shear $I + N$ has $\det(I + N) = 1$ and $\log\|\det(I + N)\| = 0$ |
+| `funnel_triangular_log_jacobian` | `numenomics-algo/src/transform.rs` `FunnelTransform` ($T_{\mathrm{nc}}$) | Triangular Jacobian determinant $\log\|\det D(z)\| = \sum_i \log \sigma_i(z)$ |
+| `split_pilot_is_unbiased_given_half_a` | `tce.rs` `fit_candidate_transform`, `reweighted_pilot`, `run_tce` | Split-pilot F-11 unbiasedness of IS evidence conditional on Half-A-frozen $T$ |
+| `chi2_dominance_monotone_in_second_moment`, `log_weight_variance_gate_monotone` | `tce.rs` `transform_beats_identity` | Zero-magic-number Half-B gate at confidence $1 - \alpha$ on $\widehat{\mathrm{Var}}_{q_0}(\ln w)$ and ESS / $\hat{k}$ |
