@@ -276,3 +276,9 @@ Checked against `Numenomics/numenomics` `main` at `e21a163` (after PRs `#19`, `#
 
 - `TransformedTarget` (`src/target.rs`), `fit_candidate_transform` / `transform_beats_identity` / `run_tce` (`src/tce.rs`), and `metric_to_low_rank_diag` (`src/tce/stationary.rs`) operate on `f64` slices/matrices and `FrozenTransform` structs, which are outside `cargo-anneal 0.2.0-alpha.16` Profile v1's scalar integer subset (see §2).
 - Their mathematical invariants (change-of-variables $\pi$-invariance, unit-Jacobian shear $\det(I+N)=1$, triangular funnel log-Jacobian $\sum_i \log \sigma_i$, split-pilot F-11 unbiasedness given Half A, and $\chi^2$/log-weight-variance gate monotonicity) are formally proved in `lean/CascadeVNext/Phase3Transform.lean` (8 theorems, Lean 4.36.0, axioms `{propext, Classical.choice, Quot.sound}`) and mapped in `VNEXT_SPEC_MAPPING.md` §16.
+
+## 10. Sync check for Upgrade B: Method Optimization (`Phase3MethodOpt.lean`, 2026-12-11)
+
+Checked against `numenomics` branch `feat/vnext-method-opt-ot-teleport` (Upgrade B: affine-covariant mode teleportation, per-chart SMC step size `ε_c`, Half-A semi-discrete OT refinement):
+- All newly added functions (`affine_mode_teleport_step`, `StageParams::eps_of_move`, `kantorovich_dual_solve`, `semi_discrete_ot_refine`, `empirical_second_moment_log_ratio`) operate on `f64` floats, slices, and Cholesky matrices, which remain outside `cargo-anneal 0.2.0-alpha.16` Profile v1's scalar integer subset.
+- Their mathematical invariants (involution `T_{j -> i} ∘ T_{i -> j} = id`, Jacobian-weighted MH detailed balance, per-chart mixture/composition `π`-invariance, Kantorovich dual concavity, Laguerre supergradient, and global optimality at mass balance) are proved in `lean/CascadeVNext/Phase3MethodOpt.lean` (9 theorems, verified on Colab session `pudding_methodopt_proof` with Lean 4.36.0, axioms `{propext, Classical.choice, Quot.sound}` only) and mapped in `VNEXT_SPEC_MAPPING.md` §17.
