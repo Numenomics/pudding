@@ -1,6 +1,6 @@
 name = "Cascade"
 version = "0.1.0"
-defaultTargets = ["Cascade"]
+defaultTargets = ["Cascade", "CascadeVNext"]
 
 [leanOptions]
 pp.unicode.fun = true

@@ -1,17 +1,35 @@
-# pudding
+# Pudding
 
-Formal verification for [Numenomics](https://github.com/Numenomics/numenomics).
-The proof is in the pudding.
+Pudding records what we can establish about [Cascade](https://github.com/Numenomics/numenomics) and what still depends on the implementation. Start with one question. If the sampler fits a proposal from a pilot, when can it use that proposal to estimate the normalizing constant?
 
-This repository starts with the **Cascade v5.4 pilot**. It covers two tracks:
+The [pilot proposal example](CASCADE.md) follows that question from the Lean statement through Rust and a numerical test. It also lists the assumptions that remain to be checked.
 
-1. **Lean 4 + Mathlib** (`lean/`): the Phase 1 frozen pullback
-   `T = T_nc ∘ T_aff ∘ T_qtm` and Route A (`Tier0DefensiveIS`), stated for every
-   dimension `d`.
-2. **Rust code verification** (`rust-verify/`): bit-exact `Philox4x32` and
-   `stage_chain_id`, plus a Verus vs. Aeneas/Hax tooling bake-off.
+## What belongs here
 
-The spec is pinned to `Numenomics/numenomics@d493d01` (PR #6, `feat/cascade-v5.4-highd-pdmp`).
+| Track | Scope | Start here |
+| --- | --- | --- |
+| Current Cascade | Statements used by the sampler, counterexamples and their implementation links | [Evidence](lean/CascadeVNext/TceEvidence.lean), [specification map](VNEXT_SPEC_MAPPING.md), [Rust experiments](rust-verify-vnext/NOTES.md) |
+| Supporting theory | Reusable results in probability, decision theory and asymptotics. A theorem here contributes to a sampler claim only once its assumptions are matched to that route. | [Phase 3 imports and audit](lean/CascadeVNext/Phase3Audit.lean) |
+| Earlier Cascade | Historical pilot, frozen statements and extracted Rust kernels | [Milestones below](#historical-pilot), [specification map](SPEC_MAPPING.md) |
+
+Keep the general mathematics available to import. Prioritize a new theorem when it changes an algorithm choice, explains a failure, or establishes a condition used in production. Record which of those questions it answers.
+
+## Build and audit
+
+With Elan installed, run the following from the repository root.
+
+```bash
+cd lean
+lake exe cache get
+lake build Cascade CascadeVNext
+lake env lean CascadeVNext/Phase3Audit.lean
+```
+
+The [verification workflow](.github/workflows/verify.yml) checks the Lean build and audits axiom dependencies. Verus and the Rust checks cover selected implementations. Passing the Lean audit alone says nothing about a particular binary or its error rate.
+
+## Historical pilot
+
+The original Cascade v5.4 pilot used engine revision `d493d01`. Its two tracks covered the frozen pullback and defensive importance sampling in Lean, and selected RNG and indexing code in Rust. The counts in this inventory describe those milestones.
 
 | File | Content |
 |---|---|
@@ -46,15 +64,6 @@ The spec is pinned to `Numenomics/numenomics@d493d01` (PR #6, `feat/cascade-v5.4
 | [`MILESTONE3_REPORT.md`](MILESTONE3_REPORT.md) | Milestone 3 theorem inventory (MAMS + NUTS/WALNUTS), Colab reproduction, updated calibration |
 | [`MILESTONE4_REPORT.md`](MILESTONE4_REPORT.md) | Milestone 4 theorem inventory (StickyZigZag + `cert.rs` + Verus heap), Colab reproduction, final calibration |
 | [`MILESTONE5_REPORT.md`](MILESTONE5_REPORT.md) | Milestone 5 composition/rounding bridges, bit-level IEEE-754 Kani proofs, CI workflow, Colab reproduction |
-
-## Build
-
-```bash
-curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-cd lean
-lake exe cache get      # prebuilt Mathlib
-lake build              # builds every proof and prints the axiom audit
-```
 
 ## Rules
 

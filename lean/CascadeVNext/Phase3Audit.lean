@@ -1,3 +1,4 @@
+import CascadeVNext.PilotProposal
 import CascadeVNext.Phase3Pilot
 import CascadeVNext.Phase3Cascade
 import CascadeVNext.Phase3OptBounds
@@ -623,3 +624,5 @@ example : CascadeVNext.Phase3HighDBnnSpec.HighDSymT2MixtureInvarianceProp := Cas
 #print axioms CascadeVNext.fundamental_domain_pushforward_exact
 #print axioms CascadeVNext.deo_swap_preserves_product_measure
 #print axioms CascadeVNext.syed_round_trip_rate_bound
+
+#print axioms CascadeVNext.pilot_proposal_evidence
