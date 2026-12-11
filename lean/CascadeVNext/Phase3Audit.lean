@@ -34,9 +34,11 @@ import CascadeVNext.Phase3GpCertSpec
 import CascadeVNext.Phase3GpCert
 import CascadeVNext.Phase3AtlasSotaSpec
 import CascadeVNext.Phase3AtlasSota
+import CascadeVNext.Phase3HighDBnnSpec
+import CascadeVNext.Phase3HighDBnn
 
 /-!
-# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (273 Theorems)
+# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (277 Theorems)
 
 Every declaration below is checked for exact frozen-spec type equality via
 `example : <SpecProp> := <Theorem>` and audited with `#print axioms`.
@@ -335,6 +337,12 @@ example : CascadeVNext.Phase3GpCertSpec.Matern12MarkovKalmanFactorizationProp :=
 example : CascadeVNext.Phase3GpCertSpec.GeometricSlabExteriorTail1dProp := CascadeVNext.Phase3GpCert.geometric_slab_exterior_tail_1d
 example : CascadeVNext.Phase3GpCertSpec.QuadrantExponentialTail2dProp := CascadeVNext.Phase3GpCert.quadrant_exponential_tail_2d
 
+-- High-D BNN Optimization (4)
+example : CascadeVNext.Phase3HighDBnnSpec.DenseCovDofUnderdeterminedProp := CascadeVNext.Phase3HighDBnn.dense_cov_dof_underdetermined
+example : CascadeVNext.Phase3HighDBnnSpec.CenteredFunnelSufficientStatsProp := CascadeVNext.Phase3HighDBnn.centered_funnel_sufficient_stats
+example : CascadeVNext.Phase3HighDBnnSpec.LowRankDiagSpdProp := CascadeVNext.Phase3HighDBnn.low_rank_diag_spd
+example : CascadeVNext.Phase3HighDBnnSpec.HighDSymT2MixtureInvarianceProp := CascadeVNext.Phase3HighDBnn.high_d_sym_t2_mixture_invariance
+
 #print axioms CascadeVNext.defensive_ess_floor_general
 #print axioms CascadeVNext.is_kahn_marshall_optimal
 #print axioms CascadeVNext.tv_le_half_sqrt_chi2
@@ -567,3 +575,7 @@ example : CascadeVNext.Phase3GpCertSpec.QuadrantExponentialTail2dProp := Cascade
 #print axioms CascadeVNext.Phase3AtlasSota.systematic_stratum_offspring_bounds_proof
 #print axioms CascadeVNext.Phase3AtlasSota.hamilton_apportionment_exact_sum_and_bound_proof
 #print axioms CascadeVNext.Phase3AtlasSota.shrinkage_and_quantile_laws_monotone_proof
+#print axioms CascadeVNext.Phase3HighDBnn.dense_cov_dof_underdetermined
+#print axioms CascadeVNext.Phase3HighDBnn.centered_funnel_sufficient_stats
+#print axioms CascadeVNext.Phase3HighDBnn.low_rank_diag_spd
+#print axioms CascadeVNext.Phase3HighDBnn.high_d_sym_t2_mixture_invariance

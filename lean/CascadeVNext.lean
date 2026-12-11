@@ -90,4 +90,6 @@ import CascadeVNext.Phase3GpCertSpec
 import CascadeVNext.Phase3GpCert
 import CascadeVNext.Phase3AtlasSotaSpec
 import CascadeVNext.Phase3AtlasSota
+import CascadeVNext.Phase3HighDBnnSpec
+import CascadeVNext.Phase3HighDBnn
 import CascadeVNext.Phase3Audit
