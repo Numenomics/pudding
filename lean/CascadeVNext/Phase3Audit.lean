@@ -22,6 +22,7 @@ import CascadeVNext.Phase3ProbMatrix
 import CascadeVNext.Phase3LangevinDiffusion
 import CascadeVNext.Phase3SequentialBayes
 import CascadeVNext.Phase3NonparamAndKernel
+import CascadeVNext.Phase3CurvedPmr
 
 /-!
 # Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (190 Theorems)
@@ -269,6 +270,14 @@ example : CascadeVNext.Phase3NonparamAndKernelSpec.EmpiricalCdfMonotoneBoundsPro
 example : CascadeVNext.Phase3NonparamAndKernelSpec.KaplanMeierSurvivalNelsonAalenBoundProp := CascadeVNext.Phase3NonparamAndKernel.kaplan_meier_survival_nelson_aalen_bound
 example : CascadeVNext.Phase3NonparamAndKernelSpec.DirichletProcessStickBreakingSumProp := CascadeVNext.Phase3NonparamAndKernel.dirichlet_process_stick_breaking_sum
 
+-- Curved PMR, Unimodal Fast-Path & Tail Coverage (6)
+example : CascadeVNext.Phase3CurvedPmrSpec.pmr_gaussian_momentum_preservation := CascadeVNext.Phase3CurvedPmr.pmr_gaussian_momentum_preservation
+example : CascadeVNext.Phase3CurvedPmrSpec.pmr_generalized_detailed_balance := CascadeVNext.Phase3CurvedPmr.pmr_generalized_detailed_balance
+example : CascadeVNext.Phase3CurvedPmrSpec.pmr_ar1_autocorr_time_monotone := CascadeVNext.Phase3CurvedPmr.pmr_ar1_autocorr_time_monotone
+example : CascadeVNext.Phase3CurvedPmrSpec.unimodal_fast_path_f11_unbiased := CascadeVNext.Phase3CurvedPmr.unimodal_fast_path_f11_unbiased
+example : CascadeVNext.Phase3CurvedPmrSpec.pareto_k_finite_variance_threshold := CascadeVNext.Phase3CurvedPmr.pareto_k_finite_variance_threshold
+example : CascadeVNext.Phase3CurvedPmrSpec.laplace_box_tail_domination := CascadeVNext.Phase3CurvedPmr.laplace_box_tail_domination
+
 #print axioms CascadeVNext.defensive_ess_floor_general
 #print axioms CascadeVNext.is_kahn_marshall_optimal
 #print axioms CascadeVNext.tv_le_half_sqrt_chi2
@@ -459,3 +468,9 @@ example : CascadeVNext.Phase3NonparamAndKernelSpec.DirichletProcessStickBreaking
 #print axioms CascadeVNext.Phase3NonparamAndKernel.empirical_cdf_monotone_bounds
 #print axioms CascadeVNext.Phase3NonparamAndKernel.kaplan_meier_survival_nelson_aalen_bound
 #print axioms CascadeVNext.Phase3NonparamAndKernel.dirichlet_process_stick_breaking_sum
+#print axioms CascadeVNext.Phase3CurvedPmr.pmr_gaussian_momentum_preservation
+#print axioms CascadeVNext.Phase3CurvedPmr.pmr_generalized_detailed_balance
+#print axioms CascadeVNext.Phase3CurvedPmr.pmr_ar1_autocorr_time_monotone
+#print axioms CascadeVNext.Phase3CurvedPmr.unimodal_fast_path_f11_unbiased
+#print axioms CascadeVNext.Phase3CurvedPmr.pareto_k_finite_variance_threshold
+#print axioms CascadeVNext.Phase3CurvedPmr.laplace_box_tail_domination

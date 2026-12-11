@@ -372,3 +372,16 @@ Verified on Lean 4.36.0 (`CascadeVNext.Phase3Hierarchical`, 13 theorems dependin
 | `asis_noncentered_jacobian_pos`, `asis_mh_detailed_balance` | `asis_interweave_step` | Exact Yu & Meng (2011) ASIS Jacobian $\tau^J = \exp(J\log\tau) > 0$ and MH detailed balance |
 | `involutive_mh_detailed_balance`, `bnn_sign_flip_involution`, `bnn_neuron_swap_involution` | `involutive_symmetry_mh` | Exact detailed balance for unit-Jacobian involutions ($S^2 = \mathrm{id}$, BNN sign-flip & neuron-swap) |
 | `multilevel_normal_schur_identity` | `friends_benchmark` `FewGroupMultilevel::exact_moments` | Exact completing-the-square / Schur-complement marginalization for $J$-group normal models |
+
+## 20. Curved PMR, Unimodal Fast-Path & Tail Coverage (`CascadeVNext.Phase3CurvedPmr`)
+
+Formalized in [`lean/CascadeVNext/Phase3CurvedPmrSpec.lean`](lean/CascadeVNext/Phase3CurvedPmrSpec.lean) and [`lean/CascadeVNext/Phase3CurvedPmr.lean`](lean/CascadeVNext/Phase3CurvedPmr.lean) (6 theorems, zero `sorry`/axioms, verified on Lean 4.36.0 with axioms `{propext, Classical.choice, Quot.sound}`):
+
+| Lean Theorem | Rust Implementation (`numenomics-vnext`) | Invariant / Optimality Claim |
+|---|---|---|
+| `pmr_gaussian_momentum_preservation` | `tce/hmc.rs` `hmc_pmr_transition_with` | Orthogonal momentum rotation $p' = \cos\phi\,p + \sin\phi\,\xi$ ($\cos^2\phi + \sin^2\phi = 1$) preserves Gaussian momentum variance |
+| `pmr_generalized_detailed_balance` | `tce/hmc.rs` `hmc_pmr_transition_with` | Horowitz–Neal (1991) MH with momentum flip `rev` on rejection preserves $\pi$ for any `rev`-reversible bijection $L$ |
+| `pmr_ar1_autocorr_time_monotone` | `tce/stationary.rs` `estimate_pmr_cos_phi` | Integrated autocorrelation time $(1+\rho)/(1-\rho)$ is strictly increasing on $[0, 1)$ and $< 1$ on $(-1, 0)$ |
+| `unimodal_fast_path_f11_unbiased` | `tce.rs` `run_tce` (`initial_unimodal_certified`) | F-11 stream independence: conditioning on a pilot stopping decision leaves fresh-stream $\hat{Z}$ unconditionally unbiased |
+| `pareto_k_finite_variance_threshold` | `tce.rs` `k_gate` (`min(0.5, 1 - 1/log10(S))`) | For $S \ge 100$, $0 < k_{\text{gate}} \le 0.5 < 0.7$, certifying finite importance-weight variance |
+| `laplace_box_tail_domination` | `dispatcher.rs` `laplace_box` | Tail-aware box expansion bounds exterior exponential-tail mass by $2 w M \exp(-\lambda r)$ |

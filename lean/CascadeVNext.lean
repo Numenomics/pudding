@@ -75,4 +75,6 @@ import CascadeVNext.Phase3Transform
 import CascadeVNext.Phase3MethodOpt
 import CascadeVNext.Phase3MetricAndSbi
 import CascadeVNext.Phase3Hierarchical
+import CascadeVNext.Phase3CurvedPmrSpec
+import CascadeVNext.Phase3CurvedPmr
 import CascadeVNext.Phase3Audit
