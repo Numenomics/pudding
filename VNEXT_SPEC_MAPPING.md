@@ -334,6 +334,7 @@ Verified on Lean 4.36.0 (`CascadeVNext.Phase3Transform`, all 8 theorems dependin
 | `split_pilot_is_unbiased_given_half_a` | `tce.rs` `fit_candidate_transform`, `reweighted_pilot`, `run_tce` | Split-pilot F-11 unbiasedness of IS evidence conditional on Half-A-frozen $T$ |
 | `chi2_dominance_monotone_in_second_moment`, `log_weight_variance_gate_monotone` | `tce.rs` `transform_beats_identity` | Zero-magic-number Half-B gate at confidence $1 - \alpha$ on $\widehat{\mathrm{Var}}_{q_0}(\ln w)$ and ESS / $\hat{k}$ |
 
+<<<<<<< HEAD
 ## 17. Phase 3 Method Optimization (`Phase3MethodOpt.lean` ↔ `numenomics-vnext` Upgrade B)
 
 | Lean (`CascadeVNext.Phase3MethodOpt`) | Rust (`crates/numenomics-vnext/src/`) | Check |
@@ -357,3 +358,17 @@ Formalized in [`lean/CascadeVNext/Phase3MetricAndSbi.lean`](lean/CascadeVNext/Ph
 | `defensive_mixture_density_ratio_bound`, `defensive_mixture_second_moment_integrand_bound` | `tce/sbi_bridge.rs` `DefensiveSbiProposal` | Uniform Hesterberg bound $\pi / q_{\mathrm{def}} \le \lambda^{-1}(\pi / t)$ and finite $\chi^2$ integrand bound |
 | `sbi_importance_expectation_unbiased`, `sbi_importance_evidence_unbiased` | `tce/sbi_bridge.rs` `debias_sbi_with_tce` | Exact $\pi$-invariance and F-11 unbiasedness of $\hat{Z}$ under $q_{\mathrm{def}}$ |
 | `gibbs_inequality_kl_nonneg`, `gibbs_inequality_strict_of_mismatch` | `tce/sbi_bridge.rs` `SbiDebiasResult` | Gibbs inequality $D_{\mathrm{KL}}(\pi \| q_\phi) \ge 0$ (strict $> 0$ under mismatch), proving strict proper-log-score / KL dominance |
+
+## 19. Hierarchical, Barycentric, ASIS & Involutive Symmetry Proofs (`CascadeVNext.Phase3Hierarchical`)
+
+Verified on Lean 4.36.0 (`CascadeVNext.Phase3Hierarchical`, 13 theorems depending only on `{propext, Classical.choice, Quot.sound}` or empty axioms):
+
+| Lean (`CascadeVNext.Hierarchical`) | Rust (`numenomics-vnext/src/tce/hier.rs`, `tce.rs`) | Check |
+|---|---|---|
+| `funnel_forward_inverse`, `funnel_inverse_forward` | `FunnelTransform::{forward, inverse}` | Exact global bijection $T(T^{-1}(x)) = x$, $T^{-1}(T(z)) = z$ for 2-level triangular funnel edges |
+| `funnel_log_jacobian_sum` | `FunnelTransform::forward` (`log_det`) | Exact log-Jacobian $\sum_j a_j (z_{p(j)} - \bar{x}_{p(j)})$ |
+| `funnel_pushforward_pi_invariance`, `funnel_evidence_invariant` | `FunnelTarget`, `tce.rs` `run_tce` | Exact change-of-variables $\pi$-invariance and evidence invariance under `FunnelTransform` |
+| `orthogonal_det_sq_one`, `orthogonal_log_abs_det_zero` | `BarycentricOrtho` (Helmert $Q \in O(K)$) | Unit Jacobian $|\det Q| = 1$, $\log\|\det Q\| = 0$ for sum-to-zero cutpoint/random-effect orthogonalization |
+| `asis_noncentered_jacobian_pos`, `asis_mh_detailed_balance` | `asis_interweave_step` | Exact Yu & Meng (2011) ASIS Jacobian $\tau^J = \exp(J\log\tau) > 0$ and MH detailed balance |
+| `involutive_mh_detailed_balance`, `bnn_sign_flip_involution`, `bnn_neuron_swap_involution` | `involutive_symmetry_mh` | Exact detailed balance for unit-Jacobian involutions ($S^2 = \mathrm{id}$, BNN sign-flip & neuron-swap) |
+| `multilevel_normal_schur_identity` | `friends_benchmark` `FewGroupMultilevel::exact_moments` | Exact completing-the-square / Schur-complement marginalization for $J$-group normal models |
