@@ -38,6 +38,7 @@ import CascadeVNext.Phase3HighDBnnSpec
 import CascadeVNext.Phase3HighDBnn
 import CascadeVNext.Phase3RqmcPolishSpec
 import CascadeVNext.Phase3RqmcPolish
+import CascadeVNext.Phase3MciBarker
 
 /-!
 # Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (281 Theorems)
@@ -324,6 +325,16 @@ example : CascadeVNext.Phase3RqmcPolishSpec.rqmc_mixture_is_unbiased := CascadeV
 example : CascadeVNext.Phase3RqmcPolishSpec.diagonal_shrinkage_pd_and_trace := CascadeVNext.Phase3RqmcPolish.diagonal_shrinkage_pd_and_trace_proof
 example : CascadeVNext.Phase3RqmcPolishSpec.student_t_tail_domination := CascadeVNext.Phase3RqmcPolish.student_t_tail_domination_proof
 
+-- MCI maximal-coupling meeting kernel & Barker locally-balanced teleport (8)
+example : CascadeVNext.Phase3MciBarkerSpec.imh_detailed_balance := CascadeVNext.Phase3MciBarker.imh_detailed_balance_proof
+example : CascadeVNext.Phase3MciBarkerSpec.imh_kernel_invariant := CascadeVNext.Phase3MciBarker.imh_kernel_invariant_proof
+example : CascadeVNext.Phase3MciBarkerSpec.imh_maximal_coupling_meeting_ge := CascadeVNext.Phase3MciBarker.imh_maximal_coupling_meeting_ge_proof
+example : CascadeVNext.Phase3MciBarkerSpec.imh_meeting_tail_geometric := CascadeVNext.Phase3MciBarker.imh_meeting_tail_geometric_proof
+example : CascadeVNext.Phase3MciBarkerSpec.barker_g_scaling := CascadeVNext.Phase3MciBarker.barker_g_scaling_proof
+example : CascadeVNext.Phase3MciBarkerSpec.barker_detailed_balance := CascadeVNext.Phase3MciBarker.barker_detailed_balance_proof
+example : CascadeVNext.Phase3MciBarkerSpec.barker_kernel_invariant := CascadeVNext.Phase3MciBarker.barker_kernel_invariant_proof
+example : CascadeVNext.Phase3MciBarkerSpec.barker_symmetric_accept_eq_barker := CascadeVNext.Phase3MciBarker.barker_symmetric_accept_eq_barker_proof
+
 -- Cell Aggregation, Stable Log-CDF Primitives & Stan-MIR Categorical Lifting (6)
 example : CascadeVNext.Phase3CellAggregationSpec.cell_aggregation_identity := CascadeVNext.cell_aggregation_identity
 example : CascadeVNext.Phase3CellAggregationSpec.cell_aggregation_gradient := CascadeVNext.cell_aggregation_gradient
@@ -591,3 +602,11 @@ example : CascadeVNext.Phase3HighDBnnSpec.HighDSymT2MixtureInvarianceProp := Cas
 #print axioms CascadeVNext.Phase3RqmcPolish.rqmc_mixture_is_unbiased_proof
 #print axioms CascadeVNext.Phase3RqmcPolish.diagonal_shrinkage_pd_and_trace_proof
 #print axioms CascadeVNext.Phase3RqmcPolish.student_t_tail_domination_proof
+#print axioms CascadeVNext.Phase3MciBarker.imh_detailed_balance_proof
+#print axioms CascadeVNext.Phase3MciBarker.imh_kernel_invariant_proof
+#print axioms CascadeVNext.Phase3MciBarker.imh_maximal_coupling_meeting_ge_proof
+#print axioms CascadeVNext.Phase3MciBarker.imh_meeting_tail_geometric_proof
+#print axioms CascadeVNext.Phase3MciBarker.barker_g_scaling_proof
+#print axioms CascadeVNext.Phase3MciBarker.barker_detailed_balance_proof
+#print axioms CascadeVNext.Phase3MciBarker.barker_kernel_invariant_proof
+#print axioms CascadeVNext.Phase3MciBarker.barker_symmetric_accept_eq_barker_proof
