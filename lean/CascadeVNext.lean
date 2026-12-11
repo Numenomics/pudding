@@ -73,4 +73,5 @@ import CascadeVNext.Phase3NonparamAndKernelSpec
 import CascadeVNext.Phase3NonparamAndKernel
 import CascadeVNext.Phase3Transform
 import CascadeVNext.Phase3MethodOpt
+import CascadeVNext.Phase3MetricAndSbi
 import CascadeVNext.Phase3Audit

@@ -343,3 +343,17 @@ Verified on Lean 4.36.0 (`CascadeVNext.Phase3Transform`, all 8 theorems dependin
 | `per_chart_mixture_reversible`, `per_chart_mixture_invariant`, `kernel_comp_invariant` | `tce/smc.rs` `StageParams::chart_eps`, `eps_of_move`, `mutate`, `smc_pass_with`; `tce/stationary.rs` `global_q0_step` | Convex mixtures and finite compositions of `π`-reversible per-chart kernels (`ε_c`, `M_c`) preserve `π`-invariance; frozen `chart_eps` preserves F-11 unbiasedness |
 | `kantorovichDual`, `kantorovichDual_concave` | `tce/pathfinder.rs` `kantorovich_dual_solve`, `eval_kantorovich_dual` | Concavity of `g(ψ) = ∑_i p_i min_k (cost(i, k) - ψ_k) + ∑_k ν_k ψ_k` |
 | `laguerreCellMass`, `laguerre_cell_supergradient`, `laguerre_mass_balance_global_optimum` | `tce/pathfinder.rs` `kantorovich_dual_solve`, `semi_discrete_ot_refine`; `tce.rs` `reweighted_pilot` | Exact supergradient `ν - m(ψ)` and global optimality at Laguerre mass balance `m_k(ψ) = ν_k`; gated strictly on Half-A `empirical_second_moment_log_ratio` improvement when `k_hat >= PARETO_K_FINITE_VAR` (`0.5`) |
+
+## 18. Phase 3 Nutpie Geometric-Mean Metric & SBI Defensive Debiasing (`CascadeVNext.Phase3MetricAndSbi`)
+
+Formalized in [`lean/CascadeVNext/Phase3MetricAndSbi.lean`](lean/CascadeVNext/Phase3MetricAndSbi.lean) (11 theorems, zero `sorry`/axioms, verified on Lean 4.36.0 with axioms `{propext, Classical.choice, Quot.sound}`):
+
+| Lean Theorem | Rust Implementation (`numenomics-vnext`) | Invariant / Optimality Claim |
+|---|---|---|
+| `nutpie_gaussian_exact_recovery` | `tce/metric_adapt.rs` `geometric_mean_diag_inv_mass` | Exact recovery $\sqrt{v / g} = \sigma^2$ on any diagonal Gaussian |
+| `nutpie_scale_equivariance` | `tce/metric_adapt.rs` `geometric_mean_diag_inv_mass` | Coordinate scaling $\theta_i \mapsto c \theta_i$ scales $\hat{M}_i^{-1}$ by $c^2$ |
+| `nutpie_log_error_le_worst`, `nutpie_log_error_lt_worst_of_ne` | `tce/metric_adapt.rs`, `tce/stationary.rs` | Under trapping/truncation $a \le 1 \le b$, $\frac{1}{2}|\ln(a/b)| \le \max(|\ln a|, |\ln b|)$ (strict if $a b \ne 1$) |
+| `nutpie_minimax_unique` | `tce/metric_adapt.rs` `LowRankDiagMetric` | Log geometric mean is the unique minimax log-scale estimator $\arg\min_m \max(\|m-x\|, \|m-y\|)$ |
+| `defensive_mixture_density_ratio_bound`, `defensive_mixture_second_moment_integrand_bound` | `tce/sbi_bridge.rs` `DefensiveSbiProposal` | Uniform Hesterberg bound $\pi / q_{\mathrm{def}} \le \lambda^{-1}(\pi / t)$ and finite $\chi^2$ integrand bound |
+| `sbi_importance_expectation_unbiased`, `sbi_importance_evidence_unbiased` | `tce/sbi_bridge.rs` `debias_sbi_with_tce` | Exact $\pi$-invariance and F-11 unbiasedness of $\hat{Z}$ under $q_{\mathrm{def}}$ |
+| `gibbs_inequality_kl_nonneg`, `gibbs_inequality_strict_of_mismatch` | `tce/sbi_bridge.rs` `SbiDebiasResult` | Gibbs inequality $D_{\mathrm{KL}}(\pi \| q_\phi) \ge 0$ (strict $> 0$ under mismatch), proving strict proper-log-score / KL dominance |
