@@ -32,9 +32,11 @@ import CascadeVNext.Phase3RosenbrockHsgpSpec
 import CascadeVNext.Phase3RosenbrockHsgp
 import CascadeVNext.Phase3GpCertSpec
 import CascadeVNext.Phase3GpCert
+import CascadeVNext.Phase3AtlasSotaSpec
+import CascadeVNext.Phase3AtlasSota
 
 /-!
-# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (268 Theorems)
+# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (273 Theorems)
 
 Every declaration below is checked for exact frozen-spec type equality via
 `example : <SpecProp> := <Theorem>` and audited with `#print axioms`.
@@ -305,6 +307,13 @@ example : CascadeVNext.Phase3PseudoMarginalAsisSpec.pm_marginal_pi_invariance :=
 example : CascadeVNext.Phase3PseudoMarginalAsisSpec.asis_composition_invariance := CascadeVNext.Phase3PseudoMarginalAsis.asis_composition_invariance
 example : CascadeVNext.Phase3PseudoMarginalAsisSpec.pm_log_z_var_cap_pos_and_mono := CascadeVNext.Phase3PseudoMarginalAsis.pm_log_z_var_cap_pos_and_mono
 
+-- Atlas SOTA Polish & Stratified Readout (5)
+example : CascadeVNext.Phase3AtlasSotaSpec.stratified_mixture_is_unbiased := CascadeVNext.Phase3AtlasSota.stratified_mixture_is_unbiased_proof
+example : CascadeVNext.Phase3AtlasSotaSpec.stratified_variance_domination := CascadeVNext.Phase3AtlasSota.stratified_variance_domination_proof
+example : CascadeVNext.Phase3AtlasSotaSpec.systematic_stratum_offspring_bounds := CascadeVNext.Phase3AtlasSota.systematic_stratum_offspring_bounds_proof
+example : CascadeVNext.Phase3AtlasSotaSpec.hamilton_apportionment_exact_sum_and_bound := CascadeVNext.Phase3AtlasSota.hamilton_apportionment_exact_sum_and_bound_proof
+example : CascadeVNext.Phase3AtlasSotaSpec.shrinkage_and_quantile_laws_monotone := CascadeVNext.Phase3AtlasSota.shrinkage_and_quantile_laws_monotone_proof
+
 -- Cell Aggregation, Stable Log-CDF Primitives & Stan-MIR Categorical Lifting (6)
 example : CascadeVNext.Phase3CellAggregationSpec.cell_aggregation_identity := CascadeVNext.cell_aggregation_identity
 example : CascadeVNext.Phase3CellAggregationSpec.cell_aggregation_gradient := CascadeVNext.cell_aggregation_gradient
@@ -553,3 +562,8 @@ example : CascadeVNext.Phase3GpCertSpec.QuadrantExponentialTail2dProp := Cascade
 #print axioms CascadeVNext.Phase3GpCert.matern12_markov_kalman_factorization
 #print axioms CascadeVNext.Phase3GpCert.geometric_slab_exterior_tail_1d
 #print axioms CascadeVNext.Phase3GpCert.quadrant_exponential_tail_2d
+#print axioms CascadeVNext.Phase3AtlasSota.stratified_mixture_is_unbiased_proof
+#print axioms CascadeVNext.Phase3AtlasSota.stratified_variance_domination_proof
+#print axioms CascadeVNext.Phase3AtlasSota.systematic_stratum_offspring_bounds_proof
+#print axioms CascadeVNext.Phase3AtlasSota.hamilton_apportionment_exact_sum_and_bound_proof
+#print axioms CascadeVNext.Phase3AtlasSota.shrinkage_and_quantile_laws_monotone_proof
