@@ -304,3 +304,76 @@ likewise defeats any proposed positive floor at its center as A grows.
 This is a deterministic guarantee obstruction, even with smoothness and
 properness. Additional structure or certified constants are essential.
 This argument is analytic and is outside the rational Lean checks above.
+
+#### Overlapping approximations without a spatial partition
+
+This is a design note following experiment 016. It adds no benchmark result
+or Lean theorem. There are two ways to use the same fitted shapes.
+
+**Proposal.** An opaque pilot can fit overlapping components by
+[variational boosting](https://proceedings.mlr.press/v70/miller17a.html)
+or find local Gaussian fits along optimization paths as in
+[Pathfinder](https://arxiv.org/abs/2108.03782). For example, freeze a mixture
+q = (1−ε) Σ wᵢ qᵢ + ε q₀ where the weights sum to one, 0 < ε < 1 and q₀
+is positive wherever the target is positive. Each qᵢ may have limited
+support. A component selector is only a way to draw Y. The usual independence
+Metropolis correction uses the whole q at both X and Y. The target's
+unknown normalizer cancels. See the [existing radial scorer](https://github.com/Numenomics/numenomics/blob/2228861/crates/cascade-next/src/transport/radial.rs#L246-L283).
+A proposal can have full mathematical support and still take too long to
+reach a distant mode. Fit quality, missed modes and tail exploration need
+separate tests. A variational objective alone cannot certify any density floor.
+
+**Subtraction.** Write p for the unnormalized target and ℓ = log p. A
+nonnegative density L ≤ p may be zero almost everywhere and still be valid.
+The question is how much mass it integrates analytically. For any proposed
+global Gaussian q, the largest scalar a allowing aq ≤ p is inf p/q. For
+p(x) = exp(−x⁴), this is zero for every nondegenerate Gaussian, even one
+that fits the bulk well. Local support can help here.
+
+Take a center m and a positive definite precision matrix H. Let h = x−m
+and E = {x : hᵀHh ≤ R²}. Assume ℓ is twice continuously differentiable in
+a neighborhood of E. Obtain certified bounds b ≤ ℓ(m),
+‖∇ℓ(m)‖_{H⁻¹} ≤ G and −∇²ℓ(x) ⪯ cH throughout E for c > 0. For a stationary
+center with a negative definite log Hessian, taking H = −∇²ℓ(m) recovers
+the usual local Laplace shape. The certificate requires curvature control
+away from the center as well.
+
+Taylor's integral remainder along m + th, 0 ≤ t ≤ 1, gives
+
+    ℓ(m+h) = ℓ(m) + ∇ℓ(m)ᵀh + ∫₀¹ (1−t) hᵀ∇²ℓ(m+th)h dt
+           ≥ b − GR − c hᵀHh/2.
+
+The line segment remains in the ellipsoid. Exponentiating gives a local
+floor Lᵢ equal to exp(b−GR−c hᵀHh/2) on E and zero elsewhere. Its mean
+after normalization is m. Whiten by √c H^(1/2) to get its mass
+
+    Mᵢ = exp(b−GR) (2π/c)^(d/2) Pr[χ²_d ≤ cR²] / √det(H).
+
+This can be tiny in high dimensions. A bound on the Hessian at just one
+point gives no such certificate. A general fitted map also needs its
+Jacobian included in the log density in the coordinates being bounded.
+
+**Accounting for overlap.** Two valid floors can each equal p at the same
+point. Their sum would then double the available density. Instead choose
+nonnegative coefficients αᵢ with Σ_{i : x ∈ Eᵢ} αᵢ ≤ 1 everywhere. Then
+
+    L = Σ αᵢ Lᵢ ≤ p,      ∫L = Σ αᵢ Mᵢ,      ∫xL(x) dx = Σ αᵢ Mᵢ mᵢ.
+
+One sufficient construction forms a graph connecting every pair whose
+ellipsoids have not been certified disjoint. The active set at each point
+is a clique. Constrain the sum of coefficients in each maximal clique to
+at most one, and maximize Σ αᵢ Mᵢ. Pairwise constraints alone fail for
+three coincident floors with weights 1/2. For a cheap conservative option,
+set each coefficient to 1/(1+degreeᵢ). At a point with k active components,
+each active degree is at least k−1. This proves the sum bound, even with
+false positive overlap edges. Any optimized coefficients require a final
+feasibility check with controlled rounding. A mistaken disjointness claim
+can invalidate the floor. A pointwise maximum of floors is another valid
+choice but loses the simple additive integral.
+
+If ∫L is positive, one can sample L/∫L by selecting components proportional
+to αᵢ Mᵢ and drawing from their truncated Gaussians. The residual p−L
+still includes all mass outside the union. To produce full posterior draws,
+use a valid whole-target correction or a global rejection envelope as above.
+The analytic mass ∫L alone does not determine the fraction ∫L/∫p. On an
+opaque target without certified curvature bounds, use the proposal route.
