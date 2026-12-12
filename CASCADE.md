@@ -43,3 +43,13 @@ The [symmetry theorem](lean/CascadeVNext/Phase3SymmetryNrpt.lean) is a useful ne
 The statements use rational log scores. They leave the Gaussian change of variables, floating-point implementation and mixing time outside their scope. The [Rust experiment](https://github.com/Numenomics/numenomics/blob/main/crates/cascade-next/src/lib.rs) keeps the acceptance test even after a favorable pilot. Its analytic Gaussian test compares the actual mapped draws to an independent formula, and its curved example checks fallback.
 
 Run `lean CascadeVNext/Refresh.lean` inside the Lean project. This file needs only the standard library.
+
+## vNext experiment 003 · Exponential axis
+
+[ExponentialAxis.lean](lean/CascadeVNext/ExponentialAxis.lean) checks the six-sample calculation in [`exponential_axis`](https://github.com/Numenomics/numenomics/blob/main/crates/cascade-next/src/transport/conditional.rs#L229-L267). It assumes the [line model from experiment 003](https://github.com/Numenomics/numenomics/blob/main/docs/CASCADE-NEXT.md#identifying-the-direction). Each gradient component has the form gₖ = a + kb + rᵏ(c + ke + k²f), with the same r across components.
+
+Over exact rationals, the four second differences satisfy D₃ − 3rD₂ + 3r²D₁ − r³D₀ = 0. For any residual h orthogonal to D₀ and D₁ with ⟨D₂,h⟩ ≠ 0, the Rust ratio recovers r. Substituting it into the returned vector gives exactly 2r²(r − 1)²f. At r = 1 the differences are constant, so the required nonzero projection is impossible.
+
+The proof assumes the gradient model and residual orthogonality. It does not derive the model from a density, verify the projection loop or justify the floating-point threshold. Identifying a direction also requires a nonzero result and the model's geometric claim that f lies along the axis.
+
+Run `lean CascadeVNext/ExponentialAxis.lean` inside the Lean project. Only the standard library is needed.
