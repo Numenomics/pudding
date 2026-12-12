@@ -85,3 +85,11 @@ The formal check starts from the expanded stationarity and Hessian equations. It
 One large radius can violate the bound. The Rust test checks that even the infeasible lengths 100, 1, 1, 1, 1 in three dimensions survive the iteration. The implementation always restores the original lengths before the common random rotation.
 
 The Lean file checks the sum of squares and its expansion for finite rational lists given the row identities. It also checks the one-dimensional version of random rotation by averaging the two signs. The continuous Haar distribution, convergence, rounding and the effect on accepted draws remain outside this check. Run `lean CascadeVNext/Scatter.lean` inside the Lean project.
+
+## vNext experiment 013 · Reversing a guarded leapfrog path
+
+[Leapfrog.lean](lean/CascadeVNext/Leapfrog.lean) checks a path property used by [the HMC worker](https://github.com/Numenomics/numenomics/blob/main/crates/cascade-next/src/hmc.rs). Fix the step size ε and lower triangular factor L before production. A kick adds F(x) = ε Lᵀ ∇log π(x)/2 to momentum, and a drift adds D(p) = ε Lp to position. Each step uses a kick, a drift and another kick. The Rust guard rejects the trajectory if any displacement coordinate has absolute value above 16.
+
+In exact arithmetic, negating the final momentum and repeating the last kick restores the negative midpoint momentum. Oddness of D reverses the displacement and preserves its absolute bound. Applying the first kick at the recovered position restores the negative starting momentum. Concatenating steps in reverse order gives the same result for every accepted path length. A one-sided bound would already fail on a displacement of −17.
+
+Run `lean CascadeVNext/Leapfrog.lean` inside the Lean project. The statements concern completed steps on rational vectors with an arbitrary kick and an odd drift. They do not prove volume preservation, the Rust implementation of the linear maps, rounding behavior, convergence or the adequacy of warmup. The corresponding Rust tests check a non-diagonal example and the number of gradient rows charged even when proposals are rejected.
