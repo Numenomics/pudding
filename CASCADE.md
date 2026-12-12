@@ -239,3 +239,68 @@ straddling interval must be refined or the original test performed. A move
 accepted without evaluating the new point may require that evaluation on a
 later transition. The theorems use rational scores. They assume the enclosures,
 and do not certify interval implementations or measure-theoretic claims.
+
+#### A sufficient condition for constructing both envelopes
+
+Let p denote an unnormalized integrable target and q a positive density on
+its support. Work first on a finite partition of a box. Assume q has known
+mass Qᵢ on each cell and admits sampling conditional on that cell. A uniform
+reference on a rectangle is one example. Suppose the log residual
+r = log p − log q is finite on cell i and admits a **certified** Lipschitz
+bound Kᵢ in a specified norm. Let cᵢ be an anchor and Rᵢ an upper bound on
+the distance to it within the cell. If r(cᵢ) lies in [aᵢ,bᵢ], put
+
+    lᵢ = aᵢ − KᵢRᵢ,       hᵢ = bᵢ + KᵢRᵢ.
+
+The Lipschitz inequality gives lᵢ ≤ r(x) ≤ hᵢ for every x in the cell.
+Consequently L(x) = q(x) exp(lᵢ) and H(x) = q(x) exp(hᵢ) enclose p.
+On a convex cell a certified upper bound on the dual norm of the residual
+gradient supplies Kᵢ by integrating along line segments. A structured model
+may supply one by interval evaluation of its derivative on the entire cell.
+A point gradient or the largest observed gradient in a pilot is insufficient.
+An unbounded derivative may require a different parameterization, a zero
+floor with a separate integrable upper bound, or a fallback.
+
+There are two distinct ordinary rejection procedures in ideal real arithmetic.
+
+1. For the whole posterior in the box choose cell i with weight Qᵢ exp(hᵢ),
+   draw X from q conditional on it, then draw V uniformly between zero and
+   exp(hᵢ). If V < exp(lᵢ), accept immediately. Otherwise compare V to
+   exp(r(X)). In the joint proposal, the factors Qᵢ and exp(hᵢ) cancel
+   against the conditional and height densities. Integrating accepted heights
+   leaves q(x) exp(r(x)) proportional to p(x).
+2. For the residual alone choose weights Qᵢ[exp(hᵢ) − exp(lᵢ)], skipping
+   zero widths. Draw the same conditional X and a uniform height between
+   exp(lᵢ) and exp(hᵢ). The accepted length now gives p−L. If all widths
+   vanish the residual is empty. Even with positive widths the true residual
+   may have zero integral, in which case waiting for a residual draw would
+   never terminate. Prefer the whole-target procedure for posterior samples.
+   Appending an arbitrary number of residual draws to samples from L would
+   change their proportions.
+
+When all widths hᵢ−lᵢ are at most w, the chance of requiring a target
+comparison per whole-target proposal is at most 1−exp(−w), since each
+conditional shortcut probability is exp(lᵢ−hᵢ). This bounds the number
+of expensive comparisons per proposal, leaving certification, partitioning
+and conditional sampling costs outside the bound. A rectangular grid can
+require exponentially many cells as dimension grows.
+
+The construction assumes valid cell masses and sampling probabilities.
+For rigorous finite-precision claims even categorical cell selection and
+height comparisons need controlled rounding or refinable random bits.
+Unresolved comparisons require refinement. A finite box only targets its
+conditional law. Full-space rejection needs an integrable envelope and a
+sampling scheme covering the exterior too. A small certified omitted
+probability instead gives a quantified truncation error.
+
+**Why an opaque oracle alone cannot certify this.** Run any finite adaptive
+query sequence on a positive smooth integrable p. A small open ball avoiding
+all queried points still exists inside any positive-volume open cell. Add
+an arbitrarily tall smooth nonnegative bump supported inside the ball.
+The new unnormalized density is still integrable and agrees at every probe
+in both value and all derivatives. The same transcript cannot certify any
+finite common ceiling there. Multiplying p by exp(−A times a smooth bump)
+likewise defeats any proposed positive floor at its center as A grows.
+This is a deterministic guarantee obstruction, even with smoothness and
+properness. Additional structure or certified constants are essential.
+This argument is analytic and is outside the rational Lean checks above.
