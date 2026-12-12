@@ -175,3 +175,67 @@ Run `lean CascadeVNext/Residual.lean` from the Lean directory. The continuous
 change of variables, Gaussian integrals, mixing, tails, floating point and the
 Rust implementation remain outside the proof. See the [finite example and
 study design](https://github.com/Numenomics/planning/tree/main/research/cascade-next/015).
+
+### Experiment 016 · What a sample cloud and an interval can buy
+
+A finite empirical distribution is already normalized when its weights sum to
+one. Its atoms occupy a set of zero volume under a continuous posterior.
+Consequently a sample cloud alone cannot serve as a full-support independent
+Metropolis proposal on that space. Two different uses of the cloud are worth
+separating.
+
+#### A pilot for an opaque target
+
+Freeze centers cᵢ, weights wᵢ and positive-definite scales after a pilot. Let
+q(x) = Σ wᵢ kᵢ(x − cᵢ), with normalized, centered, full-support kernels
+of finite first moment and nonnegative weights summing to one. The reference
+mean is exactly m = Σ wᵢ cᵢ conditional on the pilot. This says nothing yet
+about the quality of m as an estimate of the posterior mean.
+
+Draw an index, then its kernel. Evaluate the **whole** mixture for the usual
+independence MH ratio. Using only the density of the sampled component in
+that ratio generally changes the transition. Posterior normalization cancels.
+For the observable f, suppose m is its known expectation under q. At each
+proposal Y with incumbent X, the unit-coefficient estimate from 015 becomes
+
+    f(X_next) − (f(Y) − m) = m + 1{rejected} (f(X) − f(Y)).
+
+Only rejections contribute to this correction. The transition still needs the
+actual acceptance decision, and rejected states stay in the output. At
+stationarity the estimate has the right expectation. Initialization bias,
+poor proposal coverage, rare large corrections and correlation can all persist.
+A fixed estimate of m from a finite auxiliary run carries its own error even
+as the production chain grows. A small shared pilot cannot be treated as a
+known posterior moment. Here m is instead the integral of a specified mixture.
+
+#### A density layer for a target with verified bounds
+
+Let p be the unnormalized density. Given pointwise 0 ≤ L ≤ p ≤ H, decompose
+p = L + (p − L). Now the residual is nonnegative. For any integrable f,
+
+    Eπ[f] = (∫fL + ∫f(p−L)) / (∫L + ∫(p−L)).
+
+Known integrals of L can replace a large part of each calculation. A ratio
+of two finite Monte Carlo estimates still generally has bias. For sampling,
+draw from H/∫H and draw a uniform height v in [0,H(x)]. Accept below L(x)
+without a point evaluation. Otherwise test v < p(x). The accepted vertical
+length is p(x). Conditional on needing the test, the unnormalized density of
+accepted points is proportional to p−L. There is no need to know ∫p or choose
+a mixture weight using an estimated residual mass.
+
+[CROWN's cell constructor](https://github.com/Numenomics/numenomics/blob/2228861/crates/numenomics-algo/src/crown_os.rs#L277-L295)
+queries a pointwise log interval and derives an integrated mass bound. Use
+the outward lower density from the former for a squeeze. An integral bound
+alone does not give a pointwise floor. The current [proposal test](https://github.com/Numenomics/numenomics/blob/2228861/crates/numenomics-algo/src/crown_os.rs#L336-L349)
+evaluates the point. Pilot observations may suggest how to divide a domain.
+They cannot certify a floor between probes. A bounded box also requires
+separate treatment of the exterior to target the full posterior.
+
+[ResidualBounds.lean](lean/CascadeVNext/ResidualBounds.lean) checks the
+rejection identity, split-height test, a bound on truncation error and an
+interval test for a Gaussian-reversible proposal. If both residuals and log U
+have certified enclosures, disjoint intervals can settle a decision. A
+straddling interval must be refined or the original test performed. A move
+accepted without evaluating the new point may require that evaluation on a
+later transition. The theorems use rational scores. They assume the enclosures,
+and do not certify interval implementations or measure-theoretic claims.
