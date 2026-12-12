@@ -2,7 +2,7 @@
 
 Theory for Cascade vNext. No sampler measurements. This note asks what a frozen proposal can learn from the radius of a whitened draw and what it will miss even if the radius is modeled perfectly.
 
-**Decision.** Keep the actual spread of the radius. Fit a small correction to where proposals land, using a score that measures the cost of Metropolis rejections. Compare a radius-only correction with a correction that couples radius and direction. Keep the final Metropolis test and the unchanged base as a control. Computing both members of a symmetric pair is a useful mathematical reference. There is a sharp limit on its benefit per density call.
+**Decision after the [conditional shell analysis](CONDITIONAL_SHELLS.md).** Keep the spread of the radius. A bounded tilt is a useful control for small discrepancies. For strong changes of width, fit a conditional scale before optimizing mixture weights. Keep the final Metropolis test and the unchanged base as a control. Computing both members of a symmetric pair is a useful mathematical reference. There is a sharp limit on its benefit per density call.
 
 ## Which shell?
 
