@@ -61,3 +61,11 @@ Run `lean CascadeVNext/ExponentialAxis.lean` inside the Lean project. Only the s
 The proof also gives a two-peak counterexample if the volume is dropped. It checks a separate finite sum used by [the evaluation](https://github.com/Numenomics/apin/blob/main/research/tails/reference.py). Weighting a statistic by its posterior component probability gives the component expectation times its prior mass. A finite ratio of two such estimates need not have the same expectation as their population ratio.
 
 The derivation of the continuous integral, peak discovery, numerical accuracy of the gamma function and coupling of the returned rows lie outside this argument. Run `lean CascadeVNext/LocalTails.lean` inside the Lean project with the pinned standard library.
+
+## vNext experiment 010 · Finding a missing peak
+
+[PeakDirection.lean](lean/CascadeVNext/PeakDirection.lean) checks the geometry behind the [gradient search](https://github.com/Numenomics/numenomics/blob/main/crates/cascade-next/src/transport/radial/search.rs). Assume two components are radial in the same coordinates, with centers 0 and δ. At a point r u with unit u, their combined log gradient has the form a u + b δ. Removing its radial part gives t = b(δ − c u) where c = ⟨u,δ⟩.
+
+For each informative probe write s = ⟨t,δ⟩ and q = ‖t‖². Then b s = q, so u c + t s/q = δ when q is positive. Each plane projector thus fixes the displacement. Their weighted sum scales it by the sum of the weights. This is the operator applied by the Rust iteration before normalization.
+
+The Lean file checks the rational coordinate identities, the finite sum and a two-dimensional counterexample to uniqueness. It assumes the gradient model and expanded inner products. Multiple planes can share more than one direction. The result gives no convergence rate, no bound on error from the fitted center or precision and no guarantee of finding another peak. Run `lean CascadeVNext/PeakDirection.lean` inside the Lean project.
