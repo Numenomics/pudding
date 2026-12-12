@@ -452,3 +452,25 @@ Formalized in [`lean/CascadeVNext/Phase3GpCertSpec.lean`](lean/CascadeVNext/Phas
 | `matern12_markov_kalman_factorization` | `planner/gp_marginal.rs` `StateSpaceMatern::{kalman_log_density, rts_back_sample}` | Exact 1-D Matérn-1/2 Markov / Kalman precision factorization and stationary covariance $a^2 \alpha^2 + q = \alpha^2$ |
 | `geometric_slab_exterior_tail_1d` | `dispatcher.rs` `IrEnclosureTarget::exterior_tail_upper_bound` (`exterior_tail_1d`) | Soundness of 1-D geometric-slab + exponential-tail exterior integral upper bound |
 | `quadrant_exponential_tail_2d` | `dispatcher.rs` `IrEnclosureTarget::exterior_tail_upper_bound` (`exterior_tail_2d`) | Soundness of 2-D quadrant exponential-tail majorization $C / (\alpha \beta)$ |
+
+## Frozen rank-one conditional proposal
+
+For standard normal `z`, set `t = mean + scale*z₀` and
+`x = u*t + B*(a + b*t + c*t² + exp(-β*t/2) L⁻ᵀ z_tail)`.
+Freeze all parameters across the move. Assume orthogonal `[u B]`, positive
+scale and lower triangular `L` with positive diagonal. Recover `t = uᵀx`,
+`z₀ = (t - mean)/scale` and
+`z_tail = exp(β*t/2) Lᵀ(Bᵀx - a - b*t - c*t²)`.
+
+In these coordinates the Jacobian is block lower triangular. Derivatives
+of the conditional mean and tail scaling with respect to `z₀` only enter
+the lower-left block. The tail block is upper triangular with diagonal
+`exp(-β*t/2)/Lᵢᵢ`, and the orthogonal rotation preserves volume.
+
+[RankOne.lean](lean/CascadeVNext/RankOne.lean) assumes this diagonal
+calculation and change of variables. Given exact rational log terms,
+`volume_eq` and `density_eq` yield `log q = const - ‖z‖²/2 + (d-1)βt/2`.
+For finite log scores, `ratio_eq` gives the independent MH correction
+`log q(x) - log q(y)`, including `(d-1)β(t(x)-t(y))/2`.
+`log_balance` proves equal forward and reverse log flows after clipping.
+These identities do not verify floating-point inversion or sampling.
