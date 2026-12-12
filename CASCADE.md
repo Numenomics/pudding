@@ -53,3 +53,11 @@ Over exact rationals, the four second differences satisfy D₃ − 3rD₂ + 3r²
 The proof assumes the gradient model and residual orthogonality. It does not derive the model from a density, verify the projection loop or justify the floating-point threshold. Identifying a direction also requires a nonzero result and the model's geometric claim that f lies along the axis.
 
 Run `lean CascadeVNext/ExponentialAxis.lean` inside the Lean project. Only the standard library is needed.
+
+## vNext experiment 009 · Mixtures with different local tails
+
+[LocalTails.lean](lean/CascadeVNext/LocalTails.lean) checks the log algebra in [the radial fit](https://github.com/Numenomics/numenomics/blob/main/crates/cascade-next/src/transport/radial.rs). The sampler first selects a component, then draws within it. A wider normalized kernel gives a lower density at its peak. To match a specified peak coefficient, multiply by the integral of the unit-height kernel when choosing that component. The component integral cancels from the final score.
+
+The proof also gives a two-peak counterexample if the volume is dropped. It checks a separate finite sum used by [the evaluation](https://github.com/Numenomics/apin/blob/main/research/tails/reference.py). Weighting a statistic by its posterior component probability gives the component expectation times its prior mass. A finite ratio of two such estimates need not have the same expectation as their population ratio.
+
+The derivation of the continuous integral, peak discovery, numerical accuracy of the gamma function and coupling of the returned rows lie outside this argument. Run `lean CascadeVNext/LocalTails.lean` inside the Lean project with the pinned standard library.
