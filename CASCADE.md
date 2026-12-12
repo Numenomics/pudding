@@ -35,3 +35,11 @@ cargo test --locked -p numenomics-vnext --test routes s29_depth_zero
 For each change, state the claim and counterexample first. Write down what the optimized code must preserve, then compare its output with an independent reference before timing it. Keep a failed hypothesis alongside the test that exposed it.
 
 The [symmetry theorem](lean/CascadeVNext/Phase3SymmetryNrpt.lean) is a useful next case. It assumes a finite state space with a unique chamber representative. The [Rust implementation](https://github.com/Numenomics/numenomics/blob/9ed045a/crates/numenomics-vnext/src/symmetry.rs) acts on real vectors and probes generators at finitely many points. A continuous argument has to account for chamber walls, ties, and almost-everywhere uniqueness. The probes can falsify a proposed symmetry but cannot establish it globally.
+
+## vNext experiment 002
+
+[Refresh.lean](lean/CascadeVNext/Refresh.lean) studies a frozen affine chart with standard normal independence proposals. The log ratio equals the difference between two residuals. A global bound on residual error gives a lower bound on log acceptance. A pilot that sees only part of the domain gives no such guarantee. The counterexample gives every pilot location residual zero and one missed location residual ten.
+
+The statements use rational log scores. They leave the Gaussian change of variables, floating-point implementation and mixing time outside their scope. The [Rust experiment](https://github.com/Numenomics/numenomics/blob/main/crates/cascade-next/src/lib.rs) keeps the acceptance test even after a favorable pilot. Its analytic Gaussian test compares the actual mapped draws to an independent formula, and its curved example checks fallback.
+
+Run `lean CascadeVNext/Refresh.lean` inside the Lean project. This file needs only the standard library.
