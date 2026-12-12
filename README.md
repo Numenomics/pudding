@@ -7,6 +7,8 @@ The [pilot proposal example](CASCADE.md) follows that question from the Lean sta
 The [Gaussian shell study](SHELLS.md) asks when a proposal should change its radius, its direction or both. It includes a one-call construction, proofs of finite algebraic claims and counterexamples. This is theory ahead of implementation.
 The [conditional shell analysis](CONDITIONAL_SHELLS.md) derives how width errors scale with dimension and gives a moment-preserving correction for weak funnels.
 
+The [SOTA foundations](SOTA_FOUNDATIONS.md) inventory records 88 new Lean 4.36.0 theorems across four modules (`MultiDriverCgtt`, `SplitHarmonicWindow`, `MultiChartTailBridge`, `RefereeRisk`), axiom-audited alongside the 157 prior theorems for **245 total audited declarations**. The [`lean/ComparatorChallenges/`](lean/ComparatorChallenges/README.md) specs pin 96 `leanprover/comparator`-compatible challenge declarations across five JSON specs, plus three open `statements_only` community challenges.
+
 ## What belongs here
 
 | Track | Scope | Start here |
@@ -59,7 +61,7 @@ The original Cascade v5.4 pilot used engine revision `d493d01`. Its two tracks c
 | [`lean/Cascade/WalnutsNutsBridge.lean`](lean/Cascade/WalnutsNutsBridge.lean) | WALNUTS-inside-NUTS partial reversible orbit composition & combined `π`-invariance |
 | [`lean/Cascade/StickyZigZagCoupled.lean`](lean/Cascade/StickyZigZagCoupled.lean) | Coupled `d`-D Sticky Zig-Zag generator invariance on `exp(-U) ∏ (dx_i + κ_i⁻¹ δ_0)` via Fubini disintegration |
 | [`lean/Cascade/CertFloatingPoint.lean`](lean/Cascade/CertFloatingPoint.lean) | Outward-rounded intervals, wide-mantissa `Dyadic` truncation, executable greedy BSP refinement, `RefDistTracker` error envelope |
-| [`lean/Cascade/Audit.lean`](lean/Cascade/Audit.lean) | `#print axioms` for every exported theorem and anti-vacuity witness (157 total) |
+| [`lean/Cascade/Audit.lean`](lean/Cascade/Audit.lean) | `#print axioms` for every exported theorem and anti-vacuity witness (245 total: 157 prior + 88 SOTA; see [`SOTA_FOUNDATIONS.md`](SOTA_FOUNDATIONS.md)) |
 | [`rust-verify/`](rust-verify/) | Extracted Rust, Verus (`philox`, `plan`, `indexed_event_heap`: 87 verified, 0 errors), Kani (8 verified including IEEE-754 `cert_kani`), Aeneas/Hax, `NOTES.md` |
 | [`.github/workflows/verify.yml`](.github/workflows/verify.yml) | Continuous CI enforcement: Verus (3 files + escape-hatch audit), Lean build + forbidden-token + standard-axiom audit, Rust unit tests |
 | [`REPORT.md`](REPORT.md) | Pilot theorem inventory, axiom audit, spec findings, effort calibration |
