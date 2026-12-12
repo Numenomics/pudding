@@ -4,6 +4,8 @@ Pudding records what we can establish about [Cascade](https://github.com/Numenom
 
 The [pilot proposal example](CASCADE.md) follows that question from the Lean statement through Rust and a numerical test. It also lists the assumptions that remain to be checked.
 
+The [Gaussian shell study](SHELLS.md) asks when a proposal should change its radius, its direction or both. It includes a one-call construction, proofs of finite algebraic claims and counterexamples. This is theory ahead of implementation.
+
 ## What belongs here
 
 | Track | Scope | Start here |

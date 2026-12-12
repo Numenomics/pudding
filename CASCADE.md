@@ -377,3 +377,13 @@ still includes all mass outside the union. To produce full posterior draws,
 use a valid whole-target correction or a global rejection envelope as above.
 The analytic mass ∫L alone does not determine the fraction ∫L/∫p. On an
 opaque target without certified curvature bounds, use the proposal route.
+
+#### Learning from the typical shell
+
+[Gaussian shells and Metropolis flow](SHELLS.md) develops a different use
+of the same local fits. In whitened coordinates, learn a normalized change
+in proposal probability across radii and directions. A single coefficient
+can be fitted by a weighted median. The method retains a full Metropolis
+check. The note includes an example where matching the radius distribution,
+direction distribution and covariance still misses the interaction, and a
+sharp cost limit for evaluating both points of a reflected pair.
