@@ -387,3 +387,62 @@ can be fitted by a weighted median. The method retains a full Metropolis
 check. The note includes an example where matching the radius distribution,
 direction distribution and covariance still misses the interaction, and a
 sharp cost limit for evaluating both points of a reflected pair.
+
+### Experiment 017 · When does subtracting independent proposals help?
+
+Freeze the fitted proposal q and condition on the pilot. At move t draw
+Yₜ independently from q and use the usual independent Metropolis rule to
+obtain Xₜ from Xₜ₋₁. Include rejections. For square-integrable f under both
+laws consider the two averages
+
+    A = Σₜ f(Xₜ)/n,    C = Σₜ [f(Yₜ) − E_q f]/n.
+
+In 017 the correction is A − C. This uses the realized decision. Compare
+[Liu, Dellaportas and Titsias, §3](https://arxiv.org/pdf/2406.17699), who
+use the acceptance probability in their controlled estimator. Their variance
+analysis cannot simply be transferred to this statistic. The derivation
+below is a diagnostic for this particular choice of control.
+
+**Stationary finite-run identity.** Assume X₀ has law π conditional on the
+pilot, q covers π, and each transition uses fresh independent randomness.
+Write P for the transition operator and cₖ = Covπ(f(X₀), f(Xₖ)). For k ≥ 0,
+
+    Cov(f(Yₜ), f(Xₜ₊ₖ)) = cₖ − cₖ₊₁.
+
+To see this, set g = Pᵏf. The left side is Cov(f(Yₜ), g(Xₜ)). Subtract
+g(Xₜ₋₁) inside the covariance, since Yₜ is independent of the past.
+The mean of the difference vanishes by stationarity. Only accepted moves
+contribute to the resulting expectation. With symmetric accepted flux
+w(dx,dy) = min{π(dx)q(dy), π(dy)q(dx)} this gives
+
+    ∫ w(dx,dy) f(y)[g(y) − g(x)]
+      = ∫ w(dx,dy) f(x)[g(x) − g(y)]
+      = ⟨f, (I − P)g⟩π = cₖ − cₖ₊₁.
+
+Later proposals have zero covariance with earlier states. For output t,
+sum over proposals 1 through t to obtain c₀ − cₜ. Therefore
+
+    n Cov(A,C) = c₀ − (c₁ + ⋯ + cₙ)/n
+    n [Var(A − C) − Var(A)] = Var_q(f) − 2c₀ + 2(c₁ + ⋯ + cₙ)/n.
+
+When Var_q(f) > 0 the optimal fixed coefficient under these assumptions
+is [c₀ − (c₁ + ⋯ + cₙ)/n] / Var_q(f). Even when the average lag term tends
+to zero the coefficient need not be one. The proposal variance for a
+quadratic observable depends on fourth moments. Good mean estimates
+alone say little about the gain for second moments.
+
+**A sign reversal with equal variances.** On states 0 and 1 let π(1) = 1/10,
+q(1) = 9/10 and f(x) = x. The transition probabilities 0 → 1 and 1 → 0
+are 1/90 and 1/10. Thus cₖ = (9/100)(8/9)ᵏ, and Var_q(f) = c₀. At n = 1
+the variance increases by 7/100. At n = 16 the variance decreases.
+[ProposalLag.lean](lean/CascadeVNext/ProposalLag.lean) checks paired flux
+algebra, the finite sum given the lag identity, and this sign change for
+rational inputs. Stationarity and the probabilistic argument are assumptions
+outside Lean. Run `lean CascadeVNext/ProposalLag.lean` from the Lean directory.
+
+In [017](https://github.com/Numenomics/planning/tree/main/research/cascade-next/017)
+the initial draw comes from q followed by 32 discarded moves. Conditional
+stationarity is unverified. Subtracting C still leaves the expected estimate
+unchanged, including initialization bias. Estimating a coefficient on the
+same production draws could break that property. The formula above does
+not license choosing a coefficient after looking at the observed errors.
