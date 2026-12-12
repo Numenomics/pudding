@@ -75,3 +75,13 @@ The Lean file checks the rational coordinate identities, the finite sum and a tw
 [PeakWhitening.lean](lean/CascadeVNext/PeakWhitening.lean) checks a refinement derived after the evaluation. The components need a common shape in the original coordinates. They need not be spherical after whitening. For two strictly decreasing profiles with negative derivatives, stationarity puts the origin on the line joining the centers. In exact Hessian coordinates the common precision A satisfies I = α A + β v vᵀ where v = A w, w is the transformed displacement and α is positive. Applying the identity to w shows that v and w are parallel. Applying it to a probe direction u puts A u in the span of u and v. The projector calculation still applies.
 
 The formal check starts from the expanded stationarity and Hessian equations. It covers the collinearity identities, the score decomposition and a nonspherical example over rationals. The chain rule, positive definiteness, actual finite differences and power iteration remain outside it. Run `lean CascadeVNext/PeakWhitening.lean` inside the Lean project.
+
+## vNext experiment 011 · Can the prescribed radii be balanced?
+
+[Scatter.lean](lean/CascadeVNext/Scatter.lean) checks a necessary condition for the [radial ensemble](https://github.com/Numenomics/numenomics/blob/main/crates/cascade-next/src/transport/ensemble/scatter.rs). Suppose the rows of an n by d matrix X have lengths rᵢ, their sum is zero and XᵀX = λI with λ > 0. Taking traces gives dλ = Σrᵢ². The matrix P = XXᵀ/λ is a symmetric projection and kills the constant vector. Its i-th row p has squared norm Pᵢᵢ = rᵢ²/λ. Thus
+
+    0 ≤ ‖eᵢ − 1/n − p‖² = 1 − 1/n − rᵢ²/λ.
+
+One large radius can violate the bound. The Rust test checks that even the infeasible lengths 100, 1, 1, 1, 1 in three dimensions survive the iteration. The implementation always restores the original lengths before the common random rotation.
+
+The Lean file checks the sum of squares and its expansion for finite rational lists given the row identities. It also checks the one-dimensional version of random rotation by averaging the two signs. The continuous Haar distribution, convergence, rounding and the effect on accepted draws remain outside this check. Run `lean CascadeVNext/Scatter.lean` inside the Lean project.
