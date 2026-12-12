@@ -69,3 +69,9 @@ The derivation of the continuous integral, peak discovery, numerical accuracy of
 For each informative probe write s = ⟨t,δ⟩ and q = ‖t‖². Then b s = q, so u c + t s/q = δ when q is positive. Each plane projector thus fixes the displacement. Their weighted sum scales it by the sum of the weights. This is the operator applied by the Rust iteration before normalization.
 
 The Lean file checks the rational coordinate identities, the finite sum and a two-dimensional counterexample to uniqueness. It assumes the gradient model and expanded inner products. Multiple planes can share more than one direction. The result gives no convergence rate, no bound on error from the fitted center or precision and no guarantee of finding another peak. Run `lean CascadeVNext/PeakDirection.lean` inside the Lean project.
+
+### What if the pilot whitens the entire mixture?
+
+[PeakWhitening.lean](lean/CascadeVNext/PeakWhitening.lean) checks a refinement derived after the evaluation. The components need a common shape in the original coordinates. They need not be spherical after whitening. For two strictly decreasing profiles with negative derivatives, stationarity puts the origin on the line joining the centers. In exact Hessian coordinates the common precision A satisfies I = α A + β v vᵀ where v = A w, w is the transformed displacement and α is positive. Applying the identity to w shows that v and w are parallel. Applying it to a probe direction u puts A u in the span of u and v. The projector calculation still applies.
+
+The formal check starts from the expanded stationarity and Hessian equations. It covers the collinearity identities, the score decomposition and a nonspherical example over rationals. The chain rule, positive definiteness, actual finite differences and power iteration remain outside it. Run `lean CascadeVNext/PeakWhitening.lean` inside the Lean project.
