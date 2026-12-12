@@ -93,3 +93,19 @@ The Lean file checks the sum of squares and its expansion for finite rational li
 In exact arithmetic, negating the final momentum and repeating the last kick restores the negative midpoint momentum. Oddness of D reverses the displacement and preserves its absolute bound. Applying the first kick at the recovered position restores the negative starting momentum. Concatenating steps in reverse order gives the same result for every accepted path length. A one-sided bound would already fail on a displacement of −17.
 
 Run `lean CascadeVNext/Leapfrog.lean` inside the Lean project. The statements concern completed steps on rational vectors with an arbitrary kick and an odd drift. They do not prove volume preservation, the Rust implementation of the linear maps, rounding behavior, convergence or the adequacy of warmup. The corresponding Rust tests check a non-diagonal example and the number of gradient rows charged even when proposals are rejected.
+
+## After 013 · Finding the normal of a family of Gaussian slices
+
+[The rotation diagnostic](https://github.com/Numenomics/planning/blob/main/research/cascade-next/011/rotation.md) motivates a coordinate-free search. Suppose a scalar t = aᵀx indexes slices with log density
+
+    ℓ(x) = A(t) + b(t)ᵀx − xᵀC(t)x/2,
+
+with differentiable coefficients and symmetric C. At fixed t, the restriction of C to the tangent space is positive definite. For v with aᵀv = 0, the part b(t) − C(t)(x+sv) of the gradient is affine in s. The remaining part is a quadratic in s times a, by the chain rule. Writing g = ∇ℓ, the symmetric difference therefore obeys
+
+    S(v) = g(x+hv) + g(x−hv) − 2g(x) = −h²(vᵀC′(t)v) a.
+
+One can search a two-dimensional plane for a zero of the odd function vᵀS(v) on its unit circle. Every tangent direction gives a zero. If the quadratic coefficient is nonzero at such a direction, normalize S(v) to obtain the normal up to sign. This works at finite h without approximating a derivative by taking h to zero.
+
+**A zero is insufficient.** Take ℓ(t,y) = −(t²+y²+t²y²)/2 − t⁴/4, which is integrable and quadratic in y. For probe (u,v) and h = 1 the test is −6u[t(u²+v²)+yuv]. At (1,0) every nonzero root is tangent. At (1,5/2) the direction (1,−2) passes the test with signal (6,3), which is oblique to the true normal. Scaling that probe to unit length leaves the false root. At the origin all signals vanish. Constant conditional precision also eliminates the tangent signal.
+
+[FiberNormal.lean](lean/CascadeVNext/FiberNormal.lean) checks the finite difference and collinearity identities after gradient expansion, the polynomial calculation, the good anchor and both failure examples. Run `lean CascadeVNext/FiberNormal.lean`. The proof uses rational arithmetic. Differentiation, root search, conditioning and numerical accuracy remain outside its scope. This is a proposed pilot for a future experiment. Keep separate probes for testing the estimated normal, check conditional residuals and retain a general fallback.
