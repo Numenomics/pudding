@@ -446,3 +446,59 @@ stationarity is unverified. Subtracting C still leaves the expected estimate
 unchanged, including initialization bias. Estimating a coefficient on the
 same production draws could break that property. The formula above does
 not license choosing a coefficient after looking at the observed errors.
+
+### Experiment 018 · What force does a frozen change of coordinates need?
+
+Freeze the 017 fit before the last step-size tuning window. For a scalar
+driver a, k transverse coordinates z, slope g, vector c, and constant
+invertible L and orthogonal reflection H, set
+
+    s = exp(g(a − g))
+    u = c(a² − 1) + sz
+    x = m + LH(a,u).
+
+Undo the translation, solve with L, then apply H to recover (a,u).
+Since s > 0, subtracting the shift and dividing by s recovers z. In
+(a,z) coordinates the triangular Jacobian of (a,u) has diagonal (1,s,…,s).
+The transformed potential uses the negative of
+
+    ℓ(a,z) = log p(x) + k log s
+
+up to an additive constant. In particular there is no derivative of
+the fitted parameters along a trajectory. Write b = HᵀLᵀ ∇log p(x).
+The differential du = (2ac + gsz) da + s dz gives
+
+    ∂ₐ ℓ = b₁ + b⊥ᵀ(2ac + gsz) + kg
+    ∇_z ℓ = s b⊥.
+
+The driver term kg matters even when the transverse coordinates vanish.
+For example choose p to be the pushforward of independent standard
+normals through this very map. Omitting the volume in the latent score
+adds a linear term −kga to the log density and shifts the intended
+standard normal driver mean to −kg. Omitting the term only in the force
+instead changes integration error. A reversible volume-preserving
+trajectory with a final Metropolis test using the full ℓ can still
+preserve the intended density.
+
+[WarpForce.lean](lean/CascadeVNext/WarpForce.lean) checks rational
+identities for the inverse shift, coordinatewise differential pairing,
+driver accumulation and the missing volume term. Run
+`lean CascadeVNext/WarpForce.lean` inside the Lean directory.
+[Leapfrog.lean](lean/CascadeVNext/Leapfrog.lean) covers reversal for
+a fixed force and odd drift. In real arithmetic the triangular change
+of variables and volume preservation of each kick and drift give the
+usual joint momentum correction. These proofs leave the chain rule,
+measure transformations, the fitting procedure, floating point and
+finite-time exploration outside Lean. Reusing the last warmup states
+requires converting their cached densities and gradients as well as
+their positions. A draw at the end of tuning need not be stationary.
+
+**Counterexample.** Let two independent symmetric drivers have magnitudes
+1 or 2. Give each a transverse coordinate with independent fair sign
+and magnitude twice its driver's absolute value minus one. The widths
+change independently from 1 to 3. Global reflection preserves the joint
+law and negates every coordinate of z(‖z‖² − d − 2), even after a fixed
+linear whitening. No population direction can be recovered by this
+statistic. Reflection also kills the quadratic shift regression and
+linear log-scale slope. The [Rust tests](https://github.com/Numenomics/numenomics/tree/main/crates/cascade-next/src/shell)
+exercise this grid and compare the nontrivial force to centered differences.
