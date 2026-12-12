@@ -121,3 +121,57 @@ The polynomial example above admits a stronger check. Suppose the same proposed 
 With linearly independent anchors and a nonzero probe this forces u = 0, the true tangent. The false normal at (1,5/2) survives a second probe at (2,5). Its magnitude doubles while its direction stays fixed. Probing farther along the same ray would give false confidence.
 
 [The Lean file](lean/CascadeVNext/FiberNormal.lean) checks the two-anchor result for this polynomial, the second false positive and the sign identities. In the [Rust implementation](https://github.com/Numenomics/numenomics/blob/main/crates/cascade-next/src/transport/conditional/normal.rs), agreement between two candidate directions triggers four checks with newly sampled anchors and tangents. In two dimensions the tangent space is a line. Higher dimensions, finite precision, non-polynomial densities and random plane search lie outside the two-anchor result. Even exact agreement at finitely many points can miss a perturbation away from those points.
+
+### Experiment 015 · Gaussian reference and residual estimates
+
+Write x = T(z) for a frozen differentiable bijection with nonsingular Jacobian,
+φ for the standard normal density and ℓ for the unnormalized target log density.
+In the new coordinates define
+
+    r(z) = ℓ(T(z)) + log |det DT(z)| − log φ(z).
+
+The transformed density is proportional to φ exp(r). Even a constant r gives
+an improper density if exp(r) is used alone on Euclidean space.
+
+In a frozen orthonormal basis, pair each coordinate x with independent standard
+Gaussian noise u. Form y = ax + bu and v = bx − au, with a² + b² = 1 and b > 0.
+The joint map is an involution with determinant −1 and preserves x² + u².
+Summing across coordinates preserves the joint Gaussian reference. The reverse
+move from y uses v. Accept the whole proposal with log probability
+min(0, r(y) − r(x)). In this scalar calculation x denotes a latent coordinate.
+The two lp terms in [accepted_flux](lean/CascadeVNext/Residual.lean) include
+the forward log volume. At a = 0 this gives the independent Metropolis move.
+Changing a with the current state would invalidate this argument.
+
+For a split z = (s,t), marginalizing t requires the factor
+E[exp(r(s,t)) | s] under the reference. If r is independent of t, one may
+regenerate t independently. Even r = ε s Σᵢ tᵢ changes the precision of s from
+1 to 1 − kε² for k coordinates and kε² < 1. Completing the square gives
+conditional means εs. With 5,000 shifts of 0.01s the variance of s doubles.
+The scalar and aggregate arithmetic are checked in Lean.
+
+**A separate estimator.** Couple a statistic A of the actual chain with a
+reference statistic H of known mean m. For an independent proposal use every
+proposal, including rejected ones. For a correlated move, a separate Gaussian
+chain started at its reference law can use the same fresh noise and always
+advance. Proposals from the posterior state alone generally lack that law.
+For nonlinear T the mean of T(Z) may be unknown. Linear and quadratic controls
+of the latent reference Z still have known Gaussian moments.
+
+With C = H − m and a fixed coefficient b, A − bC has the same expectation
+as A. For MSE relative to θ the change is
+
+    b² E[C²] − 2b E[(A − θ)C].
+
+A and H here are **whole-run averages**. Using a per-step regression ignores
+lagged covariance. When E[C²] > 0 the optimum is Cov(A,H)/Var(H). Coefficients
+may be fixed using separate pilot data if C is still centered conditional on
+that pilot. The identity leaves initialization bias intact. It does not imply
+a variance gain for every statistic or justify changing posterior draws.
+
+The [standalone Lean file](lean/CascadeVNext/Residual.lean) checks rational
+algebra and the estimator identities given linearity of expectation.
+Run `lean CascadeVNext/Residual.lean` from the Lean directory. The continuous
+change of variables, Gaussian integrals, mixing, tails, floating point and the
+Rust implementation remain outside the proof. See the [finite example and
+study design](https://github.com/Numenomics/planning/tree/main/research/cascade-next/015).
