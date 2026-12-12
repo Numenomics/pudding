@@ -25,4 +25,8 @@ import Cascade.WalnutsNutsBridge
 import Cascade.StickyZigZagCoupled
 import Cascade.CertFloatingPoint
 import Cascade.Milestone5Sanity
+import Cascade.MultiDriverCgtt
+import Cascade.SplitHarmonicWindow
+import Cascade.MultiChartTailBridge
+import Cascade.RefereeRisk
 import Cascade.Audit

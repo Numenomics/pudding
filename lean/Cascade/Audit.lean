@@ -20,6 +20,10 @@ import Cascade.WalnutsNutsBridge
 import Cascade.StickyZigZagCoupled
 import Cascade.CertFloatingPoint
 import Cascade.Milestone5Sanity
+import Cascade.MultiDriverCgtt
+import Cascade.SplitHarmonicWindow
+import Cascade.MultiChartTailBridge
+import Cascade.RefereeRisk
 
 /-!
 # Axiom audit
@@ -225,3 +229,99 @@ Each audited theorem has exactly the type of its frozen `Cascade.Spec` statement
 #print axioms Cascade.Milestone5Sanity.outward_round_witness
 #print axioms Cascade.Milestone5Sanity.dyadic_trunc_witness
 #print axioms Cascade.Milestone5Sanity.greedy_bsp_exec_witness
+
+-- SOTA Pillar 1 (Track M1): Multi-Driver CGTT & Hessian Commutator Algebra (Cascade/MultiDriverCgtt.lean)
+#print axioms Cascade.MultiDriverCgtt.cgtt_left_inverse
+#print axioms Cascade.MultiDriverCgtt.cgtt_right_inverse
+#print axioms Cascade.MultiDriverCgtt.cgtt_latent_bijective
+#print axioms Cascade.MultiDriverCgtt.frameDecomp_frameRecomp
+#print axioms Cascade.MultiDriverCgtt.frameRecomp_frameDecomp
+#print axioms Cascade.MultiDriverCgtt.cgtt_ambient_left_inverse
+#print axioms Cascade.MultiDriverCgtt.cgtt_ambient_right_inverse
+#print axioms Cascade.MultiDriverCgtt.cgtt_ambient_bijective
+#print axioms Cascade.MultiDriverCgtt.twoBranchLogPrec_eq_log
+#print axioms Cascade.MultiDriverCgtt.twoBranchPrec_eq_add
+#print axioms Cascade.MultiDriverCgtt.twoBranchScale_sq_inv
+#print axioms Cascade.MultiDriverCgtt.cgtt_jacobian_prod
+#print axioms Cascade.MultiDriverCgtt.cgtt_jacobian_prod_pos
+#print axioms Cascade.MultiDriverCgtt.prod_stdNormalPdf_eq_gaussStd
+#print axioms Cascade.MultiDriverCgtt.condGaussQuadForm_eq
+#print axioms Cascade.MultiDriverCgtt.cgtt_cond_gauss_pullback_factor
+#print axioms Cascade.MultiDriverCgtt.diagonal_commute
+#print axioms Cascade.MultiDriverCgtt.hessian_commutator_transverse_block
+#print axioms Cascade.MultiDriverCgtt.hessian_commutator_transverse_block_of_diagonal
+#print axioms Cascade.MultiDriverCgtt.hessian_commutator_transverse_kernel
+#print axioms Cascade.MultiDriverCgtt.gaussFiber_second_diff
+#print axioms Cascade.MultiDriverCgtt.hasFDerivAt_gaussFiberPotential_y
+#print axioms Cascade.MultiDriverCgtt.gaussFiberGradY_second_diff_zero
+#print axioms Cascade.MultiDriverCgtt.gaussFiberGradA_second_diff
+
+-- SOTA Pillar 2 (Track M2): Split-Harmonic Flow & Antithetic Windowed Orbit (Cascade/SplitHarmonicWindow.lean)
+#print axioms Cascade.SplitHarmonicWindow.harmonicStep_energy_invariant
+#print axioms Cascade.SplitHarmonicWindow.harmonicStep_zero
+#print axioms Cascade.SplitHarmonicWindow.harmonicStep_add
+#print axioms Cascade.SplitHarmonicWindow.harmonicStep_inv
+#print axioms Cascade.SplitHarmonicWindow.harmonicStep_momFlip_conj
+#print axioms Cascade.SplitHarmonicWindow.harmonicStep_time_reversible
+#print axioms Cascade.SplitHarmonicWindow.harmonicMat_det
+#print axioms Cascade.SplitHarmonicWindow.harmonicStep_eq_lin
+#print axioms Cascade.SplitHarmonicWindow.harmonicStep_hasFDerivAt
+#print axioms Cascade.SplitHarmonicWindow.harmonicStepLin_det
+#print axioms Cascade.SplitHarmonicWindow.resKick1D_momFlip_conj
+#print axioms Cascade.SplitHarmonicWindow.resKick1D_inv
+#print axioms Cascade.SplitHarmonicWindow.resKick1D_reversible
+#print axioms Cascade.SplitHarmonicWindow.splitHarmonicStep_momFlip_conj
+#print axioms Cascade.SplitHarmonicWindow.splitHarmonicStep_inv
+#print axioms Cascade.SplitHarmonicWindow.splitHarmonicStep_reversible
+#print axioms Cascade.SplitHarmonicWindow.splitHarmonicStep_iterate_reversible
+#print axioms Cascade.SplitHarmonicWindow.harmonicStepVec_energy_invariant
+#print axioms Cascade.SplitHarmonicWindow.splitHarmonicStepVec_reversible
+#print axioms Cascade.SplitHarmonicWindow.inner_abs_le_one
+#print axioms Cascade.SplitHarmonicWindow.antitheticKernel_nonneg
+#print axioms Cascade.SplitHarmonicWindow.antitheticKernel_row_sum
+#print axioms Cascade.SplitHarmonicWindow.antitheticKernel_detailed_balance
+#print axioms Cascade.SplitHarmonicWindow.antitheticKernel_quadForm_eq
+#print axioms Cascade.SplitHarmonicWindow.antitheticKernel_variance_dominance
+#print axioms Cascade.SplitHarmonicWindow.antitheticKernel_lag1_cov_nonpos
+#print axioms Cascade.SplitHarmonicWindow.fixedOriginWindow2_violates_detailed_balance
+#print axioms Cascade.SplitHarmonicWindow.fixedOriginWindow2_concrete_counterexample
+#print axioms Cascade.SplitHarmonicWindow.randomOriginWindow2_detailed_balance
+
+-- SOTA Pillar 3 (Track M3 & L4): C² Tail Lightening, Mode-Jump Bridge & Pushforward Stein (Cascade/MultiChartTailBridge.lean)
+#print axioms Cascade.MultiChartTailBridge.radialF_at_R
+#print axioms Cascade.MultiChartTailBridge.radialFDeriv_at_R
+#print axioms Cascade.MultiChartTailBridge.radialFDeriv2_at_R
+#print axioms Cascade.MultiChartTailBridge.radialFDeriv_ge_one
+#print axioms Cascade.MultiChartTailBridge.radialFDeriv2_eq_max
+#print axioms Cascade.MultiChartTailBridge.radialFDeriv2_continuous
+#print axioms Cascade.MultiChartTailBridge.radialFDeriv_eq_max
+#print axioms Cascade.MultiChartTailBridge.radialFDeriv_continuous
+#print axioms Cascade.MultiChartTailBridge.radialF_hasDerivAt
+#print axioms Cascade.MultiChartTailBridge.radialFDeriv_hasDerivAt
+#print axioms Cascade.MultiChartTailBridge.radialF_contDiff_two
+#print axioms Cascade.MultiChartTailBridge.radialF_strictMono
+#print axioms Cascade.MultiChartTailBridge.radialFNaiveC1Deriv_not_differentiableAt_R
+#print axioms Cascade.MultiChartTailBridge.modeJumpAlpha_indep_phi
+#print axioms Cascade.MultiChartTailBridge.modeJump_detailed_balance
+#print axioms Cascade.MultiChartTailBridge.modeJumpKernel_row_sum
+#print axioms Cascade.MultiChartTailBridge.modeJumpKernel_detailed_balance
+#print axioms Cascade.MultiChartTailBridge.modeJumpKernel_invariant
+#print axioms Cascade.MultiChartTailBridge.modeJump_zero_weight_flux_zero
+#print axioms Cascade.MultiChartTailBridge.pushforward_stein_unbiased
+#print axioms Cascade.MultiChartTailBridge.sq_integral_ne_integral_sq_of_symmetric_pos_var
+#print axioms Cascade.MultiChartTailBridge.rademacherMeasure_isProbability
+#print axioms Cascade.MultiChartTailBridge.rademacherMeasure_symmetric
+#print axioms Cascade.MultiChartTailBridge.rademacher_sq_integral_ne_integral_sq
+
+-- SOTA Pillar 4 (apin Referee v2): Split-Reference Risk & U-Statistic (Cascade/RefereeRisk.lean)
+#print axioms Cascade.RefereeRisk.split_ref_cross_algebra
+#print axioms Cascade.RefereeRisk.single_ref_sq_algebra
+#print axioms Cascade.RefereeRisk.cross_replicate_algebra
+#print axioms Cascade.RefereeRisk.split_ref_cross_unbiased
+#print axioms Cascade.RefereeRisk.single_ref_sq_biased
+#print axioms Cascade.RefereeRisk.single_vs_split_ref_bias_gap
+#print axioms Cascade.RefereeRisk.cross_replicate_ustat_eq_sq_bias
+#print axioms Cascade.RefereeRisk.cross_replicate_ustat_of_identDistrib
+#print axioms Cascade.RefereeRisk.mse_eq_bias_sq_add_var
+#print axioms Cascade.RefereeRisk.within_run_variance_isolation
+#print axioms Cascade.RefereeRisk.shared_ref_cross_replicate_biased
