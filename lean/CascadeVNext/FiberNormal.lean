@@ -63,4 +63,40 @@ theorem flat_anchor (u v : Rat) : dt 0 0 u v = 0 ∧ dy 0 0 u v = 0 := by
   unfold dt dy diff gt gy
   constructor <;> grind
 
+/-- For this polynomial, checking the same proposed tangent at two
+linearly independent anchors suffices. Subtract the equations to
+eliminate the term in u*v. The surviving coefficient is a determinant. -/
+theorem two_anchors (t y t' y' u v : Rat)
+    (independent : t*y' - t'*y ≠ 0) (positive : 0 < u^2 + v^2)
+    (first : test t y u v = 0) (second : test t' y' u v = 0) : u = 0 := by
+  have eliminate :
+      y'*test t y u v - y*test t' y' u v =
+        -6*(t*y' - t'*y)*(u*(u^2+v^2)) := by
+    rw [cubic, cubic]
+    grind
+  have zero : -6*(t*y' - t'*y)*(u*(u^2+v^2)) = 0 := by
+    rw [← eliminate, first, second]
+    grind
+  have factor : -6*(t*y' - t'*y) ≠ 0 := by
+    intro h
+    exact independent ((Rat.mul_eq_zero.mp h).resolve_left (by decide +kernel))
+  have rest := (Rat.mul_eq_zero.mp zero).resolve_left factor
+  exact (Rat.mul_eq_zero.mp rest).resolve_right (by grind)
+
+/-- Two distinct but collinear anchors can both supply the same false
+direction. Repeating the test with just a different radius can fail. -/
+theorem collinear_anchors :
+    test 2 5 1 (-2) = 0 ∧ dt 2 5 1 (-2) = 12 ∧ dy 2 5 1 (-2) = 6 := by
+  decide +kernel
+
+/-- In a two-dimensional plane the directional contraction is odd
+whenever the vector signal is even. This is the endpoint sign rule. -/
+theorem opposite_sign (u v a b : Rat) :
+    (-u)*a + (-v)*b = -(u*a + v*b) := by grind
+
+theorem signal_even (g : Rat → Rat) (h : Rat) : diff g (-h) = diff g h := by
+  unfold diff
+  rw [Rat.neg_neg]
+  grind
+
 end CascadeVNext.FiberNormal

@@ -109,3 +109,15 @@ One can search a two-dimensional plane for a zero of the odd function vᵀS(v) o
 **A zero is insufficient.** Take ℓ(t,y) = −(t²+y²+t²y²)/2 − t⁴/4, which is integrable and quadratic in y. For probe (u,v) and h = 1 the test is −6u[t(u²+v²)+yuv]. At (1,0) every nonzero root is tangent. At (1,5/2) the direction (1,−2) passes the test with signal (6,3), which is oblique to the true normal. Scaling that probe to unit length leaves the false root. At the origin all signals vanish. Constant conditional precision also eliminates the tangent signal.
 
 [FiberNormal.lean](lean/CascadeVNext/FiberNormal.lean) checks the finite difference and collinearity identities after gradient expansion, the polynomial calculation, the good anchor and both failure examples. Run `lean CascadeVNext/FiberNormal.lean`. The proof uses rational arithmetic. Differentiation, root search, conditioning and numerical accuracy remain outside its scope. This is a proposed pilot for a future experiment. Keep separate probes for testing the estimated normal, check conditional residuals and retain a general fallback.
+
+### Experiment 014 · Why change the anchor?
+
+A symmetric score difference S(v) is even in v. Its contraction with v is therefore odd. On an oriented half circle with a continuous score, the endpoints of the contracted test have opposite signs or are already roots. A bisection locates a root but cannot tell us whether the direction is tangent.
+
+The polynomial example above admits a stronger check. Suppose the same proposed tangent (u,v) gives zero contraction at two anchors (t,y) and (t′,y′). Multiply the first contraction by y′ and subtract y times the second. The cross term cancels, leaving
+
+    −6(ty′ − t′y) u (u²+v²) = 0.
+
+With linearly independent anchors and a nonzero probe this forces u = 0, the true tangent. The false normal at (1,5/2) survives a second probe at (2,5). Its magnitude doubles while its direction stays fixed. Probing farther along the same ray would give false confidence.
+
+[The Lean file](lean/CascadeVNext/FiberNormal.lean) checks the two-anchor result for this polynomial, the second false positive and the sign identities. In the [Rust implementation](https://github.com/Numenomics/numenomics/blob/main/crates/cascade-next/src/transport/conditional/normal.rs), agreement between two candidate directions triggers four checks with newly sampled anchors and tangents. In two dimensions the tangent space is a line. Higher dimensions, finite precision, non-polynomial densities and random plane search lie outside the two-anchor result. Even exact agreement at finitely many points can miss a perturbation away from those points.
