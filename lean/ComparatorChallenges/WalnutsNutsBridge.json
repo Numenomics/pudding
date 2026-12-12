@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Cascade.WalnutsNutsBridge",
+  "solution_module": "Cascade.WalnutsNutsBridge",
+  "theorem_names": [
+    "Cascade.WalnutsNutsBridge.walnutsPartialInvolutionBijection",
+    "Cascade.WalnutsNutsBridge.partialOrbitStochastic",
+    "Cascade.WalnutsNutsBridge.partialNutsOrbitInvariant",
+    "Cascade.WalnutsNutsBridge.walnutsNutsCombinedInvariant",
+    "Cascade.WalnutsNutsBridge.rustOrderWalnutsNuts_arbitrary_depth",
+    "Cascade.WalnutsNutsBridge.rustOrderWalnutsNuts_selects_on_merged_turn",
+    "Cascade.WalnutsNutsBridge.lowRankMetric_kinetic_even",
+    "Cascade.WalnutsNutsBridge.walnutsNutsTargetMarginalInvariant"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

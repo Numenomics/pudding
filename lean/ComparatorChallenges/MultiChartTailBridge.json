@@ -1,0 +1,37 @@
+{
+  "challenge_module": "Cascade.MultiChartTailBridge",
+  "solution_module": "Cascade.MultiChartTailBridge",
+  "theorem_names": [
+    "Cascade.MultiChartTailBridge.radialF_at_R",
+    "Cascade.MultiChartTailBridge.radialFDeriv_at_R",
+    "Cascade.MultiChartTailBridge.radialFDeriv2_at_R",
+    "Cascade.MultiChartTailBridge.radialFDeriv_ge_one",
+    "Cascade.MultiChartTailBridge.radialFDeriv2_eq_max",
+    "Cascade.MultiChartTailBridge.radialFDeriv2_continuous",
+    "Cascade.MultiChartTailBridge.radialFDeriv_eq_max",
+    "Cascade.MultiChartTailBridge.radialFDeriv_continuous",
+    "Cascade.MultiChartTailBridge.radialF_hasDerivAt",
+    "Cascade.MultiChartTailBridge.radialFDeriv_hasDerivAt",
+    "Cascade.MultiChartTailBridge.radialF_contDiff_two",
+    "Cascade.MultiChartTailBridge.radialF_strictMono",
+    "Cascade.MultiChartTailBridge.radialFNaiveC1Deriv_not_differentiableAt_R",
+    "Cascade.MultiChartTailBridge.modeJumpAlpha_indep_phi",
+    "Cascade.MultiChartTailBridge.modeJump_detailed_balance",
+    "Cascade.MultiChartTailBridge.modeJumpKernel_row_sum",
+    "Cascade.MultiChartTailBridge.modeJumpKernel_detailed_balance",
+    "Cascade.MultiChartTailBridge.modeJumpKernel_invariant",
+    "Cascade.MultiChartTailBridge.modeJump_zero_weight_flux_zero",
+    "Cascade.MultiChartTailBridge.pushforward_stein_unbiased",
+    "Cascade.MultiChartTailBridge.sq_integral_ne_integral_sq_of_symmetric_pos_var",
+    "Cascade.MultiChartTailBridge.rademacherMeasure_isProbability",
+    "Cascade.MultiChartTailBridge.rademacherMeasure_symmetric",
+    "Cascade.MultiChartTailBridge.rademacher_sq_integral_ne_integral_sq"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

@@ -1,0 +1,42 @@
+{
+  "challenge_module": "Cascade.SplitHarmonicWindow",
+  "solution_module": "Cascade.SplitHarmonicWindow",
+  "theorem_names": [
+    "Cascade.SplitHarmonicWindow.harmonicStep_energy_invariant",
+    "Cascade.SplitHarmonicWindow.harmonicStep_zero",
+    "Cascade.SplitHarmonicWindow.harmonicStep_add",
+    "Cascade.SplitHarmonicWindow.harmonicStep_inv",
+    "Cascade.SplitHarmonicWindow.harmonicStep_momFlip_conj",
+    "Cascade.SplitHarmonicWindow.harmonicStep_time_reversible",
+    "Cascade.SplitHarmonicWindow.harmonicMat_det",
+    "Cascade.SplitHarmonicWindow.harmonicStep_eq_lin",
+    "Cascade.SplitHarmonicWindow.harmonicStep_hasFDerivAt",
+    "Cascade.SplitHarmonicWindow.harmonicStepLin_det",
+    "Cascade.SplitHarmonicWindow.resKick1D_momFlip_conj",
+    "Cascade.SplitHarmonicWindow.resKick1D_inv",
+    "Cascade.SplitHarmonicWindow.resKick1D_reversible",
+    "Cascade.SplitHarmonicWindow.splitHarmonicStep_momFlip_conj",
+    "Cascade.SplitHarmonicWindow.splitHarmonicStep_inv",
+    "Cascade.SplitHarmonicWindow.splitHarmonicStep_reversible",
+    "Cascade.SplitHarmonicWindow.splitHarmonicStep_iterate_reversible",
+    "Cascade.SplitHarmonicWindow.harmonicStepVec_energy_invariant",
+    "Cascade.SplitHarmonicWindow.splitHarmonicStepVec_reversible",
+    "Cascade.SplitHarmonicWindow.inner_abs_le_one",
+    "Cascade.SplitHarmonicWindow.antitheticKernel_nonneg",
+    "Cascade.SplitHarmonicWindow.antitheticKernel_row_sum",
+    "Cascade.SplitHarmonicWindow.antitheticKernel_detailed_balance",
+    "Cascade.SplitHarmonicWindow.antitheticKernel_quadForm_eq",
+    "Cascade.SplitHarmonicWindow.antitheticKernel_variance_dominance",
+    "Cascade.SplitHarmonicWindow.antitheticKernel_lag1_cov_nonpos",
+    "Cascade.SplitHarmonicWindow.fixedOriginWindow2_violates_detailed_balance",
+    "Cascade.SplitHarmonicWindow.fixedOriginWindow2_concrete_counterexample",
+    "Cascade.SplitHarmonicWindow.randomOriginWindow2_detailed_balance"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}
