@@ -1,7 +1,13 @@
-# Spec mapping: `lean/CascadeVNext/Phase1Spec.lean` and `Phase2Spec.lean` ↔ Rust ↔ `CASCADE_VNEXT_DESIGN.md`
+# Cascade vNext specification map for Phases 1–3
 
-Part I (below) maps Phase 1. [Part II](#part-ii-phase-2-phase2speclean) maps Phase 2 and has its own
-source pin.
+The current comparison is `numenomics` v0.5.1 (`3b115b7`). Each section keeps the
+historical source revision used for its file and line references.
+
+- [Phase 1](#phase-1) covers §§1–6 at `fec635d`. See [findings F-1 through F-10](VNEXT_REPORT.md#4-spec-findings-and-edge-cases).
+- [Phase 2](#part-ii-phase-2-phase2speclean) covers §§7–14 at `25a7cae`. See [findings F-11 through F-18](VNEXT_REPORT.md#13-phase-2-spec-findings).
+- [Phase 3](#phase-3) starts at §15 with `e21a163` and tracks subsequent changes. See [open obligations](VNEXT_REPORT.md#16-notes-for-phase-3).
+
+# Phase 1
 
 Source pin: `Numenomics/numenomics@fec635d` (branch `feat/cascade-vnext`, Phase 1 crates).
 Line numbers refer to that commit. Abbreviations:
@@ -308,9 +314,11 @@ to that commit. Targets live in `CascadeVNext.Spec2`; each is proved as
 | `StickyBps.releaseDensity`, `unstickRate` | `S.rs:1826`, `S.rs:1908`, `S.rs:30` | `kappa · SQRT_2_OVER_PI`; `sign · sqrt(-2 ln u)` |
 | `sticky_boundary_balance` and the `sticky_*` lemmas | **S10** | Flux-weighted balance with the two-sided Rayleigh(1) release |
 
+# Phase 3
+
 ## 15. Phase-3 Proof-Backed Rust Implementations (`numenomics` `e21a163`)
 
-Following the Phase 3 Lean formalization (`CascadeVNext.Phase3Audit`, 190 audited theorems across Pilot + Waves 1–8), seven proof-backed improvements were implemented and merged into `Numenomics/numenomics` `main` (PRs `#19`, `#20`, `#21`, commits `ff02611`..`e21a163`):
+PRs #19, #20 and #21 introduced these seven changes between `ff02611` and `e21a163`. The [Phase 3 audit](lean/CascadeVNext/Phase3Audit.lean) now covers 255 declarations.
 
 | Lean (`CascadeVNext`) | Rust (`numenomics` `e21a163`) | Check |
 |---|---|---|

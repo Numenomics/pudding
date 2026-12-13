@@ -1,3 +1,0 @@
-command: run_lean pool /content/bakeoff/mir/pool.json /content/bakeoff/inputs/pool.rs
-114.519 s wall 112.635 s user 0.566 s sys
-status=0

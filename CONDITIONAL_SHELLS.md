@@ -1,8 +1,8 @@
 # Conditional shells and the limits of radial correction
 
-Follow-up to [Gaussian shells and Metropolis flow](SHELLS.md). Theory only. We want an independent proposal for a posterior whose thickness changes with position. A thin shell at a fixed radius can be the wrong geometry even after global whitening.
+How closely must a proposal track a posterior whose width changes with position? In the Gaussian hierarchy below, a slope error of order 1/√k keeps stationary acceptance bounded away from zero as the transverse dimension k grows.
 
-**Decision.** For a weak interaction, tilt the direction of a Gaussian draw using its transverse radius. For a strong interaction, change the conditional width itself. Fit weights over frozen alternatives using the same convex rejection loss. Keep a defensive component and correct with the complete mixture density. No pilot or method has been benchmarked here.
+For weak coupling, the [Gaussian shell construction](SHELLS.md) can tilt the driver sign using the transverse radius. Stronger coupling calls for a change in conditional width. Fit the weights of frozen alternatives with the convex rejection loss, retain a defensive component and use the complete mixture density in the Metropolis test. These are theoretical predictions.
 
 ## How accurately must the width be fitted?
 
@@ -38,9 +38,9 @@ A signed change in the likelihood near β = 0 is proportional to a(x−k). We wa
 
 The maximum is positive and finite. Evaluate at x = k + 1/2 ± √(k+1/4) since the two interior extrema satisfy (x−k)² = x. The limits at zero and infinity are zero. In numerical code evaluate the log of g near its maximum with a stable log1p expansion and bound M conservatively. Analytic formulas alone do not certify floating-point rounding.
 
-**Centering without quadrature.** Multiplication of the chi-squared density by g yields a constant times a gamma density with shape 3k/2 and rate 3/2, hence mean k. Therefore E B(x) = 0. Oddness in a normalizes h_t and keeps the full radius distribution unchanged. The change to E[a] vanishes by E B = 0. Reflections of transverse coordinates give zero change to E[u]. Global inversion z ↦ −z makes every quadratic change vanish. The tilted proposal has mean zero and covariance I. These are latent moments. Only an affine outer map automatically transfers them to physical moments.
+Multiplication of the chi-squared density by g yields a constant times a gamma density with shape 3k/2 and rate 3/2, hence mean k. Therefore E B(x) = 0. Oddness in a normalizes h_t and keeps the full radius distribution unchanged. The change to E[a] vanishes by E B = 0. Reflections of transverse coordinates give zero change to E[u]. Global inversion z ↦ −z makes every quadratic change vanish. The tilted proposal has mean zero and covariance I. These are latent moments. Only an affine outer map automatically transfers them to physical moments.
 
-**One-call draw.** Take z from the base. Keep it with probability (1+t s(z))/2 and otherwise replace it by z−2av. The two paths add to density h_t relative to the base. Evaluate the target only at the selected point and use the full independent Metropolis ratio. The normalized tilt is positive for |t| < 1. This correction only chooses the driver sign. It cannot change the absolute driver or transverse length, explaining the need for a different map at large mismatch.
+To sample with one target evaluation, take z from the base. Keep it with probability (1+t s(z))/2 and otherwise replace it by z−2av. The two paths add to density h_t relative to the base. Evaluate the target only at the selected point and use the full independent Metropolis ratio. The normalized tilt is positive for |t| < 1. This correction only chooses the driver sign. It cannot change the absolute driver or transverse length, explaining the need for a different map at large mismatch.
 
 **Strict local improvement.** Fix k. For the hierarchy above with base b = 0, write
 
@@ -126,10 +126,10 @@ Indeed, change one factor at a time in each product. Tensoring with a common pro
 
 For two features with the same base Q and coefficient t, the last penalty equals |t| E_Q |s_v−s_v′|. For the smooth transverse feature this tends to zero as the estimated unit vector v′ approaches v, by dominated convergence. Thus for each fixed weak funnel with strict improvement there is a neighborhood of targets and axes with positive gain. Reverse the sign of t if the axis is reversed. The guarantee shrinks as G tends to zero. This argument establishes local robustness only. A pilot cannot infer a global TV upper bound on an opaque posterior from its sample cloud.
 
-## Proof boundary and disposition
+## What Lean checks
 
 [ShellOverlap.lean](lean/CascadeVNext/ShellOverlap.lean) adds 12 public results. It proves the TV and rejection bounds for arbitrary finite normalized rational tables, the near-optimality implication, the pointwise ceiling, and algebraic steps for slope exchange, ties, mixture protection, symmetry, paired scores and the affinity comparison. It does not formalize Gaussian integration, derivatives under the integral, continuous measures, a fitted direction or floating-point accuracy. The conditional funnel bounds and strict local improvement above are analytic derivations.
 
-The standalone command `lean CascadeVNext/ShellOverlap.lean` from the Lean directory uses Lean 4.36 and Std. An initial proof split failed at a zero slope and was repaired by separating the strictly positive case. The final source and its axiom audit passed on a standard Colab CPU, with only propext, Classical.choice and Quot.sound. No benchmark or pilot was run.
+The standalone command `lean CascadeVNext/ShellOverlap.lean` from the Lean directory uses Lean 4.36 and Std. The axiom audit reported only `propext`, `Classical.choice` and `Quot.sound`. No benchmark or pilot was run.
 
-**Research choice.** Use the centered transverse feature to isolate the weak-coupling effect and the conditional scale map as the candidate for strong coupling. Keep an unmodified affine control, charge every axis and diagnostic probe, and report unknown-axis failures separately from results with a supplied axis. Any supplied axis belongs solely in a mathematical control. A physical sampler must infer it. The independent held-out likelihood families, missing modes, public Frontier and both parameterizations of the hierarchy panel remain necessary for generalization claims.
+For an empirical comparison, use the centered transverse feature to isolate the weak-coupling effect and the conditional scale map as the candidate for strong coupling. Keep an unmodified affine control, charge every axis and diagnostic probe, and report unknown-axis failures separately from results with a supplied axis. Any supplied axis belongs solely in a mathematical control. A physical sampler must infer it. The independent held-out likelihood families, missing modes, public Frontier and both parameterizations of the hierarchy panel remain necessary for generalization claims.

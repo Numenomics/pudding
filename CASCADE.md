@@ -1,6 +1,6 @@
 # From a pilot decision to an evidence estimate
 
-A pilot can select a proposal and a batch size. Reusing the same favorable draws to estimate the normalizing constant can bias the answer. Even an estimator with the right expectation can become biased if we report only runs that happened to finish.
+A pilot can choose both the proposal and the batch size. Two decisions can bias the estimate of the normalizing constant. One is to reuse the favorable draws that guided the pilot. The other is to report only runs that finished within budget.
 
 ## What the proof says
 
@@ -32,11 +32,9 @@ cargo test --locked -p numenomics-vnext --test routes s29_depth_zero
 
 ## Next proof obligations
 
-For each change, state the claim and counterexample first. Write down what the optimized code must preserve, then compare its output with an independent reference before timing it. Keep a failed hypothesis alongside the test that exposed it.
+The [symmetry theorem](lean/CascadeVNext/Phase3SymmetryNrpt.lean) assumes a finite state space with a unique chamber representative. The [Rust implementation](https://github.com/Numenomics/numenomics/blob/9ed045a/crates/numenomics-vnext/src/symmetry.rs) acts on real vectors and probes generators at finitely many points. A continuous argument has to account for chamber walls, ties, and almost-everywhere uniqueness. The probes can falsify a proposed symmetry but cannot establish it globally.
 
-The [symmetry theorem](lean/CascadeVNext/Phase3SymmetryNrpt.lean) is a useful next case. It assumes a finite state space with a unique chamber representative. The [Rust implementation](https://github.com/Numenomics/numenomics/blob/9ed045a/crates/numenomics-vnext/src/symmetry.rs) acts on real vectors and probes generators at finitely many points. A continuous argument has to account for chamber walls, ties, and almost-everywhere uniqueness. The probes can falsify a proposed symmetry but cannot establish it globally.
-
-## vNext experiment 002
+## vNext experiment 002 · What can a pilot say about acceptance?
 
 [Refresh.lean](lean/CascadeVNext/Refresh.lean) studies a frozen affine chart with standard normal independence proposals. The log ratio equals the difference between two residuals. A global bound on residual error gives a lower bound on log acceptance. A pilot that sees only part of the domain gives no such guarantee. The counterexample gives every pilot location residual zero and one missed location residual ten.
 
@@ -106,7 +104,7 @@ with differentiable coefficients and symmetric C. At fixed t, the restriction of
 
 One can search a two-dimensional plane for a zero of the odd function vᵀS(v) on its unit circle. Every tangent direction gives a zero. If the quadratic coefficient is nonzero at such a direction, normalize S(v) to obtain the normal up to sign. This works at finite h without approximating a derivative by taking h to zero.
 
-**A zero is insufficient.** Take ℓ(t,y) = −(t²+y²+t²y²)/2 − t⁴/4, which is integrable and quadratic in y. For probe (u,v) and h = 1 the test is −6u[t(u²+v²)+yuv]. At (1,0) every nonzero root is tangent. At (1,5/2) the direction (1,−2) passes the test with signal (6,3), which is oblique to the true normal. Scaling that probe to unit length leaves the false root. At the origin all signals vanish. Constant conditional precision also eliminates the tangent signal.
+A zero of the test can point in the wrong direction. Take ℓ(t,y) = −(t²+y²+t²y²)/2 − t⁴/4, which is integrable and quadratic in y. For probe (u,v) and h = 1 the test is −6u[t(u²+v²)+yuv]. At (1,0) every nonzero root is tangent. At (1,5/2) the direction (1,−2) passes the test with signal (6,3), which is oblique to the true normal. Scaling that probe to unit length leaves the false root. At the origin all signals vanish. Constant conditional precision also eliminates the tangent signal.
 
 [FiberNormal.lean](lean/CascadeVNext/FiberNormal.lean) checks the finite difference and collinearity identities after gradient expansion, the polynomial calculation, the good anchor and both failure examples. Run `lean CascadeVNext/FiberNormal.lean`. The proof uses rational arithmetic. Differentiation, root search, conditioning and numerical accuracy remain outside its scope. This is a proposed pilot for a future experiment. Keep separate probes for testing the estimated normal, check conditional residuals and retain a general fallback.
 
@@ -150,7 +148,7 @@ regenerate t independently. Even r = ε s Σᵢ tᵢ changes the precision of s 
 conditional means εs. With 5,000 shifts of 0.01s the variance of s doubles.
 The scalar and aggregate arithmetic are checked in Lean.
 
-**A separate estimator.** Couple a statistic A of the actual chain with a
+For a control variate, couple a statistic A of the actual chain with a
 reference statistic H of known mean m. For an independent proposal use every
 proposal, including rejected ones. For a correlated move, a separate Gaussian
 chain started at its reference law can use the same fresh noise and always
@@ -293,7 +291,7 @@ conditional law. Full-space rejection needs an integrable envelope and a
 sampling scheme covering the exterior too. A small certified omitted
 probability instead gives a quantified truncation error.
 
-**Why an opaque oracle alone cannot certify this.** Run any finite adaptive
+A finite set of oracle calls can miss an arbitrarily high peak. Run any finite adaptive
 query sequence on a positive smooth integrable p. A small open ball avoiding
 all queried points still exists inside any positive-volume open cell. Add
 an arbitrarily tall smooth nonnegative bump supported inside the ball.
@@ -310,7 +308,7 @@ This argument is analytic and is outside the rational Lean checks above.
 This is a design note following experiment 016. It adds no benchmark result
 or Lean theorem. There are two ways to use the same fitted shapes.
 
-**Proposal.** An opaque pilot can fit overlapping components by
+An opaque pilot can fit overlapping components by
 [variational boosting](https://proceedings.mlr.press/v70/miller17a.html)
 or find local Gaussian fits along optimization paths as in
 [Pathfinder](https://arxiv.org/abs/2108.03782). For example, freeze a mixture
@@ -323,7 +321,7 @@ A proposal can have full mathematical support and still take too long to
 reach a distant mode. Fit quality, missed modes and tail exploration need
 separate tests. A variational objective alone cannot certify any density floor.
 
-**Subtraction.** Write p for the unnormalized target and ℓ = log p. A
+To subtract a lower bound, write p for the unnormalized target and ℓ = log p. A
 nonnegative density L ≤ p may be zero almost everywhere and still be valid.
 The question is how much mass it integrates analytically. For any proposed
 global Gaussian q, the largest scalar a allowing aq ≤ p is inf p/q. For
@@ -353,7 +351,7 @@ This can be tiny in high dimensions. A bound on the Hessian at just one
 point gives no such certificate. A general fitted map also needs its
 Jacobian included in the log density in the coordinates being bounded.
 
-**Accounting for overlap.** Two valid floors can each equal p at the same
+Two valid floors can each equal p at the same
 point. Their sum would then double the available density. Instead choose
 nonnegative coefficients αᵢ with Σ_{i : x ∈ Eᵢ} αᵢ ≤ 1 everywhere. Then
 
@@ -493,7 +491,7 @@ finite-time exploration outside Lean. Reusing the last warmup states
 requires converting their cached densities and gradients as well as
 their positions. A draw at the end of tuning need not be stationary.
 
-**Counterexample.** Let two independent symmetric drivers have magnitudes
+For a counterexample, let two independent symmetric drivers have magnitudes
 1 or 2. Give each a transverse coordinate with independent fair sign
 and magnitude twice its driver's absolute value minus one. The widths
 change independently from 1 to 3. Global reflection preserves the joint

@@ -13,4 +13,4 @@ MIRIFLAGS="-Zmiri-disable-isolation -Zmiri-deterministic-floats" \
   cargo +nightly-2026-11-25 miri test -p numenomics-algo --lib transform::miri_ub::miri_funnel_d5 -- --exact
 ```
 
-Results are in `../../REPORT.md` §5.1 and the logs in `../logs/miri/`.
+See [the Rust notes](../NOTES.md#miri) for results. The script writes `$SCRATCH/miri-<label>-<test>.log`.
