@@ -1,43 +1,59 @@
-# SOTA Foundations — Lean 4 Theorem Inventory
+# Cascade and referee theorem inventory
 
-This document records the Lean 4 (`v4.36.0`, Mathlib `v4.36.0`, `autoImplicit = false`, `relaxedAutoImplicit = false`) formalization of the mathematical foundations and counterexamples supporting the four new SOTA method pillars in `Cascade` and the `apin` Referee v2 anti-gaming spine.
+Four modules contribute 88 of the 245 declarations in the [Cascade audit](lean/Cascade/Audit.lean).
+The proofs use Lean and Mathlib v4.36.0 with `autoImplicit` and `relaxedAutoImplicit`
+disabled. The audit permits `propext`, `Classical.choice` and `Quot.sound`.
 
-All **88 new theorems** across 4 modules are compiled and axiom-audited under `Cascade` (`lake build Cascade` + `lake env lean Cascade/Audit.lean`), with **zero `sorry`**, **zero `admit`**, **zero `axiom`**, **zero forbidden tokens**, and **strictly standard axioms** (`[propext, Classical.choice, Quot.sound]`).
+## Where the proofs apply
 
----
+In `numenomics` v0.5.1 (`3b115b7`), CGTT probes the score at finitely many points.
+A failed probe can rule out a proposed Gaussian fiber. Passing every probe leaves
+the global quadratic dependence on the fiber coordinates unproved.
+[MultiDriverCgtt](lean/Cascade/MultiDriverCgtt.lean) assumes that structure for the
+score identities and a conditional Gaussian density for the pullback factorization.
+The inverse identities allow arbitrary mean and log-precision functions under the
+stated frame conditions.
 
-## Summary by Pillar
+In `apin/apin_eval/referee_v2.py`, the referee evaluates the functionals on
+`ref_eval` and averages two contiguous blocks of length `floor(n/2)`, dropping
+the last draw when n is odd. [RefereeRisk](lean/Cascade/RefereeRisk.lean) requires
+unbiased, independent reference halves and the stated independence from the run.
+Splitting a correlated sequence in two does not establish those assumptions.
 
-| Pillar | Module | Theorems | Role |
+## Results by module
+
+| Method | Module | Theorems | Role |
 | --- | --- | ---: | --- |
-| Track M1 — Multi-Driver CGTT & Hessian Commutator Algebra | [`lean/Cascade/MultiDriverCgtt.lean`](lean/Cascade/MultiDriverCgtt.lean) | 24 | Block-triangular bijectivity, `logaddexp` precision interpolation, B1-T2 pullback factorization, commutator rank-`≤ 2r` transverse cancellation & kernel, Gaussian-fiber score second differences |
-| Track M2 — Frozen DPLR Split-Harmonic Flow & Antithetic Windowed Orbit | [`lean/Cascade/SplitHarmonicWindow.lean`](lean/Cascade/SplitHarmonicWindow.lean) | 29 | Unconditional 1D & `d`-D harmonic energy conservation, unit Jacobian determinant, symmetric residual kick reversibility, antithetic orbit kernel positivity/stochasticity/reversibility/Loewner variance dominance, fixed-origin `j = 0` counterexample & random-origin restoration |
-| Track M3 & L4 — $C^2$ Tail Lightening, Multi-Chart Mode-Jump Bridge & Pushforward Stein | [`lean/Cascade/MultiChartTailBridge.lean`](lean/Cascade/MultiChartTailBridge.lean) | 24 | Genuine $C^2$ Johnson–Geyer radial map (`ContDiff ℝ 2`, strict monotonicity) + Spec Finding counterexample for the naive $C^1$ formula, fixed-`z` mode-jump detailed balance & zero-weight floor counterexample, pushforward Stein control-variate unbiasedness & Rademacher Jensen-gap counterexample |
-| `apin` Referee v2 — Split-Reference Risk & Bias–Variance U-Statistic | [`lean/Cascade/RefereeRisk.lean`](lean/Cascade/RefereeRisk.lean) | 11 | Split-reference MSE unbiasedness vs single-reference `Var(A)` bias, cross-replicate U-statistic squared-bias isolation, within-run variance separation, shared-reference row-coupling bias counterexample |
-| **Total** | **4 new modules (+ `Cascade.lean`, `Cascade/Audit.lean`)** | **88** | **Audited alongside all 157 prior `Cascade` theorems (245 total in `Audit.lean`)** |
+| M1. Multi-driver CGTT | [MultiDriverCgtt](lean/Cascade/MultiDriverCgtt.lean) | 24 | Inverses, precision interpolation, Gaussian pullback, Hessian commutators and score differences |
+| M2. Split-harmonic flow | [SplitHarmonicWindow](lean/Cascade/SplitHarmonicWindow.lean) | 29 | Energy conservation, reversibility, antithetic variance bounds and the fixed-origin counterexample |
+| M3 and L4. Tail maps and chart jumps | [MultiChartTailBridge](lean/Cascade/MultiChartTailBridge.lean) | 24 | Radial smoothness, mode-jump balance, zero-weight failure and pushforward Stein controls |
+| Referee v2 | [RefereeRisk](lean/Cascade/RefereeRisk.lean) | 11 | Split-reference risk, cross-replicate squared bias, variance and shared-reference bias |
+| Total | Four modules | 88 | The other 157 declarations include anti-vacuity witnesses. |
 
----
+## Radial smoothness at the shell
 
-## Spec Finding Caught by Formalization
+### SF-SOTA-1. The two-term Johnson–Geyer map is only $C^1$
 
-### SF-SOTA-1: Naive 2-Term Johnson–Geyer Radial Map Is Only $C^1$, Not $C^2$
-
-- **Naive draft formula (`radialFNaiveC1`)**:
+For `radialFNaiveC1`, the outer branch
   $$f_{\text{naive}}(r) = r + \frac{e^{b(r - R)} - 1 - b(r - R)}{b^2} \quad (r > R)$$
-  has first derivative $f'_{\text{naive}}(r) = 1 + \frac{e^{b(r - R)} - 1}{b}$ for $r > R$, whose right-hand derivative at $r = R^+$ is $e^{0} = 1$, whereas the left-hand second derivative at $r = R^-$ is $0$.
-  Proved impossible to be twice differentiable at $r = R$ in [`radialFNaiveC1Deriv_not_differentiableAt_R`](lean/Cascade/MultiChartTailBridge.lean#L262).
-- **Genuine $C^2$ Johnson–Geyer formula (`radialF`)**:
-  Subtracting the quadratic Taylor term $-\frac{(b(r - R))^2}{2}$ gives:
+has first derivative $f'_{\text{naive}}(r) = 1 + \frac{e^{b(r - R)} - 1}{b}$ for $r > R$, whose right-hand derivative at $r = R^+$ is $e^{0} = 1$, whereas the left-hand second derivative at $r = R^-$ is $0$.
+The two derivatives disagree at the join, as proved in [`radialFNaiveC1Deriv_not_differentiableAt_R`](lean/Cascade/MultiChartTailBridge.lean#L262).
+
+The corrected map `radialF` subtracts the quadratic Taylor term.
   $$f(r) = \begin{cases} r & r \le R \\ r + \dfrac{e^{b(r - R)} - 1 - b(r - R) - \frac{1}{2}(b(r - R))^2}{b^2} & r > R \end{cases}$$
-  with exact derivatives:
+
+For $r > R$ the derivatives are
   - $f'(r) = 1 + \frac{e^{b(r-R)} - 1 - b(r-R)}{b}$ for $r > R$ ($f'(R) = 1$, $f'(r) \ge 1$ everywhere),
   - $f''(r) = e^{b(r-R)} - 1$ for $r > R$ ($f''(R) = 0$, continuous across $r = R$).
-  Proved genuinely `ContDiff ℝ 2 (radialF R b)` in [`radialF_contDiff_two`](lean/Cascade/MultiChartTailBridge.lean#L230) and strictly monotone in [`radialF_strictMono`](lean/Cascade/MultiChartTailBridge.lean#L245).
-- **Implementation action**: Rust tail-lightening code in Track M3 MUST use the 3-term subtraction `exp(u) - 1 - u - u^2 / 2` (and `exp(u) - 1 - u` in the first derivative) to avoid a unit Hessian discontinuity on the shell `‖z‖ = R`.
 
----
+Lean proves `ContDiff ℝ 2 (radialF R b)` in [`radialF_contDiff_two`](lean/Cascade/MultiChartTailBridge.lean#L230) and strictly monotone in [`radialF_strictMono`](lean/Cascade/MultiChartTailBridge.lean#L245).
 
-## Complete Theorem Inventory
+In v0.5.1, `multichart_tail.rs` implements the quadratic subtraction
+`exp(u) - 1 - u - u²/2` and uses `exp(u) - 1 - u` in the derivative. For
+`0 < u < 1e-3` it evaluates both remainders by Taylor series to reduce cancellation.
+The smoothness proof concerns the exact formula. It gives no floating-point error bound.
+
+## Theorem inventory
 
 ### 1. [`lean/Cascade/MultiDriverCgtt.lean`](lean/Cascade/MultiDriverCgtt.lean) (`Cascade.MultiDriverCgtt`)
 
@@ -91,7 +107,7 @@ All **88 new theorems** across 4 modules are compiled and axiom-audited under `C
 | `splitHarmonicStep_iterate_reversible` | [L208](lean/Cascade/SplitHarmonicWindow.lean#L208) | `(R ∘ Φ_split(h)^[n])² = id` for arbitrary trajectory length `n` |
 | `harmonicStepVec_energy_invariant` | [L244](lean/Cascade/SplitHarmonicWindow.lean#L244) | `d`-dimensional multi-mode harmonic energy conservation |
 | `splitHarmonicStepVec_reversible` | [L251](lean/Cascade/SplitHarmonicWindow.lean#L251) | `d`-dimensional split-harmonic reversibility with `Cascade.momFlip` and `Cascade.kickMap` |
-| `inner_abs_le_one` | [L310](lean/Cascade/SplitHarmonicWindow.lean#L310) | Cauchy–Schwarz bound `|∑ m, u i m * u j m| ≤ 1` |
+| `inner_abs_le_one` | [L310](lean/Cascade/SplitHarmonicWindow.lean#L310) | Cauchy–Schwarz bound `abs(∑ m, u i m * u j m) ≤ 1` |
 | `antitheticKernel_nonneg` | [L325](lean/Cascade/SplitHarmonicWindow.lean#L325) | `0 ≤ P i j` for `η ∈ [0, 1]` |
 | `antitheticKernel_row_sum` | [L336](lean/Cascade/SplitHarmonicWindow.lean#L336) | `∑ j, P i j = 1` for `w`-centered features |
 | `antitheticKernel_detailed_balance` | [L357](lean/Cascade/SplitHarmonicWindow.lean#L357) | `w i * P i j = w j * P j i` |
@@ -116,7 +132,7 @@ All **88 new theorems** across 4 modules are compiled and axiom-audited under `C
 | `radialFDeriv_continuous` | [L110](lean/Cascade/MultiChartTailBridge.lean#L110) | `Continuous (radialFDeriv R b)` across all of `ℝ` |
 | `radialF_hasDerivAt` | [L159](lean/Cascade/MultiChartTailBridge.lean#L159) | `HasDerivAt (radialF R b) (radialFDeriv R b r) r` for all `r : ℝ` |
 | `radialFDeriv_hasDerivAt` | [L195](lean/Cascade/MultiChartTailBridge.lean#L195) | `HasDerivAt (radialFDeriv R b) (radialFDeriv2 R b r) r` for all `r : ℝ` |
-| `radialF_contDiff_two` | [L230](lean/Cascade/MultiChartTailBridge.lean#L230) | Genuine $C^2$ smoothness `ContDiff ℝ 2 (radialF R b)` |
+| `radialF_contDiff_two` | [L230](lean/Cascade/MultiChartTailBridge.lean#L230) | $C^2$ smoothness `ContDiff ℝ 2 (radialF R b)` |
 | `radialF_strictMono` | [L245](lean/Cascade/MultiChartTailBridge.lean#L245) | Strict monotonicity `StrictMono (radialF R b)` |
 | `radialFNaiveC1Deriv_not_differentiableAt_R` | [L262](lean/Cascade/MultiChartTailBridge.lean#L262) | **Spec Finding Counterexample**: naive 2-term formula fails twice-differentiability at `r = R` |
 | `modeJumpAlpha_indep_phi` | [L316](lean/Cascade/MultiChartTailBridge.lean#L316) | Latent density `φ(z)` cancels identically from `modeJumpAlpha` for `φ(z) > 0` |
@@ -146,14 +162,3 @@ All **88 new theorems** across 4 modules are compiled and axiom-audited under `C
 | `mse_eq_bias_sq_add_var` | [L219](lean/Cascade/RefereeRisk.lean#L219) | `𝔼[(Q - p)²] = (𝔼[Q] - p)² + 𝔼[(Q - 𝔼[Q])²]` |
 | `within_run_variance_isolation` | [L242](lean/Cascade/RefereeRisk.lean#L242) | `𝔼[(Q₁ - A)(Q₁ - B)] - 𝔼[(Q₁ - A)(Q₂ - B)] = Var(Q₁)` |
 | `shared_ref_cross_replicate_biased` | [L258](lean/Cascade/RefereeRisk.lean#L258) | **Counterexample**: shared reference `A` yields `𝔼[(Q₁ - A)(Q₂ - A)] = (𝔼[Q₁] - p)² + Var(A)` |
-
----
-
-## Colab Verification Log Summary
-
-Verified on a clean Google Colab High-RAM CPU runtime (`leanprover/lean4:v4.36.0`, Mathlib cache via `lake exe cache get`):
-
-1. `lake build Cascade.MultiDriverCgtt Cascade.SplitHarmonicWindow Cascade.MultiChartTailBridge Cascade.RefereeRisk` — **0 errors, 0 warnings** (`18267 jobs`, exit `0`).
-2. `lake build Cascade` — **Build completed successfully** (`18332 jobs`, exit `0`).
-3. `lake env lean Cascade/Audit.lean` — **245/245 audited declarations** (157 existing + 88 new) depend strictly on `[propext, Classical.choice, Quot.sound]`, exit `0`.
-4. Forbidden-token audit (`sorry`, `admit`, `axiom`, `native_decide`, `bv_decide`, `unsafe`, `opaque`, `implemented_by`, `extern`, `maxHeartbeats`) — **0 hits** across all new modules.

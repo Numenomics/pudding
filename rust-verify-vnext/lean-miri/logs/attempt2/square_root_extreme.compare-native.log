@@ -1,3 +1,0 @@
-command: cmp /content/logs/square_root_extreme.native.stdout /content/logs/square_root_extreme.stdout
-0.001 s wall 0.001 s user 0.000 s sys
-status=0

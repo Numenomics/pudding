@@ -1,3 +1,0 @@
-command: cmp /content/logs/soa_roundtrip.native.stdout /content/logs/soa_roundtrip.stdout
-0.001 s wall 0.000 s user 0.001 s sys
-status=0

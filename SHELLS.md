@@ -1,8 +1,8 @@
 # Learning a proposal on Gaussian shells
 
-Theory for Cascade vNext. No sampler measurements. This note asks what a frozen proposal can learn from the radius of a whitened draw and what it will miss even if the radius is modeled perfectly.
+A proposal can reproduce the Gaussian radius and direction distributions exactly and still miss how they depend on each other. The example below shows why fitting either marginal alone can leave the rejection rate unchanged.
 
-**Decision after the [conditional shell analysis](CONDITIONAL_SHELLS.md).** Keep the spread of the radius. A bounded tilt is a useful control for small discrepancies. For strong changes of width, fit a conditional scale before optimizing mixture weights. Keep the final Metropolis test and the unchanged base as a control. Computing both members of a symmetric pair is a useful mathematical reference. There is a sharp limit on its benefit per density call.
+For small discrepancies, keep the full spread of the radius and try a bounded tilt. When the width changes sharply, the [conditional shell analysis](CONDITIONAL_SHELLS.md) suggests fitting a conditional scale before optimizing mixture weights. Retain the Metropolis test and compare against the unchanged base. These recommendations come from theory. There are no sampler measurements here.
 
 ## Which shell?
 
@@ -16,7 +16,7 @@ Under Q, write z = R U. Direction U is uniform on the sphere and independent of 
 
 This law belongs to the reference. For example, a Student distribution represented by a Gaussian divided by an independent √(V/ν), with V chi-squared on ν degrees of freedom, retains a random limiting relative radius √(ν/V) for fixed ν. A funnel can change its transverse radius by orders of magnitude. An unconditional Gaussian shell is a poor assumption for both.
 
-### Use probability, not Euclidean width, as the radial coordinate
+### Bin the radius by probability
 
 Let S = F_d(R²), with F_d the chi-squared CDF. Under Q, S is uniform on (0,1). A bin Iᵢ of length bᵢ costs the same base probability in any dimension for the same bᵢ. Give it probability aᵢ with Σ aᵢ = 1 and aᵢ ≥ ε bᵢ for a fixed 0 < ε ≤ 1. Draw a bin, S uniformly inside it, R from the inverse CDF and U independently. The tilted proposal has density h dQ where h = aᵢ/bᵢ. Include the two end intervals. In particular S near one remains possible.
 
@@ -40,7 +40,7 @@ At stationarity the rejection rate is exactly
 
 The forward rejected flow is F−min(F,B). Add its reverse and divide by two. The expectation is over two independent **base** draws, so the loss can be fitted without posterior training draws or a known Z. A common multiplicative scale on all w cancels. Arbitrary HMC warmup positions cannot be silently substituted for Q draws.
 
-There is a second use. Suppose an observable f has known proposal mean m_h. Let X be the stationary incumbent, Y the proposal and X′ the post-decision state. The estimate f(X′)−f(Y)+m_h equals m_h plus C = 1{reject}(f(X)−f(Y)). For finite second moments,
+Suppose an observable f has known proposal mean m_h. Let X be the stationary incumbent, Y the proposal and X′ the post-decision state. The estimate f(X′)−f(Y)+m_h equals m_h plus C = 1{reject}(f(X)−f(Y)). For finite second moments,
 
     E[C²] = E_{Q×Q} (f(X)−f(Y))² |F−B| / (2Z).                  (2)
 
@@ -56,7 +56,7 @@ The empirical objective is Σ D |A + t B₁|. For B₁ ≠ 0 this is weighted ab
 
 For frozen components the same loss is convex in mixture weights, since each flow is linear in those weights. This does not imply convexity in the transport or feature directions. Fit and check on disjoint base pairs. An unseen mode can defeat either set. A sample average over independent pairs estimates the numerator at fixed t. Minimizing it on those pairs introduces selection optimism. Without a tail condition, even a fresh finite check cannot bound the missed mass.
 
-**Protection.** At every pair of states the accepted flow is at least ε min(w(x),w(y)). Thus every nonnegative squared-difference integral against this flow is at least ε times its base counterpart. In particular the stationary reversible Dirichlet form and right spectral gap are bounded below by the same fraction of the base values, when those quantities are defined. A zero base gap remains uninformative. There is no universal speedup or protection against a poor base. This comparison assumes independent proposals, the same target and a frozen tilt. It does not compare the wall time to HMC.
+At every pair of states the accepted flow is at least ε min(w(x),w(y)). Thus every nonnegative squared-difference integral against this flow is at least ε times its base counterpart. In particular the stationary reversible Dirichlet form and right spectral gap are bounded below by the same fraction of the base values, when those quantities are defined. A zero base gap remains uninformative. There is no universal speedup or protection against a poor base. This comparison assumes independent proposals, the same target and a frozen tilt. It does not compare the wall time to HMC.
 
 ## A failure invisible to radial diagnostics
 
@@ -92,7 +92,7 @@ Here J can also exchange inner and outer radii by S ↦ 1−S at fixed direction
 
 For a proposed orbit {z,Jz}, evaluate both ratios a = w(z), b = w(Jz). Use the average M = (a+b)/2 as the target-to-base ratio on the quotient by J. Propose a fresh orbit from the base each step and accept it with min(1,M_new/M_old). A zero-mass candidate is rejected. Initialize with positive M and cache the current pair. Given the retained orbit, choose the actual state with probabilities a/(a+b), b/(a+b). Alternatively integrate any observable f over those two points using the same weights. The quotient law is correct because Q is invariant under J, and the conditional probabilities restore the two target masses. Resampling the sign even when the orbit stays put is allowed. The conditional expectation removes within-orbit noise for an estimator. It is not a posterior draw.
 
-**Sharp cost bound.** For two independent base orbits with values (a,b) and (c,d), define
+For two independent base orbits with values (a,b) and (c,d), define
 
     O = [min(a,c)+min(a,d)+min(b,c)+min(b,d)]/4,
     P = min((a+b)/2,(c+d)/2).
@@ -117,7 +117,7 @@ lean CascadeVNext/ShellPair.lean
 | [ShellTilt.lean](lean/CascadeVNext/ShellTilt.lean) | Paired sign probabilities, coefficient range, preservation of sign marginals, parity expectation and a subgradient certificate for optimality with ties and boundary solutions |
 | [ShellPair.lean](lean/CascadeVNext/ShellPair.lean) | Both cost inequalities and their sharp cases, lifting balance through conditional selection, conditional integration and variance reduction for one sign |
 
-All 24 public theorems were checked individually with `#print axioms` on a standard Colab CPU. Only the standard axioms propext, Classical.choice and Quot.sound appeared. The three sources also checked when combined in a single Lean file. No sampler runs, pseudo-data or release cases were used. The continuous Gaussian and measure arguments, choice of pilot, convergence, median implementation and numerical sampling are outside these Lean proofs. In particular the finite optimality certificate assumes the required subgradient conditions. It does not verify a sorting routine.
+All 24 public theorems were checked individually with `#print axioms` using Lean 4.36. Only the standard axioms propext, Classical.choice and Quot.sound appeared. The three sources also checked when combined in a single Lean file. No sampler runs, pseudo-data or release cases were used. The continuous Gaussian and measure arguments, choice of pilot, convergence, median implementation and numerical sampling are outside these Lean proofs. In particular the finite optimality certificate assumes the required subgradient conditions. It does not verify a sorting routine.
 
 ## Relation to previous work
 
@@ -125,4 +125,4 @@ All 24 public theorems were checked individually with `#print axioms` on a stand
 - [Perturbations of symmetry](https://arxiv.org/abs/0911.2342) provide precedent for the sign choice. [Learning Metropolis proposals by acceptance](https://arxiv.org/abs/1810.07151) precedes using rejection as a fitting objective.
 - [Ensemble MCMC](https://arxiv.org/abs/1101.0387) discusses transitions on groups of states. [Variance reduction for the independent Metropolis sampler](https://arxiv.org/abs/2406.17699) studies control variates. See also the [015 calculation](CASCADE.md#experiment-015--gaussian-reference-and-residual-estimates).
 
-These precedents preclude claiming novelty for the broad ideas. The research question for Cascade is whether a small, normalized correction selected on fresh pilot pairs earns its cost while preserving analytic controls and robustness.
+For Cascade, the open question is whether a small correction fitted on fresh pilot pairs earns back its cost while preserving the analytic controls and defensive floor.

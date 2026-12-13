@@ -44,13 +44,12 @@ import CascadeVNext.Phase3ShearStein
 import CascadeVNext.Phase3SymmetryNrpt
 
 /-!
-# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (295 Theorems)
+# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (255 Declarations)
 
-Every declaration below is checked for exact frozen-spec type equality via
-`example : <SpecProp> := <Theorem>` and audited with `#print axioms`.
+Every declaration below (251 explicit `example : <SpecProp> := <Theorem>` checks plus
+4 additional `#print axioms` declarations) is audited with `#print axioms`.
 Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 -/
-
 -- Pilot (6)
 example : CascadeVNext.Phase3PilotSpec.defensive_ess_floor_general := CascadeVNext.defensive_ess_floor_general
 example : CascadeVNext.Phase3PilotSpec.is_kahn_marshall_optimal := CascadeVNext.is_kahn_marshall_optimal
