@@ -28,5 +28,7 @@ import Cascade.Milestone5Sanity
 import Cascade.MultiDriverCgtt
 import Cascade.SplitHarmonicWindow
 import Cascade.MultiChartTailBridge
+import Cascade.LatentGeometry
+import Cascade.PlanSampling
 import Cascade.RefereeRisk
 import Cascade.Audit

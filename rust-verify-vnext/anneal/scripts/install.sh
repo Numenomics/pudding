@@ -1,16 +1,16 @@
-#!/bin/bash
-set -x
-export HOME=/root
-mkdir -p /content/logs
-cd /content
-T0=$(date +%s)
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-source $HOME/.cargo/env
-rustc --version; cargo --version
-T1=$(date +%s); echo "RUSTUP_SECS=$((T1-T0))"
-cargo install --locked cargo-anneal@0.2.0-alpha.16
-T2=$(date +%s); echo "CARGO_INSTALL_SECS=$((T2-T1))"
-cargo anneal --version
-cargo anneal setup --clear-old </dev/null
-T3=$(date +%s); echo "SETUP_SECS=$((T3-T2))"
-echo INSTALL_DONE rc=$?
+#!/usr/bin/env bash
+# Linux x86_64, with Rust and Cargo already on PATH.
+set -euo pipefail
+
+version=0.2.0-alpha.18
+toolchain=anneal-toolchain-f0489d845663-6f5c841a7b2cddad
+archive=anneal-toolchain-linux-x86_64.tar.zst
+digest=6f5c841a7b2cddada1d3663f88cf8001212da41b31d082b90ed6f9f8881e63b7
+
+cargo install --locked "cargo-anneal@$version"
+temp=$(mktemp -d)
+trap 'rm -rf "$temp"' EXIT
+curl -fsSL --retry 4 -o "$temp/$archive" \
+  "https://github.com/google/anneal/releases/download/$toolchain/$archive"
+printf '%s  %s\n' "$digest" "$temp/$archive" | sha256sum --check
+cargo anneal setup --local-archive "$temp/$archive"

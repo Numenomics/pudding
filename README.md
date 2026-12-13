@@ -4,7 +4,7 @@ When can [Cascade](https://github.com/Numenomics/numenomics) use a proposal fitt
 
 The [Gaussian shell study](SHELLS.md) asks what a proposal misses when it learns only the radius. The [conditional analysis](CONDITIONAL_SHELLS.md) derives how width errors scale with dimension and gives a moment-preserving correction for weak funnels. Both are theoretical studies.
 
-The [foundations inventory](SOTA_FOUNDATIONS.md) relates 88 theorems to `numenomics` v0.5.1 (`3b115b7`) and the `apin` referee. Five [Comparator specs](lean/ComparatorChallenges/README.md) list 96 theorem names. Three further challenges remain open.
+The [foundations inventory](SOTA_FOUNDATIONS.md) relates 107 theorems to `numenomics` and the `apin` referee. The [SOTA plan](VNEXT_REPORT.md#sota-plan-after-46702a0) adds composite prewhitening, exact DEO counts and a thinning counterexample. Five [Comparator specs](lean/ComparatorChallenges/README.md) list 96 theorem names. Three further challenges remain open.
 
 ## Where to start
 
@@ -28,9 +28,11 @@ lake env lean CascadeVNext/Phase2Audit.lean
 lake env lean CascadeVNext/Phase3Audit.lean
 ```
 
-The [verification workflow](.github/workflows/verify.yml) checks 704 distinct declarations with `#print axioms`. The [Cascade audit](lean/Cascade/Audit.lean) covers 245, [Phase 1](lean/CascadeVNext/Phase1Audit.lean) covers 92, [Phase 2](lean/CascadeVNext/Phase2Audit.lean) covers 112 and [Phase 3](lean/CascadeVNext/Phase3Audit.lean) covers 255. The standalone shell research modules have separate checks outside that total.
+The [verification workflow](.github/workflows/verify.yml) checks 723 distinct declarations with `#print axioms`. The [Cascade audit](lean/Cascade/Audit.lean) covers 264, [Phase 1](lean/CascadeVNext/Phase1Audit.lean) covers 92, [Phase 2](lean/CascadeVNext/Phase2Audit.lean) covers 112 and [Phase 3](lean/CascadeVNext/Phase3Audit.lean) covers 255. The standalone shell research modules have separate checks outside that total.
 
-CI runs Verus on 87 obligations and `cargo test --locked` in the extracted and Kani crates. Model checking with `cargo kani` is separate. Of 13 harnesses, eight established a property or confirmed an expected counterexample and five RNG inverse checks timed out. The [Rust notes](rust-verify/NOTES.md) explain what each result covers.
+CI runs Verus on 87 obligations and `cargo test --locked` in the extracted and Kani crates. Model checking with `cargo kani` is separate. Of 19 harnesses, 14 established a property or confirmed an expected counterexample, including six new SOTA checks. Five historical RNG inverse checks timed out. The [Rust notes](rust-verify/NOTES.md) explain what each result covers.
+
+The [Anneal job](rust-verify/anneal/README.md) uses `cargo-anneal 0.2.0-alpha.18` to capture Rust MIR for nine functions in six verification units. It checks stage packing, one Philox round, SoA indexing, two slot masks, DEO counts, the downstream reserve, the Stage 0 fallback allowance and the stop latch. It also requires four deliberately broken proofs to fail.
 
 ## Historical pilot
 

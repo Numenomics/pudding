@@ -212,3 +212,60 @@ these results to a production route still requires checking its hypotheses.
   conditions of Jacob, O'Leary and Atchadé. Check completion separately from pilot independence.
 - Determine whether normalized double-float inputs always satisfy `DfContract`.
   The unscaled split overflow in D-4 is a separate range problem.
+
+## SOTA plan after 46702a0
+
+The [plan mapping](VNEXT_SPEC_MAPPING.md#sota-plan-after-46702a0) covers 19 new
+Cascade results and the [Rust checks](rust-verify/NOTES.md#sota-plan-models).
+
+### Exact and sampling pullbacks
+
+Write `ξ = c + Ly`, `θ = c_pre + P T(ξ)` and `J = DT(ξ)`. The public log
+density is `log p(θ) + log |det J| + log |det P| + log |det L|`. It preserves
+the base normalization status, even when the base is unnormalized. Internal
+HMC drops the two affine constants to protect precision in energy differences.
+Both views have score `Lᵀ(JᵀPᵀ ∇log p(θ) + ∇ξ log |det J|)`.
+
+The prewhitened gradient has derivative `Pᵀ H P`. If `P Pᵀ` exactly inverts
+the local curvature, the transformed curvature at that anchor is the identity.
+Finite differences, spectral clipping and numerical factorization in discovery
+can change this equality. Orthogonality at an anchor alone gives no global
+guarantee about the fitted fibers.
+
+### Endpoint selection under a budget
+
+Let X₀ through X₃ be independent fair bits. Pay `2 + Xᵢ` before advancing to
+Xᵢ₊₁. Seven evaluations buy two steps on every path. They buy a third exactly
+when at most one of the first three bits is one. Four steps cost at least eight.
+Consider returning X₁ and the last affordable draw. Among the 16 equally likely
+paths, six end at X₂ = 1 and four end at X₃ = 1. The second returned bit is
+therefore one with probability 5/8. A fixed second index X₂ gives 8/16.
+
+Choosing a stride before production and carrying the transition count across
+chunks preserves the unconditional marginal at each fixed index under a
+stationary law. For a random pilot choice the same argument requires stationarity
+conditional on that choice. Filtering draws or runs by budget survival still
+needs its own analysis.
+
+### Cancellation and diagnostics
+
+In production chunks, only committed DEO rounds advance parity; in burn-in,
+phase two starts from the scheduled phase-one parity `phase1 & 1`. For an odd
+number of completed rounds in a chunk, edges matching the chunk's starting
+parity receive one more attempt. Within-chain production chunk pooling and
+phase-two burn-in pooling therefore weight each edge by its actual attempt
+count (while top-level run diagnostics average the resulting per-chain summary
+rates equally across chains). In automatic mode, a nonempty second burn-in
+phase needs at least one chain to finish it. For burn-in of four or more rounds,
+missing edge evidence or a minimum swap or cold move rate below 0.02 also
+triggers fallback to NUTS.
+
+The pretrained NUTS loop latches a stop even if the callback fires once.
+A stopped search uses the fallback step size, and an interrupted transition
+contributes neither an adaptation update nor a draw. Raw and prewhitened
+discovery share a deadline. With `avail = warm_left.saturating_sub(300 + 32*chains)`,
+full discovery caps its share at `avail`. Raw stage zero alone gets at most
+`min(32, avail)`. Fewer than 32 available evaluations skip discovery, and the
+prewhitened retry requires the full gate. The [validation models](rust-verify/extracted/src/sota.rs)
+check the decision arithmetic given poll results and gate inputs. Timing,
+concurrency and the upstream evaluator remain outside their scope.

@@ -1,6 +1,6 @@
 # Cascade and referee theorem inventory
 
-Four modules contribute 88 of the 245 declarations in the [Cascade audit](lean/Cascade/Audit.lean).
+Six modules contribute 107 of the 264 declarations in the [Cascade audit](lean/Cascade/Audit.lean).
 The proofs use Lean and Mathlib v4.36.0 with `autoImplicit` and `relaxedAutoImplicit`
 disabled. The audit permits `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -13,6 +13,16 @@ the global quadratic dependence on the fiber coordinates unproved.
 score identities and a conditional Gaussian density for the pullback factorization.
 The inverse identities allow arbitrary mean and log-precision functions under the
 stated frame conditions.
+
+The [plan changes after `46702a0`](VNEXT_SPEC_MAPPING.md#sota-plan-after-46702a0)
+wrap the stacked CGTT in two invertible affine maps. The inverse proofs need
+no smoothness. The density and score formulas assume the stated derivatives
+exist at the evaluation point. Identity curvature requires an exact local inverse
+Hessian factor. Finite differences and eigenvalue clipping can change it.
+
+The scheduling results count completed rounds. Fixed indices preserve a stationary
+law before any selection on completion. The [budget example](VNEXT_REPORT.md#sota-plan-after-46702a0)
+shows why selecting the last affordable draw can change that law.
 
 In `apin/apin_eval/referee_v2.py`, the referee evaluates the functionals on
 `ref_eval` and averages two contiguous blocks of length `floor(n/2)`, dropping
@@ -28,7 +38,9 @@ Splitting a correlated sequence in two does not establish those assumptions.
 | M2. Split-harmonic flow | [SplitHarmonicWindow](lean/Cascade/SplitHarmonicWindow.lean) | 29 | Energy conservation, reversibility, antithetic variance bounds and the fixed-origin counterexample |
 | M3 and L4. Tail maps and chart jumps | [MultiChartTailBridge](lean/Cascade/MultiChartTailBridge.lean) | 24 | Radial smoothness, mode-jump balance, zero-weight failure and pushforward Stein controls |
 | Referee v2 | [RefereeRisk](lean/Cascade/RefereeRisk.lean) | 11 | Split-reference risk, cross-replicate squared bias, variance and shared-reference bias |
-| Total | Four modules | 88 | The other 157 declarations include anti-vacuity witnesses. |
+| SOTA geometry | [LatentGeometry](lean/Cascade/LatentGeometry.lean) | 13 | Affine composition, diagonal specialization, Jacobian, score and Hessian |
+| SOTA scheduling | [PlanSampling](lean/Cascade/PlanSampling.lean) | 6 | DEO parity and attempts, stationary marginals and a stopping-time counterexample |
+| Total | Six modules | 107 | The other 157 declarations include anti-vacuity witnesses. |
 
 ## Radial smoothness at the shell
 
@@ -162,3 +174,32 @@ The smoothness proof concerns the exact formula. It gives no floating-point erro
 | `mse_eq_bias_sq_add_var` | [L219](lean/Cascade/RefereeRisk.lean#L219) | `𝔼[(Q - p)²] = (𝔼[Q] - p)² + 𝔼[(Q - 𝔼[Q])²]` |
 | `within_run_variance_isolation` | [L242](lean/Cascade/RefereeRisk.lean#L242) | `𝔼[(Q₁ - A)(Q₁ - B)] - 𝔼[(Q₁ - A)(Q₂ - B)] = Var(Q₁)` |
 | `shared_ref_cross_replicate_biased` | [L258](lean/Cascade/RefereeRisk.lean#L258) | **Counterexample**: shared reference `A` yields `𝔼[(Q₁ - A)(Q₂ - A)] = (𝔼[Q₁] - p)² + Var(A)` |
+
+### 5. [`lean/Cascade/LatentGeometry.lean`](lean/Cascade/LatentGeometry.lean) (`Cascade.LatentGeometry`)
+
+| Theorem | Line | Statement summary |
+| --- | ---: | --- |
+| `solve_apply` | [L44](lean/Cascade/LatentGeometry.lean#L44) | The inverse affine solve recovers the input. |
+| `apply_solve` | [L48](lean/Cascade/LatentGeometry.lean#L48) | Applying the affine map after its solve recovers the point. |
+| `diagonal_whitening` | [L53](lean/Cascade/LatentGeometry.lean#L53) | Coordinate scaling, transpose scaling, division and the product of the scales agree with the dense diagonal matrix. |
+| `left_inverse` | [L76](lean/Cascade/LatentGeometry.lean#L76) | Undo the outer map, transport and inner map in reverse order. |
+| `right_inverse` | [L80](lean/Cascade/LatentGeometry.lean#L80) | The forward map reconstructs the original target point. |
+| `bijective` | [L84](lean/Cascade/LatentGeometry.lean#L84) | The two inverse identities give a bijection for any middle equivalence, including `cgtt`. |
+| `affine_deriv` | [L90](lean/Cascade/LatentGeometry.lean#L90) | The derivative of the affine map is its linear factor. |
+| `composite_deriv` | [L94](lean/Cascade/LatentGeometry.lean#L94) | The Fréchet derivative has matrix `L_pre J L` for the supplied transport derivative `J`. |
+| `composite_vjp` | [L107](lean/Cascade/LatentGeometry.lean#L107) | The base score pulls back through the three transposes in reverse order. |
+| `hessian_congruence` | [L122](lean/Cascade/LatentGeometry.lean#L122) | The derivative of the prewhitened gradient has matrix `L_preᵀ H L_pre`. |
+| `pullback_density` | [L134](lean/Cascade/LatentGeometry.lean#L134) | Restoring both affine log determinants yields the base density times the absolute determinant of the composite derivative. |
+| `pullback_score` | [L150](lean/Cascade/LatentGeometry.lean#L150) | Include the varying log-Jacobian gradient before the inner transpose. Constant offsets have zero derivative. |
+| `inverse_hessian_whitens` | [L168](lean/Cascade/LatentGeometry.lean#L168) | An exact factor of the inverse Hessian makes the congruence equal to the identity at the anchor. |
+
+### 6. [`lean/Cascade/PlanSampling.lean`](lean/Cascade/PlanSampling.lean) (`Cascade.PlanSampling`)
+
+| Theorem | Line | Statement summary |
+| --- | ---: | --- |
+| `deo_parity_compose` | [L11](lean/Cascade/PlanSampling.lean#L11) | Advancing parity twice agrees with advancing by the total completed rounds. |
+| `deo_edge_tries_add` | [L14](lean/Cascade/PlanSampling.lean#L14) | Per-edge attempt counts add across arbitrary chunk splits with carried parity. |
+| `deo_edge_tries_count` | [L20](lean/Cascade/PlanSampling.lean#L20) | The ceiling or floor formula equals the sum of the round-by-round parity indicators. |
+| `fixed_stride_stationary` | [L30](lean/Cascade/PlanSampling.lean#L30) | A common marginal update fixing the initial law preserves it at every fixed stride index. |
+| `budget_seven_bounds` | [L45](lean/Cascade/PlanSampling.lean#L45) | At cost `2 + Xᵢ`, budget seven covers two steps and cannot cover four. |
+| `stopping_time_bias` | [L56](lean/Cascade/PlanSampling.lean#L56) | The realized endpoint is one on 10 of 16 fair paths. The fixed second draw is one on eight. |

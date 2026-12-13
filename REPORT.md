@@ -16,7 +16,7 @@ They leave rounding, overflow and the correspondence with a deployed binary to s
 
 Lean and Mathlib v4.36.0 (`fc4f59e` for Mathlib) cover 128 frozen targets, five additional
 bridge theorems and 24 witnesses. The [Cascade audit](lean/Cascade/Audit.lean) also includes
-[88 later results](SOTA_FOUNDATIONS.md), bringing its count to 245. The original pilot
+[107 later results](SOTA_FOUNDATIONS.md), bringing its count to 264. The original pilot
 reproduction used Pudding `0a686a8`.
 
 ## Pilot findings
