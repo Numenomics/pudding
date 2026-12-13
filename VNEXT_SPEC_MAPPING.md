@@ -1,7 +1,8 @@
 # Cascade vNext specification map for Phases 1–3
 
-The current comparison is `numenomics` v0.5.1 (`3b115b7`). Each section keeps the
-historical source revision used for its file and line references.
+The phase comparisons use `numenomics` v0.5.1 (`3b115b7`) and the earlier
+revisions cited in each section. The [SOTA plan](#sota-plan-after-46702a0)
+tracks the working changes against `46702a0`.
 
 - [Phase 1](#phase-1) covers §§1–6 at `fec635d`. See [findings F-1 through F-10](VNEXT_REPORT.md#4-spec-findings-and-edge-cases).
 - [Phase 2](#part-ii-phase-2-phase2speclean) covers §§7–14 at `25a7cae`. See [findings F-11 through F-18](VNEXT_REPORT.md#13-phase-2-spec-findings).
@@ -417,7 +418,7 @@ Formalized in [`lean/CascadeVNext/Phase3PseudoMarginalAsisSpec.lean`](lean/Casca
 | `pm_log_z_var_cap_pos_and_mono` | `laws.rs` `pseudo_marginal_log_z_var_cap`, `pseudo_marginal_required_particles` | Pitt–dos Santos–Giordani cap `2 ln(1 + eps)` is positive for `eps > 0` and strictly increasing; `K` is sized from measured `Var(log Z_hat)` to meet it with no magic constants |
 ## 23. Stan-MIR Categorical/Ordinal/hmetad Lifting, Stable Log-CDF Primitives & Exact Cell Aggregation (`CascadeVNext.Phase3CellAggregation`)
 
-Formalized in [`lean/CascadeVNext/Phase3CellAggregationSpec.lean`](lean/CascadeVNext/Phase3CellAggregationSpec.lean) and [`lean/CascadeVNext/Phase3CellAggregation.lean`](lean/CascadeVNext/Phase3CellAggregation.lean) (6 theorems, verified on Lean 4.36.0, axioms `{propext, Classical.choice, Quot.sound}` only; Colab session `pudding_cell_agg_5b` allocation returned HTTP 503 capacity errors throughout the attempt window, so the identical `lake build CascadeVNext.Phase3Audit` and `lake env lean CascadeVNext/Phase3Audit.lean` commands were run on the local Lean 4.36.0 toolchain — see `rust-verify-vnext/anneal/NOTES.md` §14):
+Formalized in [`lean/CascadeVNext/Phase3CellAggregationSpec.lean`](lean/CascadeVNext/Phase3CellAggregationSpec.lean) and [`lean/CascadeVNext/Phase3CellAggregation.lean`](lean/CascadeVNext/Phase3CellAggregation.lean) (6 theorems, verified on Lean 4.36.0, axioms `{propext, Classical.choice, Quot.sound}` only):
 
 | Lean Theorem | Rust Implementation (`numenomics-ir`) | Invariant / Optimality Claim |
 |---|---|---|
@@ -482,3 +483,32 @@ For finite log scores, `ratio_eq` gives the independent MH correction
 `log q(x) - log q(y)`, including `(d-1)β(t(x)-t(y))/2`.
 `log_balance` proves equal forward and reverse log flows after clipping.
 These identities do not verify floating-point inversion or sampling.
+
+## SOTA plan after 46702a0
+
+These locations refer to the working diff against `numenomics` base `46702a0`.
+Paths are relative to `crates/numenomics-vnext/src/sota/` unless stated otherwise.
+The [geometry](lean/Cascade/LatentGeometry.lean) and [sampling](lean/Cascade/PlanSampling.lean)
+modules add 19 declarations to the Cascade audit. Phase 1–3 counts stay unchanged.
+
+The [Anneal SOTA proof](rust-verify/anneal/sota/Proof.lean) checks four
+[Rust extracts](rust-verify/anneal/sota/lib.rs) against a separate
+[MIR specification](rust-verify/anneal/sota/Spec.lean) with
+`cargo-anneal 0.2.0-alpha.18`. CI recaptures these bodies on x86-64.
+`deo_edge_tries` agrees with the parity count and composes across chunks.
+`downstream_discovery_reserve` computes `300 + 32 * chains` modulo 2⁶⁴.
+`stage0_fallback_allowance` caps the available amount at 32 before the
+caller checks whether Stage 0 fits. It preserves any affordable reserve
+and returns zero otherwise. `poll_stop_step` preserves a true latch for
+either callback result. These contracts take context values and the
+observation as inputs. The table also covers the surrounding scheduling logic.
+
+| Rust implementation | Lean result or Rust validation model | Contract and boundary |
+|---|---|---|
+| `plan.rs:553–703`, `cgtt.rs` forward and inverse latent maps | `LatentGeometry.split`, `cgtt`, `left_inverse`, `right_inverse`, `bijective`, `diagonal_whitening` | Split the stacked driver and noise coordinates, apply the latent triangular map, then reconstruct the orthogonal frame. The absent outer factor is the identity. Both affine matrices must be invertible. |
+| `plan.rs:643–818`, `pullback`, `latent_target` | `composite_deriv`, `composite_vjp`, `pullback_density`, `pullback_score` and [geometry.rs](rust-verify/extracted/src/geometry.rs) | The exact view retains base provenance and both constant log determinants. The HMC view reports `Unnormalized`. Both retain the varying log Jacobian and its derivative. |
+| `plan.rs:495–542,1341–1410`, `local_hessian_prewhitener` | `hessian_congruence`, `inverse_hessian_whitens` | Congruence holds wherever the gradient is differentiable. Whitening to identity at the anchor assumes an exact inverse factor. |
+| `multichart_tail.rs:827–973`, `plan.rs:2300–2306,2378–2459,2642–2708` | `PlanSampling.deo_parity_compose`, `deo_edge_tries_add`, `deo_edge_tries_count`, [EdgePool and bridge_fallback](rust-verify/extracted/src/sota.rs) | Advance production chunk parity by completed rounds (burn-in phase two uses scheduled `phase1 & 1`), pool chunk/phase-two swap rates by per-edge attempts (top-level run diagnostics average per-chain rates equally) and check phase-two evidence before automatic selection. |
+| `plan.rs:2526–2541,2590–2708` | `fixed_stride_stationary`, `budget_seven_bounds`, `stopping_time_bias`, `thin_for`, `Prefix` | Freeze the stride in 1–16 before production, carry the count across chunks and retain at most the requested prefix. See the [selection example](VNEXT_REPORT.md#sota-plan-after-46702a0). |
+| `crates/numenomics-algo/src/nuts.rs:5882,6064–6183` | [nuts_until](rust-verify/extracted/src/sota.rs) | The first positive poll latches across search, retuning and production. Only completed operations commit. The model counts updates and draws without simulating NUTS dynamics. |
+| `plan.rs:1184–1260`, `discover.rs:941` onward | `downstream_discovery_reserve`, `discovery_allowance` and [bounded harnesses](rust-verify/kani/src/sota_kani.rs) | Model the integer share, full-stage gate and shared deadline status as inputs. Expiry skips discovery. The reserve protects downstream tuning and diagnostics. |

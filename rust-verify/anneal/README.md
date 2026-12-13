@@ -1,22 +1,81 @@
-# Anneal (google/anneal 0.2.0-alpha.16)
+# Anneal on captured Rust MIR
 
-Both crates hold functions copied **verbatim** from numenomics@d493d01. Results and limits are in
-[the Rust notes](../NOTES.md).
+The [verification workflow](../../.github/workflows/verify.yml) runs six selected
+units covering nine Rust functions. Each request captures the listed source files
+again. The contracts describe those extracts on x86-64 with overflow checks off.
+They do not cover the surrounding sampler or a deployed binary.
 
-| Crate | Function | Status |
-|---|---|---|
-| `stage/` | `stage_chain_id` | `[SCOPED] VERIFIED`: exact equality with a `BitVec 32` model for all `u32` inputs, plus injectivity on `stage_tag < 2^12`, `local_id < 2^20` |
-| `philox/` | `Philox4x32::round` | captures under experimental Profile v2; no proof (the v2 symbolic executor does not step through the `wrapping_mul` sysroot calls) |
+| Unit | Contract |
+|---|---|
+| [stage](stage/Spec.lean) | Exact 32-bit packing for every input and injectivity for tags below 2¹² and local IDs below 2²⁰. |
+| [sota](sota/Spec.lean) | Exact DEO edge counts, downstream reserve, Stage 0 fallback allowance and stop latch, including the laws below. |
+| [philox](philox/Spec.lean) | Exact four output words of one Philox4x32 round for every counter and key. |
+| [flat_index, claim_mask, release_mask](../../rust-verify-vnext/anneal/NOTES.md) | SoA indexing and slot masks under their respective bounds. |
 
-## Setup (no Nix needed)
+## Reproduce the CI checks
+
+Run from the repository root on Linux x86-64 with Rust, Cargo, curl, Python 3 and
+a supported Anneal sandbox.
 
 ```bash
-cargo install --locked cargo-anneal --version 0.2.0-alpha.16
-gh release download anneal-toolchain-8e11dc48c59a-a9789be44093a2e1 -R google/anneal
-cargo anneal setup --local-archive anneal-toolchain-linux-x86_64.tar.zst
-cargo anneal verify --request rust-verify/anneal/stage/request.json
+bash rust-verify-vnext/anneal/scripts/install.sh
+bash rust-verify/anneal/verify.sh
 ```
 
-Proof modules must start with `prelude` and import only pinned modules, never `Init` as a
-whole. Do not import `Anneal.MirSymExec.SymTree` from a non-module proof: the audit rejects its
-realised `List.foldr.eq_def`. Use `symRun_entry_behavior` from `Anneal.MirSymExec` instead.
+The [installer](../../rust-verify-vnext/anneal/scripts/install.sh) pins
+`cargo-anneal@0.2.0-alpha.18` ([release](https://github.com/google/anneal/releases/tag/anneal-v0.2.0-alpha.18))
+and checks the SHA-256 of the [matching toolchain archive](https://github.com/google/anneal/releases/tag/anneal-toolchain-f0489d845663-6f5c841a7b2cddad)
+before `cargo anneal setup --local-archive`. The bundle supplies the capture
+compiler and Lean 4.35.0. The repository's separate Lean audit uses Lean 4.36.0.
+
+[verify.sh](verify.sh) runs full verification, including kernel replay. Each
+[mutant](../../rust-verify-vnext/anneal/crate/mutants/) must exit nonzero and
+produce a failed proof receipt. A missing tool or a capture error fails CI.
+For one unit, run `cargo anneal verify --request rust-verify/anneal/sota/request.json`.
+
+## SOTA contracts
+
+[lib.rs](sota/lib.rs) keeps the body of `deo_edge_tries` from
+`numenomics-vnext/src/sota/plan.rs`. The accounting extracts take the values
+of `ctx.chains()` and `ctx.warm_left()` as inputs. The stop transition from
+`numenomics-algo/src/nuts.rs` takes the callback result as a Boolean and returns
+the next latch state. The [proof](sota/Proof.lean) covers every valid entry and
+preserves caller memory.
+
+* For `n` completed rounds, an edge whose parity matches the starting parity
+  gets `⌈n/2⌉` attempts. Every other edge gets `⌊n/2⌋`. The model satisfies
+  `model a p e + model b ((p + a) % 2) e = model (a + b) p e` over the
+  naturals. Comparing to a single machine call requires a representable sum.
+* Reserve is `(300 + 32 * chains) mod 2⁶⁴`. The proof also gives the unwrapped
+  formula when the mathematical result fits.
+* Fallback is `min(32, warm_left.saturating_sub(reserve))` before the
+  caller's 32-evaluation gate. It is at most 32. If the reserve fits, adding it
+  to the allowance stays within the remaining budget. Otherwise allowance is zero.
+* The new latch equals `latched || polled`. A later negative observation cannot
+  clear it. Callback effects and the sampler's polling schedule are outside scope.
+
+## Profile v2 observations on alpha.18
+
+Colab captured all four SOTA bodies and the nine-block Philox round, and bundled
+Lean checked the proofs with shared `Steps.lean` lemmas against the driver's
+generated `Captured.lean`. Because Colab lacks unprivileged `bubblewrap`
+containment for final kernel replay, full alpha.18 receipts and negative-mutant
+verdicts run in the GitHub Actions `Anneal` job (`rust-verify/anneal/verify.sh`).
+
+The proof steps through `numDivCeil`, `numSaturatingSub` and `cmpMin`
+using the core-call semantics. The [Philox proof](philox/Proof.lean) uses
+the same [step lemmas](Steps.lean) for local writes, casts and binary operations.
+For the round copied from `numenomics@d493d01`, symbolic execution stopped in
+`bb1` on the indexed copy of `ctr[0]`. The lower-level WP proof handles the
+array reads, both `wrapping_mul` sysroot calls, shifts, casts, XORs and array
+construction. Both 32-by-32 products fit in 64 bits.
+
+The capture driver rejected `numenomics-sbi/src/cap.rs::sqrt_alloc_integer_step`
+at the first terminator with the following diagnostic.
+
+```text
+bb0 terminator: unsupported core/alloc call `core::f64::<impl f64>::is_finite`
+```
+
+It never reached `saturating_add`. This function has no MIR proof
+and is excluded from the positive suite.

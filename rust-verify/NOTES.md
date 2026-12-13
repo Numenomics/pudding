@@ -1,8 +1,9 @@
-# Rust verification for the pilot and Milestones 2–5
+# Rust verification for the pilot, Milestones 2–5 and the SOTA plan
 
 The [pilot ledger](../REPORT.md) records the source revisions. The [extracted crate](extracted/)
-keeps integer RNG and stage code from `d493d01` and adds a frozen-plan validator. Its
-15 tests include three Random123 vectors, 10,000 round trips and the stage boundary alias.
+keeps integer RNG and stage code from `d493d01` and adds a frozen-plan validator and SOTA models.
+Its 22 tests include three Random123 vectors, 10,000 round trips and the stage boundary alias.
+The [Kani crate](kani/) has 10 ordinary tests. Both crates run with `cargo test --locked`.
 
 ## Verus
 
@@ -23,7 +24,7 @@ a successful pop returns the old global minimum. Only an empty heap returns `Non
 
 ## Kani
 
-Kani 0.68.0 with CBMC 6.11.0 completed eight of 13 harnesses, including one expected
+Kani 0.68.0 with CBMC 6.11.0 completed eight of the original 13 harnesses, including one expected
 counterexample. Five RNG inverse checks timed out without a verdict. Run `cargo kani`
 in [kani](kani/) for model checking. CI runs `cargo test --locked` in both crates.
 
@@ -51,6 +52,32 @@ operations at `6ce0f6f`.
 - `dyadic_trunc_3limb_bounds` checks all 2¹²⁸ four-limb integers. Reverse-Horner
   reconstruction in f64 and `ldexp` scaling remain outside the proof.
 
+## SOTA plan models
+
+The changes against `numenomics` base `46702a0` have six additional
+[harnesses](kani/src/sota_kani.rs). All six passed under Kani 0.68.0 with
+`cargo kani --harness sota_ --jobs 1` in [kani](kani/). This brings the
+inventory to 19 harnesses, with 14 completed and five historical timeouts.
+
+| Harness | Inputs and checked property |
+|---|---|
+| `sota_deo_split` | All byte-sized chunk lengths, starting parities and edges. Carried parity and attempts compose, and complementary edge counts sum to the round count. |
+| `sota_latched_stop` | Zero through four retune steps and production draws each, with a single stop at any byte-sized poll index. Count only complete operations and stop consulting the callback after the latch. |
+| `sota_discovery_reserve` | All `u64` warmup budgets and integer shares, `u32` chain counts and Boolean gate inputs. Skip ineligible discovery and preserve the available downstream reserve. |
+| `sota_fixed_stride` | All eight-bit paths and strides one through four. The two retained indices are always `s` and `2s`. |
+| `sota_thinning_bias` | All 16 IID fair paths. Under budget seven the endpoint succeeds 10 times and the fixed second draw eight times. |
+| `sota_composite` | Eight dyadic inputs and geometry choices, covering a diagonal or sheared inner factor, an oblique outer factor and two different CGTT scales. Check exact round trips and determinant products. |
+
+The [scheduling model](extracted/src/sota.rs) also tests attempt-weighted pooling,
+automatic bridge fallback and prefix retention across every split of 80 transitions.
+The [geometry model](extracted/src/geometry.rs) uses one driver with conditional
+mean `a²` and scale `1 + a²`. Ordinary tests compare the determinant and score to
+central differences at 324 points across four geometries, check both inverse
+directions and verify the provenance and constant shift of the two log targets.
+The models exercise selected contracts of the [upstream plan](../VNEXT_SPEC_MAPPING.md#sota-plan-after-46702a0).
+They leave the discovery fit, arbitrary floating-point inputs and the full sampler
+outside the bounded proofs.
+
 ## Lean and extracted code
 
 The [Lean mirror](../lean/Cascade/Rng.lean) proves Philox bijectivity with modular
@@ -61,8 +88,21 @@ Aeneas proved round and block bijectivity and stage injectivity on extracted cod
 The flat integer validator proves permutation and parent precedence. Nested returns
 and missing f64 support blocked the original validator. Hax's legacy Lean backend
 proved the round result but lacked the vector operations needed for the plan.
-[Anneal](anneal/README.md) verified stage packing on captured MIR. The Philox
-capture still needs a proof for wrapping multiplication.
+
+## Anneal
+
+The [alpha.18 suite](anneal/README.md) checks stage packing and a full
+Philox4x32 round on captured MIR. The round proof steps through both wrapping
+multiplications and proves the products fit in 64 bits. Its contract gives the
+four output lanes for every input. The inverse and ten-round results above
+come from separate proofs.
+
+The [SOTA unit](anneal/sota/Spec.lean) connects four captured bodies to exact
+models for every valid input. It proves DEO chunk additivity, the reserve
+formula modulo 2⁶⁴, bounds on the saturating fallback allowance and persistence
+of a latched stop. CI also checks the [three vNext units and four negative
+controls](../rust-verify-vnext/anneal/NOTES.md). Allocation still encounters
+an unsupported `f64::is_finite` call at capture.
 
 ## Miri
 

@@ -199,38 +199,40 @@ rate).
   `CascadeVNext.syed_round_trip_rate_bound`
   ([source](../CascadeVNext/Phase3SymmetryNrpt.lean)).
 
-#### Conjecture
+#### Conjecture (requires revision before pinning)
 
 Let there be $B\ge 2$ charts, chart weights
 $w_j>0$ with $\sum_j w_j=1$, and a distinguished **broad chart** $0$ satisfying
 the defensive floor
 $$w_0 \ge \frac{1}{2(B+1)}.$$
-Let the chart-index process be driven by DEO even/odd sweeps composed with
-the fixed-$z$ mode-jump kernel (integrated against the target), with proposal
-mass at least $w_0$ on the broad chart at every sweep, per-edge
-rejection rates $r_k\in[0,1)$, $\Lambda=\sum_k r_k<B$. Let $\mathrm{rate}_{rt}$
-be the stationary round-trip rate of the index process (broad $\to$ far
-readout $\to$ broad), formalized in the challenge file from the index kernel.
-Claim the explicit non-asymptotic bound
-$$\mathrm{rate}_{rt}\ \ge\ \frac{w_0}{2+2\Lambda}\ \ge\ \frac{1}{2(B+1)(2+2\Lambda)}
-\qquad\text{trips per DEO sweep,}$$
-equivalently an expected round-trip time of at most $2(B+1)(2+2\Lambda)$
-sweeps whenever the rate is taken as the reciprocal expected trip time. For
-$w_0=1$ this reduces to the proved Syed bound $(2+2\Lambda)^{-1}$; the floor
-$w_0\ge 1/(2(B+1))$ is the quantitative form of the proved zero-weight
-counterexample (at $w_0=0$ the flux, hence the rate, is $0$).
-No comparison against the reversible $(4B^2)^{-1}$ scale is claimed at this
-floor — only the displayed explicit lower bound.
+Let the chart-index process be driven by DEO even/odd sweeps over a $T$-level
+temperature ladder composed with the fixed-$z$ mode-jump kernel (integrated
+against the target). Note that positive defensive weight $w_0$ alone does not
+lower-bound accepted mode-jump flux, and a single saturated ladder edge
+$r_k\to 1$ can stall transport while $\Lambda=\sum_k r_k$ remains bounded (the
+exact communication barrier scales with $E=\sum_k r_k/(1-r_k)$, and the Rust
+kernel proposes uniformly among other charts while using $w_j$ in the defensive
+mixture; furthermore `CascadeVNext.syed_round_trip_rate_bound` currently proves
+two numerical convexity inequalities rather than a Markov-chain stationary rate).
 
-#### Possible proof
+Before issuing a JSON spec, the challenge statement must therefore separate the
+chart count $B$ from the temperature-edge count $T-1$ and include explicit
+accepted-flow / minorization ($\alpha_{\mathrm{broad}}\ge c_0 > 0$) and
+non-saturation / regeneration hypotheses so that the stationary round-trip rate
+$\mathrm{rate}_{rt}$ admits a sound non-asymptotic lower bound of the form
+$$\mathrm{rate}_{rt}\ \ge\ \frac{\alpha_{\mathrm{broad}}}{2+2E}$$
+(reducing to $(2+2\Lambda)^{-1}$ in the ideal unit-flow, non-saturated
+regeneration limit).
 
-Integrate the proved fixed-$z$ detailed balance/invariance
-over $z$; use proved DEO composition invariance on the ladder; insert the
-Syed tangent-line/equi-rejection bound; and charge every sweep a
-broad-chart proposal probability $\ge w_0$ to pass from ladder round trips to
-multi-chart round trips with the factor $w_0$.
+#### Possible proof (once revised hypotheses are pinned)
 
-#### Proposed statement and configuration
+Establish the lifted-index DEO round-trip rate under explicit regeneration and
+edge-barrier hypotheses using `deo_swap_preserves_product_measure` and the
+convexity barrier $E=\sum_k r_k/(1-r_k)$, then compose with the integrated
+fixed-$z$ `modeJumpKernel_detailed_balance` under the accepted-flow minorization
+bound $\alpha_{\mathrm{broad}}$ onto the broad chart.
+
+#### Draft skeleton (requires pinning revised definitions & hypotheses)
 
 ```lean
 def MultiChartDeoRoundTrip : Prop :=
@@ -267,12 +269,17 @@ mode-centered split-harmonic / smoothed-Picard proximal transitions).
 - Exact-oracle identities: `Cascade.SplitHarmonicWindow.harmonicStepVec_energy_invariant`,
   `Cascade.SplitHarmonicWindow.splitHarmonicStepVec_reversible`,
   `Cascade.SplitHarmonicWindow.harmonicStepLin_det` ($=1$): in exact
-  arithmetic the split-harmonic transition is reversible, energy-conserving
-  in its harmonic part, and volume-preserving, so its detailed-balance
-  invariance defect is $\gamma_*=0$. This is the exact-oracle side of the
-  distinction emphasized for Family 139 in `openai/math`: $\gamma_*=0$ there
-  is a statement about the exact transition, not about any floating-point
-  implementation of it.
+  arithmetic the split-harmonic proposal map is reversible, conserves the
+  *harmonic* reference energy, and is volume-preserving (an unadjusted split step
+  with nonzero residual force $g$ does not conserve total energy on its own;
+  exact target invariance $\delta_{\mathrm{inv}}=0$ holds once composed with the
+  exact Metropolis–Hastings / random-origin window correction, or when $g\equiv 0$).
+  Note also that in `openai/math` Family 139
+  (`ComparatorChallenges/LogConcaveQuery.lean`), $\gamma_*=0$ denotes the
+  optimal dimension exponent $\inf\{\gamma:\mathrm{ExponentBound}(\gamma)\}$ of
+  exact-oracle query complexity ($Q(d)\le C_\varepsilon d^\varepsilon$), not a
+  transition's invariance defect; both results hold in exact real arithmetic
+  rather than finite-precision floating-point arithmetic.
 - Rounding infrastructure: `Cascade.CertFloatingPoint.outwardRoundedIntervalSound`
   and `Cascade.CertFloatingPoint.dyadicWideMantissaTruncSound`
   ([source](../Cascade/CertFloatingPoint.lean)). Note the standing convention
@@ -286,15 +293,19 @@ mode-centered split-harmonic / smoothed-Picard proximal transitions).
 Work in mode-centered (whitened) coordinates
 $z-z_\star$ with frozen eigenfrequencies $\omega_i\ne0$ on a bounded set
 $\|z-z_\star\|\le R$ (no overflow/underflow). Let $\Phi$ be the exact
-mode-centered split-harmonic transition
-(`Cascade.SplitHarmonicWindow.splitHarmonicStepVec`) or a smoothed-Picard
-proximal transition $\Psi$ that is $\kappa$-Lipschitz with $\kappa<1$
-(definition to pin). Let $\mathrm{fl}$ be a componentwise rounding model
-(definition to pin; **not** a definition hole) satisfying
-$|\mathrm{fl}(x)-x|\le u(1+|x|)$ with unit roundoff $u\le 2^{-53}$ for $f64$,
-applied after each elementary operation, giving $\hat\Phi,\hat\Psi$. Let
-$\gamma_*$ denote the detailed-balance log-ratio invariance defect of the
-transition (definition to pin; exact case $\gamma_*=0$ by the antecedents).
+mode-centered split-harmonic map
+(`Cascade.SplitHarmonicWindow.splitHarmonicStepVec`) inside its Metropolis-corrected
+(or $g\equiv 0$ harmonic) $\pi$-invariant kernel $K$, or a smoothed-Picard
+proximal map $\Psi$ that is $\kappa$-Lipschitz with $\kappa<1$ inside an assumed
+exact-arithmetic $\pi$-invariant kernel (definitions to pin). Let $\mathrm{fl}$
+be a componentwise rounding model (definition to pin; **not** a definition hole)
+satisfying $|\mathrm{fl}(x)-x|\le u(1+|x|)$ with unit roundoff $u\le 2^{-53}$
+for $f64$, applied after each elementary operation, giving $\hat\Phi,\hat\Psi$
+and rounded kernel $\hat K$. Let $\delta_{\mathrm{inv}}$ denote a
+smooth-test-function / Wasserstein invariance perturbation defect of the kernel
+(definition to pin; exact-kernel case $\delta_{\mathrm{inv}}=0$ by the
+exact-invariance hypothesis, noting that a discrete rounded grid map is
+many-to-one and singular w.r.t. Lebesgue measure).
 Claim, with **explicit** constants $C_1,C_2,C_3$ given as formulas in
 $(d,\omega,h,\mathrm{Lip}(g),\kappa,R)$ (a bare existential constant with no
 dependence specification is not acceptable):
@@ -303,18 +314,20 @@ dependence specification is not acceptable):
 2. Picard accumulation: $\| \hat z_t-z_\star^\Psi\|\le
    \kappa^t\|\hat z_0-z_\star^\Psi\| + C_2(1+R)\,u/(1-\kappa)$, hence
    $\limsup_t\|\hat z_t-z_\star^\Psi\|\le C_2(1+R)\,u/(1-\kappa)$;
-3. finite-precision defect: $\gamma_*^{f64}\le C_3\,u/(1-\kappa)\to0$ as
-   $u\to0$, while $\gamma_*^{f64}=0$ cannot hold for all admissible rounding
-   realizations — i.e. the exact-oracle $\gamma_*=0$ does not transfer to
-   finite precision. The hypothesis $\kappa<1$ is essential (the bound
+3. finite-precision defect: $\delta_{\mathrm{inv}}^{f64}\le C_3\,u/(1-\kappa)\to0$ as
+   $u\to0$, while $\delta_{\mathrm{inv}}^{f64}=0$ cannot hold for all admissible rounding
+   realizations — i.e. exact-arithmetic invariance $\delta_{\mathrm{inv}}=0$ does not
+   transfer to finite precision. The hypothesis $\kappa<1$ is essential (the bound
    blows up exactly through the factor $1/(1-\kappa)$).
 
 #### Possible proof
 
 One-step rounding-error propagation through the explicit
-harmonic/kick formulas (using energy invariance and unit determinant only for
-the exact side); geometric-series accumulation for the $\kappa$-contractive
-Picard iteration; transfer of the one-step bound to the log-ratio defect.
+harmonic/kick formulas (using harmonic energy invariance, reversibility, unit
+determinant, and Metropolis correction for exact-kernel invariance);
+geometric-series accumulation for the $\kappa$-contractive Picard iteration;
+transfer of the one-step trajectory/energy perturbation bound to the bounded-Lipschitz
+/ Wasserstein kernel invariance defect $\delta_{\mathrm{inv}}^{f64}$.
 Any instantiation of the abstract rounding model by IEEE-754 binary64
 semantics must be proved as a separate lemma — it may not be assumed.
 
@@ -325,7 +338,7 @@ def SplitHarmonicFp64Perturbation : Prop :=
   ∀ (d : ℕ) (ω : Vec d) (hω : ∀ i, ω i ≠ 0) (κ u R : ℝ),
     0 ≤ κ → κ < 1 → 0 < u → u ≤ 2⁻⁵³ → 0 < R →
     ∀ (fl : ℝ → ℝ), (∀ x, |fl x - x| ≤ u * (1 + |x|)) →
-    -- exact transition / Picard map, rounding points, and γ_* : to pin
+    -- exact π-invariant kernel / Picard map, rounding points, and δ_inv : to pin
     (∃ C1 C2 C3 : ℝ, C1 = explicitFormula1 ∧ C2 = explicitFormula2 ∧
       C3 = explicitFormula3 ∧ oneStepBound ∧ picardBound ∧ defectBound) := by sorry
 ```
@@ -340,11 +353,6 @@ def SplitHarmonicFp64Perturbation : Prop :=
   "enable_nanoda": false
 }
 ```
-
-Naming note for Challenge 2: the proposal-mass hypothesis ("at least $w_0$ on
-the broad chart at every sweep") and the `roundTripRate` definition must be
-pinned concretely in the challenge file; the skeleton's arithmetic
-conclusion alone is not the challenge — the coupling/flux content is.
 
 ---
 

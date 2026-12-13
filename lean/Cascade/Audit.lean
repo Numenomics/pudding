@@ -23,6 +23,8 @@ import Cascade.Milestone5Sanity
 import Cascade.MultiDriverCgtt
 import Cascade.SplitHarmonicWindow
 import Cascade.MultiChartTailBridge
+import Cascade.LatentGeometry
+import Cascade.PlanSampling
 import Cascade.RefereeRisk
 
 /-!
@@ -325,3 +327,26 @@ Each audited theorem has exactly the type of its frozen `Cascade.Spec` statement
 #print axioms Cascade.RefereeRisk.mse_eq_bias_sq_add_var
 #print axioms Cascade.RefereeRisk.within_run_variance_isolation
 #print axioms Cascade.RefereeRisk.shared_ref_cross_replicate_biased
+
+-- SOTA plan (Cascade/LatentGeometry.lean)
+#print axioms Cascade.LatentGeometry.solve_apply
+#print axioms Cascade.LatentGeometry.apply_solve
+#print axioms Cascade.LatentGeometry.diagonal_whitening
+#print axioms Cascade.LatentGeometry.left_inverse
+#print axioms Cascade.LatentGeometry.right_inverse
+#print axioms Cascade.LatentGeometry.bijective
+#print axioms Cascade.LatentGeometry.affine_deriv
+#print axioms Cascade.LatentGeometry.composite_deriv
+#print axioms Cascade.LatentGeometry.composite_vjp
+#print axioms Cascade.LatentGeometry.hessian_congruence
+#print axioms Cascade.LatentGeometry.pullback_density
+#print axioms Cascade.LatentGeometry.pullback_score
+#print axioms Cascade.LatentGeometry.inverse_hessian_whitens
+
+-- SOTA plan (Cascade/PlanSampling.lean)
+#print axioms Cascade.PlanSampling.deo_parity_compose
+#print axioms Cascade.PlanSampling.deo_edge_tries_add
+#print axioms Cascade.PlanSampling.deo_edge_tries_count
+#print axioms Cascade.PlanSampling.fixed_stride_stationary
+#print axioms Cascade.PlanSampling.budget_seven_bounds
+#print axioms Cascade.PlanSampling.stopping_time_bias

@@ -1,10 +1,10 @@
-//! Kani harnesses for the extracted Philox / stage_chain_id code (path dependency on
-//! ../extracted, unmodified).
+//! Kani harnesses for the extracted RNG, stage packing, certificates and SOTA plan models.
 
 pub mod cert_kani;
+#[cfg(any(test, kani))]
+mod sota_kani;
 
-use cascade_extracted::rng::{Philox4x32, PHILOX_M4X32_0, PHILOX_M4X32_1, PHILOX_W32_0, PHILOX_W32_1};
-use cascade_extracted::stage::stage_chain_id;
+use cascade_extracted::rng::{Philox4x32, PHILOX_M4X32_0, PHILOX_M4X32_1};
 
 /// Inverse round: copy of the tested `round_inv` from extracted/src/rng.rs tests (private there).
 pub fn round_inv(out: [u32; 4], key: [u32; 2]) -> [u32; 4] {
@@ -34,6 +34,8 @@ pub fn block_inv(mut c: [u32; 4], key: [u32; 2]) -> [u32; 4] {
 #[cfg(kani)]
 mod harnesses {
     use super::*;
+    use cascade_extracted::rng::{PHILOX_W32_0, PHILOX_W32_1};
+    use cascade_extracted::stage::stage_chain_id;
 
     #[kani::proof]
     fn round_inv_after_round() {
@@ -54,8 +56,14 @@ mod harnesses {
     #[kani::proof]
     fn multiplier_inverse_lanes() {
         let x: u32 = kani::any();
-        assert_eq!(((u64::from(PHILOX_M4X32_0) * u64::from(x)) as u32).wrapping_mul(0x991A_7CDB), x);
-        assert_eq!(((u64::from(PHILOX_M4X32_1) * u64::from(x)) as u32).wrapping_mul(0x6D7C_AE67), x);
+        assert_eq!(
+            ((u64::from(PHILOX_M4X32_0) * u64::from(x)) as u32).wrapping_mul(0x991A_7CDB),
+            x
+        );
+        assert_eq!(
+            ((u64::from(PHILOX_M4X32_1) * u64::from(x)) as u32).wrapping_mul(0x6D7C_AE67),
+            x
+        );
     }
 
     /// One lane only, solver switched from the default (CaDiCaL) to Kissat.
@@ -63,7 +71,10 @@ mod harnesses {
     #[kani::solver(kissat)]
     fn multiplier_inverse_m0_kissat() {
         let x: u32 = kani::any();
-        assert_eq!(((u64::from(PHILOX_M4X32_0) * u64::from(x)) as u32).wrapping_mul(0x991A_7CDB), x);
+        assert_eq!(
+            ((u64::from(PHILOX_M4X32_0) * u64::from(x)) as u32).wrapping_mul(0x991A_7CDB),
+            x
+        );
     }
 
     #[kani::proof]
