@@ -146,6 +146,40 @@ def protected_mixture_log_regret_bound : Prop :=
     let q := (1 - η) * p₀ + η * p₁
     0 < q ∧ -Real.log q + Real.log p₀ ≤ -Real.log (1 - ηmax)
 
+/-- Zero before the first innovation, then the previous chronological entry. -/
+def ar1Lag {n : ℕ} (v : Fin n → ℝ) (i : Fin n) : ℝ :=
+  if h : 0 < i.val then v ⟨i.val - 1, by omega⟩ else 0
+
+def ar1Difference {n : ℕ} (ρ : ℝ) (v : Fin n → ℝ) (i : Fin n) : ℝ :=
+  v i - ρ * ar1Lag v i
+
+/-- Row zero is the first forecast step, one innovation after the known state. -/
+def ar1Accumulation (n : ℕ) (ρ : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  Matrix.of fun h j => if j.val ≤ h.val then ρ ^ (h.val - j.val) else 0
+
+/-- Finite-horizon innovation covariance. Only the closed form needs to exclude
+unit roots. The spectral floor holds even at zero variance and for an empty block. -/
+def ar1_covariance_spectral_floor : Prop :=
+  ∀ (n : ℕ) (ρ σ2 : ℝ), 0 ≤ σ2 →
+    let B := ar1Difference (n := n) ρ
+    let L := ar1Accumulation n ρ
+    let C := σ2 • (L * Lᵀ)
+    (∀ ξ, B (L *ᵥ ξ) = ξ) ∧ (∀ v, L *ᵥ B v = v) ∧
+    (∀ v, (∑ i, (B v i) ^ 2) ≤ (1 + |ρ|) ^ 2 * ∑ i, (v i) ^ 2) ∧
+    (∀ h k, C h k = σ2 * ∑ j : Fin n with j.val ≤ min h.val k.val,
+        ρ ^ (h.val - j.val) * ρ ^ (k.val - j.val)) ∧
+    (|ρ| ≠ 1 → ∀ h k, C h k = σ2 * ρ ^ Nat.dist h.val k.val *
+      ((1 - ρ ^ (2 * (min h.val k.val + 1))) / (1 - ρ ^ 2))) ∧
+    ∀ u : Fin n → ℝ,
+      σ2 * (∑ j, ((Lᵀ *ᵥ u) j) ^ 2) = ∑ h, ∑ k, u h * C h k * u k ∧
+      σ2 / (1 + |ρ|) ^ 2 * (∑ i, (u i) ^ 2) ≤ ∑ h, ∑ k, u h * C h k * u k
+
+/-- The degree-two interaction kernel on a positive number of features. -/
+def polynomial_kernel_psd : Prop :=
+  ∀ {m d : ℕ} (lam : ℝ) (z : Fin m → Fin d → ℝ) (c : Fin m → ℝ),
+    0 < d → 0 ≤ lam →
+    0 ≤ ∑ i, ∑ j, c i * c j * (lam * (1 + (∑ k, z i k * z j k) / (d : ℝ)) ^ 2)
+
 end CascadeVNext.PriorFittedNetworkV2Spec
 
 namespace CascadeVNext.PriorFittedNetworkV2
@@ -577,5 +611,158 @@ theorem protected_mixture_log_regret_bound :
   have hlog := Real.log_le_log hpos hfloor
   rw [Real.log_mul hbase.ne' hp₀.ne'] at hlog
   exact ⟨hpos.trans_le hfloor, by linarith⟩
+
+open PriorFittedNetworkV2Spec
+
+private lemma ar1_lag_succ {n : ℕ} (v : Fin (n + 1) → ℝ) (i : Fin n) :
+    ar1Lag v i.succ = v i.castSucc := by
+  simp [ar1Lag]
+  rfl
+
+private lemma ar1_left_inverse (n : ℕ) (ρ : ℝ) (ξ : Fin n → ℝ) :
+    ar1Difference ρ (ar1Accumulation n ρ *ᵥ ξ) = ξ := by
+  funext i
+  cases n with
+  | zero => exact Fin.elim0 i
+  | succ n =>
+    cases i using Fin.cases with
+    | zero =>
+      simp [ar1Difference, ar1Lag, ar1Accumulation, Matrix.mulVec, dotProduct]
+    | succ i =>
+      rw [ar1Difference, ar1_lag_succ]
+      simp only [ar1Accumulation, Matrix.mulVec, dotProduct, Matrix.of_apply,
+        Fin.val_succ, Fin.val_castSucc, mul_sum, ← sum_sub_distrib]
+      rw [sum_eq_single i.succ]
+      · simp
+      · intro j _ hne
+        have hj : j.val ≠ i.val + 1 := fun he => hne (Fin.ext he)
+        by_cases h : j.val ≤ i.val
+        · rw [ite_eq_left (by omega), ite_eq_left h,
+            show i.val + 1 - j.val = i.val - j.val + 1 by omega, pow_succ', mul_assoc, sub_self]
+        · simp [h, show ¬ j.val ≤ i.val + 1 by omega]
+      · simp
+
+private lemma ar1_difference_bound {n : ℕ} (ρ : ℝ) (v : Fin n → ℝ) :
+    (∑ i, (ar1Difference ρ v i) ^ 2) ≤ (1 + |ρ|) ^ 2 * ∑ i, (v i) ^ 2 := by
+  have shift : (∑ i, (ar1Lag v i) ^ 2) ≤ ∑ i, (v i) ^ 2 := by
+    cases n with
+    | zero => simp
+    | succ n =>
+      rw [Fin.sum_univ_succ, Fin.sum_univ_castSucc (fun i => (v i) ^ 2)]
+      simp only [ar1_lag_succ, show ar1Lag v 0 = 0 by simp [ar1Lag], zero_pow (by decide : 2 ≠ 0),
+        zero_add]
+      exact le_add_of_nonneg_right (sq_nonneg _)
+  have point (x y : ℝ) : (x - ρ * y) ^ 2 ≤ (1 + |ρ|) * (x ^ 2 + |ρ| * y ^ 2) := by
+    rcases le_total 0 ρ with h | h
+    · rw [abs_of_nonneg h]
+      linarith only [mul_nonneg h (sq_nonneg (x + y))]
+    · rw [abs_of_nonpos h]
+      linarith only [mul_nonneg (neg_nonneg.mpr h) (sq_nonneg (x - y))]
+  calc
+    _ ≤ ∑ i, (1 + |ρ|) * ((v i) ^ 2 + |ρ| * (ar1Lag v i) ^ 2) :=
+      sum_le_sum fun i _ => point _ _
+    _ = (1 + |ρ|) * ((∑ i, (v i) ^ 2) + |ρ| * ∑ i, (ar1Lag v i) ^ 2) := by
+      rw [← mul_sum, sum_add_distrib, ← mul_sum]
+    _ ≤ (1 + |ρ|) * ((∑ i, (v i) ^ 2) + |ρ| * ∑ i, (v i) ^ 2) := by gcongr
+    _ = _ := by ring
+
+private lemma ar1_geometric_sum {n : ℕ} (ρ : ℝ) (hρ : |ρ| ≠ 1) (h k : Fin n) :
+    (∑ j : Fin n with j.val ≤ min h.val k.val, ρ ^ (h.val - j.val) * ρ ^ (k.val - j.val)) =
+    ρ ^ Nat.dist h.val k.val * ((1 - ρ ^ (2 * (min h.val k.val + 1))) / (1 - ρ ^ 2)) := by
+  have hr : ρ ^ 2 ≠ 1 := fun he => hρ (by rw [← Real.sqrt_sq_eq_abs, he, Real.sqrt_one])
+  let t := min h.val k.val
+  have geom : (1 - ρ ^ (2 * (t + 1))) / (1 - ρ ^ 2) =
+      ∑ i ∈ range (t + 1), (ρ ^ 2) ^ i := by
+    rw [geom_sum_eq hr, pow_mul, ← neg_div_neg_eq, neg_sub, neg_sub]
+  rw [geom, mul_sum]
+  refine sum_bij (fun j _ => t - j.val) ?_ ?_ ?_ ?_
+  · intro j _
+    exact mem_range.mpr (by omega)
+  · intro i hi j hj hij
+    have hi' := (mem_filter.mp hi).2
+    have hj' := (mem_filter.mp hj).2
+    apply Fin.ext
+    omega
+  · intro j hj
+    have := mem_range.mp hj
+    exact ⟨⟨t - j, by omega⟩, mem_filter.mpr ⟨mem_univ _, Nat.sub_le t j⟩,
+      Nat.sub_sub_self (by omega : j ≤ t)⟩
+  · intro j hj
+    have := (mem_filter.mp hj).2
+    rw [← pow_mul, ← pow_add, ← pow_add]
+    congr 1
+    unfold Nat.dist
+    omega
+
+/-- Pair the accumulated transpose with the differenced input and apply
+Cauchy–Schwarz. This avoids any assumption of stationarity. -/
+private lemma ar1_transpose_bound {n : ℕ} (ρ : ℝ) (u : Fin n → ℝ)
+    (inv : ar1Accumulation n ρ *ᵥ ar1Difference ρ u = u) :
+    (∑ i, (u i) ^ 2) ≤ (1 + |ρ|) ^ 2 * ∑ j, ((ar1Accumulation n ρ)ᵀ *ᵥ u) j ^ 2 := by
+  let w := (ar1Accumulation n ρ)ᵀ *ᵥ u
+  have pair : (∑ i, w i * ar1Difference ρ u i) = ∑ i, (u i) ^ 2 := by
+    change w ⬝ᵥ ar1Difference ρ u = _
+    rw [show w = u ᵥ* ar1Accumulation n ρ from Matrix.mulVec_transpose _ _,
+      ← Matrix.dotProduct_mulVec, inv]
+    simp only [dotProduct, sq]
+  have cs := sum_mul_sq_le_sq_mul_sq univ w (ar1Difference ρ u)
+  rw [pair] at cs
+  have hw : 0 ≤ ∑ j, (w j) ^ 2 := sum_nonneg fun _ _ => sq_nonneg _
+  rcases (sum_nonneg (s := univ) (fun i _ => sq_nonneg (u i))).eq_or_lt with hz | hp
+  · rw [← hz]
+    exact mul_nonneg (sq_nonneg _) hw
+  apply le_of_mul_le_mul_right _ hp
+  calc
+    _ = (∑ i, (u i) ^ 2) ^ 2 := (sq _).symm
+    _ ≤ _ := cs.trans (mul_le_mul_of_nonneg_left (ar1_difference_bound ρ u) hw)
+    _ = _ := by unfold w; ring
+
+theorem ar1_covariance_spectral_floor : PriorFittedNetworkV2Spec.ar1_covariance_spectral_floor := by
+  intro n ρ σ2 hσ B L C
+  have left : Function.LeftInverse B L.mulVec := ar1_left_inverse n ρ
+  have surj := Matrix.mulVec_surjective_iff_isUnit.mpr
+    (Matrix.mulVec_injective_iff_isUnit.mp left.injective)
+  have right : ∀ v, L *ᵥ B v = v := by
+    intro v
+    obtain ⟨ξ, rfl⟩ := surj v
+    rw [left ξ]
+  have entries (h k : Fin n) : C h k = σ2 * ∑ j : Fin n with j.val ≤ min h.val k.val,
+      ρ ^ (h.val - j.val) * ρ ^ (k.val - j.val) := by
+    simp only [C, L, ar1Accumulation, Matrix.smul_apply, Matrix.mul_apply, Matrix.transpose_apply,
+      Matrix.of_apply, smul_eq_mul, sum_filter, le_min_iff]
+    congr 1
+    refine sum_congr rfl fun j _ => ?_
+    by_cases hj : j.val ≤ h.val <;> by_cases kj : j.val ≤ k.val <;> simp [hj, kj]
+  refine ⟨left, right, ar1_difference_bound ρ, entries, ?_, ?_⟩
+  · intro hρ h k
+    rw [entries, ar1_geometric_sum ρ hρ, mul_assoc]
+  intro u
+  have quad : σ2 * (∑ j, ((Lᵀ *ᵥ u) j) ^ 2) = ∑ h, ∑ k, u h * C h k * u k := by
+    rw [sum_comm (f := fun h k => u h * C h k * u k), ← Matrix.dot_mulVec_eq_sum_sum]
+    unfold C
+    rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul, ← Matrix.mulVec_mulVec,
+      Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
+    simp only [sq, dotProduct]
+  refine ⟨quad, ?_⟩
+  rw [← quad, div_mul_eq_mul_div, div_le_iff₀ (by positivity), mul_assoc, mul_comm _ ((1 + |ρ|) ^ 2)]
+  exact mul_le_mul_of_nonneg_left (ar1_transpose_bound ρ u (right u)) hσ
+
+theorem polynomial_kernel_psd : PriorFittedNetworkV2Spec.polynomial_kernel_psd := by
+  intro m d lam z c hd hlam
+  let Z : Matrix (Fin m) (Fin d) ℝ := Matrix.of z
+  let E : Matrix (Fin m) Unit ℝ := Matrix.of fun _ _ => 1
+  have hd' : 0 < (d : ℝ) := by exact_mod_cast hd
+  -- The all-ones matrix and normalized feature Gram matrix are PSD.
+  -- Their sum stays PSD under the entrywise square (Schur product).
+  have gram := (Matrix.posSemidef_self_mul_conjTranspose E).add
+    ((Matrix.posSemidef_self_mul_conjTranspose Z).smul (inv_nonneg.mpr hd'.le))
+  have h := ((gram.hadamard gram).smul hlam).dotProduct_mulVec_nonneg c
+  rw [Matrix.dot_mulVec_eq_sum_sum, sum_comm] at h
+  simp only [Matrix.smul_apply, Matrix.hadamard_apply, Matrix.add_apply, Matrix.mul_apply,
+    Matrix.conjTranspose_apply, E, Z, Matrix.of_apply, star_trivial, Fintype.sum_unique,
+    smul_eq_mul, one_mul] at h
+  refine h.trans_eq (sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_)
+  rw [div_eq_mul_inv]
+  ring
 
 end CascadeVNext.PriorFittedNetworkV2

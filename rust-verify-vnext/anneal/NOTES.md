@@ -22,11 +22,22 @@ and checked multiplication probes remain outside CI. Alpha.18 rejects
 `sqrt_alloc_integer_step` at the first `f64::is_finite` call, before
 `saturating_add`. The overflow in [D-1](../NOTES.md) is fixed in v0.5.1.
 
-The [four mutants](crate/mutants/) changed the flat index, its expected value, the
-claim mask or the release precondition. All four failed on alpha.16.
-The [CI script](../../rust-verify/anneal/verify.sh) requires each to fail
-at proof checking on alpha.18. For example,
-the machine masks a shift by 64 to zero, so `release_mask(64) = u64::MAX − 1`.
+The historical alpha.16 snapshot rejected four mutants. They changed the flat
+index, its expected value, the claim mask or the release precondition. For
+example, the machine masks a shift by 64 to zero, so `release_mask(64) = u64::MAX − 1`.
+
+The live alpha.18 suite covers 21 functions in eight units, including the eight
+[PFN scalar kernels](../../rust-verify/anneal/pfn/lib.rs). Two more [mutants](crate/mutants/)
+reuse the unchanged [PFN specification](../../rust-verify/anneal/pfn/Spec.lean) and proof.
+
+- [`m5_pfn_owns_ticket_rust`](crate/mutants/m5_pfn_owns_ticket_rust/src/lib.rs) changes
+  `t < hi` to `t <= hi`. Adjacent cells can both own their shared boundary.
+- [`m6_pfn_tv_accept_rust`](crate/mutants/m6_pfn_tv_accept_rust/src/lib.rs) changes
+  `b*d <= 2*a*s*z` to `b*d <= 3*a*s*z`, weakening the total variation test.
+
+The [CI script](../../rust-verify/anneal/verify.sh) requires all six to exit 1
+with a `proof_failed` receipt in the `audit` phase. Capture errors, heartbeat
+exhaustion and recursion limits fail CI.
 
 ## Receipt scope
 

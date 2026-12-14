@@ -8,7 +8,7 @@ through D-5 in v0.5.1 (`3b115b7`), see the [Rust notes](rust-verify-vnext/NOTES.
 |---|---|---|---:|
 | 1 | `fec635d` | [Phase1Spec](lean/CascadeVNext/Phase1Spec.lean) at `8bad104` | 92 |
 | 2 | `25a7cae` | [Phase2Spec](lean/CascadeVNext/Phase2Spec.lean) at `dc7b532` | 112 |
-| 3 | `e21a163` and later changes in the map | [Phase 3 audit](lean/CascadeVNext/Phase3Audit.lean) | 255 |
+| 3 | `e21a163` and later changes in the map | [Phase 3 audit](lean/CascadeVNext/Phase3Audit.lean) | 281 |
 
 ## 4. Spec findings and edge cases
 
@@ -212,6 +212,171 @@ these results to a production route still requires checking its hypotheses.
   conditions of Jacob, O'Leary and Atchadé. Check completion separately from pilot independence.
 - Determine whether normalized double-float inputs always satisfy `DfContract`.
   The unscaled split overflow in D-4 is a separate range problem.
+
+## Epistemic PFN
+
+Of the 281 Phase 3 declarations, 26 concern `numenomics-sbi::pfn`.
+[PriorFittedNetworkSpec](lean/CascadeVNext/PriorFittedNetworkSpec.lean) and
+[PriorFittedNetwork](lean/CascadeVNext/PriorFittedNetwork.lean) cover 15 results
+on scoring, mixtures and tickets. [PriorFittedNetworkV2](lean/CascadeVNext/PriorFittedNetworkV2.lean)
+adds 11 on predictive moments, dependence and covariance. The
+[specification map](VNEXT_SPEC_MAPPING.md#epistemic-pfn) lists every hypothesis,
+Rust caller and captured return contract. The following distinctions matter for
+using the results.
+
+### What the released table represents
+
+`model.rs` trains a smooth law in `loss_grad`. For finite context and outcome
+distributions, `conditional_log_score` assumes strictly positive normalized
+predictions. Only contexts of positive probability affect strict propriety.
+`set_predict_equivariant` needs a summed context embedding, context-only
+exponential attention (zero for empty context), a summary-only gate and
+query-local emissions. It permits arbitrary query reindexing. A chronological
+AR fit uses row order, so the set argument applies only to the specified
+aggregation and prediction operations.
+
+In `law.rs`, `JointPrediction` shares a state across the block.
+`epistemic_projective` gives exact finite event marginals when the gate and
+each conditional row are probability vectors and rows combine by conditional
+products. `epistemic_covariance_sum` takes the corresponding off-diagonal
+products of state means, arbitrary real contrast weights and nonnegative
+finite conditional variances. It justifies the two sums in `linear_moments`.
+`duplicate_latent_independent_emission_gap` explains a limitation of `draw`.
+For a probability mixture, if in every state two emissions are independent,
+square-integrable, equal in mean and both have positive variance, the variance
+of their difference is positive. Even identical predictor inputs cannot force
+the same noiseless latent draw under those assumptions.
+
+For a continuous `Grid`, `bar_law` requires at least one bar, strictly increasing
+edges, positive normalized masses, positive Lomax scales and integer orders
+at least two. The CDF inverts quantiles on (0,1). Order two still allows
+infinite variance. `crps_linear_piece` integrates arbitrary linear endpoint
+values against a constant indicator on a nonnegative-width piece.
+`crps_lomax_wing` integrates one tail with mass in [0,1], positive scale,
+integer order ≥ 2 and nonnegative distance. These are the pieces in
+`Marginal::crps`.
+
+`partition_log_regret` separates mass error from within-cell error on a finite
+measurable partition. It requires a nonnegative integrable unit target f,
+positive normalized weights and nonnegative integrable unit cell densities
+gᵢ supported on their cells and positive there wherever f is positive. For
+their mixture q, f log f, f log q, f log(f/q) and each cell's f log gᵢ must
+be integrable. A ticket-mass certificate alone leaves within-cell error open.
+For fixed shift and positive scale, `positive_affine_predictive` transports
+integrable densities, unit mass and a supplied quantile order relation.
+It gives the log-scale loss correction at positive density, KL invariance
+and linear CRPS scaling for integrable respective score integrands.
+
+### Integer evidence and the eight MIR kernels
+
+The [PFN request](rust-verify/anneal/pfn/request.json) captures the eight
+`pfn_kernels.rs` functions in [the pinned extract](rust-verify/anneal/pfn/lib.rs).
+[Anneal](rust-verify/anneal/pfn/Proof.lean) verifies scalar returns including
+invalid-input branches. `context_key` checks a single edge of `attention_keys`.
+The other seven functions connect to the following whole-table results with
+M = 2²⁴.
+
+- `prefix_step`, `positive_endpoint` and `mass_delta` serve `anchor`.
+  `dyadic_anchor_simplex` needs 1 ≤ K ≤ M and monotone integer prefixes
+  from zero to M. It guarantees positive differences summing to M with
+  sub-ticket error relative to the adjusted integer construction.
+  `unique_ticket` needs only strictly increasing anchors with these endpoints.
+  It proves the half-open partition used by `owns_ticket` and its cell counts.
+- `conformal_rank` serves `TrajectoryCalibrator::fit`.
+  `dyadic_order_rank` proves rank agreement for 0 < n < 2³² and 0 < a < M
+  at level a/M. It does not establish exchangeability of trajectories.
+- `tv_term` and `tv_accept` serve `verify_finite_events`. For natural counts
+  with positive totals S,Z and natural tolerance A/B with B > 0,
+  `integer_tv_iff` equates the scaled inequality BD ≤ 2ASZ to the TV test.
+  The caller must compute D over all bins. `omitted_family_tv` additionally
+  needs normalized retained, omitted and released laws, retained evidence
+  z ≥ L > 0, omitted evidence 0 ≤ u ≤ U and a retained TV bound ε in [0,1].
+  The full bound is ε + (1−ε)U/(L+U). Establishing L and U remains external.
+
+`balanced_coupling_preserves_marginals` covers the mathematics of `transport`
+for R > 0, a state permutation, positive integer masses summing to the row
+total and transfers between zero and mass minus one. The state average
+recovers every cell. `continuous_rank_coupling_preserves_marginals` gives the
+continuous counterpart for R > 0 and strength in [0,1] on half-open equal
+rank cells under uniform state weights. Neither construction is an additional
+captured MIR function.
+
+### Continuous forecasts and dependence
+
+`predictive_mixture_moments_and_affine` supports `Conditioned::query_scales`
+for normalized nonnegative weights, real means, finite nonnegative variances
+and a common positive affine scale. For signed states in `bank.rs`,
+`antithetic_orthonormal_cubature_moments` requires k > 0 and orthonormal columns
+with uniform weights on the 2k signed rows scaled by √k. It matches first
+and second moments on those coordinates. For a split uᵢ = vᵢ + oᵢ with
+every vᵢ orthogonal to every oⱼ, κ ≥ 0, retention ρ in [0,1] and any real
+diagonal, `variance_split_discarded_covariance_bound` justifies restoring
+discarded variance and bounds pairwise error. It leaves the numerical
+orthogonalization in `BankPosterior::project` to the implementation.
+
+For a centered component of `EllipticalMixture`,
+`scale_mixture_second_and_fourth_moments` assumes a measurable, almost surely
+positive, square-integrable scale T. Each Yᵢ and Yᵢ² is square-integrable.
+Given T, means vanish, second moments equal TCᵢⱼ and mixed fourth moments
+equal T²(CᵢᵢCⱼⱼ + 2Cᵢⱼ²). Even if Cᵢⱼ = 0, the squares have positive covariance
+when both diagonals and Var(T) are positive. For a scalar Gaussian scale
+mixture with C > 0 the fourth moment is 3E[T²]C², giving
+
+$$
+\mathrm{ExKurt}(Y) = \frac{3\,\mathrm{Var}(T)}{\mathbb{E}[T]^2}.
+$$
+
+This calculation requires finite fourth moments. It cannot be applied to an
+arbitrary mixture of different locations. For the learned adjustment in
+`EllipticalMixture::assemble`, `protected_mixture_log_regret_bound` needs
+positive baseline value, nonnegative alternative and 0 ≤ η ≤ ηmax < 1.
+With the 0.20 cap, the pointwise increase is at most −log(0.8).
+
+### Chronology and discovery
+
+`ar1_whitening_and_conditional_covariance` models `Ar::objective` and
+`Node::predict` with square-integrable initial state and innovations,
+the AR recursion, abs(ρ) < 1, σ² > 0 and initial variance σ²/(1−ρ²).
+Innovations have variance σ², are pairwise uncorrelated and uncorrelated
+with the initial state, and have conditional means zero and conditional
+second moments σ²δₛₜ given that state. It proves covariance whitening
+and conditional forecast moments.
+
+`ar1_covariance_spectral_floor` needs only real ρ, σ² ≥ 0 and a finite
+chronological prefix, possibly empty. Row h represents lead h+1.
+For zero-based rows h,k the covariance used by the nonlatent AR branch is
+
+$$
+C_{hk}=\sigma^2\sum_{j=0}^{\min(h,k)}\rho^{h-j}\rho^{k-j}
+=\sigma^2\rho^{|h-k|}\frac{1-\rho^{2(\min(h,k)+1)}}{1-\rho^2},
+\qquad |\rho|\ne 1.
+$$
+
+The finite sum remains valid at unit roots. Differencing B undoes
+accumulation L in both directions. Pairing Lᵀu
+with Bu gives ‖u‖², so Cauchy–Schwarz and the norm bound on B give
+
+$$
+u^\top C u = \sigma^2\|L^\top u\|_2^2
+\ge \frac{\sigma^2}{(1+|\rho|)^2}\|u\|_2^2.
+$$
+
+Thus the dyadic path can reserve δI with δ = σ²/(1+abs(ρ))² and project the
+PSD remainder while the continuous path uses the full covariance. Distinct
+integer leads give a principal submatrix. Duplicating a lead duplicates a
+covariance row, so subtracting δ separately per copy can fail for δ > 0.
+`Node::predict` subtracts δ when the two lead values match, including
+off-diagonal copies of one lead. Fractional timestamps and numerical
+factorization require independent checks.
+
+For `Gp::predict`, `gaussian_schur_projectivity` commutes an injective query
+restriction with conditioning for fixed real blocks, mean, finite context
+and residuals. Whether the supplied inverse is correct is a separate
+question. For `Kernel::Standardized`, `polynomial_kernel_psd` proves the
+entrywise square of the constant-plus-normalized Gram matrix is PSD for
+any real points and weights, dimension d > 0 and multiplier λ ≥ 0.
+This includes the 0 and 0.5 interaction weights in `Candidates::discover`.
+It leaves the base kernel and the zero-column fallback outside the proof.
 
 ## SOTA plan after 46702a0
 

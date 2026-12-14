@@ -103,9 +103,21 @@ The [SOTA unit](anneal/sota/Spec.lean) and [WALNUTS unit](anneal/walnuts/Spec.le
 captured bodies (`7a435b0` and `0956d8e`) to exact models for every valid input. They prove DEO
 chunk additivity, the reserve formula modulo 2⁶⁴, bounds on the saturating fallback allowance,
 persistence of a latched stop, dyadic halving bounds `2^min(m, 10) ≤ 1024`, and planar fold
-hysteresis deadband stability. CI also checks the [three vNext units and four negative
-controls](../rust-verify-vnext/anneal/NOTES.md). Allocation still encounters
+hysteresis deadband stability. CI also checks the [three vNext units](../rust-verify-vnext/anneal/NOTES.md). Allocation still encounters
 an unsupported `f64::is_finite` call at capture.
+
+The [PFN unit](anneal/pfn/Spec.lean) adds eight discrete scalar kernels for
+context visibility, dyadic endpoints and tickets, conformal rank and integer
+total variation. That brings the live suite to 21 functions in eight units.
+CI checks the [extract](anneal/pfn/lib.rs) against its pinned SHA-256 before
+installing Anneal. The [specification map](../VNEXT_SPEC_MAPPING.md#epistemic-pfn)
+gives each input domain and its connection to the Lean results.
+
+The [historical alpha.16 snapshot](../rust-verify-vnext/anneal/NOTES.md) had four
+mutants for indexing and slot masks. The [live script](anneal/verify.sh) requires
+six proof failures. `m5_pfn_owns_ticket_rust` includes the upper endpoint of a
+half-open ticket interval. `m6_pfn_tv_accept_rust` replaces the factor 2 with 3
+in the TV threshold, admitting excessive residuals.
 
 ## Miri
 
