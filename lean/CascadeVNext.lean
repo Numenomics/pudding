@@ -98,4 +98,5 @@ import CascadeVNext.Phase3RqmcPolishSpec
 import CascadeVNext.Phase3RqmcPolish
 import CascadeVNext.PriorFittedNetworkSpec
 import CascadeVNext.PriorFittedNetwork
+import CascadeVNext.PriorFittedNetworkV2
 import CascadeVNext.Phase3Audit
