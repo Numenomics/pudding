@@ -1,6 +1,7 @@
-name = "Cascade"
-version = "0.1.0"
-defaultTargets = ["Cascade", "CascadeVNext", "Prism"]
+name = "Pudding"
+version = "0.2.0"
+srcDir = "src"
+defaultTargets = ["Cascade", "Foundations", "Sbi"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -16,8 +17,7 @@ rev = "v4.36.0"
 name = "Cascade"
 
 [[lean_lib]]
-name = "CascadeVNext"
-allowNonModules = true
+name = "Foundations"
 
 [[lean_lib]]
-name = "Prism"
+name = "Sbi"

@@ -1,0 +1,24 @@
+{
+  "challenge_module": "Cascade.Certificates.RefereeRisk",
+  "solution_module": "Cascade.Certificates.RefereeRisk",
+  "theorem_names": [
+    "Cascade.RefereeRisk.split_ref_cross_algebra",
+    "Cascade.RefereeRisk.single_ref_sq_algebra",
+    "Cascade.RefereeRisk.cross_replicate_algebra",
+    "Cascade.RefereeRisk.split_ref_cross_unbiased",
+    "Cascade.RefereeRisk.single_ref_sq_biased",
+    "Cascade.RefereeRisk.single_vs_split_ref_bias_gap",
+    "Cascade.RefereeRisk.cross_replicate_ustat_eq_sq_bias",
+    "Cascade.RefereeRisk.cross_replicate_ustat_of_identDistrib",
+    "Cascade.RefereeRisk.mse_eq_bias_sq_add_var",
+    "Cascade.RefereeRisk.within_run_variance_isolation",
+    "Cascade.RefereeRisk.shared_ref_cross_replicate_biased"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

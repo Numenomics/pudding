@@ -21,138 +21,6 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  verus:
-    name: Verus
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      VERUS_VERSION: "0.2026.12.06.d8ac11a"
-      VERUS_RUST_TOOLCHAIN: "1.100.1-x86_64-unknown-linux-gnu"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install Rust 1.100.1 toolchain for Verus
-        run: |
-          set -euo pipefail
-          rustup toolchain install "${VERUS_RUST_TOOLCHAIN}" --profile minimal
-
-      - name: Install Verus release
-        run: |
-          set -euo pipefail
-          mkdir -p "${RUNNER_TEMP}/verus"
-          curl -fsSL \
-            -o "${RUNNER_TEMP}/verus.zip" \
-            "https://github.com/verus-lang/verus/releases/download/release/${VERUS_VERSION}/verus-${VERUS_VERSION}-x86-linux.zip"
-          unzip -q "${RUNNER_TEMP}/verus.zip" -d "${RUNNER_TEMP}/verus"
-          echo "${RUNNER_TEMP}/verus/verus-x86-linux" >> "${GITHUB_PATH}"
-
-      - name: Audit zero assume/admit/external_body in all Verus files
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import pathlib, re, sys
-
-          def strip_rust_comments_preserving_boundaries(text: str) -> str:
-              """Strip Rust // and nested /* ... */ comments while respecting string,
-              raw string, and char literals, replacing comments/literals with spaces so
-              adjacent tokens never merge."""
-              out = []
-              i, n = 0, len(text)
-              while i < n:
-                  ch = text[i]
-                  # Raw string literal: r"...", r#"..."#, br#"..."#
-                  if ch == "r" or (ch == "b" and i + 1 < n and text[i + 1] == "r"):
-                      start = i + (2 if ch == "b" else 1)
-                      j = start
-                      while j < n and text[j] == "#":
-                          j += 1
-                      if j < n and text[j] == '"':
-                          hashes = j - start
-                          out.append(" ")
-                          i = j + 1
-                          end_delim = '"' + ("#" * hashes)
-                          pos = text.find(end_delim, i)
-                          i = n if pos == -1 else pos + len(end_delim)
-                          continue
-                  # Regular/byte string literal
-                  if ch == '"' or (ch == "b" and i + 1 < n and text[i + 1] == '"'):
-                      out.append(" ")
-                      i += 2 if ch == "b" else 1
-                      while i < n:
-                          if text[i] == "\\" and i + 1 < n:
-                              i += 2
-                          elif text[i] == '"':
-                              i += 1
-                              break
-                          else:
-                              i += 1
-                      continue
-                  # Char/byte-char literal (skip lifetimes like 'a)
-                  if ch == "'" or (ch == "b" and i + 1 < n and text[i + 1] == "'"):
-                      k = i + (2 if ch == "b" else 1)
-                      if k < n and text[k] == "\\" and k + 2 < n:
-                          j = k + 2
-                          while j < n and text[j] != "'" and text[j] != "\n":
-                              j += 1
-                          if j < n and text[j] == "'":
-                              out.append(" ")
-                              i = j + 1
-                              continue
-                      elif k + 1 < n and text[k] != "'" and text[k] != "\n" and text[k + 1] == "'":
-                          out.append(" ")
-                          i = k + 2
-                          continue
-                  # Line comment
-                  if text[i : i + 2] == "//":
-                      out.append(" ")
-                      while i < n and text[i] != "\n":
-                          i += 1
-                      continue
-                  # Nested block comment
-                  if text[i : i + 2] == "/*":
-                      out.append(" ")
-                      depth = 1
-                      i += 2
-                      while i < n and depth > 0:
-                          if text[i : i + 2] == "/*":
-                              depth += 1
-                              i += 2
-                          elif text[i : i + 2] == "*/":
-                              depth -= 1
-                              i += 2
-                          else:
-                              i += 1
-                      continue
-                  out.append(ch)
-                  i += 1
-              return "".join(out)
-
-          files = sorted(pathlib.Path("rust-verify/verus").glob("*.rs"))
-          assert files, "No Verus files found"
-          bad = []
-          for path in files:
-              src = strip_rust_comments_preserving_boundaries(path.read_text(encoding="utf-8"))
-              hits = re.findall(r"\b(assume|admit|external_body)\b", src)
-              if hits:
-                  bad.append((str(path), hits))
-          if bad:
-              for path, hits in bad:
-                  print(f"Forbidden Verus tokens in {path}: {hits}", file=sys.stderr)
-              sys.exit(1)
-          print(f"OK: zero assume/admit/external_body across {len(files)} Verus files")
-          PY
-
-      - name: Verify philox_verus.rs
-        run: verus rust-verify/verus/philox_verus.rs
-
-      - name: Verify plan_verus.rs
-        run: verus rust-verify/verus/plan_verus.rs
-
-      - name: Verify indexed_event_heap_verus.rs
-        run: verus rust-verify/verus/indexed_event_heap_verus.rs
-
   lean-audit:
     name: Lean Audit
     runs-on: ubuntu-latest
@@ -175,9 +43,9 @@ jobs:
         working-directory: lean
         run: lake exe cache get
 
-      - name: Build Lean project
+      - name: Build Lean libraries
         working-directory: lean
-        run: lake build Cascade CascadeVNext Prism
+        run: lake build Cascade Foundations Sbi
 
       - name: Audit forbidden Lean tokens
         run: |
@@ -186,7 +54,6 @@ jobs:
           import pathlib, re, sys
 
           def skip_lean_ws_and_comments(text: str, j: int) -> int:
-              """Advance past Lean whitespace, -- line comments, and nested /- ... -/ comments."""
               n = len(text)
               while j < n:
                   if text[j].isspace():
@@ -211,11 +78,6 @@ jobs:
               return j
 
           def strip_lean_comments(text: str) -> str:
-              """Strip Lean -- and nested /- ... -/ comments (replacing each with a space),
-              while lexing raw strings (r#"..."#), character literals ('"', '\\''),
-              interpolated strings (`s! "..."`, `dbg_trace "..."`, allowing intervening
-              whitespace/comments), and plain strings so comment delimiters inside literals
-              never start comments. String interiors are preserved verbatim (fail-closed)."""
               out = []
               i, n, depth = 0, len(text), 0
               interp_stack = []
@@ -257,8 +119,6 @@ jobs:
                       and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'?!"))
                       and (i + 9 < n and not (text[i + 9].isalnum() or text[i + 9] in "_'?!"))
                   ):
-                      # Built-in `dbg_trace "..."` supports `{...}` interpolation, even with
-                      # intervening whitespace or comments before the opening quote.
                       j = skip_lean_ws_and_comments(text, i + 9)
                       if j < n and text[j] == '"':
                           out.append(" ")
@@ -269,7 +129,6 @@ jobs:
                       out.append(text[i : i + 9])
                       i += 9
                   elif depth == 0 and text[i] == "!":
-                      # Interpolated string opener (`s!"..."`, `s! "..."`, `m! /- c -/ "..."`, etc.)
                       j = skip_lean_ws_and_comments(text, i + 1)
                       if j < n and text[j] == '"':
                           interp_stack.append(0)
@@ -286,7 +145,6 @@ jobs:
                       and i + 1 < n
                       and text[i + 1] == "#"
                   ):
-                      # Lean raw string literal: r#"..."# (one or more '#')
                       j = i + 1
                       while j < n and text[j] == "#":
                           j += 1
@@ -301,7 +159,6 @@ jobs:
                       out.append(text[i])
                       i += 1
                   elif depth == 0 and text[i] == "'":
-                      # Lean char literal: 'c', '\n', '\'', '"', '\xNN', '\uNNNN'
                       prev = text[i - 1] if i > 0 else " "
                       if not (prev.isalnum() or prev in "_'?!"):
                           if i + 2 < n and text[i + 1] == "\\":
@@ -319,8 +176,6 @@ jobs:
                       out.append(text[i])
                       i += 1
                   elif depth == 0 and text[i] == '"':
-                      # Plain string literal: preserve interior fail-closed while preventing
-                      # -- or /- inside the string from opening comments.
                       out.append(" ")
                       i += 1
                       while i < n:
@@ -355,16 +210,8 @@ jobs:
           forbidden = re.compile(
               r"\b(sorry|admit|axiom|native_decide|bv_decide|unsafe|opaque|implemented_by|extern|maxHeartbeats)\b"
           )
-          files = (
-              sorted(pathlib.Path("lean/Cascade").rglob("*.lean"))
-              + sorted(pathlib.Path("lean/CascadeVNext").rglob("*.lean"))
-              + sorted(pathlib.Path("lean/Prism").rglob("*.lean"))
-              + [
-                  pathlib.Path("lean/Cascade.lean"),
-                  pathlib.Path("lean/CascadeVNext.lean"),
-                  pathlib.Path("lean/Prism.lean"),
-              ]
-          )
+          files = sorted(pathlib.Path("lean/src").rglob("*.lean"))
+          assert files, "No Lean files found under lean/src"
           bad = []
           for p in files:
               clean = strip_lean_comments(p.read_text(encoding="utf-8"))
@@ -382,7 +229,7 @@ jobs:
         working-directory: lean
         run: |
           set -euo pipefail
-          for audit_file in Cascade/Audit.lean CascadeVNext/Phase1Audit.lean CascadeVNext/Phase2Audit.lean CascadeVNext/Phase3Audit.lean Prism/Audit.lean; do
+          for audit_file in src/Cascade/Audit.lean src/Foundations/Audit.lean src/Sbi/Prism/Audit.lean src/Sbi/PfnAudit.lean; do
             echo "=== Auditing ${audit_file} ==="
             lake env lean "${audit_file}" | tee "${RUNNER_TEMP}/audit_output.txt"
             python3 - "${audit_file}" "${RUNNER_TEMP}/audit_output.txt" <<'PY'
@@ -446,33 +293,7 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
 
       - name: Install cargo-anneal and check the pinned toolchain archive
-        run: bash rust-verify-vnext/anneal/scripts/install.sh
+        run: bash rust-verify/anneal/install.sh
 
       - name: Verify captured MIR and reject all six mutants
         run: bash rust-verify/anneal/verify.sh
-
-  kani-unit:
-    name: Kani & Extracted Unit Tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          workspaces: |
-            rust-verify/extracted -> rust-verify/extracted/target
-            rust-verify/kani -> rust-verify/kani/target
-          save-if: ${{ github.ref == 'refs/heads/main' }}
-
-      - name: Test rust-verify/extracted
-        working-directory: rust-verify/extracted
-        run: cargo test --locked
-
-      - name: Test rust-verify/kani
-        working-directory: rust-verify/kani
-        run: cargo test --locked

@@ -1,0 +1,37 @@
+{
+  "challenge_module": "Cascade.Transforms.MultiDriverCgtt",
+  "solution_module": "Cascade.Transforms.MultiDriverCgtt",
+  "theorem_names": [
+    "Cascade.MultiDriverCgtt.cgtt_left_inverse",
+    "Cascade.MultiDriverCgtt.cgtt_right_inverse",
+    "Cascade.MultiDriverCgtt.cgtt_latent_bijective",
+    "Cascade.MultiDriverCgtt.frameDecomp_frameRecomp",
+    "Cascade.MultiDriverCgtt.frameRecomp_frameDecomp",
+    "Cascade.MultiDriverCgtt.cgtt_ambient_left_inverse",
+    "Cascade.MultiDriverCgtt.cgtt_ambient_right_inverse",
+    "Cascade.MultiDriverCgtt.cgtt_ambient_bijective",
+    "Cascade.MultiDriverCgtt.twoBranchLogPrec_eq_log",
+    "Cascade.MultiDriverCgtt.twoBranchPrec_eq_add",
+    "Cascade.MultiDriverCgtt.twoBranchScale_sq_inv",
+    "Cascade.MultiDriverCgtt.cgtt_jacobian_prod",
+    "Cascade.MultiDriverCgtt.cgtt_jacobian_prod_pos",
+    "Cascade.MultiDriverCgtt.prod_stdNormalPdf_eq_gaussStd",
+    "Cascade.MultiDriverCgtt.condGaussQuadForm_eq",
+    "Cascade.MultiDriverCgtt.cgtt_cond_gauss_pullback_factor",
+    "Cascade.MultiDriverCgtt.diagonal_commute",
+    "Cascade.MultiDriverCgtt.hessian_commutator_transverse_block",
+    "Cascade.MultiDriverCgtt.hessian_commutator_transverse_block_of_diagonal",
+    "Cascade.MultiDriverCgtt.hessian_commutator_transverse_kernel",
+    "Cascade.MultiDriverCgtt.gaussFiber_second_diff",
+    "Cascade.MultiDriverCgtt.hasFDerivAt_gaussFiberPotential_y",
+    "Cascade.MultiDriverCgtt.gaussFiberGradY_second_diff_zero",
+    "Cascade.MultiDriverCgtt.gaussFiberGradA_second_diff"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

@@ -1,16 +1,8 @@
-# Miri UB probe for the Cascade transform
+# Miri verification harnesses
 
-`miri_probe.rs` is a test module. Append it to `crates/numenomics-algo/src/transform.rs` in a
-**scratch copy** of numenomics@d493d01, never the production tree. It drives
-`build_frozen_transform` and every runtime entry point of `FrozenTransform`, its charts, and the
-Philox `Substream`.
+Dynamic Undefined Behavior, aliasing (Stacked Borrows and Tree Borrows), and concurrency checks against [`Numenomics/numenomics`](https://github.com/Numenomics/numenomics):
 
-```bash
-SCRATCH=/path/holding/nm54 ./miri_run.sh base ""
-SCRATCH=/path/holding/nm54 ./miri_run.sh avx2 "-C target-feature=+avx2,+fma"
-# funnel probe: Miri perturbs exp/ln on purpose, so check UB with deterministic floats
-MIRIFLAGS="-Zmiri-disable-isolation -Zmiri-deterministic-floats" \
-  cargo +nightly-2026-11-25 miri test -p numenomics-algo --lib transform::miri_ub::miri_funnel_d5 -- --exact
-```
-
-See [the Rust notes](../NOTES.md#miri) for results. The script writes `$SCRATCH/miri-<label>-<test>.log`.
+- `harness/` — Standalone Miri harnesses for SoA scratch slot pools (`miri_vnext_soa.rs`) and SBI integer allocation steps (`miri_sbi_integer_step.rs`, `miri_sbi_scalar.rs`).
+- `mutants/` — Six seeded concurrency/memory-ordering patches (`m1`–`m6`) used to confirm Miri detects broken atomic orderings and bitmask bugs.
+- `scripts/` — `miri_suite.py` per-test Miri runner, Tree Borrows / deterministic-float sweeps, and `summarize.py` log aggregator.
+- `miri_probe.rs` / `miri_run.sh` — Transform and Philox substream UB probes.
