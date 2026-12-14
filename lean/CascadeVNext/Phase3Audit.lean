@@ -44,11 +44,12 @@ import CascadeVNext.Phase3ShearStein
 import CascadeVNext.Phase3SymmetryNrpt
 import CascadeVNext.PriorFittedNetworkSpec
 import CascadeVNext.PriorFittedNetwork
+import CascadeVNext.PriorFittedNetworkV2
 
 /-!
-# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (270 Declarations)
+# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (279 Declarations)
 
-Every declaration below (266 explicit `example : <SpecProp> := <Theorem>` checks plus
+Every declaration below (275 explicit `example : <SpecProp> := <Theorem>` checks plus
 4 additional `#print axioms` declarations) is audited with `#print axioms`.
 Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 -/
@@ -388,6 +389,26 @@ example : CascadeVNext.PriorFittedNetworkSpec.integer_tv_iff := CascadeVNext.Pri
 example : CascadeVNext.PriorFittedNetworkSpec.omitted_family_tv := CascadeVNext.PriorFittedNetwork.omitted_family_tv
 example : CascadeVNext.PriorFittedNetworkSpec.balanced_coupling_preserves_marginals := CascadeVNext.PriorFittedNetwork.balanced_coupling_preserves_marginals
 
+-- Prior-fitted networks v2 (9)
+example : CascadeVNext.PriorFittedNetworkV2Spec.predictive_mixture_moments_and_affine :=
+  CascadeVNext.PriorFittedNetworkV2.predictive_mixture_moments_and_affine
+example : CascadeVNext.PriorFittedNetworkV2Spec.antithetic_orthonormal_cubature_moments :=
+  CascadeVNext.PriorFittedNetworkV2.antithetic_orthonormal_cubature_moments
+example : CascadeVNext.PriorFittedNetworkV2Spec.variance_split_discarded_covariance_bound :=
+  CascadeVNext.PriorFittedNetworkV2.variance_split_discarded_covariance_bound
+example : CascadeVNext.PriorFittedNetworkV2Spec.duplicate_latent_independent_emission_gap :=
+  CascadeVNext.PriorFittedNetworkV2.duplicate_latent_independent_emission_gap
+example : CascadeVNext.PriorFittedNetworkV2Spec.scale_mixture_second_and_fourth_moments :=
+  CascadeVNext.PriorFittedNetworkV2.scale_mixture_second_and_fourth_moments
+example : CascadeVNext.PriorFittedNetworkV2Spec.gaussian_schur_projectivity :=
+  CascadeVNext.PriorFittedNetworkV2.gaussian_schur_projectivity
+example : CascadeVNext.PriorFittedNetworkV2Spec.ar1_whitening_and_conditional_covariance :=
+  CascadeVNext.PriorFittedNetworkV2.ar1_whitening_and_conditional_covariance
+example : CascadeVNext.PriorFittedNetworkV2Spec.continuous_rank_coupling_preserves_marginals :=
+  CascadeVNext.PriorFittedNetworkV2.continuous_rank_coupling_preserves_marginals
+example : CascadeVNext.PriorFittedNetworkV2Spec.protected_mixture_log_regret_bound :=
+  CascadeVNext.PriorFittedNetworkV2.protected_mixture_log_regret_bound
+
 #print axioms CascadeVNext.defensive_ess_floor_general
 #print axioms CascadeVNext.is_kahn_marshall_optimal
 #print axioms CascadeVNext.tv_le_half_sqrt_chi2
@@ -660,3 +681,13 @@ example : CascadeVNext.PriorFittedNetworkSpec.balanced_coupling_preserves_margin
 #print axioms CascadeVNext.PriorFittedNetwork.integer_tv_iff
 #print axioms CascadeVNext.PriorFittedNetwork.omitted_family_tv
 #print axioms CascadeVNext.PriorFittedNetwork.balanced_coupling_preserves_marginals
+
+#print axioms CascadeVNext.PriorFittedNetworkV2.predictive_mixture_moments_and_affine
+#print axioms CascadeVNext.PriorFittedNetworkV2.antithetic_orthonormal_cubature_moments
+#print axioms CascadeVNext.PriorFittedNetworkV2.variance_split_discarded_covariance_bound
+#print axioms CascadeVNext.PriorFittedNetworkV2.duplicate_latent_independent_emission_gap
+#print axioms CascadeVNext.PriorFittedNetworkV2.scale_mixture_second_and_fourth_moments
+#print axioms CascadeVNext.PriorFittedNetworkV2.gaussian_schur_projectivity
+#print axioms CascadeVNext.PriorFittedNetworkV2.ar1_whitening_and_conditional_covariance
+#print axioms CascadeVNext.PriorFittedNetworkV2.continuous_rank_coupling_preserves_marginals
+#print axioms CascadeVNext.PriorFittedNetworkV2.protected_mixture_log_regret_bound
