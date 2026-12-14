@@ -25,6 +25,7 @@ import Cascade.SplitHarmonicWindow
 import Cascade.MultiChartTailBridge
 import Cascade.LatentGeometry
 import Cascade.PlanSampling
+import Cascade.RandomizedWalnuts
 import Cascade.RefereeRisk
 
 /-!
@@ -350,3 +351,25 @@ Each audited theorem has exactly the type of its frozen `Cascade.Spec` statement
 #print axioms Cascade.PlanSampling.fixed_stride_stationary
 #print axioms Cascade.PlanSampling.budget_seven_bounds
 #print axioms Cascade.PlanSampling.stopping_time_bias
+
+-- Randomized WALNUTS & planar fold hysteresis (Cascade/RandomizedWalnuts.lean)
+#print axioms Cascade.RandomizedWalnuts.walnutsSoftAccept_at_zero
+#print axioms Cascade.RandomizedWalnuts.walnutsSoftAccept_pos
+#print axioms Cascade.RandomizedWalnuts.walnutsSoftAccept_le_one
+#print axioms Cascade.RandomizedWalnuts.one_sub_walnutsSoftAccept
+#print axioms Cascade.RandomizedWalnuts.one_sub_walnutsSoftAccept_pos
+#print axioms Cascade.RandomizedWalnuts.exp_walnutsLogContinue
+#print axioms Cascade.RandomizedWalnuts.walnutsLevelProb_nonneg
+#print axioms Cascade.RandomizedWalnuts.walnutsLevelProb_sum_eq_one
+#print axioms Cascade.RandomizedWalnuts.walnutsLevelProb_coarse_ratio
+#print axioms Cascade.RandomizedWalnuts.walnutsLevelProb_zero_ratio
+#print axioms Cascade.RandomizedWalnuts.intervalRootedProb_step
+#print axioms Cascade.RandomizedWalnuts.intervalRootedProb_extend_right_rel_root
+#print axioms Cascade.RandomizedWalnuts.intervalRootedProb_extend_left_rel_root
+#print axioms Cascade.RandomizedWalnuts.intervalRootedProb_outward_right_step
+#print axioms Cascade.RandomizedWalnuts.intervalRootedProb_outward_left_step
+#print axioms Cascade.RandomizedWalnuts.biasedProgressive_labelled_flux_sym
+#print axioms Cascade.RandomizedWalnuts.deterministic_vs_randomized_hysteresis_witness
+#print axioms Cascade.RandomizedWalnuts.foldScan_deadband_no_split
+#print axioms Cascade.RandomizedWalnuts.quadratic_slice_superlevel_convex
+#print axioms Cascade.RandomizedWalnuts.foldScan_three_crossings_witness

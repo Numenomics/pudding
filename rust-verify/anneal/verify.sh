@@ -5,7 +5,7 @@ vnext=rust-verify-vnext/anneal/crate
 temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
 
-for unit in rust-verify/anneal/{stage,sota,philox} \
+for unit in rust-verify/anneal/{stage,sota,walnuts,philox} \
             "$vnext"/soa_index/proof/flat_index \
             "$vnext"/slot_pool/proof/{claim_mask,release_mask}; do
   echo "Verifying $unit"

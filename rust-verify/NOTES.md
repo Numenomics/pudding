@@ -2,8 +2,8 @@
 
 The [pilot ledger](../REPORT.md) records the source revisions. The [extracted crate](extracted/)
 keeps integer RNG and stage code from `d493d01` and adds a frozen-plan validator and SOTA models.
-Its 22 tests include three Random123 vectors, 10,000 round trips and the stage boundary alias.
-The [Kani crate](kani/) has 10 ordinary tests. Both crates run with `cargo test --locked`.
+Its 24 tests include three Random123 vectors, 10,000 round trips and the stage boundary alias.
+The [Kani crate](kani/) has 11 ordinary tests. Both crates run with `cargo test --locked`.
 
 ## Verus
 
@@ -54,10 +54,10 @@ operations at `6ce0f6f`.
 
 ## SOTA plan models
 
-The changes against `numenomics` base `46702a0` have six additional
-[harnesses](kani/src/sota_kani.rs). All six passed under Kani 0.68.0 with
+The changes against `numenomics` base `46702a0` (`7a435b0` and `0956d8e`) have eight additional
+[harnesses](kani/src/sota_kani.rs). All eight passed under Kani 0.68.0 with
 `cargo kani --harness sota_ --jobs 1` in [kani](kani/). This brings the
-inventory to 19 harnesses, with 14 completed and five historical timeouts.
+inventory to 21 harnesses, with 16 completed and five historical timeouts.
 
 | Harness | Inputs and checked property |
 |---|---|
@@ -67,6 +67,8 @@ inventory to 19 harnesses, with 14 completed and five historical timeouts.
 | `sota_fixed_stride` | All eight-bit paths and strides one through four. The two retained indices are always `s` and `2s`. |
 | `sota_thinning_bias` | All 16 IID fair paths. Under budget seven the endpoint succeeds 10 times and the fixed second draw eight times. |
 | `sota_composite` | Eight dyadic inputs and geometry choices, covering a diagonal or sheared inner factor, an oblique outer factor and two different CGTT scales. Check exact round trips and determinant products. |
+| `sota_walnuts_and_fold_deadband` | All `u8` halving caps and four-step upper-threshold bitmasks. Capped dyadic steps are powers of two in `1..=1024`, and the deadband never increments peak count while `below_low` stays false. |
+| `sota_rejects_rollback` | All byte-sized stop poll positions up to eight and symbolic per-step rejection counts across three production transitions. Interrupted transitions roll back `n_walnuts_reversibility_rejects` to committed draws only. |
 
 The [scheduling model](extracted/src/sota.rs) also tests attempt-weighted pooling,
 automatic bridge fallback and prefix retention across every split of 80 transitions.
@@ -97,10 +99,11 @@ multiplications and proves the products fit in 64 bits. Its contract gives the
 four output lanes for every input. The inverse and ten-round results above
 come from separate proofs.
 
-The [SOTA unit](anneal/sota/Spec.lean) connects four captured bodies to exact
-models for every valid input. It proves DEO chunk additivity, the reserve
-formula modulo 2⁶⁴, bounds on the saturating fallback allowance and persistence
-of a latched stop. CI also checks the [three vNext units and four negative
+The [SOTA unit](anneal/sota/Spec.lean) and [WALNUTS unit](anneal/walnuts/Spec.lean) connect eight
+captured bodies (`7a435b0` and `0956d8e`) to exact models for every valid input. They prove DEO
+chunk additivity, the reserve formula modulo 2⁶⁴, bounds on the saturating fallback allowance,
+persistence of a latched stop, dyadic halving bounds `2^min(m, 10) ≤ 1024`, and planar fold
+hysteresis deadband stability. CI also checks the [three vNext units and four negative
 controls](../rust-verify-vnext/anneal/NOTES.md). Allocation still encounters
 an unsupported `f64::is_finite` call at capture.
 

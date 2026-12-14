@@ -184,6 +184,65 @@ pub fn budget_seven(path: [bool; 4]) -> (bool, bool) {
     (path[completed], second)
 }
 
+pub fn walnuts_cap_halvings(max_halvings: u8) -> u8 {
+    max_halvings.min(10)
+}
+
+pub fn walnuts_dyadic_steps(k: u8) -> u32 {
+    1_u32 << k
+}
+
+pub fn fold_inside_step(inside: bool, below_low: bool, above_high: bool) -> bool {
+    if below_low {
+        false
+    } else if !inside && above_high {
+        true
+    } else {
+        inside
+    }
+}
+
+pub fn fold_peaks_step(peaks: usize, inside: bool, below_low: bool, above_high: bool) -> usize {
+    if !below_low && !inside && above_high {
+        peaks + 1
+    } else {
+        peaks
+    }
+}
+
+pub fn separation_allowance(n: usize, planar: bool) -> u64 {
+    (n + 14 * (n - 1)) as u64 * if planar { 1 } else { 2 }
+}
+
+/// Model `run_nuts_chain_with_pretrained_metric_and_hook_until` production rejection rollback:
+/// an interrupted transition rolls `n_walnuts_reversibility_rejects` back to `prev_rejects`.
+pub fn production_rejects_until(
+    draws: usize,
+    rejects_per_step: &[u64],
+    mut should_stop: impl FnMut() -> bool,
+) -> (usize, u64) {
+    let mut stopped = false;
+    let mut poll_stop = || {
+        stopped = stopped || should_stop();
+        stopped
+    };
+    let mut committed_draws = 0;
+    let mut total_rejects = 0_u64;
+    for step in 0..draws {
+        if poll_stop() {
+            break;
+        }
+        let prev_rejects = total_rejects;
+        total_rejects += rejects_per_step.get(step).copied().unwrap_or(0);
+        if poll_stop() {
+            total_rejects = prev_rejects;
+            break;
+        }
+        committed_draws += 1;
+    }
+    (committed_draws, total_rejects)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -315,5 +374,52 @@ mod tests {
             counts.1 += u8::from(fixed);
         }
         assert_eq!(counts, (10, 8));
+    }
+
+    #[test]
+    fn walnuts_cap_and_fold_hysteresis_properties() {
+        for m in 0..=u8::MAX {
+            let k = walnuts_cap_halvings(m);
+            assert!(k <= 10);
+            let steps = walnuts_dyadic_steps(k);
+            assert!(steps.is_power_of_two() && (1..=1024).contains(&steps));
+        }
+        // Deadband never splits a single ridge without dropping below the trough threshold.
+        let mut inside = true;
+        let mut peaks = 1;
+        for hi in [true, false, true, false, false, true] {
+            peaks = fold_peaks_step(peaks, inside, false, hi);
+            inside = fold_inside_step(inside, false, hi);
+        }
+        assert_eq!((peaks, inside), (1, true));
+        // Three separated peaks separated by two deep troughs trigger peaks == 3.
+        let (mut peaks, mut inside) = (0, false);
+        for (lo, hi) in [
+            (false, true),
+            (true, false),
+            (false, true),
+            (true, false),
+            (false, true),
+        ] {
+            peaks = fold_peaks_step(peaks, inside, lo, hi);
+            inside = fold_inside_step(inside, lo, hi);
+        }
+        assert_eq!((peaks, inside), (3, true));
+        assert_eq!(separation_allowance(2, true), 16);
+        assert_eq!(separation_allowance(2, false), 32);
+    }
+
+    #[test]
+    fn interrupted_transition_rolls_back_reversibility_rejects() {
+        let per_step = [2_u64, 5, 7, 11];
+        for stop in 0..=9 {
+            let mut calls = 0;
+            let (done, rejects) = production_rejects_until(4, &per_step, || {
+                calls += 1;
+                calls == stop + 1
+            });
+            assert_eq!(done, (stop / 2).min(4));
+            assert_eq!(rejects, per_step[..done].iter().sum::<u64>());
+        }
     }
 }

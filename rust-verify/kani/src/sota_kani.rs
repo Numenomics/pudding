@@ -91,6 +91,40 @@ fn check_geometry(x: f64, z: f64, shear: f64) {
     assert_eq!(g.abs_det(y), if x == -0.5 { 16.0 } else { 32.0 });
 }
 
+fn check_walnuts_and_folds(raw_halvings: u8, hi_bits: u8) {
+    let k = walnuts_cap_halvings(raw_halvings);
+    assert!(k <= 10);
+    let steps = walnuts_dyadic_steps(k);
+    assert!(steps >= 1 && steps <= 1024 && steps.is_power_of_two());
+
+    let mut inside = true;
+    let mut peaks = 1_usize;
+    for i in 0..4 {
+        let hi = (hi_bits >> i) & 1 != 0;
+        peaks = fold_peaks_step(peaks, inside, false, hi);
+        inside = fold_inside_step(inside, false, hi);
+    }
+    assert_eq!((peaks, inside), (1, true));
+}
+
+fn check_rejects_rollback(at: usize, r0: u8, r1: u8, r2: u8) {
+    let per_step = [u64::from(r0), u64::from(r1), u64::from(r2)];
+    let mut calls = 0;
+    let (done, rejects) = production_rejects_until(3, &per_step, || {
+        calls += 1;
+        calls == at + 1
+    });
+    let expected_done = (at / 2).min(3);
+    assert_eq!(done, expected_done);
+    let mut expected_rejects = 0_u64;
+    let mut idx = 0;
+    while idx < expected_done {
+        expected_rejects += per_step[idx];
+        idx += 1;
+    }
+    assert_eq!(rejects, expected_rejects);
+}
+
 #[cfg(kani)]
 mod proofs {
     use super::*;
@@ -141,6 +175,20 @@ mod proofs {
             if kani::any() { -1.0 } else { 0.5 },
             if kani::any() { 0.0 } else { 1.0 },
         );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(5)]
+    fn sota_walnuts_and_fold_deadband() {
+        check_walnuts_and_folds(kani::any(), kani::any());
+    }
+
+    #[kani::proof]
+    #[kani::unwind(5)]
+    fn sota_rejects_rollback() {
+        let at: u8 = kani::any();
+        kani::assume(at <= 8);
+        check_rejects_rollback(at as usize, kani::any(), kani::any(), kani::any());
     }
 }
 
@@ -195,6 +243,16 @@ mod tests {
                     check_geometry(x, z, shear);
                 }
             }
+        }
+    }
+
+    #[test]
+    fn walnuts_folds_and_rollback() {
+        for raw in 0..=u8::MAX {
+            check_walnuts_and_folds(raw, raw);
+        }
+        for at in 0..=8 {
+            check_rejects_rollback(at, 3, 5, 9);
         }
     }
 }

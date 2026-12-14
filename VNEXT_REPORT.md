@@ -215,8 +215,8 @@ these results to a production route still requires checking its hypotheses.
 
 ## SOTA plan after 46702a0
 
-The [plan mapping](VNEXT_SPEC_MAPPING.md#sota-plan-after-46702a0) covers 19 new
-Cascade results and the [Rust checks](rust-verify/NOTES.md#sota-plan-models).
+The [plan mapping](VNEXT_SPEC_MAPPING.md#sota-plan-after-46702a0) covers 39 new
+Cascade results (`7a435b0` and `0956d8e`) and the [Rust checks](rust-verify/NOTES.md#sota-plan-models).
 
 ### Exact and sampling pullbacks
 
@@ -262,10 +262,16 @@ triggers fallback to NUTS.
 
 The pretrained NUTS loop latches a stop even if the callback fires once.
 A stopped search uses the fallback step size, and an interrupted transition
-contributes neither an adaptation update nor a draw. Raw and prewhitened
+contributes neither an adaptation update, a draw nor a reversibility rejection count.
+In randomized WALNUTS (`0956d8e`), sixth-power dyadic acceptance replaces the hard
+threshold check so coarse-to-fine curvature hysteresis no longer forces subtree
+rejections; root-relative log path ratios (`log_path_minus` / `log_path_plus`)
+telescope along outward extensions without rescaling completed subtrees. Raw and prewhitened
 discovery share a deadline. With `avail = warm_left.saturating_sub(300 + 32*chains)`,
 full discovery caps its share at `avail`. Raw stage zero alone gets at most
 `min(32, avail)`. Fewer than 32 available evaluations skip discovery, and the
-prewhitened retry requires the full gate. The [validation models](rust-verify/extracted/src/sota.rs)
+prewhitened retry requires the full gate. On planar targets (`d = 2`), the 3-crossing
+slice detector uses a 3-nat hysteresis deadband (`anchor - 6` to `anchor - 3`) so
+noise near a single contour cannot split it into extra peaks. The [validation models](rust-verify/extracted/src/sota.rs)
 check the decision arithmetic given poll results and gate inputs. Timing,
 concurrency and the upstream evaluator remain outside their scope.

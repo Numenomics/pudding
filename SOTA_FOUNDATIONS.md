@@ -1,6 +1,6 @@
 # Cascade and referee theorem inventory
 
-Six modules contribute 107 of the 264 declarations in the [Cascade audit](lean/Cascade/Audit.lean).
+Seven modules contribute 127 of the 284 declarations in the [Cascade audit](lean/Cascade/Audit.lean).
 The proofs use Lean and Mathlib v4.36.0 with `autoImplicit` and `relaxedAutoImplicit`
 disabled. The audit permits `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -40,7 +40,8 @@ Splitting a correlated sequence in two does not establish those assumptions.
 | Referee v2 | [RefereeRisk](lean/Cascade/RefereeRisk.lean) | 11 | Split-reference risk, cross-replicate squared bias, variance and shared-reference bias |
 | SOTA geometry | [LatentGeometry](lean/Cascade/LatentGeometry.lean) | 13 | Affine composition, diagonal specialization, Jacobian, score and Hessian |
 | SOTA scheduling | [PlanSampling](lean/Cascade/PlanSampling.lean) | 6 | DEO parity and attempts, stationary marginals and a stopping-time counterexample |
-| Total | Six modules | 107 | The other 157 declarations include anti-vacuity witnesses. |
+| Randomized WALNUTS and folds | [RandomizedWalnuts](lean/Cascade/RandomizedWalnuts.lean) | 20 | Sixth-power dyadic level PMF, coarse-only ratios, root-relative path invariance, hysteresis witness and planar fold deadband |
+| Total | Seven modules | 127 | The other 157 declarations include anti-vacuity witnesses. |
 
 ## Radial smoothness at the shell
 
@@ -203,3 +204,28 @@ The smoothness proof concerns the exact formula. It gives no floating-point erro
 | `fixed_stride_stationary` | [L30](lean/Cascade/PlanSampling.lean#L30) | A common marginal update fixing the initial law preserves it at every fixed stride index. |
 | `budget_seven_bounds` | [L45](lean/Cascade/PlanSampling.lean#L45) | At cost `2 + Xᵢ`, budget seven covers two steps and cannot cover four. |
 | `stopping_time_bias` | [L56](lean/Cascade/PlanSampling.lean#L56) | The realized endpoint is one on 10 of 16 fair paths. The fixed second draw is one on eight. |
+
+### 7. [`lean/Cascade/RandomizedWalnuts.lean`](lean/Cascade/RandomizedWalnuts.lean) (`Cascade.RandomizedWalnuts`)
+
+| Theorem | Line | Statement summary |
+| --- | ---: | --- |
+| `walnutsSoftAccept_at_zero` | [L56](lean/Cascade/RandomizedWalnuts.lean#L56) | Zero energy error gives unit acceptance probability. |
+| `walnutsSoftAccept_pos` | [L60](lean/Cascade/RandomizedWalnuts.lean#L60) | Sixth-power soft acceptance is strictly positive for all inputs. |
+| `walnutsSoftAccept_le_one` | [L65](lean/Cascade/RandomizedWalnuts.lean#L65) | Sixth-power soft acceptance never exceeds one. |
+| `one_sub_walnutsSoftAccept` | [L70](lean/Cascade/RandomizedWalnuts.lean#L70) | Closed form `(e / δ)^6 / (1 + (e / δ)^6)` for level continuation. |
+| `one_sub_walnutsSoftAccept_pos` | [L78](lean/Cascade/RandomizedWalnuts.lean#L78) | Positive error and tolerance yield strictly positive continuation probability. |
+| `exp_walnutsLogContinue` | [L83](lean/Cascade/RandomizedWalnuts.lean#L83) | Exponentiating `-log(1 + exp(6(log δ - log e)))` equals `1 - a(e, δ)`. |
+| `walnutsLevelProb_nonneg` | [L110](lean/Cascade/RandomizedWalnuts.lean#L110) | Each dyadic level probability is nonnegative when `aⱼ ∈ [0, 1]`. |
+| `walnutsLevelProb_sum_eq_one` | [L142](lean/Cascade/RandomizedWalnuts.lean#L142) | Level probabilities over `0 .. K` with fallback `1` at `K` sum to one. |
+| `walnutsLevelProb_coarse_ratio` | [L159](lean/Cascade/RandomizedWalnuts.lean#L159) | Time-symmetric acceptance at the chosen level cancels, leaving only `j < k` coarse ratios. |
+| `walnutsLevelProb_zero_ratio` | [L176](lean/Cascade/RandomizedWalnuts.lean#L176) | Macro-step acceptance (`k = 0`) has unit reverse-to-forward ratio with zero reverse trials. |
+| `intervalRootedProb_step` | [L191](lean/Cascade/RandomizedWalnuts.lean#L191) | Shifting the root across edge `i` swaps `fwd i` for `rev i`. |
+| `intervalRootedProb_extend_right_rel_root` | [L238](lean/Cascade/RandomizedWalnuts.lean#L238) | Extending an orbit on the right leaves all existing root-relative weights invariant. |
+| `intervalRootedProb_extend_left_rel_root` | [L249](lean/Cascade/RandomizedWalnuts.lean#L249) | Extending an orbit on the left leaves all existing root-relative weights invariant. |
+| `intervalRootedProb_outward_right_step` | [L259](lean/Cascade/RandomizedWalnuts.lean#L259) | Advancing the right boundary updates the boundary ratio by `rev b / fwd b`. |
+| `intervalRootedProb_outward_left_step` | [L289](lean/Cascade/RandomizedWalnuts.lean#L289) | Advancing the left boundary updates the boundary ratio by `fwd a / rev a`. |
+| `biasedProgressive_labelled_flux_sym` | [L322](lean/Cascade/RandomizedWalnuts.lean#L322) | Cross-subtree biased-progressive Boltzmann flux is symmetric under labelled path weights. |
+| `deterministic_vs_randomized_hysteresis_witness` | [L350](lean/Cascade/RandomizedWalnuts.lean#L350) | Witness where threshold WALNUTS rejects backward while sixth-power WALNUTS stays positive both ways. |
+| `foldScan_deadband_no_split` | [L382](lean/Cascade/RandomizedWalnuts.lean#L382) | Hysteresis deadband prevents extra peak counts without dropping below the trough threshold. |
+| `quadratic_slice_superlevel_convex` | [L397](lean/Cascade/RandomizedWalnuts.lean#L397) | Concave quadratic 1-D slices have convex superlevel sets, excluding interior troughs. |
+| `foldScan_three_crossings_witness` | [L431](lean/Cascade/RandomizedWalnuts.lean#L431) | Alternating three-fold ridge sequence reaches peak count three. |
