@@ -177,7 +177,7 @@ jobs:
 
       - name: Build Lean project
         working-directory: lean
-        run: lake build Cascade CascadeVNext
+        run: lake build Cascade CascadeVNext Prism
 
       - name: Audit forbidden Lean tokens
         run: |
@@ -358,9 +358,11 @@ jobs:
           files = (
               sorted(pathlib.Path("lean/Cascade").rglob("*.lean"))
               + sorted(pathlib.Path("lean/CascadeVNext").rglob("*.lean"))
+              + sorted(pathlib.Path("lean/Prism").rglob("*.lean"))
               + [
                   pathlib.Path("lean/Cascade.lean"),
                   pathlib.Path("lean/CascadeVNext.lean"),
+                  pathlib.Path("lean/Prism.lean"),
               ]
           )
           bad = []
@@ -380,7 +382,7 @@ jobs:
         working-directory: lean
         run: |
           set -euo pipefail
-          for audit_file in Cascade/Audit.lean CascadeVNext/Phase1Audit.lean CascadeVNext/Phase2Audit.lean CascadeVNext/Phase3Audit.lean; do
+          for audit_file in Cascade/Audit.lean CascadeVNext/Phase1Audit.lean CascadeVNext/Phase2Audit.lean CascadeVNext/Phase3Audit.lean Prism/Audit.lean; do
             echo "=== Auditing ${audit_file} ==="
             lake env lean "${audit_file}" | tee "${RUNNER_TEMP}/audit_output.txt"
             python3 - "${audit_file}" "${RUNNER_TEMP}/audit_output.txt" <<'PY'
