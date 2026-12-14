@@ -1,6 +1,6 @@
 name = "Cascade"
 version = "0.1.0"
-defaultTargets = ["Cascade", "CascadeVNext"]
+defaultTargets = ["Cascade", "CascadeVNext", "Prism"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -18,3 +18,6 @@ name = "Cascade"
 [[lean_lib]]
 name = "CascadeVNext"
 allowNonModules = true
+
+[[lean_lib]]
+name = "Prism"
