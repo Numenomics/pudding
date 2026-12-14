@@ -30,5 +30,6 @@ import Cascade.SplitHarmonicWindow
 import Cascade.MultiChartTailBridge
 import Cascade.LatentGeometry
 import Cascade.PlanSampling
+import Cascade.RandomizedWalnuts
 import Cascade.RefereeRisk
 import Cascade.Audit

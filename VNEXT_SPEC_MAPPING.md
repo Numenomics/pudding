@@ -486,22 +486,26 @@ These identities do not verify floating-point inversion or sampling.
 
 ## SOTA plan after 46702a0
 
-These locations refer to the working diff against `numenomics` base `46702a0`.
+These locations refer to `numenomics` commits `7a435b0` and `0956d8e` (`0956d8e933e5934c400986fa9cced76ab0f34f61`) after base `46702a0`.
 Paths are relative to `crates/numenomics-vnext/src/sota/` unless stated otherwise.
-The [geometry](lean/Cascade/LatentGeometry.lean) and [sampling](lean/Cascade/PlanSampling.lean)
-modules add 19 declarations to the Cascade audit. Phase 1–3 counts stay unchanged.
+The [geometry](lean/Cascade/LatentGeometry.lean), [sampling](lean/Cascade/PlanSampling.lean)
+and [randomized WALNUTS](lean/Cascade/RandomizedWalnuts.lean) modules add 39 declarations to the
+Cascade audit. Phase 1–3 counts stay unchanged.
 
-The [Anneal SOTA proof](rust-verify/anneal/sota/Proof.lean) checks four
-[Rust extracts](rust-verify/anneal/sota/lib.rs) against a separate
-[MIR specification](rust-verify/anneal/sota/Spec.lean) with
+The [Anneal SOTA proof](rust-verify/anneal/sota/Proof.lean) and [WALNUTS proof](rust-verify/anneal/walnuts/Proof.lean)
+check eight [SOTA extracts](rust-verify/anneal/sota/lib.rs) and [WALNUTS/fold extracts](rust-verify/anneal/walnuts/lib.rs)
+against separate MIR specifications ([sota/Spec.lean](rust-verify/anneal/sota/Spec.lean), [walnuts/Spec.lean](rust-verify/anneal/walnuts/Spec.lean)) with
 `cargo-anneal 0.2.0-alpha.18`. CI recaptures these bodies on x86-64.
 `deo_edge_tries` agrees with the parity count and composes across chunks.
 `downstream_discovery_reserve` computes `300 + 32 * chains` modulo 2⁶⁴.
 `stage0_fallback_allowance` caps the available amount at 32 before the
 caller checks whether Stage 0 fits. It preserves any affordable reserve
 and returns zero otherwise. `poll_stop_step` preserves a true latch for
-either callback result. These contracts take context values and the
-observation as inputs. The table also covers the surrounding scheduling logic.
+either callback result. `walnuts_cap_halvings` caps the configured halving depth
+at 10 and `walnuts_dyadic_steps` shifts `1_u32 << k` (`2^k ∈ [1, 1024]` after capping).
+`fold_inside_step` and `fold_peaks_step` implement the 3-nat deadband state machine for
+`repeated_planar_folds`. These contracts take context values and threshold comparisons
+as inputs. The table also covers the surrounding scheduling and routing logic.
 
 | Rust implementation | Lean result or Rust validation model | Contract and boundary |
 |---|---|---|
@@ -510,5 +514,7 @@ observation as inputs. The table also covers the surrounding scheduling logic.
 | `plan.rs:495–542,1341–1410`, `local_hessian_prewhitener` | `hessian_congruence`, `inverse_hessian_whitens` | Congruence holds wherever the gradient is differentiable. Whitening to identity at the anchor assumes an exact inverse factor. |
 | `multichart_tail.rs:827–973`, `plan.rs:2300–2306,2378–2459,2642–2708` | `PlanSampling.deo_parity_compose`, `deo_edge_tries_add`, `deo_edge_tries_count`, [EdgePool and bridge_fallback](rust-verify/extracted/src/sota.rs) | Advance production chunk parity by completed rounds (burn-in phase two uses scheduled `phase1 & 1`), pool chunk/phase-two swap rates by per-edge attempts (top-level run diagnostics average per-chain rates equally) and check phase-two evidence before automatic selection. |
 | `plan.rs:2526–2541,2590–2708` | `fixed_stride_stationary`, `budget_seven_bounds`, `stopping_time_bias`, `thin_for`, `Prefix` | Freeze the stride in 1–16 before production, carry the count across chunks and retain at most the requested prefix. See the [selection example](VNEXT_REPORT.md#sota-plan-after-46702a0). |
-| `crates/numenomics-algo/src/nuts.rs:5882,6064–6183` | [nuts_until](rust-verify/extracted/src/sota.rs) | The first positive poll latches across search, retuning and production. Only completed operations commit. The model counts updates and draws without simulating NUTS dynamics. |
-| `plan.rs:1184–1260`, `discover.rs:941` onward | `downstream_discovery_reserve`, `discovery_allowance` and [bounded harnesses](rust-verify/kani/src/sota_kani.rs) | Model the integer share, full-stage gate and shared deadline status as inputs. Expiry skips discovery. The reserve protects downstream tuning and diagnostics. |
+| `crates/numenomics-algo/src/nuts.rs:5882,6064–6202` | [nuts_until, production_rejects_until](rust-verify/extracted/src/sota.rs) | The first positive poll latches across search, retuning and production. Only completed operations commit, and an interrupted production transition rolls back `n_walnuts_reversibility_rejects`. |
+| `crates/numenomics-algo/src/nuts.rs:4674–5036` | `RandomizedWalnuts` (`walnutsSoftAccept_*`, `exp_walnutsLogContinue`, `walnutsLevelProb_*`, `intervalRootedProb_*`, `biasedProgressive_labelled_flux_sym`, `deterministic_vs_randomized_hysteresis_witness`), [walnuts MIR unit](rust-verify/anneal/walnuts/Spec.lean) | Check the capped halving shift (`2^min(m, 10) ≤ 1024`), sixth-power level PMF normalization, coarse-only reversal ratios under symmetric selected-level acceptance, outward extension invariance of root-relative path ratios and pairwise merge flux symmetry on a fixed labelled block. Full randomized NUTS kernel invariance, symplectic integration error, U-turn stopping and floating-point rounding remain outside these proofs. |
+| `plan.rs:1154–1204` | `RandomizedWalnuts` (`foldScan_deadband_no_split`, `quadratic_slice_superlevel_convex`, `foldScan_three_crossings_witness`), [walnuts MIR unit](rust-verify/anneal/walnuts/Spec.lean) and [bounded harnesses](rust-verify/kani/src/sota_kani.rs) | Check `fold_inside_step` and `fold_peaks_step` given Boolean threshold comparisons, deadband non-splitting when `below_low` stays false, convex superlevel sets along concave quadratic 1-D slices and a three-crossing sequence witness. Line sampling, top-level kernel routing and defensive bridge chart construction (`plan.rs:1786–1869,2538–2545`) remain outside these checks. |
+| `plan.rs:1280–1370`, `discover.rs:941` onward | `downstream_discovery_reserve`, `discovery_allowance` and [bounded harnesses](rust-verify/kani/src/sota_kani.rs) | Model the integer share, full-stage gate and shared deadline status as inputs. Expiry skips discovery. The reserve protects downstream tuning and diagnostics. |

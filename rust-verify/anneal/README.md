@@ -1,7 +1,7 @@
 # Anneal on captured Rust MIR
 
-The [verification workflow](../../.github/workflows/verify.yml) runs six selected
-units covering nine Rust functions. Each request captures the listed source files
+The [verification workflow](../../.github/workflows/verify.yml) runs seven selected
+units covering 13 Rust functions. Each request captures the listed source files
 again. The contracts describe those extracts on x86-64 with overflow checks off.
 They do not cover the surrounding sampler or a deployed binary.
 
@@ -9,6 +9,7 @@ They do not cover the surrounding sampler or a deployed binary.
 |---|---|
 | [stage](stage/Spec.lean) | Exact 32-bit packing for every input and injectivity for tags below 2¹² and local IDs below 2²⁰. |
 | [sota](sota/Spec.lean) | Exact DEO edge counts, downstream reserve, Stage 0 fallback allowance and stop latch, including the laws below. |
+| [walnuts](walnuts/Spec.lean) | Exact WALNUTS halving cap (`min(m, 10)`), dyadic micro-step shift (`1_u32 << k ∈ [1, 1024]` after capping), and planar fold hysteresis transitions (`fold_inside_step`, `fold_peaks_step`), including deadband stability. |
 | [philox](philox/Spec.lean) | Exact four output words of one Philox4x32 round for every counter and key. |
 | [flat_index, claim_mask, release_mask](../../rust-verify-vnext/anneal/NOTES.md) | SoA indexing and slot masks under their respective bounds. |
 
@@ -53,6 +54,11 @@ preserves caller memory.
   to the allowance stays within the remaining budget. Otherwise allowance is zero.
 * The new latch equals `latched || polled`. A later negative observation cannot
   clear it. Callback effects and the sampler's polling schedule are outside scope.
+* In [walnuts/lib.rs](walnuts/lib.rs) (verbatim from `numenomics@0956d8e`), `walnuts_cap_halvings`
+  bounds the halving level by 10 so `walnuts_dyadic_steps` (`1_u32 << k`) equals `2^k ∈ [1, 1024]`
+  without shift wrap. `fold_inside_step` and `fold_peaks_step` preserve `inside = true` and the
+  running peak count whenever `below_low` is false, and increment `peaks` modulo `2⁶⁴` (exact
+  `peaks + 1` when `peaks + 1 < 2⁶⁴`) on a fresh entry `(!below_low && !inside && above_high)`.
 
 ## Profile v2 observations on alpha.18
 
