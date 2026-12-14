@@ -1,7 +1,7 @@
 # Anneal on captured Rust MIR
 
-The [verification workflow](../../.github/workflows/verify.yml) runs seven selected
-units covering 13 Rust functions. Each request captures the listed source files
+The [verification workflow](../../.github/workflows/verify.yml) runs eight selected
+units covering 21 Rust functions. Each request captures the listed source files
 again. The contracts describe those extracts on x86-64 with overflow checks off.
 They do not cover the surrounding sampler or a deployed binary.
 
@@ -11,6 +11,7 @@ They do not cover the surrounding sampler or a deployed binary.
 | [sota](sota/Spec.lean) | Exact DEO edge counts, downstream reserve, Stage 0 fallback allowance and stop latch, including the laws below. |
 | [walnuts](walnuts/Spec.lean) | Exact WALNUTS halving cap (`min(m, 10)`), dyadic micro-step shift (`1_u32 << k ∈ [1, 1024]` after capping), and planar fold hysteresis transitions (`fold_inside_step`, `fold_peaks_step`), including deadband stability. |
 | [philox](philox/Spec.lean) | Exact four output words of one Philox4x32 round for every counter and key. |
+| [pfn](pfn/Spec.lean) | Byte-identical `numenomics-sbi/src/pfn_kernels.rs` PFN discrete kernels: context cross-attention mask, dyadic CDF prefix/anchor/delta/ticket partition, split-conformal rank and division-free integer TV acceptance. |
 | [flat_index, claim_mask, release_mask](../../rust-verify-vnext/anneal/NOTES.md) | SoA indexing and slot masks under their respective bounds. |
 
 ## Reproduce the CI checks

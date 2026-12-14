@@ -42,11 +42,13 @@ import CascadeVNext.Phase3RqmcPolish
 import CascadeVNext.Phase3MciBarker
 import CascadeVNext.Phase3ShearStein
 import CascadeVNext.Phase3SymmetryNrpt
+import CascadeVNext.PriorFittedNetworkSpec
+import CascadeVNext.PriorFittedNetwork
 
 /-!
-# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (255 Declarations)
+# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (270 Declarations)
 
-Every declaration below (251 explicit `example : <SpecProp> := <Theorem>` checks plus
+Every declaration below (266 explicit `example : <SpecProp> := <Theorem>` checks plus
 4 additional `#print axioms` declarations) is audited with `#print axioms`.
 Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 -/
@@ -369,6 +371,23 @@ example : CascadeVNext.Phase3HighDBnnSpec.CenteredFunnelSufficientStatsProp := C
 example : CascadeVNext.Phase3HighDBnnSpec.LowRankDiagSpdProp := CascadeVNext.Phase3HighDBnn.low_rank_diag_spd
 example : CascadeVNext.Phase3HighDBnnSpec.HighDSymT2MixtureInvarianceProp := CascadeVNext.Phase3HighDBnn.high_d_sym_t2_mixture_invariance
 
+-- Prior-fitted networks (15)
+example : CascadeVNext.PriorFittedNetworkSpec.conditional_log_score := CascadeVNext.PriorFittedNetwork.conditional_log_score
+example : CascadeVNext.PriorFittedNetworkSpec.set_predict_equivariant := CascadeVNext.PriorFittedNetwork.set_predict_equivariant
+example : CascadeVNext.PriorFittedNetworkSpec.epistemic_projective := CascadeVNext.PriorFittedNetwork.epistemic_projective
+example : CascadeVNext.PriorFittedNetworkSpec.epistemic_covariance_sum := CascadeVNext.PriorFittedNetwork.epistemic_covariance_sum
+example : CascadeVNext.PriorFittedNetworkSpec.bar_law := CascadeVNext.PriorFittedNetwork.bar_law
+example : CascadeVNext.PriorFittedNetworkSpec.partition_log_regret := CascadeVNext.PriorFittedNetwork.partition_log_regret
+example : CascadeVNext.PriorFittedNetworkSpec.crps_linear_piece := CascadeVNext.PriorFittedNetwork.crps_linear_piece
+example : CascadeVNext.PriorFittedNetworkSpec.crps_lomax_wing := CascadeVNext.PriorFittedNetwork.crps_lomax_wing
+example : CascadeVNext.PriorFittedNetworkSpec.positive_affine_predictive := CascadeVNext.PriorFittedNetwork.positive_affine_predictive
+example : CascadeVNext.PriorFittedNetworkSpec.dyadic_anchor_simplex := CascadeVNext.PriorFittedNetwork.dyadic_anchor_simplex
+example : CascadeVNext.PriorFittedNetworkSpec.unique_ticket := CascadeVNext.PriorFittedNetwork.unique_ticket
+example : CascadeVNext.PriorFittedNetworkSpec.dyadic_order_rank := CascadeVNext.PriorFittedNetwork.dyadic_order_rank
+example : CascadeVNext.PriorFittedNetworkSpec.integer_tv_iff := CascadeVNext.PriorFittedNetwork.integer_tv_iff
+example : CascadeVNext.PriorFittedNetworkSpec.omitted_family_tv := CascadeVNext.PriorFittedNetwork.omitted_family_tv
+example : CascadeVNext.PriorFittedNetworkSpec.balanced_coupling_preserves_marginals := CascadeVNext.PriorFittedNetwork.balanced_coupling_preserves_marginals
+
 #print axioms CascadeVNext.defensive_ess_floor_general
 #print axioms CascadeVNext.is_kahn_marshall_optimal
 #print axioms CascadeVNext.tv_le_half_sqrt_chi2
@@ -625,3 +644,19 @@ example : CascadeVNext.Phase3HighDBnnSpec.HighDSymT2MixtureInvarianceProp := Cas
 #print axioms CascadeVNext.syed_round_trip_rate_bound
 
 #print axioms CascadeVNext.pilot_proposal_evidence
+
+#print axioms CascadeVNext.PriorFittedNetwork.conditional_log_score
+#print axioms CascadeVNext.PriorFittedNetwork.set_predict_equivariant
+#print axioms CascadeVNext.PriorFittedNetwork.epistemic_projective
+#print axioms CascadeVNext.PriorFittedNetwork.epistemic_covariance_sum
+#print axioms CascadeVNext.PriorFittedNetwork.bar_law
+#print axioms CascadeVNext.PriorFittedNetwork.partition_log_regret
+#print axioms CascadeVNext.PriorFittedNetwork.crps_linear_piece
+#print axioms CascadeVNext.PriorFittedNetwork.crps_lomax_wing
+#print axioms CascadeVNext.PriorFittedNetwork.positive_affine_predictive
+#print axioms CascadeVNext.PriorFittedNetwork.dyadic_anchor_simplex
+#print axioms CascadeVNext.PriorFittedNetwork.unique_ticket
+#print axioms CascadeVNext.PriorFittedNetwork.dyadic_order_rank
+#print axioms CascadeVNext.PriorFittedNetwork.integer_tv_iff
+#print axioms CascadeVNext.PriorFittedNetwork.omitted_family_tv
+#print axioms CascadeVNext.PriorFittedNetwork.balanced_coupling_preserves_marginals
