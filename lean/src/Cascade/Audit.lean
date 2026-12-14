@@ -1,0 +1,656 @@
+import Cascade.Transforms.Transform
+import Cascade.Bridges.DefensiveIS
+import Cascade.Bridges.Rng
+import Cascade.Specs.PilotSanity
+import Cascade.Kernels.Leapfrog
+import Cascade.Bridges.TemperedSmc
+import Cascade.Kernels.SuwaTodo
+import Cascade.Kernels.DelayedAcceptance
+import Cascade.Specs.Milestone2Sanity
+import Cascade.Kernels.MamsGeometry
+import Cascade.Kernels.MamsInvariance
+import Cascade.Kernels.Walnuts
+import Cascade.Kernels.NutsOrbit
+import Cascade.Specs.Milestone3Sanity
+import Cascade.Kernels.StickyZigZag
+import Cascade.Certificates.CrownCert
+import Cascade.Certificates.SteinSosCert
+import Cascade.Specs.Milestone4Sanity
+import Cascade.Kernels.WalnutsNutsBridge
+import Cascade.Kernels.StickyZigZagCoupled
+import Cascade.Certificates.CertFloatingPoint
+import Cascade.Specs.Milestone5Sanity
+import Cascade.Transforms.MultiDriverCgtt
+import Cascade.Kernels.SplitHarmonicWindow
+import Cascade.Bridges.MultiChartTailBridge
+import Cascade.Transforms.LatentGeometry
+import Cascade.Bridges.PlanSampling
+import Cascade.Kernels.RandomizedWalnuts
+import Cascade.Certificates.RefereeRisk
+import Cascade.Transforms.GirsanovWiener
+import Cascade.Transforms.SchurHoisting
+import Cascade.Transforms.OrdinalAndWalls
+import Cascade.Certificates.CertifiedCore
+import Cascade.Kernels.Spdmp
+import Cascade.Specs.EnginePhase1Sanity
+import Cascade.Bridges.TceEvidence
+import Cascade.Bridges.CoupledLag
+import Cascade.Bridges.StateGraphMbar
+import Cascade.Bridges.StateGraphGls
+import Cascade.Transforms.IltTransport
+import Cascade.Kernels.BlockCsir
+import Cascade.Kernels.CdoKinetic
+import Cascade.Bridges.PoeBridge
+import Cascade.Certificates.DekkerDoubleFloat
+import Cascade.Kernels.VerletReversibility
+import Cascade.Kernels.SpdmpCarryover
+import Cascade.Specs.EnginePhase2Sanity
+
+/-!
+# Axiom audit
+
+Imports every theorem module and prints the axioms behind every exported theorem.
+Each must depend only on `propext`, `Classical.choice` and `Quot.sound`. No
+`sorryAx`, no custom axiom, and no `Lean.ofReduceBool` (native code) may appear.
+Each audited theorem has exactly the type of its frozen `Cascade.Spec` statement.
+-/
+
+#print axioms Cascade.Transform.logAddExp_eq
+#print axioms Cascade.Transform.sigmoid_eq
+#print axioms Cascade.Transform.logSigma_closed_form
+#print axioms Cascade.Transform.logSigma_hasDerivAt
+#print axioms Cascade.Transform.tnc_left_inverse
+#print axioms Cascade.Transform.tnc_right_inverse
+#print axioms Cascade.Transform.tnc_contDiff
+#print axioms Cascade.Transform.tnc_jacobian_triangular
+#print axioms Cascade.Transform.tnc_det
+#print axioms Cascade.Transform.tnc_logDet
+#print axioms Cascade.Transform.tnc_vjp
+#print axioms Cascade.Transform.dense_whitening
+#print axioms Cascade.Transform.dplr_forward_eq
+#print axioms Cascade.Transform.dplr_inverseRust_eq
+#print axioms Cascade.Transform.dplr_det_lemma
+#print axioms Cascade.Transform.dplr_woodbury
+#print axioms Cascade.Transform.dplr_orthonormal
+#print axioms Cascade.Transform.dplr_rust_inverse_needs_orthonormal
+#print axioms Cascade.Transform.tqtm_origin
+#print axioms Cascade.Transform.tqtm_inverse
+#print axioms Cascade.Transform.tqtm_volume_preserving
+#print axioms Cascade.Transform.tqtm_square_form
+#print axioms Cascade.Transform.frozen_diffeo
+#print axioms Cascade.Transform.pullback_generic
+#print axioms Cascade.Transform.pullback_measure
+#print axioms Cascade.Transform.evidence_invariant
+#print axioms Cascade.DefensiveIS.components_normalized
+#print axioms Cascade.DefensiveIS.q0_density
+#print axioms Cascade.DefensiveIS.zhat_unbiased_conditional
+#print axioms Cascade.DefensiveIS.zhat_unbiased_tower
+#print axioms Cascade.DefensiveIS.ess_floor_gaussian
+#print axioms Cascade.DefensiveIS.chi2_finite_elliptical
+#print axioms Cascade.DefensiveIS.chi2_finite_product
+#print axioms Cascade.DefensiveIS.chi2_finite_product_std
+#print axioms Cascade.RngProofs.philox_round_bijective
+#print axioms Cascade.RngProofs.philox_block_bijective
+#print axioms Cascade.RngProofs.stage_tags_distinct
+#print axioms Cascade.RngProofs.stage_chain_id_injective
+#print axioms Cascade.RngProofs.stage_separation
+#print axioms Cascade.RngProofs.stage_chain_id_boundary
+#print axioms Cascade.RngProofs.counter_collision_free
+#print axioms Cascade.RngProofs.substream_word_stream
+#print axioms Cascade.RngProofs.substream_period
+
+-- Anti-vacuity witnesses (Cascade/Sanity.lean)
+#print axioms Cascade.Sanity.funnel_valid
+#print axioms Cascade.Sanity.funnel_nontrivial
+#print axioms Cascade.Sanity.shear_valid
+#print axioms Cascade.Sanity.frozen_valid
+#print axioms Cascade.Sanity.dplr_pos
+#print axioms Cascade.Sanity.charts_valid
+
+-- Milestone 2: Leapfrog, ∇ log q_0, & Single-/Multi-Chart HMC (Cascade/Leapfrog.lean)
+#print axioms Cascade.Leapfrog.gradLogQ0_eq
+#print axioms Cascade.Leapfrog.chartResp_valid
+#print axioms Cascade.Leapfrog.leapfrog_volume_preserving
+#print axioms Cascade.Leapfrog.leapfrog_reversible
+#print axioms Cascade.Leapfrog.hmc_mh_invariant
+#print axioms Cascade.Leapfrog.smc_single_chart_hmc_invariant
+#print axioms Cascade.Leapfrog.smc_multichart_aux_hmc_invariant
+
+-- Milestone 2: Systematic / Chart-Sorted Resampling, Waste-Free SMC, & Feynman-Kac (Cascade/TemperedSmc.lean)
+#print axioms Cascade.TemperedSmc.systematic_resample_total_count
+#print axioms Cascade.TemperedSmc.systematic_resample_stratified_bounds
+#print axioms Cascade.TemperedSmc.systematic_resample_unbiased
+#print axioms Cascade.TemperedSmc.chart_sorted_resample_unbiased
+#print axioms Cascade.TemperedSmc.waste_free_preserves_invariant
+#print axioms Cascade.TemperedSmc.feynman_kac_step_unbiased
+#print axioms Cascade.TemperedSmc.tempered_smc_zhat_unbiased
+
+-- Milestone 2: Suwa-Todo Geometric Allocation & Pool-MCMC (Cascade/SuwaTodo.lean)
+#print axioms Cascade.SuwaTodo.suwa_todo_row_sum
+#print axioms Cascade.SuwaTodo.suwa_todo_global_balance
+#print axioms Cascade.SuwaTodo.suwa_todo_zero_rejection
+#print axioms Cascade.SuwaTodo.suwa_todo_rejection_free
+#print axioms Cascade.SuwaTodo.suwa_todo_closed_form
+#print axioms Cascade.SuwaTodo.suwa_todo_pool_mcmc_invariant
+
+-- Milestone 2: Delayed-Acceptance pCN & Speculative Parallel DA (Cascade/DelayedAcceptance.lean)
+#print axioms Cascade.DelayedAcceptance.ho_rotation_volume_preserving
+#print axioms Cascade.DelayedAcceptance.ho_rotation_energy_and_reversible
+#print axioms Cascade.DelayedAcceptance.da_fixed_angle_invariant
+#print axioms Cascade.DelayedAcceptance.da_random_angle_invariant
+#print axioms Cascade.DelayedAcceptance.speculative_da_bit_identical
+#print axioms Cascade.DelayedAcceptance.speculative_da_error_equiv
+
+-- Milestone 2 Anti-vacuity witnesses (Cascade/Milestone2Sanity.lean)
+#print axioms Cascade.Milestone2Sanity.suwa_weights_rej_free
+#print axioms Cascade.Milestone2Sanity.suwa_weights_rej_free_le_half
+#print axioms Cascade.Milestone2Sanity.suwa_weights_heavy
+#print axioms Cascade.Milestone2Sanity.pool_unbiased_nontrivial
+#print axioms Cascade.Milestone2Sanity.ladder2_valid
+
+-- Milestone 3: MAMS Spherical Geometry & Partial Geodesic Refresh (Cascade/MamsGeometry.lean)
+#print axioms Cascade.MamsGeometry.mamsKickNormOne
+#print axioms Cascade.MamsGeometry.mamsKickBranchEquiv
+#print axioms Cascade.MamsGeometry.mamsKickReversible
+#print axioms Cascade.MamsGeometry.mamsKickSphericalJacobian
+#print axioms Cascade.MamsGeometry.mamsOrthogonalInvariant
+#print axioms Cascade.MamsGeometry.mamsRefreshNormOne
+#print axioms Cascade.MamsGeometry.mamsPartialRefreshInvariant
+
+-- Milestone 3: MAMS Omelyan MN2 Trajectory & Skew-Detailed Balance (Cascade/MamsInvariance.lean)
+#print axioms Cascade.MamsInvariance.mamsMn2NormOne
+#print axioms Cascade.MamsInvariance.mamsMn2Reversible
+#print axioms Cascade.MamsInvariance.mamsMn2PushforwardJacobian
+#print axioms Cascade.MamsInvariance.mamsMhSkewDetailedBalance
+#print axioms Cascade.MamsInvariance.mamsTransitionInvariant
+#print axioms Cascade.MamsInvariance.mamsWhiteningChangeOfVars
+
+-- Milestone 3: Low-Rank Metric, Omelyan MN2, & WALNUTS Micro-Stepping (Cascade/Walnuts.lean)
+#print axioms Cascade.Walnuts.lowRankMetricSpd
+#print axioms Cascade.Walnuts.lowRankMetricLogDet
+#print axioms Cascade.Walnuts.omelyanMn2Reversible
+#print axioms Cascade.Walnuts.omelyanMn2VolumePreserving
+#print axioms Cascade.Walnuts.walnutsForwardBackwardInvolution
+#print axioms Cascade.Walnuts.walnutsVolumePreserving
+#print axioms Cascade.Walnuts.walnutsMhInvariant
+
+-- Milestone 3: Multinomial NUTS Orbit Invariance (Cascade/NutsOrbit.lean)
+#print axioms Cascade.NutsOrbit.noUTurnRhoReversalSym
+#print axioms Cascade.NutsOrbit.mergedNoUTurnReversalSym
+#print axioms Cascade.NutsOrbit.orbitDiameterReversalSym
+#print axioms Cascade.NutsOrbit.buildTreeMultinomialExact
+#print axioms Cascade.NutsOrbit.biasedProgressiveBoltzmannInvariant
+#print axioms Cascade.NutsOrbit.nutsOrbitKernelInvariant
+#print axioms Cascade.NutsOrbit.nutsTransitionMarginalInvariant
+
+-- Milestone 3 Anti-vacuity witnesses (Cascade/Milestone3Sanity.lean)
+#print axioms Cascade.Milestone3Sanity.mams_witness_valid
+#print axioms Cascade.Milestone3Sanity.low_rank_metric_valid
+#print axioms Cascade.Milestone3Sanity.harmH_even
+#print axioms Cascade.Milestone3Sanity.walnuts_witness_accepted
+#print axioms Cascade.Milestone3Sanity.nuts_weights_pos
+
+-- Milestone 4: Preconditioned Sticky Zig-Zag PDMP (Cascade/StickyZigZag.lean)
+#print axioms Cascade.StickyZigZag.linearRateBoundIntegral
+#print axioms Cascade.StickyZigZag.poissonThinningSound
+#print axioms Cascade.StickyZigZag.stickyZigZag1DGeneratorInvariant
+#print axioms Cascade.StickyZigZag.stickyFluxBalanceUnique
+#print axioms Cascade.StickyZigZag.stickyZigZagMultiDimGenerator
+#print axioms Cascade.StickyZigZag.piecewiseLinearMomentIntegrals
+#print axioms Cascade.StickyZigZag.lazyEagerBisimulation
+#print axioms Cascade.StickyZigZag.refDistTrackerExact
+
+-- Milestone 4: CROWN-OS* Certified Evidence Verifier (Cascade/CrownCert.lean)
+#print axioms Cascade.CrownCert.intervalArithSound
+#print axioms Cascade.CrownCert.affineBoxMaxSound
+#print axioms Cascade.CrownCert.quadraticMinusAffineMaxSound
+#print axioms Cascade.CrownCert.millsRatioTailBound
+#print axioms Cascade.CrownCert.gaussianExteriorTailBound
+#print axioms Cascade.CrownCert.bspBoxCoverageSound
+#print axioms Cascade.CrownCert.crownCellIntegralBounds
+#print axioms Cascade.CrownCert.crownOsVerifierSound
+
+-- Milestone 4: Stein-SOS Certified Expectation Verifier (Cascade/SteinSosCert.lean)
+#print axioms Cascade.SteinSosCert.sosGramNonneg
+#print axioms Cascade.SteinSosCert.steinPotentialNormalizable
+#print axioms Cascade.SteinSosCert.steinIdentityZero
+#print axioms Cascade.SteinSosCert.steinSosLowerSound
+#print axioms Cascade.SteinSosCert.steinSosUpperSound
+#print axioms Cascade.SteinSosCert.steinSosVerifierEndToEnd
+#print axioms Cascade.SteinSosCert.dyadicExactRepr
+
+-- Milestone 4 Anti-vacuity witnesses (Cascade/Milestone4Sanity.lean)
+#print axioms Cascade.Milestone4Sanity.linear_rate_crossing_witness
+#print axioms Cascade.Milestone4Sanity.bsp_two_cell_valid
+#print axioms Cascade.Milestone4Sanity.gaussian_stein_op_valid
+#print axioms Cascade.Milestone4Sanity.dyadic_witness_exact
+#print axioms Cascade.Milestone4Sanity.gram_sos_witness
+
+-- Milestone 5: WALNUTS-NUTS Bridge (Cascade/WalnutsNutsBridge.lean)
+#print axioms Cascade.WalnutsNutsBridge.walnutsPartialInvolutionBijection
+#print axioms Cascade.WalnutsNutsBridge.partialOrbitStochastic
+#print axioms Cascade.WalnutsNutsBridge.partialNutsOrbitInvariant
+#print axioms Cascade.WalnutsNutsBridge.walnutsNutsCombinedInvariant
+#print axioms Cascade.WalnutsNutsBridge.rustOrderWalnutsNuts_arbitrary_depth
+#print axioms Cascade.WalnutsNutsBridge.rustOrderWalnutsNuts_selects_on_merged_turn
+#print axioms Cascade.WalnutsNutsBridge.lowRankMetric_kinetic_even
+#print axioms Cascade.WalnutsNutsBridge.walnutsNutsTargetMarginalInvariant
+
+-- Milestone 5: Coupled d-D Sticky Zig-Zag Generator Invariance (Cascade/StickyZigZagCoupled.lean)
+#print axioms Cascade.StickyZigZagCoupled.coupledStickyZigZagGeneratorInvariant
+
+-- Milestone 5: Outward Rounding, Wide-Mantissa Dyadic, Greedy BSP & RefDistTracker (Cascade/CertFloatingPoint.lean)
+#print axioms Cascade.CertFloatingPoint.outwardRoundedIntervalSound
+#print axioms Cascade.CertFloatingPoint.dyadicWideMantissaTruncSound
+#print axioms Cascade.CertFloatingPoint.greedyBspRefinesInductive
+#print axioms Cascade.CertFloatingPoint.arbitraryBspCutRefinesInductive
+#print axioms Cascade.CertFloatingPoint.refDistTrackerErrorBoundSound
+
+-- Milestone 5 Anti-vacuity witnesses (Cascade/Milestone5Sanity.lean)
+#print axioms Cascade.Milestone5Sanity.outward_round_witness
+#print axioms Cascade.Milestone5Sanity.dyadic_trunc_witness
+#print axioms Cascade.Milestone5Sanity.greedy_bsp_exec_witness
+
+-- SOTA Pillar 1 (Track M1): Multi-Driver CGTT & Hessian Commutator Algebra (Cascade/MultiDriverCgtt.lean)
+#print axioms Cascade.MultiDriverCgtt.cgtt_left_inverse
+#print axioms Cascade.MultiDriverCgtt.cgtt_right_inverse
+#print axioms Cascade.MultiDriverCgtt.cgtt_latent_bijective
+#print axioms Cascade.MultiDriverCgtt.frameDecomp_frameRecomp
+#print axioms Cascade.MultiDriverCgtt.frameRecomp_frameDecomp
+#print axioms Cascade.MultiDriverCgtt.cgtt_ambient_left_inverse
+#print axioms Cascade.MultiDriverCgtt.cgtt_ambient_right_inverse
+#print axioms Cascade.MultiDriverCgtt.cgtt_ambient_bijective
+#print axioms Cascade.MultiDriverCgtt.twoBranchLogPrec_eq_log
+#print axioms Cascade.MultiDriverCgtt.twoBranchPrec_eq_add
+#print axioms Cascade.MultiDriverCgtt.twoBranchScale_sq_inv
+#print axioms Cascade.MultiDriverCgtt.cgtt_jacobian_prod
+#print axioms Cascade.MultiDriverCgtt.cgtt_jacobian_prod_pos
+#print axioms Cascade.MultiDriverCgtt.prod_stdNormalPdf_eq_gaussStd
+#print axioms Cascade.MultiDriverCgtt.condGaussQuadForm_eq
+#print axioms Cascade.MultiDriverCgtt.cgtt_cond_gauss_pullback_factor
+#print axioms Cascade.MultiDriverCgtt.diagonal_commute
+#print axioms Cascade.MultiDriverCgtt.hessian_commutator_transverse_block
+#print axioms Cascade.MultiDriverCgtt.hessian_commutator_transverse_block_of_diagonal
+#print axioms Cascade.MultiDriverCgtt.hessian_commutator_transverse_kernel
+#print axioms Cascade.MultiDriverCgtt.gaussFiber_second_diff
+#print axioms Cascade.MultiDriverCgtt.hasFDerivAt_gaussFiberPotential_y
+#print axioms Cascade.MultiDriverCgtt.gaussFiberGradY_second_diff_zero
+#print axioms Cascade.MultiDriverCgtt.gaussFiberGradA_second_diff
+
+-- SOTA Pillar 2 (Track M2): Split-Harmonic Flow & Antithetic Windowed Orbit (Cascade/SplitHarmonicWindow.lean)
+#print axioms Cascade.SplitHarmonicWindow.harmonicStep_energy_invariant
+#print axioms Cascade.SplitHarmonicWindow.harmonicStep_zero
+#print axioms Cascade.SplitHarmonicWindow.harmonicStep_add
+#print axioms Cascade.SplitHarmonicWindow.harmonicStep_inv
+#print axioms Cascade.SplitHarmonicWindow.harmonicStep_momFlip_conj
+#print axioms Cascade.SplitHarmonicWindow.harmonicStep_time_reversible
+#print axioms Cascade.SplitHarmonicWindow.harmonicMat_det
+#print axioms Cascade.SplitHarmonicWindow.harmonicStep_eq_lin
+#print axioms Cascade.SplitHarmonicWindow.harmonicStep_hasFDerivAt
+#print axioms Cascade.SplitHarmonicWindow.harmonicStepLin_det
+#print axioms Cascade.SplitHarmonicWindow.resKick1D_momFlip_conj
+#print axioms Cascade.SplitHarmonicWindow.resKick1D_inv
+#print axioms Cascade.SplitHarmonicWindow.resKick1D_reversible
+#print axioms Cascade.SplitHarmonicWindow.splitHarmonicStep_momFlip_conj
+#print axioms Cascade.SplitHarmonicWindow.splitHarmonicStep_inv
+#print axioms Cascade.SplitHarmonicWindow.splitHarmonicStep_reversible
+#print axioms Cascade.SplitHarmonicWindow.splitHarmonicStep_iterate_reversible
+#print axioms Cascade.SplitHarmonicWindow.harmonicStepVec_energy_invariant
+#print axioms Cascade.SplitHarmonicWindow.splitHarmonicStepVec_reversible
+#print axioms Cascade.SplitHarmonicWindow.inner_abs_le_one
+#print axioms Cascade.SplitHarmonicWindow.antitheticKernel_nonneg
+#print axioms Cascade.SplitHarmonicWindow.antitheticKernel_row_sum
+#print axioms Cascade.SplitHarmonicWindow.antitheticKernel_detailed_balance
+#print axioms Cascade.SplitHarmonicWindow.antitheticKernel_quadForm_eq
+#print axioms Cascade.SplitHarmonicWindow.antitheticKernel_variance_dominance
+#print axioms Cascade.SplitHarmonicWindow.antitheticKernel_lag1_cov_nonpos
+#print axioms Cascade.SplitHarmonicWindow.fixedOriginWindow2_violates_detailed_balance
+#print axioms Cascade.SplitHarmonicWindow.fixedOriginWindow2_concrete_counterexample
+#print axioms Cascade.SplitHarmonicWindow.randomOriginWindow2_detailed_balance
+
+-- SOTA Pillar 3 (Track M3 & L4): C² Tail Lightening, Mode-Jump Bridge & Pushforward Stein (Cascade/MultiChartTailBridge.lean)
+#print axioms Cascade.MultiChartTailBridge.radialF_at_R
+#print axioms Cascade.MultiChartTailBridge.radialFDeriv_at_R
+#print axioms Cascade.MultiChartTailBridge.radialFDeriv2_at_R
+#print axioms Cascade.MultiChartTailBridge.radialFDeriv_ge_one
+#print axioms Cascade.MultiChartTailBridge.radialFDeriv2_eq_max
+#print axioms Cascade.MultiChartTailBridge.radialFDeriv2_continuous
+#print axioms Cascade.MultiChartTailBridge.radialFDeriv_eq_max
+#print axioms Cascade.MultiChartTailBridge.radialFDeriv_continuous
+#print axioms Cascade.MultiChartTailBridge.radialF_hasDerivAt
+#print axioms Cascade.MultiChartTailBridge.radialFDeriv_hasDerivAt
+#print axioms Cascade.MultiChartTailBridge.radialF_contDiff_two
+#print axioms Cascade.MultiChartTailBridge.radialF_strictMono
+#print axioms Cascade.MultiChartTailBridge.radialFNaiveC1Deriv_not_differentiableAt_R
+#print axioms Cascade.MultiChartTailBridge.modeJumpAlpha_indep_phi
+#print axioms Cascade.MultiChartTailBridge.modeJump_detailed_balance
+#print axioms Cascade.MultiChartTailBridge.modeJumpKernel_row_sum
+#print axioms Cascade.MultiChartTailBridge.modeJumpKernel_detailed_balance
+#print axioms Cascade.MultiChartTailBridge.modeJumpKernel_invariant
+#print axioms Cascade.MultiChartTailBridge.modeJump_zero_weight_flux_zero
+#print axioms Cascade.MultiChartTailBridge.pushforward_stein_unbiased
+#print axioms Cascade.MultiChartTailBridge.sq_integral_ne_integral_sq_of_symmetric_pos_var
+#print axioms Cascade.MultiChartTailBridge.rademacherMeasure_isProbability
+#print axioms Cascade.MultiChartTailBridge.rademacherMeasure_symmetric
+#print axioms Cascade.MultiChartTailBridge.rademacher_sq_integral_ne_integral_sq
+
+-- SOTA Pillar 4 (apin Referee v2): Split-Reference Risk & U-Statistic (Cascade/RefereeRisk.lean)
+#print axioms Cascade.RefereeRisk.split_ref_cross_algebra
+#print axioms Cascade.RefereeRisk.single_ref_sq_algebra
+#print axioms Cascade.RefereeRisk.cross_replicate_algebra
+#print axioms Cascade.RefereeRisk.split_ref_cross_unbiased
+#print axioms Cascade.RefereeRisk.single_ref_sq_biased
+#print axioms Cascade.RefereeRisk.single_vs_split_ref_bias_gap
+#print axioms Cascade.RefereeRisk.cross_replicate_ustat_eq_sq_bias
+#print axioms Cascade.RefereeRisk.cross_replicate_ustat_of_identDistrib
+#print axioms Cascade.RefereeRisk.mse_eq_bias_sq_add_var
+#print axioms Cascade.RefereeRisk.within_run_variance_isolation
+#print axioms Cascade.RefereeRisk.shared_ref_cross_replicate_biased
+
+-- SOTA plan (Cascade/LatentGeometry.lean)
+#print axioms Cascade.LatentGeometry.solve_apply
+#print axioms Cascade.LatentGeometry.apply_solve
+#print axioms Cascade.LatentGeometry.diagonal_whitening
+#print axioms Cascade.LatentGeometry.left_inverse
+#print axioms Cascade.LatentGeometry.right_inverse
+#print axioms Cascade.LatentGeometry.bijective
+#print axioms Cascade.LatentGeometry.affine_deriv
+#print axioms Cascade.LatentGeometry.composite_deriv
+#print axioms Cascade.LatentGeometry.composite_vjp
+#print axioms Cascade.LatentGeometry.hessian_congruence
+#print axioms Cascade.LatentGeometry.pullback_density
+#print axioms Cascade.LatentGeometry.pullback_score
+#print axioms Cascade.LatentGeometry.inverse_hessian_whitens
+
+-- SOTA plan (Cascade/PlanSampling.lean)
+#print axioms Cascade.PlanSampling.deo_parity_compose
+#print axioms Cascade.PlanSampling.deo_edge_tries_add
+#print axioms Cascade.PlanSampling.deo_edge_tries_count
+#print axioms Cascade.PlanSampling.fixed_stride_stationary
+#print axioms Cascade.PlanSampling.budget_seven_bounds
+#print axioms Cascade.PlanSampling.stopping_time_bias
+
+-- Randomized WALNUTS & planar fold hysteresis (Cascade/RandomizedWalnuts.lean)
+#print axioms Cascade.RandomizedWalnuts.walnutsSoftAccept_at_zero
+#print axioms Cascade.RandomizedWalnuts.walnutsSoftAccept_pos
+#print axioms Cascade.RandomizedWalnuts.walnutsSoftAccept_le_one
+#print axioms Cascade.RandomizedWalnuts.one_sub_walnutsSoftAccept
+#print axioms Cascade.RandomizedWalnuts.one_sub_walnutsSoftAccept_pos
+#print axioms Cascade.RandomizedWalnuts.exp_walnutsLogContinue
+#print axioms Cascade.RandomizedWalnuts.walnutsLevelProb_nonneg
+#print axioms Cascade.RandomizedWalnuts.walnutsLevelProb_sum_eq_one
+#print axioms Cascade.RandomizedWalnuts.walnutsLevelProb_coarse_ratio
+#print axioms Cascade.RandomizedWalnuts.walnutsLevelProb_zero_ratio
+#print axioms Cascade.RandomizedWalnuts.intervalRootedProb_step
+#print axioms Cascade.RandomizedWalnuts.intervalRootedProb_extend_right_rel_root
+#print axioms Cascade.RandomizedWalnuts.intervalRootedProb_extend_left_rel_root
+#print axioms Cascade.RandomizedWalnuts.intervalRootedProb_outward_right_step
+#print axioms Cascade.RandomizedWalnuts.intervalRootedProb_outward_left_step
+#print axioms Cascade.RandomizedWalnuts.biasedProgressive_labelled_flux_sym
+#print axioms Cascade.RandomizedWalnuts.deterministic_vs_randomized_hysteresis_witness
+#print axioms Cascade.RandomizedWalnuts.foldScan_deadband_no_split
+#print axioms Cascade.RandomizedWalnuts.quadratic_slice_superlevel_convex
+#print axioms Cascade.RandomizedWalnuts.foldScan_three_crossings_witness
+
+/-!
+# Axiom audit, Cascade vNext Phase 1
+
+Imports every proof module and prints the axioms behind every exported theorem.
+Each must depend only on `propext`, `Classical.choice` and `Quot.sound`. No `sorryAx`,
+no custom axiom and no `Lean.ofReduceBool` (native code) may appear.
+
+Each audited theorem `CascadeVNext.<Module>.X` has exactly the type of its frozen
+statement `CascadeVNext.Spec.X` in `Phase1Spec.lean`.
+-/
+
+/-! ## 1. `GirsanovWiener.lean` -/
+
+#print axioms CascadeVNext.GirsanovWiener.normalLpdf_eq_log_gaussianPDF
+#print axioms CascadeVNext.GirsanovWiener.drift_quadratic_exact
+#print axioms CascadeVNext.GirsanovWiener.cache_sufficient
+#print axioms CascadeVNext.GirsanovWiener.girsanov_square_completion
+#print axioms CascadeVNext.GirsanovWiener.girsanov_marginal
+#print axioms CascadeVNext.GirsanovWiener.girsanov_marginal_gaussian_form
+#print axioms CascadeVNext.GirsanovWiener.girsanov_restoration_density
+#print axioms CascadeVNext.GirsanovWiener.girsanov_restore_map
+
+/-! ## 2. `SchurHoisting.lean` -/
+
+#print axioms CascadeVNext.SchurHoisting.hoist_stats
+#print axioms CascadeVNext.SchurHoisting.hoisted_eq_per_row
+#print axioms CascadeVNext.SchurHoisting.per_row_eq_loglik
+#print axioms CascadeVNext.SchurHoisting.hoisted_eq_full_likelihood
+#print axioms CascadeVNext.SchurHoisting.gaussian_marginal
+#print axioms CascadeVNext.SchurHoisting.gaussian_conditional_mean
+#print axioms CascadeVNext.SchurHoisting.gaussian_conditional_density
+#print axioms CascadeVNext.SchurHoisting.gaussian_conditional_normalized
+#print axioms CascadeVNext.SchurHoisting.woodbury_inverse
+#print axioms CascadeVNext.SchurHoisting.woodbury_quadform
+#print axioms CascadeVNext.SchurHoisting.woodbury_det
+#print axioms CascadeVNext.SchurHoisting.gp_f_collapse
+#print axioms CascadeVNext.SchurHoisting.hoisted_schur_eq_dense_marginal
+
+/-! ## 3. `OrdinalAndWalls.lean` -/
+
+#print axioms CascadeVNext.OrdinalAndWalls.wall_chart_bijection
+#print axioms CascadeVNext.OrdinalAndWalls.wall_chart_deriv
+#print axioms CascadeVNext.OrdinalAndWalls.wall_chart_support
+#print axioms CascadeVNext.OrdinalAndWalls.wall_chart_subst
+#print axioms CascadeVNext.OrdinalAndWalls.wall_chart_log_jacobian
+#print axioms CascadeVNext.OrdinalAndWalls.wall_chart_pullback
+#print axioms CascadeVNext.OrdinalAndWalls.prefix_nonneg
+#print axioms CascadeVNext.OrdinalAndWalls.prefix_mono
+#print axioms CascadeVNext.OrdinalAndWalls.prefix_hasDerivAt
+#print axioms CascadeVNext.OrdinalAndWalls.prefix_pos
+#print axioms CascadeVNext.OrdinalAndWalls.prefix_backward_normalized
+#print axioms CascadeVNext.OrdinalAndWalls.prefix_telescoping
+#print axioms CascadeVNext.OrdinalAndWalls.prefix_uniform
+#print axioms CascadeVNext.OrdinalAndWalls.interval_add_sound
+#print axioms CascadeVNext.OrdinalAndWalls.interval_sub_sound
+#print axioms CascadeVNext.OrdinalAndWalls.interval_neg_sound
+#print axioms CascadeVNext.OrdinalAndWalls.interval_mul_sound
+#print axioms CascadeVNext.OrdinalAndWalls.interval_sq_sound
+#print axioms CascadeVNext.OrdinalAndWalls.interval_exp_sound
+
+/-! ## 4. `CertifiedCore.lean` -/
+
+#print axioms CascadeVNext.CertifiedCore.cell_mass_enclosure
+#print axioms CascadeVNext.CertifiedCore.tv_test_functions
+#print axioms CascadeVNext.CertifiedCore.tv_all_events
+#print axioms CascadeVNext.CertifiedCore.tv_cells
+#print axioms CascadeVNext.CertifiedCore.tv_restoration
+#print axioms CascadeVNext.CertifiedCore.tv_bound_range
+#print axioms CascadeVNext.CertifiedCore.theoremA_lower
+#print axioms CascadeVNext.CertifiedCore.theoremA_attained
+#print axioms CascadeVNext.CertifiedCore.theoremA_cell_local_lower
+#print axioms CascadeVNext.CertifiedCore.theoremA_cell_local_attained
+#print axioms CascadeVNext.CertifiedCore.theoremB_popoviciu
+#print axioms CascadeVNext.CertifiedCore.theoremB_unbiased
+#print axioms CascadeVNext.CertifiedCore.theoremB_stratified
+#print axioms CascadeVNext.CertifiedCore.theoremB_proportional
+#print axioms CascadeVNext.CertifiedCore.theoremB_hoeffding
+#print axioms CascadeVNext.CertifiedCore.work_ratio_h
+#print axioms CascadeVNext.CertifiedCore.work_ratio_clamp
+#print axioms CascadeVNext.CertifiedCore.work_ratio_N
+
+/-! ## 5. `Spdmp.lean` -/
+
+#print axioms CascadeVNext.Spdmp.barrier_rate_is_energy_slope
+#print axioms CascadeVNext.Spdmp.barrier_time_solves
+#print axioms CascadeVNext.Spdmp.barrier_time_unique
+#print axioms CascadeVNext.Spdmp.barrier_never_hits
+#print axioms CascadeVNext.Spdmp.ising_face_flux_balance
+#print axioms CascadeVNext.Spdmp.ising_release_rate
+#print axioms CascadeVNext.Spdmp.ising_face_flux_balance_engine
+#print axioms CascadeVNext.Spdmp.ising_slab_partial
+#print axioms CascadeVNext.Spdmp.ising_ray_rate_affine
+#print axioms CascadeVNext.Spdmp.lookahead_bound
+#print axioms CascadeVNext.Spdmp.lookahead_unit_speed
+
+/-! ## Anti-vacuity witnesses (`Sanity.lean`) -/
+
+#print axioms CascadeVNext.Sanity.wiener_valid
+#print axioms CascadeVNext.Sanity.cholesky_witness
+#print axioms CascadeVNext.Sanity.outwardRounding
+#print axioms CascadeVNext.Sanity.exchangeable_witness
+#print axioms CascadeVNext.Sanity.capstone_hypotheses
+#print axioms CascadeVNext.Sanity.tv_hypotheses
+
+/-!
+# Axiom audit, Cascade vNext Phase 2
+
+Imports every Phase 2 proof module and prints the axioms behind every exported theorem.
+Each must depend only on `propext`, `Classical.choice` and `Quot.sound`. No `sorryAx`,
+no custom axiom and no `Lean.ofReduceBool` (native code) may appear.
+
+Each audited theorem `CascadeVNext.X` has exactly the type of its frozen statement
+`CascadeVNext.Spec2.X` in `Phase2Spec.lean`.
+-/
+
+/-! ## 1. `TceEvidence.lean` (13) -/
+
+#print axioms CascadeVNext.smc_frozen_feynman_kac
+#print axioms CascadeVNext.smc_frozen_unbiased
+#print axioms CascadeVNext.smc_init_iid
+#print axioms CascadeVNext.resample_move_of_marginals
+#print axioms CascadeVNext.systematic_expected_offspring
+#print axioms CascadeVNext.tempered_flow
+#print axioms CascadeVNext.smc_tempered_unbiased
+#print axioms CascadeVNext.island_mean_unbiased
+#print axioms CascadeVNext.island_log_mean
+#print axioms CascadeVNext.depth0_fresh_unbiased
+#print axioms CascadeVNext.depth0_pilot_reuse_biased
+#print axioms CascadeVNext.completion_conditioning_biased
+#print axioms CascadeVNext.smc_valid_ladder_witness
+
+/-! ## 2. `CoupledLag.lean` (8) -/
+
+#print axioms CascadeVNext.bc_count_exact
+#print axioms CascadeVNext.bc_count_lag_one
+#print axioms CascadeVNext.coupled_lag_telescope
+#print axioms CascadeVNext.coupled_single_sum_eq_time_average
+#print axioms CascadeVNext.coupled_weights_telescope
+#print axioms CascadeVNext.coupled_weights_limit
+#print axioms CascadeVNext.coupled_unbiased_bounded_meeting
+#print axioms CascadeVNext.tv_term_count
+
+/-! ## 3. `StateGraphMbar.lean` (8) -/
+
+#print axioms CascadeVNext.mbar_weight_shift_invariant
+#print axioms CascadeVNext.mbar_objective_shift_invariant
+#print axioms CascadeVNext.mbar_objective_hasDerivAt
+#print axioms CascadeVNext.mbar_selfconsistent_minimizes
+#print axioms CascadeVNext.mbar_minimizer_selfconsistent
+#print axioms CascadeVNext.mbar_fixed_point_form
+#print axioms CascadeVNext.mbar_unsampled_recovery
+#print axioms CascadeVNext.mbar_selfconsistent_witness
+
+/-! ## 4. `StateGraphGls.lean` (9) -/
+
+#print axioms CascadeVNext.gls_laplacian_eq_normal
+#print axioms CascadeVNext.gls_residual_orthogonal
+#print axioms CascadeVNext.gls_pythagoras
+#print axioms CascadeVNext.gls_normal_equations_optimal
+#print axioms CascadeVNext.gls_minimizer_normal
+#print axioms CascadeVNext.gls_gauss_markov
+#print axioms CascadeVNext.gls_zero_residual_iff
+#print axioms CascadeVNext.gls_conservative_zero_holonomy
+#print axioms CascadeVNext.gls_triangle_witness
+
+/-! ## 5. `IltTransport.lean` (15) -/
+
+#print axioms CascadeVNext.ilt_scale_pos
+#print axioms CascadeVNext.ilt_scale_prior_dominated
+#print axioms CascadeVNext.ilt_x_affine
+#print axioms CascadeVNext.ilt_eps_x_inverse
+#print axioms CascadeVNext.ilt_joint_bijective
+#print axioms CascadeVNext.ilt_block_jacobian_det
+#print axioms CascadeVNext.ilt_log_det
+#print axioms CascadeVNext.ilt_pullback_integral
+#print axioms CascadeVNext.ilt_dln_scale
+#print axioms CascadeVNext.ilt_anchor_valid_witness
+#print axioms CascadeVNext.exp_wall_bijection
+#print axioms CascadeVNext.exp_wall_deriv
+#print axioms CascadeVNext.exp_wall_pullback
+#print axioms CascadeVNext.wall_ilt_composite_bijective
+#print axioms CascadeVNext.wall_ilt_log_jacobian
+
+/-! ## 6. `BlockCsir.lean` (4) -/
+
+#print axioms CascadeVNext.block_csir_invariant
+#print axioms CascadeVNext.block_csir_fresh_evidence_unbiased
+#print axioms CascadeVNext.block_csir_incumbent_bias
+#print axioms CascadeVNext.block_csir_state_dependent_k_breaks
+
+/-! ## 7. `CdoKinetic.lean` (11) -/
+
+#print axioms CascadeVNext.cdo_sweep_invariant
+#print axioms CascadeVNext.cdo_production_invariant
+#print axioms CascadeVNext.cdo_budget_prefix
+#print axioms CascadeVNext.lifted_ordinal_acc_range
+#print axioms CascadeVNext.lifted_ordinal_skew_balance
+#print axioms CascadeVNext.lifted_ordinal_global_balance
+#print axioms CascadeVNext.suwa_todo_row_sum
+#print axioms CascadeVNext.suwa_todo_col_sum
+#print axioms CascadeVNext.suwa_todo_global_balance
+#print axioms CascadeVNext.suwa_todo_rejection_free
+#print axioms CascadeVNext.suwa_todo_perm_balance
+
+/-! ## 8. `PoeBridge.lean` (5) -/
+
+#print axioms CascadeVNext.poe_log_alpha_ratio
+#print axioms CascadeVNext.poe_quadratic_completion
+#print axioms CascadeVNext.poe_c_alpha_nonneg
+#print axioms CascadeVNext.poe_bridge_unbiased
+#print axioms CascadeVNext.poe_bridge_batch_unbiased
+
+/-! ## 9. `DekkerDoubleFloat.lean` (14) -/
+
+#print axioms CascadeVNext.rn_error_representable
+#print axioms CascadeVNext.sterbenz
+#print axioms CascadeVNext.quick_two_sum_exact
+#print axioms CascadeVNext.two_sum_exact
+#print axioms CascadeVNext.df_add_error_identity
+#print axioms CascadeVNext.df_add_single_exact
+#print axioms CascadeVNext.df_sub_single_exact
+#print axioms CascadeVNext.df_normalized_sign
+#print axioms CascadeVNext.df_lt_exact_sign
+#print axioms CascadeVNext.df_lt_single_exact
+#print axioms CascadeVNext.df_lt_exact_of_small_error
+#print axioms CascadeVNext.from_f64_exact_iff
+#print axioms CascadeVNext.from_f64_truncates
+#print axioms CascadeVNext.exists_isRN
+
+/-! ## 10. `VerletReversibility.lean` (7) -/
+
+#print axioms CascadeVNext.verlet_rollout_eq_iterate
+#print axioms CascadeVNext.verlet_step_reversible
+#print axioms CascadeVNext.verlet_rollout_reversible
+#print axioms CascadeVNext.verlet_volume_preserving
+#print axioms CascadeVNext.verlet_direction_dependent_not_reversible
+#print axioms CascadeVNext.mh_involution_invariant
+#print axioms CascadeVNext.verlet_mh_exact
+
+/-! ## 11. `SpdmpCarryover.lean` (13) -/
+
+#print axioms CascadeVNext.sched_eval_stable
+#print axioms CascadeVNext.sched_round_eq_sequential
+#print axioms CascadeVNext.sched_greedy_two_hop_independent
+#print axioms CascadeVNext.sched_commute
+#print axioms CascadeVNext.sched_two_hop_iff
+#print axioms CascadeVNext.sched_two_hop_read_noncommute
+#print axioms CascadeVNext.sticky_flux_normalizer
+#print axioms CascadeVNext.sticky_release_density_eq_flux
+#print axioms CascadeVNext.sticky_release_density_normalized
+#print axioms CascadeVNext.sticky_release_survival
+#print axioms CascadeVNext.sticky_release_sampler
+#print axioms CascadeVNext.sticky_boundary_balance
+#print axioms CascadeVNext.sticky_gaussian_release_unbalanced
+
+/-! ## 12. `Sanity2.lean` (5 witnesses) -/
+
+#print axioms CascadeVNext.Sanity2.df_contract_witness
+#print axioms CascadeVNext.Sanity2.coupled_meeting_witness
+#print axioms CascadeVNext.Sanity2.gauss_markov_hypotheses
+#print axioms CascadeVNext.Sanity2.poe_bridge_hypotheses
+#print axioms CascadeVNext.Sanity2.greedy_selection_witness

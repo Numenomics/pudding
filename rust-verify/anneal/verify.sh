@@ -1,24 +1,24 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-vnext=rust-verify-vnext/anneal/crate
+anneal_dir=rust-verify/anneal
 temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
 
-for unit in rust-verify/anneal/{stage,sota,walnuts,philox,pfn} \
-            "$vnext"/soa_index/proof/flat_index \
-            "$vnext"/slot_pool/proof/{claim_mask,release_mask}; do
+for unit in "$anneal_dir"/{stage,sota,walnuts,philox,pfn} \
+            "$anneal_dir"/crates/soa_index/proof/flat_index \
+            "$anneal_dir"/crates/slot_pool/proof/{claim_mask,release_mask}; do
   echo "Verifying $unit"
   cargo anneal verify --request "$unit/request.json" "$@"
 done
 
-# A broken compiler, capture failure or missing request must fail the job too.
+# Every seeded mutant must fail logical proof verification (exit code 1 in phase "audit").
 for mutant in m1_flat_index_rust m2_flat_index_spec m3_claim_mask_rust m4_release_mask_nopre \
               m5_pfn_owns_ticket_rust m6_pfn_tv_accept_rust; do
   echo "Checking rejection of $mutant"
   receipt="$temp/$mutant.json"
   rc=0
-  cargo anneal verify --request "$vnext/mutants/$mutant/proof/request.json" \
+  cargo anneal verify --request "$anneal_dir/mutants/$mutant/proof/request.json" \
       --receipt-out "$receipt" "$@" || rc=$?
   if [ "$rc" -eq 0 ]; then
     echo "$mutant unexpectedly verified" >&2

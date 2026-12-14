@@ -1,0 +1,369 @@
+# Comparator checks for Cascade and the referee
+
+The five JSON files list 96 proved theorem names. Each file names the same module
+as both `challenge_module` and `solution_module`. Running it in one checkout checks
+local consistency. If a statement or definition changes on both sides, that check
+can still pass. The JSON alone does not freeze its meaning.
+
+For independent review, export the challenge from a separate trusted tree at a
+pinned revision. Keep its sources, dependencies, cache and export outside the
+submission's control. The three [open challenges](#open-statements_only-community-challenges)
+are proposals without compiled statements, shipped JSON files or accepted proofs.
+
+## Local consistency check
+
+Use the pinned [Lean toolchain](../lean/lean-toolchain) and [Mathlib version](../lean/lakefile.toml).
+Install [`comparator`](https://github.com/leanprover/comparator),
+[`landrun`](https://github.com/Zouuup/landrun), and
+[`lean4export`](https://github.com/leanprover/lean4export) and make them
+available on `PATH` (or set `COMPARATOR_LANDRUN`, `COMPARATOR_LEAN4EXPORT`,
+and — only if nanoda is ever enabled — `COMPARATOR_NANODA`). Then, from
+`pudding/lean/`:
+
+```sh
+lake update
+lake exe cache get
+lake env comparator ../comparator/MultiDriverCgtt.json
+lake env comparator ../comparator/SplitHarmonicWindow.json
+lake env comparator ../comparator/MultiChartTailBridge.json
+lake env comparator ../comparator/RefereeRisk.json
+lake env comparator ../comparator/WalnutsNutsBridge.json
+```
+
+An exit code of zero and `Your solution is okay!` indicate a successful local check.
+Use only trusted dependencies and caches when preparing the reference tree.
+
+## Independent review of a replacement proof
+
+1. Build and export the original challenge from the trusted tree before compiling
+   any submitted code. Record the revision and the reference export.
+2. Stage the replacement in an isolated solution tree. Compare the source with the
+   reference. Only proof bodies may change. The specs set `definition_names: []`
+   and allow no definition holes.
+3. Compare the sandboxed solution export against the independently prepared reference.
+   Check the fully qualified names, types, universe and safety levels. Replay the
+   proof terms in the Lean kernel (`enable_nanoda: false`). Rerunning the same-module
+   commands above in the submission tree cannot perform this comparison.
+4. Run `lake env lean src/Cascade/Audit.lean` and check that dependencies stay within
+   `propext`, `Quot.sound` and `Classical.choice`. The `apin` `lean_verified` badge
+   requires both the independent sandboxed comparison and the axiom audit.
+
+## Shipped specifications
+
+| Spec | Module (`challenge_module` = `solution_module`) | Theorems | Role |
+| --- | --- | ---: | --- |
+| [`MultiDriverCgtt.json`](MultiDriverCgtt.json) | `Cascade.Transforms.MultiDriverCgtt` ([source](../lean/src/Cascade/Transforms/MultiDriverCgtt.lean)) | 24 | Multi-driver CGTT bijectivity, `logaddexp` precision interpolation, B1-T2 pullback factorization, Hessian commutator transverse cancellation/kernel, Gaussian-fiber score second differences |
+| [`SplitHarmonicWindow.json`](SplitHarmonicWindow.json) | `Cascade.Kernels.SplitHarmonicWindow` ([source](../lean/src/Cascade/Kernels/SplitHarmonicWindow.lean)) | 29 | Exact 1D/`d`-D harmonic energy conservation, unit Jacobian, split-harmonic reversibility, antithetic window kernel positivity/stochasticity/detailed balance/variance dominance, fixed-origin counterexample & random-origin restoration |
+| [`MultiChartTailBridge.json`](MultiChartTailBridge.json) | `Cascade.Bridges.MultiChartTailBridge` ([source](../lean/src/Cascade/Bridges/MultiChartTailBridge.lean)) | 24 | Genuine $C^2$ Johnson–Geyer radial tail-lightening map, fixed-`z` mode-jump detailed balance, zero-weight floor counterexample, pushforward Stein unbiasedness & Rademacher Jensen gap |
+| [`RefereeRisk.json`](RefereeRisk.json) | `Cascade.Certificates.RefereeRisk` ([source](../lean/src/Cascade/Certificates/RefereeRisk.lean)) | 11 | `apin` Referee v2 split-reference MSE unbiasedness vs single-reference $\operatorname{Var}(A)$ bias, cross-replicate U-statistic squared-bias isolation, shared-reference contamination counterexample |
+| [`WalnutsNutsBridge.json`](WalnutsNutsBridge.json) | `Cascade.Kernels.WalnutsNutsBridge` ([source](../lean/src/Cascade/Kernels/WalnutsNutsBridge.lean)) | 8 | WALNUTS partial-involution bijection, partial-orbit stochasticity, partial/combined WALNUTS–NUTS orbit invariance, Rust-order selection, low-rank kinetic evenness, target-marginal invariance |
+
+The [Cascade audit](../lean/src/Cascade/Audit.lean) also covers the seven theorems in
+[Walnuts](../lean/src/Cascade/Kernels/Walnuts.lean), which the bridge imports. There is no separate
+`Walnuts.json`.
+
+### Keeping the specs in sync
+
+When a theorem is added to or removed from a `Cascade` module: regenerate
+that module's `theorem_names` from the module's `#print axioms` block in
+[`../lean/src/Cascade/Audit.lean`](../lean/src/Cascade/Audit.lean) (source declarations and
+audit lines must agree exactly), re-run the comparator command above, and
+update the counts in this README. Never widen
+`permitted_axioms` to admit `sorryAx`/`Lean.ofReduceBool`, and never add a
+definition hole without the human-review step described above.
+
+---
+
+## Open `statements_only` community challenges
+
+All three conjectures remain open. The Lean and JSON blocks below are sketches.
+Before accepting a proof, a maintainer must pin the definitions and theorem in a
+statement-only module, register the library in [lakefile.toml](../lean/lakefile.toml)
+and issue a separate JSON spec. Review any unavoidable definition holes explicitly.
+The solution must prove the same fully qualified name from the pinned definitions
+without importing the challenge theorem.
+
+### 1. `RowMhmcGeneralL` — general-$L$ random-origin antithetic windowed HMC
+
+**Proposed theorem:** `rowMhmcGeneralL` in namespace
+`Cascade.Kernels.SplitHarmonicWindow` (composed Random-Origin Antithetic Windowed HMC
+measure-preservation).
+
+#### Existing results
+
+- General-$L$ finite antithetic kernel already proved for every window length
+  `L`: `Cascade.SplitHarmonicWindow.antitheticKernel_nonneg` ($\eta\in[0,1]$),
+  `antitheticKernel_row_sum`, `antitheticKernel_detailed_balance`,
+  `antitheticKernel_quadForm_eq`, `antitheticKernel_variance_dominance`,
+  `antitheticKernel_lag1_cov_nonpos`, with
+  `Cascade.SplitHarmonicWindow.inner_abs_le_one` (Cauchy–Schwarz).
+- The $L=2$ random-origin window is proved:
+  `Cascade.SplitHarmonicWindow.randomOriginWindow2_detailed_balance`
+  ($J\sim\mathrm{Unif}\{0,1\}$ over windows $\{z,\Phi z\}$ and
+  $\{\Phi^{-1}z,z\}$ restores exact Boltzmann detailed balance), and
+  fixed origin is disproved:
+  `Cascade.SplitHarmonicWindow.fixedOriginWindow2_violates_detailed_balance`,
+  `Cascade.SplitHarmonicWindow.fixedOriginWindow2_concrete_counterexample`.
+- Trajectory reversibility ingredients are proved:
+  `Cascade.SplitHarmonicWindow.splitHarmonicStepVec_reversible`,
+  `Cascade.SplitHarmonicWindow.harmonicStepVec_energy_invariant`,
+  `Cascade.SplitHarmonicWindow.splitHarmonicStep_iterate_reversible`.
+
+#### Conjecture
+
+Let $\Phi$ be a bijective trajectory map with
+inverse $\Phi\mathrm{Inv}$ (in the application
+$\Phi=(\mathrm{splitHarmonicStepVec}\ g\ \omega\ h)^{[n]}$), $H$ an energy,
+$L\ge 2$ a window length, $\eta\in[0,1)$. Define the general-$L$ fixed-origin
+window kernel by Boltzmann selection from
+$\{z,\Phi z,\dots,\Phi^{L-1}z\}$ with weights $e^{-H(\Phi^j z)}$, and the
+**random-origin** window kernel by averaging the fixed-origin kernel anchored
+at $\Phi^{-J}z$ over $J\sim\mathrm{Unif}\{0,\dots,L-1\}$ (the $L$ windows
+containing $z$; for $L=2$ this is exactly the proved
+`randomOriginWindow2`). Within a window, replace Boltzmann selection by the
+antithetic selection
+$P^{\eta}_{ab}=w_b\bigl(1-\eta\langle u_a,u_b\rangle\bigr)$ with unit-ball
+features $u$ centered under the window weights ($\sum_b w_b u_b=0$). Claim:
+
+1. the random-origin antithetic window kernel is well defined (nonnegative,
+   row-stochastic) for $\eta\in[0,1)$ — strict positivity follows from
+   $1-\eta\langle u_a,u_b\rangle\ge 1-\eta>0$ — and satisfies exact Boltzmann
+   detailed balance for every $L\ge 2$; and
+2. the composed kernel (windowed selection composed with the
+   Metropolis–Hastings kernel of the reversible, volume-preserving
+   split-harmonic proposal) **preserves** $\pi\propto e^{-H}$:
+   $\pi K_{L,\eta}=\pi$. (Composition of $\pi$-invariant factors is
+   $\pi$-invariant; detailed balance of the composition itself is *not*
+   claimed.)
+
+The $L\ge2$ and random-origin hypotheses are essential in light of the
+proved fixed-origin counterexample; $\eta<1$ is required for the strict
+positivity/irreducibility form of the claim (the shipped finite-kernel
+results allow $\eta=1$ for mere nonnegativity).
+
+#### Possible proof
+
+Extend the $L=2$ symmetrization to a counting argument over
+the $L$ windows containing a pair $(z,y)$: both directions sum
+$e^{-H(z)}e^{-H(y)}/(L\,Z_W)$ over the same windows $W$; then lift the finite
+antithetic identities, and compose invariant kernels on the continuous state
+space (including measurability of the iterates).
+
+#### Proposed statement and configuration
+
+```lean
+def RowMhmcGeneralL : Prop :=
+  ∀ {α : Type*} [MeasurableSpace α] [DecidableEq α]
+    (Φ ΦInv : α → α) (hΦ : ∀ z, ΦInv (Φ z) = z) (hΦ' : ∀ z, Φ (ΦInv z) = z)
+    (H : α → ℝ) (L : ℕ), 2 ≤ L →
+    ∀ (w : Fin L → ℝ) (u : Fin L → Fin L → ℝ) (η : ℝ),
+      0 ≤ η → η < 1 → (∀ i, 0 < w i) → (∀ m, ∑ j, w j * u j m = 0) →
+      (∀ i, ∑ m, (u i m)^2 ≤ 1) →
+      -- randomOriginWindowL / composed kernel: definitions to pin in the
+      -- challenge file; conclusion is π-invariance of the composition
+      πInvariance composedMH (e^{-H} density) := by sorry
+```
+
+```json
+{
+  "challenge_module": "ComparatorChallenges.RowMhmcGeneralL",
+  "solution_module": "Cascade.SplitHarmonicWindow",
+  "theorem_names": ["Cascade.SplitHarmonicWindow.rowMhmcGeneralL"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": false
+}
+```
+
+### 2. `MultiChartDeoRoundTrip` — multi-chart DEO round-trip rate under a defensive floor
+
+**Proposed theorem:** `multiChartDeoRoundTrip_rate_ge` in namespace
+`Cascade.Bridges.MultiChartTailBridge` (non-asymptotic multi-chart DEO round-trip
+rate).
+
+#### Existing results
+
+- Fixed-$z$ multi-chart mode-jump kernel is reversible and invariant:
+  `Cascade.MultiChartTailBridge.modeJump_detailed_balance`,
+  `modeJumpKernel_detailed_balance`, `modeJumpKernel_invariant`,
+  `modeJumpKernel_row_sum`; and the defensive floor is proved necessary:
+  `Cascade.MultiChartTailBridge.modeJump_zero_weight_flux_zero`
+  ($w_k=0$ ⇒ identically zero flux into basin $k$).
+- DEO (even/odd adjacent-swap) composition preserves the product tempered
+  law, and the Syed et al. (2022) round-trip bound
+  $(2+2\Lambda)^{-1}$ (with $\Lambda=\sum_k r_k$ the total per-edge rejection,
+  $r_k\in[0,1)$) is proved in `Foundations`:
+  `Foundations.deo_swap_preserves_product_measure`,
+  `Foundations.syed_round_trip_rate_bound`
+  ([source](../lean/src/Foundations/SymmetryNrpt.lean)).
+
+#### Conjecture (requires revision before pinning)
+
+Let there be $B\ge 2$ charts, chart weights
+$w_j>0$ with $\sum_j w_j=1$, and a distinguished **broad chart** $0$ satisfying
+the defensive floor
+$$w_0 \ge \frac{1}{2(B+1)}.$$
+Let the chart-index process be driven by DEO even/odd sweeps over a $T$-level
+temperature ladder composed with the fixed-$z$ mode-jump kernel (integrated
+against the target). Note that positive defensive weight $w_0$ alone does not
+lower-bound accepted mode-jump flux, and a single saturated ladder edge
+$r_k\to 1$ can stall transport while $\Lambda=\sum_k r_k$ remains bounded (the
+exact communication barrier scales with $E=\sum_k r_k/(1-r_k)$, and the Rust
+kernel proposes uniformly among other charts while using $w_j$ in the defensive
+mixture; furthermore `Foundations.syed_round_trip_rate_bound` currently proves
+two numerical convexity inequalities rather than a Markov-chain stationary rate).
+
+Before issuing a JSON spec, the challenge statement must therefore separate the
+chart count $B$ from the temperature-edge count $T-1$ and include explicit
+accepted-flow / minorization ($\alpha_{\mathrm{broad}}\ge c_0 > 0$) and
+non-saturation / regeneration hypotheses so that the stationary round-trip rate
+$\mathrm{rate}_{rt}$ admits a sound non-asymptotic lower bound of the form
+$$\mathrm{rate}_{rt}\ \ge\ \frac{\alpha_{\mathrm{broad}}}{2+2E}$$
+(reducing to $(2+2\Lambda)^{-1}$ in the ideal unit-flow, non-saturated
+regeneration limit).
+
+#### Possible proof (once revised hypotheses are pinned)
+
+Establish the lifted-index DEO round-trip rate under explicit regeneration and
+edge-barrier hypotheses using `deo_swap_preserves_product_measure` and the
+convexity barrier $E=\sum_k r_k/(1-r_k)$, then compose with the integrated
+fixed-$z$ `modeJumpKernel_detailed_balance` under the accepted-flow minorization
+bound $\alpha_{\mathrm{broad}}$ onto the broad chart.
+
+#### Draft skeleton (requires pinning revised definitions & hypotheses)
+
+```lean
+def MultiChartDeoRoundTrip : Prop :=
+  ∀ (B : ℕ), 2 ≤ B →
+    ∀ (w : Fin B → ℝ) (w0 : ℝ),
+      (∀ j, 0 < w j) → (∑ j, w j) = 1 → w 0 = w0 →
+      (1 : ℝ) / (2 * (B + 1)) ≤ w0 →
+    ∀ (r : Fin B → ℝ) (Λ : ℝ),
+      (∀ k, 0 ≤ r k ∧ r k < 1) → (∑ k, r k) = Λ → Λ < B →
+      -- roundTripRate: definition to pin in the challenge file
+      (2 * (B + 1) * (2 + 2 * Λ))⁻¹ ≤ w0 * (2 + 2 * Λ)⁻¹ ∧
+      (2 + 2 * Λ)⁻¹ * w0 ≤ roundTripRate := by sorry
+```
+
+```json
+{
+  "challenge_module": "ComparatorChallenges.MultiChartDeoRoundTrip",
+  "solution_module": "Cascade.MultiChartTailBridge",
+  "theorem_names": ["Cascade.MultiChartTailBridge.multiChartDeoRoundTrip_rate_ge"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": false
+}
+```
+
+### 3. SplitHarmonicFp64 Perturbation — finite-precision $f64$ bound
+
+**Proposed theorem:** `splitHarmonicFp64_perturbation_bound` in namespace
+`Cascade.Kernels.SplitHarmonicWindow` (finite-precision $f64$ perturbation bound for
+mode-centered split-harmonic / smoothed-Picard proximal transitions).
+
+#### Existing results
+
+- Exact-oracle identities: `Cascade.SplitHarmonicWindow.harmonicStepVec_energy_invariant`,
+  `Cascade.SplitHarmonicWindow.splitHarmonicStepVec_reversible`,
+  `Cascade.SplitHarmonicWindow.harmonicStepLin_det` ($=1$): in exact
+  arithmetic the split-harmonic proposal map is reversible, conserves the
+  *harmonic* reference energy, and is volume-preserving (an unadjusted split step
+  with nonzero residual force $g$ does not conserve total energy on its own;
+  exact target invariance $\delta_{\mathrm{inv}}=0$ holds once composed with the
+  exact Metropolis–Hastings / random-origin window correction, or when $g\equiv 0$).
+  Note also that in `openai/math` Family 139
+  (`../comparator/LogConcaveQuery.lean`), $\gamma_*=0$ denotes the
+  optimal dimension exponent $\inf\{\gamma:\mathrm{ExponentBound}(\gamma)\}$ of
+  exact-oracle query complexity ($Q(d)\le C_\varepsilon d^\varepsilon$), not a
+  transition's invariance defect; both results hold in exact real arithmetic
+  rather than finite-precision floating-point arithmetic.
+- Rounding infrastructure: `Cascade.CertFloatingPoint.outwardRoundedIntervalSound`
+  and `Cascade.CertFloatingPoint.dyadicWideMantissaTruncSound`
+  ([source](../lean/src/Cascade/Certificates/CertFloatingPoint.lean)). Note the standing convention
+  in [`../lean/src/Cascade/Specs/PilotSpec.lean`](../lean/src/Cascade/Specs/PilotSpec.lean): floating point is
+  modelled by exact real arithmetic — an $f64$ claim must therefore be
+  formalized as a perturbation bound around the exact transition, not by
+  pretending Lean `Float` execution *is* the transition.
+
+#### Conjecture
+
+Work in mode-centered (whitened) coordinates
+$z-z_\star$ with frozen eigenfrequencies $\omega_i\ne0$ on a bounded set
+$\|z-z_\star\|\le R$ (no overflow/underflow). Let $\Phi$ be the exact
+mode-centered split-harmonic map
+(`Cascade.SplitHarmonicWindow.splitHarmonicStepVec`) inside its Metropolis-corrected
+(or $g\equiv 0$ harmonic) $\pi$-invariant kernel $K$, or a smoothed-Picard
+proximal map $\Psi$ that is $\kappa$-Lipschitz with $\kappa<1$ inside an assumed
+exact-arithmetic $\pi$-invariant kernel (definitions to pin). Let $\mathrm{fl}$
+be a componentwise rounding model (definition to pin; **not** a definition hole)
+satisfying $|\mathrm{fl}(x)-x|\le u(1+|x|)$ with unit roundoff $u\le 2^{-53}$
+for $f64$, applied after each elementary operation, giving $\hat\Phi,\hat\Psi$
+and rounded kernel $\hat K$. Let $\delta_{\mathrm{inv}}$ denote a
+smooth-test-function / Wasserstein invariance perturbation defect of the kernel
+(definition to pin; exact-kernel case $\delta_{\mathrm{inv}}=0$ by the
+exact-invariance hypothesis, noting that a discrete rounded grid map is
+many-to-one and singular w.r.t. Lebesgue measure).
+Claim, with **explicit** constants $C_1,C_2,C_3$ given as formulas in
+$(d,\omega,h,\mathrm{Lip}(g),\kappa,R)$ (a bare existential constant with no
+dependence specification is not acceptable):
+
+1. one-step perturbation: $\|\hat\Phi(z)-\Phi(z)\|\le C_1(1+R)\,u$ on the ball;
+2. Picard accumulation: $\| \hat z_t-z_\star^\Psi\|\le
+   \kappa^t\|\hat z_0-z_\star^\Psi\| + C_2(1+R)\,u/(1-\kappa)$, hence
+   $\limsup_t\|\hat z_t-z_\star^\Psi\|\le C_2(1+R)\,u/(1-\kappa)$;
+3. finite-precision defect: $\delta_{\mathrm{inv}}^{f64}\le C_3\,u/(1-\kappa)\to0$ as
+   $u\to0$, while $\delta_{\mathrm{inv}}^{f64}=0$ cannot hold for all admissible rounding
+   realizations — i.e. exact-arithmetic invariance $\delta_{\mathrm{inv}}=0$ does not
+   transfer to finite precision. The hypothesis $\kappa<1$ is essential (the bound
+   blows up exactly through the factor $1/(1-\kappa)$).
+
+#### Possible proof
+
+One-step rounding-error propagation through the explicit
+harmonic/kick formulas (using harmonic energy invariance, reversibility, unit
+determinant, and Metropolis correction for exact-kernel invariance);
+geometric-series accumulation for the $\kappa$-contractive Picard iteration;
+transfer of the one-step trajectory/energy perturbation bound to the bounded-Lipschitz
+/ Wasserstein kernel invariance defect $\delta_{\mathrm{inv}}^{f64}$.
+Any instantiation of the abstract rounding model by IEEE-754 binary64
+semantics must be proved as a separate lemma — it may not be assumed.
+
+#### Proposed statement and configuration
+
+```lean
+def SplitHarmonicFp64Perturbation : Prop :=
+  ∀ (d : ℕ) (ω : Vec d) (hω : ∀ i, ω i ≠ 0) (κ u R : ℝ),
+    0 ≤ κ → κ < 1 → 0 < u → u ≤ 2⁻⁵³ → 0 < R →
+    ∀ (fl : ℝ → ℝ), (∀ x, |fl x - x| ≤ u * (1 + |x|)) →
+    -- exact π-invariant kernel / Picard map, rounding points, and δ_inv : to pin
+    (∃ C1 C2 C3 : ℝ, C1 = explicitFormula1 ∧ C2 = explicitFormula2 ∧
+      C3 = explicitFormula3 ∧ oneStepBound ∧ picardBound ∧ defectBound) := by sorry
+```
+
+```json
+{
+  "challenge_module": "ComparatorChallenges.SplitHarmonicFp64Perturbation",
+  "solution_module": "Cascade.SplitHarmonicWindow",
+  "theorem_names": ["Cascade.SplitHarmonicWindow.splitHarmonicFp64_perturbation_bound"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": false
+}
+```
+
+---
+
+## References
+
+- `openai/math`, `lean/../comparator/README.md` and `*.json` specs;
+  `history.md` (`statements_only` workflow).
+- [`leanprover/comparator`](https://github.com/leanprover/comparator) —
+  configuration format, `landrun`/`lean4export` sandboxing, definition holes.
+- [`landrun`](https://github.com/Zouuup/landrun),
+  [`lean4export`](https://github.com/leanprover/lean4export).
+- [`../lean/src/Cascade/Audit.lean`](../lean/src/Cascade/Audit.lean) and
+  [`../lean/src/Foundations/Audit.lean`](../lean/src/Foundations/Audit.lean) — axiom audits
+  (`lake env lean src/Cascade/Audit.lean`).
+- Syed et al. (2022) round-trip rate bound, as formalized in
+  [`../lean/src/Foundations/SymmetryNrpt.lean`](../lean/src/Foundations/SymmetryNrpt.lean).
