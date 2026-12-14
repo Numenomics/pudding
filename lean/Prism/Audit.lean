@@ -146,6 +146,12 @@ end Prism.Audit
 #print axioms Prism.Summary.scale_separation
 #print axioms Prism.Summary.two_moment_collision
 #print axioms Prism.Summary.pool_witness
+#print axioms Prism.Summary.gatedMass_pos
+#print axioms Prism.Summary.gateWeight_pos
+#print axioms Prism.Summary.gateWeight_sum
+#print axioms Prism.Summary.gatedMass_perm
+#print axioms Prism.Summary.gatedMean_perm
+#print axioms Prism.Summary.gated_choice_separation
 
 -- StackingAndPriorShift
 #print axioms Prism.Stacking.mix_pos
@@ -161,6 +167,10 @@ end Prism.Audit
 #print axioms Prism.Stacking.bridge_bounds
 #print axioms Prism.Stacking.bridge_witness
 #print axioms Prism.Stacking.collapse_counterexample
+#print axioms Prism.Stacking.enforceFloor_simplex
+#print axioms Prism.Stacking.mixture_energyScore_expansion
+#print axioms Prism.Stacking.tempered_telescope
+#print axioms Prism.Stacking.mh_detailed_balance
 
 -- Audit
 #print axioms Prism.Audit.truncation_witness
