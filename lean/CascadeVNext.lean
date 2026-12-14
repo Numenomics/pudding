@@ -96,4 +96,6 @@ import CascadeVNext.Phase3HighDBnnSpec
 import CascadeVNext.Phase3HighDBnn
 import CascadeVNext.Phase3RqmcPolishSpec
 import CascadeVNext.Phase3RqmcPolish
+import CascadeVNext.PriorFittedNetworkSpec
+import CascadeVNext.PriorFittedNetwork
 import CascadeVNext.Phase3Audit
