@@ -166,4 +166,87 @@ theorem collapse_counterexample :
     floor ≤ defensive (1/4) (1/2) w p := by
   norm_num [defensive, mix, Fin.sum_univ_two]
 
+/-- Convex defensive-floor mixture into `{w ∈ Δ | w p₀ ≥ δ}`. -/
+def enforceFloor (p₀ : Fin M) (δ : ℝ) (w : Fin M → ℝ) (m : Fin M) : ℝ :=
+  (1 - δ) * w m + if m = p₀ then δ else 0
+
+theorem enforceFloor_simplex (p₀ : Fin M) {δ : ℝ} (hδ : δ ∈ Set.Ioo (0 : ℝ) 1)
+    (hw : Simplex w) :
+    Simplex (enforceFloor p₀ δ w) ∧ δ ≤ enforceFloor p₀ δ w p₀ := by
+  have h1 : 0 < 1 - δ := sub_pos.mpr hδ.2
+  refine ⟨⟨fun m => ?_, ?_⟩, ?_⟩
+  · unfold enforceFloor
+    have hmul : 0 < (1 - δ) * w m := mul_pos h1 (hw.1 m)
+    split_ifs
+    · linarith [hδ.1]
+    · linarith [hmul]
+  · unfold enforceFloor
+    simp only [Finset.sum_add_distrib, ← Finset.mul_sum, hw.2, mul_one,
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    ring
+  · unfold enforceFloor
+    simp only [ite_true]
+    have hmul : 0 ≤ (1 - δ) * w p₀ := mul_nonneg h1.le (hw.1 p₀).le
+    linarith
+
+/-- Quadratic mixture Energy Score objective `aᵀ w - (1/2) wᵀ D w`. -/
+def energyQuad (a : Fin M → ℝ) (D : Fin M → Fin M → ℝ) (w : Fin M → ℝ) : ℝ :=
+  (∑ m, w m * a m) - (1 / 2 : ℝ) * ∑ m, ∑ m', w m * w m' * D m m'
+
+/-- Empirical Energy Score of a finite mixture factors identically into `energyQuad`. -/
+theorem mixture_energyScore_expansion {K : ℕ}
+    (w : Fin M → ℝ) (r : Fin K → ℝ)
+    (distTruth : Fin M → Fin K → ℝ)
+    (distPair : Fin M → Fin K → Fin M → Fin K → ℝ) :
+    (∑ m, ∑ k, (w m * r k) * distTruth m k) -
+      (1 / 2 : ℝ) * (∑ m, ∑ k, ∑ m', ∑ k', (w m * r k) * (w m' * r k') * distPair m k m' k') =
+    energyQuad
+      (fun m => ∑ k, r k * distTruth m k)
+      (fun m m' => ∑ k, ∑ k', r k * r k' * distPair m k m' k')
+      w := by
+  unfold energyQuad
+  congr 1
+  · refine Finset.sum_congr rfl fun m _ => ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ => by ring
+  · congr 1
+    refine Finset.sum_congr rfl fun m _ => ?_
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun m' _ => ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k' _ => by ring
+
+/-- Incremental log-weight update across one SMC tempering step `β₀ → β₁`. -/
+def temperedIncrement (β₀ β₁ logP logR : ℝ) : ℝ := (β₁ - β₀) * (logP - logR)
+
+/-- SMC tempered log-importance increments telescope to the exact target-to-proposal log ratio. -/
+theorem tempered_telescope (T : ℕ) (β : ℕ → ℝ) (logP logR : ℝ)
+    (h0 : β 0 = 0) (hT : β T = 1) :
+    (∑ t ∈ Finset.range T, temperedIncrement (β t) (β (t + 1)) logP logR) = logP - logR := by
+  unfold temperedIncrement
+  rw [← Finset.sum_mul, Finset.sum_range_sub (fun t => β t) T, hT, h0, sub_zero, one_mul]
+
+/-- Metropolis-Hastings transition kernel density from `x` to `y`. -/
+def mhKernel {α : Type*} (tgt : α → ℝ) (q : α → α → ℝ) (x y : α) : ℝ :=
+  q x y * min 1 ((tgt y * q y x) / (tgt x * q x y))
+
+/-- Exact detailed balance for any positive target `tgt` and proposal kernel `q`. -/
+theorem mh_detailed_balance {α : Type*} (tgt : α → ℝ) (q : α → α → ℝ) (x y : α)
+    (htx : 0 < tgt x) (hty : 0 < tgt y) (hqxy : 0 < q x y) (hqyx : 0 < q y x) :
+    tgt x * mhKernel tgt q x y = tgt y * mhKernel tgt q y x := by
+  unfold mhKernel
+  have hdx : 0 < tgt x * q x y := mul_pos htx hqxy
+  have hdy : 0 < tgt y * q y x := mul_pos hty hqyx
+  rcases le_total (tgt y * q y x) (tgt x * q x y) with hle | hge
+  · have hr1 : (tgt y * q y x) / (tgt x * q x y) ≤ 1 := (div_le_one hdx).mpr hle
+    have hr2 : 1 ≤ (tgt x * q x y) / (tgt y * q y x) := (one_le_div hdy).mpr hle
+    rw [min_eq_right hr1, min_eq_left hr2, mul_one]
+    field_simp [htx.ne', hqxy.ne']
+  · have hr1 : 1 ≤ (tgt y * q y x) / (tgt x * q x y) := (one_le_div hdx).mpr hge
+    have hr2 : (tgt x * q x y) / (tgt y * q y x) ≤ 1 := (div_le_one hdy).mpr hge
+    rw [min_eq_left hr1, min_eq_right hr2, mul_one]
+    field_simp [hty.ne', hqyx.ne']
+
 end Prism.Stacking

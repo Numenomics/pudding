@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Tactic.NormNum
@@ -89,5 +90,53 @@ theorem pool_witness :
     pool (fun t _ => t : ℝ → Fin 1 → ℝ) 1 (pair 1 ∘ Equiv.swap 0 1) =
       pool (fun t _ => t : ℝ → Fin 1 → ℝ) 1 (pair 1) :=
   ⟨variance_pos one_pos _, pool_perm _ _ _ _⟩
+
+/-- Total positive gate mass across an exchangeable sample. -/
+def gatedMass (g : α → ℝ) (x : Fin N → α) : ℝ := ∑ i, g (x i)
+
+theorem gatedMass_pos [NeZero N] {g : α → ℝ} (hg : ∀ z, 0 < g z) (x : Fin N → α) :
+    0 < gatedMass g x :=
+  Finset.sum_pos (fun i _ => hg (x i)) Finset.univ_nonempty
+
+def gateWeight (g : α → ℝ) (x : Fin N → α) (i : Fin N) : ℝ :=
+  g (x i) / gatedMass g x
+
+theorem gateWeight_pos [NeZero N] {g : α → ℝ} (hg : ∀ z, 0 < g z)
+    (x : Fin N → α) (i : Fin N) : 0 < gateWeight g x i :=
+  div_pos (hg (x i)) (gatedMass_pos hg x)
+
+theorem gateWeight_sum [NeZero N] {g : α → ℝ} (hg : ∀ z, 0 < g z) (x : Fin N → α) :
+    ∑ i, gateWeight g x i = 1 := by
+  unfold gateWeight
+  rw [← Finset.sum_div]
+  exact div_self (gatedMass_pos hg x).ne'
+
+/-- Positive-gated conditional expectation summary for heterogeneous trial sets. -/
+def gatedMean (g : α → ℝ) (φ : α → ℝ) (x : Fin N → α) : ℝ :=
+  (∑ i, g (x i) * φ (x i)) / gatedMass g x
+
+theorem gatedMass_perm (g : α → ℝ) (x : Fin N → α) (σ : Equiv.Perm (Fin N)) :
+    gatedMass g (x ∘ σ) = gatedMass g x := by
+  unfold gatedMass
+  exact Equiv.sum_comp σ (fun i => g (x i))
+
+theorem gatedMean_perm (g : α → ℝ) (φ : α → ℝ) (x : Fin N → α)
+    (σ : Equiv.Perm (Fin N)) : gatedMean g φ (x ∘ σ) = gatedMean g φ x := by
+  unfold gatedMean
+  rw [gatedMass_perm]
+  congr 1
+  exact Equiv.sum_comp σ (fun i => g (x i) * φ (x i))
+
+/-- Mirrored choice-conditioned reaction times share identical coordinate marginals
+but are separated strictly by positive-gated subpopulation pooling. -/
+theorem gated_choice_separation (ε : ℝ) :
+    let setA : Fin 2 → ℝ × ℝ := fun i => if i = 0 then (1, 1) else (-1, 3)
+    let setB : Fin 2 → ℝ × ℝ := fun i => if i = 0 then (1, 3) else (-1, 1)
+    let g : ℝ × ℝ → ℝ := fun p => if 0 < p.1 then 2 else 1
+    mean (Prod.fst ∘ setA) = mean (Prod.fst ∘ setB) ∧
+    mean (Prod.snd ∘ setA) = mean (Prod.snd ∘ setB) ∧
+    variance ε (Prod.snd ∘ setA) = variance ε (Prod.snd ∘ setB) ∧
+    gatedMean g Prod.snd setA < gatedMean g Prod.snd setB := by
+  norm_num [mean, variance, gatedMean, gatedMass, Fin.sum_univ_two]
 
 end Prism.Summary
