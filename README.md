@@ -11,6 +11,7 @@ The [foundations inventory](SOTA_FOUNDATIONS.md) relates 127 theorems to `numeno
 | Track | Scope | Start here |
 | --- | --- | --- |
 | Current Cascade | Statements used by the sampler, counterexamples and their implementation links | [Findings and open obligations](VNEXT_REPORT.md), [evidence](lean/CascadeVNext/TceEvidence.lean), [specification map](VNEXT_SPEC_MAPPING.md), [Rust experiments](rust-verify-vnext/NOTES.md) |
+| Epistemic PFN | Predictive laws, chronological covariance, discovery kernels and integer certificates | [26 Lean theorems and eight captured Rust kernels](VNEXT_SPEC_MAPPING.md#epistemic-pfn) |
 | Supporting theory | Reusable results in probability, decision theory and asymptotics. A theorem here contributes to a sampler claim only once its assumptions are matched to that route. | [Phase 3 imports and audit](lean/CascadeVNext/Phase3Audit.lean) |
 | Earlier Cascade | Historical pilot, frozen statements and extracted Rust kernels | [Milestones below](#historical-pilot), [specification map](SPEC_MAPPING.md) |
 
@@ -21,18 +22,19 @@ With Elan installed, run the following from the repository root.
 ```bash
 cd lean
 lake exe cache get
-lake build Cascade CascadeVNext
+lake build Cascade CascadeVNext Prism
 lake env lean Cascade/Audit.lean
 lake env lean CascadeVNext/Phase1Audit.lean
 lake env lean CascadeVNext/Phase2Audit.lean
 lake env lean CascadeVNext/Phase3Audit.lean
+lake env lean Prism/Audit.lean
 ```
 
-The [verification workflow](.github/workflows/verify.yml) checks 743 distinct declarations with `#print axioms`. The [Cascade audit](lean/Cascade/Audit.lean) covers 284, [Phase 1](lean/CascadeVNext/Phase1Audit.lean) covers 92, [Phase 2](lean/CascadeVNext/Phase2Audit.lean) covers 112 and [Phase 3](lean/CascadeVNext/Phase3Audit.lean) covers 255. The standalone shell research modules have separate checks outside that total.
+The [verification workflow](.github/workflows/verify.yml) checks 866 declarations with `#print axioms` across five audit files. The four Cascade and CascadeVNext audits cover 769 in total, with 284 in [Cascade](lean/Cascade/Audit.lean), 92 in [Phase 1](lean/CascadeVNext/Phase1Audit.lean), 112 in [Phase 2](lean/CascadeVNext/Phase2Audit.lean) and 281 in [Phase 3](lean/CascadeVNext/Phase3Audit.lean). [Prism](lean/Prism/Audit.lean) adds 97. The standalone shell research modules have separate checks outside that total.
 
 CI runs Verus on 87 obligations and `cargo test --locked` in the extracted and Kani crates. Model checking with `cargo kani` is separate. Of 21 harnesses, 16 established a property or confirmed an expected counterexample, including eight SOTA checks. Five historical RNG inverse checks timed out. The [Rust notes](rust-verify/NOTES.md) explain what each result covers.
 
-The [Anneal job](rust-verify/anneal/README.md) uses `cargo-anneal 0.2.0-alpha.18` to capture Rust MIR for 13 functions in seven verification units. It checks stage packing, one Philox round, SoA indexing, two slot masks, DEO counts, the downstream reserve, the Stage 0 fallback allowance, the stop latch, WALNUTS dyadic halving caps and step counts, and the planar fold hysteresis transitions. It also requires four deliberately broken proofs to fail.
+The [Anneal job](rust-verify/anneal/README.md) uses `cargo-anneal 0.2.0-alpha.18` to capture Rust MIR for 21 functions in eight verification units. It checks stage packing, one Philox round, SoA indexing, two slot masks, DEO counts, the downstream reserve, the Stage 0 fallback allowance, the stop latch, WALNUTS dyadic halving caps and step counts, and planar fold hysteresis transitions. The eight [PFN discrete scalar kernels](rust-verify/anneal/pfn/lib.rs) cover context visibility, dyadic tickets, conformal rank and integer total variation. CI also requires six deliberately broken proofs to fail.
 
 ## Historical pilot
 

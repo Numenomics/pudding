@@ -47,9 +47,9 @@ import CascadeVNext.PriorFittedNetwork
 import CascadeVNext.PriorFittedNetworkV2
 
 /-!
-# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (279 Declarations)
+# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (281 Declarations)
 
-Every declaration below (275 explicit `example : <SpecProp> := <Theorem>` checks plus
+Every declaration below (277 explicit `example : <SpecProp> := <Theorem>` checks plus
 4 additional `#print axioms` declarations) is audited with `#print axioms`.
 Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 -/
@@ -389,7 +389,7 @@ example : CascadeVNext.PriorFittedNetworkSpec.integer_tv_iff := CascadeVNext.Pri
 example : CascadeVNext.PriorFittedNetworkSpec.omitted_family_tv := CascadeVNext.PriorFittedNetwork.omitted_family_tv
 example : CascadeVNext.PriorFittedNetworkSpec.balanced_coupling_preserves_marginals := CascadeVNext.PriorFittedNetwork.balanced_coupling_preserves_marginals
 
--- Prior-fitted networks v2 (9)
+-- Prior-fitted networks v2 (11)
 example : CascadeVNext.PriorFittedNetworkV2Spec.predictive_mixture_moments_and_affine :=
   CascadeVNext.PriorFittedNetworkV2.predictive_mixture_moments_and_affine
 example : CascadeVNext.PriorFittedNetworkV2Spec.antithetic_orthonormal_cubature_moments :=
@@ -408,6 +408,16 @@ example : CascadeVNext.PriorFittedNetworkV2Spec.continuous_rank_coupling_preserv
   CascadeVNext.PriorFittedNetworkV2.continuous_rank_coupling_preserves_marginals
 example : CascadeVNext.PriorFittedNetworkV2Spec.protected_mixture_log_regret_bound :=
   CascadeVNext.PriorFittedNetworkV2.protected_mixture_log_regret_bound
+example : CascadeVNext.PriorFittedNetworkV2Spec.ar1_covariance_spectral_floor :=
+  CascadeVNext.PriorFittedNetworkV2.ar1_covariance_spectral_floor
+example : CascadeVNext.PriorFittedNetworkV2Spec.polynomial_kernel_psd :=
+  CascadeVNext.PriorFittedNetworkV2.polynomial_kernel_psd
+
+-- Keep stdout restricted to the dependency records parsed by CI.
+#guard_msgs (drop info) in
+#check CascadeVNext.PriorFittedNetworkV2.ar1_covariance_spectral_floor
+#guard_msgs (drop info) in
+#check CascadeVNext.PriorFittedNetworkV2.polynomial_kernel_psd
 
 #print axioms CascadeVNext.defensive_ess_floor_general
 #print axioms CascadeVNext.is_kahn_marshall_optimal
@@ -691,3 +701,5 @@ example : CascadeVNext.PriorFittedNetworkV2Spec.protected_mixture_log_regret_bou
 #print axioms CascadeVNext.PriorFittedNetworkV2.ar1_whitening_and_conditional_covariance
 #print axioms CascadeVNext.PriorFittedNetworkV2.continuous_rank_coupling_preserves_marginals
 #print axioms CascadeVNext.PriorFittedNetworkV2.protected_mixture_log_regret_bound
+#print axioms CascadeVNext.PriorFittedNetworkV2.ar1_covariance_spectral_floor
+#print axioms CascadeVNext.PriorFittedNetworkV2.polynomial_kernel_psd

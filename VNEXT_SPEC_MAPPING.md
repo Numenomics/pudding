@@ -7,6 +7,7 @@ tracks the working changes against `46702a0`.
 - [Phase 1](#phase-1) covers §§1–6 at `fec635d`. See [findings F-1 through F-10](VNEXT_REPORT.md#4-spec-findings-and-edge-cases).
 - [Phase 2](#part-ii-phase-2-phase2speclean) covers §§7–14 at `25a7cae`. See [findings F-11 through F-18](VNEXT_REPORT.md#13-phase-2-spec-findings).
 - [Phase 3](#phase-3) starts at §15 with `e21a163` and tracks subsequent changes. See [open obligations](VNEXT_REPORT.md#16-notes-for-phase-3).
+- [Epistemic PFN](#epistemic-pfn) maps 26 Phase 3 theorems and eight captured MIR functions to the predictive model.
 
 # Phase 1
 
@@ -319,7 +320,7 @@ to that commit. Targets live in `CascadeVNext.Spec2`; each is proved as
 
 ## 15. Phase-3 Proof-Backed Rust Implementations (`numenomics` `e21a163`)
 
-PRs #19, #20 and #21 introduced these seven changes between `ff02611` and `e21a163`. The [Phase 3 audit](lean/CascadeVNext/Phase3Audit.lean) now covers 255 declarations.
+PRs #19, #20 and #21 introduced these seven changes between `ff02611` and `e21a163`. The [Phase 3 audit](lean/CascadeVNext/Phase3Audit.lean) now covers 281 declarations.
 
 | Lean (`CascadeVNext`) | Rust (`numenomics` `e21a163`) | Check |
 |---|---|---|
@@ -483,6 +484,95 @@ For finite log scores, `ratio_eq` gives the independent MH correction
 `log q(x) - log q(y)`, including `(d-1)β(t(x)-t(y))/2`.
 `log_balance` proves equal forward and reverse log flows after clipping.
 These identities do not verify floating-point inversion or sampling.
+
+## Epistemic PFN
+
+The [Phase 3 audit](lean/CascadeVNext/Phase3Audit.lean) checks 26 PFN theorems.
+The 15 [PriorFittedNetworkSpec](lean/CascadeVNext/PriorFittedNetworkSpec.lean)
+statements have [PriorFittedNetwork](lean/CascadeVNext/PriorFittedNetwork.lean)
+proofs. [PriorFittedNetworkV2](lean/CascadeVNext/PriorFittedNetworkV2.lean)
+contains 11 more statements and proofs. These results concern the mathematical
+laws behind `numenomics-sbi::pfn`. Paths below start in
+`crates/numenomics-sbi/src/`. The public module `pfn.rs` uses submodules in
+`pfn/` and eight integer functions from `pfn_kernels.rs`.
+
+A probability vector here has nonnegative entries summing to one. All indexed
+tables are finite unless stated otherwise. The real identities assume exact
+arithmetic. The [implementation limits](VNEXT_REPORT.md#epistemic-pfn) matter
+when moving between smooth training, released tickets and continuous forecasts.
+
+### PriorFittedNetwork
+
+| Theorem | Rust use | Assumptions and conclusion |
+|---|---|---|
+| `conditional_log_score` | `model.rs` · `loss_grad` | For a probability vector over contexts, a probability vector of true outcomes at each context and strictly positive predictive probabilities summing to one at each context, expected log loss equals conditional entropy plus expected forward KL. Equality with entropy requires and suffices for agreement at every positive-weight context. This says nothing about optimizer convergence. |
+| `set_predict_equivariant` | `attention_keys`, `BankPosterior::project`, `Conditioned::emissions` | Arbitrary fixed maps use a sum of row embeddings, normalized exponential attention over context rows alone (zero for empty context), a summary-only gate and per-query emissions. Row permutations leave gate and emissions unchanged. Any query reindexing commutes with prediction. Simultaneous permutations preserve the joint sum of products even for arbitrary real weights and factors. Ordered preprocessing lies outside this model. |
+| `epistemic_projective` | `law.rs` · `JointPrediction::{log_prob,marginal}` | A probability gate mixes products of state/query probability vectors on finite cells. The joint law is normalized and any subset of cell events marginalizes by dropping the other factors. This covers fixed tables, with a single common state per block. |
+| `epistemic_covariance_sum` | `JointPrediction::linear_moments` | Given probability weights, real means and contrast weights, nonnegative state variances and off-diagonal cross moments defined by conditional products, cross-query covariance is the covariance of state means. Contrast variance splits into weighted conditional variances and variance of the conditional contrast. No finite variance follows for a Lomax wing of order two. |
+| `bar_law` | `Grid`, `Wing`, `Marginal::{log_prob,cdf,quantile}` | At least one interior bar, strictly increasing edges, strictly positive cell probabilities, positive tail scales and integer tail orders ≥ 2 give a unique partition, positive integrable density, exact cell masses, unit integral and continuous strictly increasing CDF. Quantile inversion and the order equivalence hold for `0 < p < 1`. |
+| `partition_log_regret` | `Grid::observation`, `JointPrediction::log_prob` | On a finite measurable disjoint cover, take a nonnegative integrable unit density f, positive cell probabilities w and nonnegative integrable unit densities gᵢ supported on their cells, nonzero wherever f is nonzero there. For q = Σwᵢgᵢ require integrable f log f, f log q, f log(f/q) and cellwise f log gᵢ. Cross-entropy and KL separate mass and within-cell terms. A zero-mass cell contributes zero conditional KL. |
+| `crps_linear_piece` | `Marginal::crps` | On `a ≤ b` with arbitrary real endpoint values and constant indicator, the integrated squared linear residual equals width times `(v² + vw + w²)/3` for endpoint residuals v,w. Split at the observation first. Zero width is allowed. |
+| `crps_lomax_wing` | `Wing::crps` | For mass in [0,1], positive scale, integer order ≥ 2 and distance x ≥ 0, the squared difference of weighted survival and the indicator of `d < x` on d > 0 is integrable with the stated wing formula. This covers one tail. |
+| `positive_affine_predictive` | `ResponseScale`, `Marginal` | For fixed real A and B > 0, `A + Bu` has the stated inverse. An integrable f preserves its CDF under pushforward and preserves unit mass if normalized. A supplied quantile order equivalence transports. At f(u) > 0, NLL shifts by log B. Integrable KL and CRPS integrands give invariant KL and CRPS multiplied by B. Fitting the scale is separate. |
+
+For the ticket results write `M = 2^24`. Prefixes, counts and indices are
+natural numbers. The balanced transport result allows an arbitrary total M.
+
+| Theorem | Rust use | Assumptions and conclusion |
+|---|---|---|
+| `dyadic_anchor_simplex` | `anchor` after `quantize` | For `1 ≤ K ≤ M` and nondecreasing raw prefixes from 0 to M, `Aᵢ = i + floor((M−K)Cᵢ/M)` is strictly increasing with the same endpoints. Differences are positive, sum to M and deviate by less than one ticket from `1 + (M−K)ΔCᵢ/M`. The bound starts at the integer prefix. |
+| `unique_ticket` | `ticket`, `JointPrediction::draw` | Any strictly increasing anchors with endpoints 0,M give each integer ticket below M exactly one owner in `[Aᵢ,Aᵢ₊₁)` and cell size `Aᵢ₊₁−Aᵢ`. Uniform sampling needs a uniform ticket source. |
+| `dyadic_order_rank` | `TrajectoryCalibrator::fit` | For `1 ≤ n < 2^32` and `0 < a < M`, `n+1−floor((n+1)a/M)` equals `Conformal.orderRank` at a/M and lies in [1,n+1]. Coverage needs separate exchangeability assumptions. The caller handles a = 0 separately. |
+| `integer_tv_iff` | `verify_finite_events` | Natural count vectors N,Q with positive totals Z,S and natural A,B with B > 0 give `TV(N/Z,Q/S) = D/(2SZ)`, where D sums absolute differences between SNᵢ and QᵢZ. Thus `BD ≤ 2ASZ` iff TV ≤ A/B. The comparison covers only the supplied finite events. |
+| `omitted_family_tv` | `verify_finite_events` with `EvidenceBounds` | For probability vectors retained, omitted and released, retained evidence z ≥ L > 0, omitted evidence 0 ≤ u ≤ U and retained-to-released TV ≤ ε ∈ [0,1], the evidence-weighted mixture is normalized. Its TV to retained is ≤ U/(L+U) and to released is ≤ ε + (1−ε)U/(L+U). The caller supplies the evidence bounds. |
+| `balanced_coupling_preserves_marginals` | `BalancedCoupling::table`, `transport` | For R > 0, integer masses dᵢ ≥ 1 summing to M, integer transfers 0 ≤ wᵢ ≤ dᵢ−1 and any permutation of states, interval overlap gives positive rows of total M and column totals Rdᵢ. Equal state weights recover the marginal. The score order and transfer choice remain free. |
+
+### PriorFittedNetworkV2
+
+| Theorem | Rust use | Assumptions and conclusion |
+|---|---|---|
+| `predictive_mixture_moments_and_affine` | `Conditioned::query_scales`, `Grid::moments` | For probability weights, real means and nonnegative variances, total variance is nonnegative and equals the second raw moment minus squared mean. For any offset c and scale s > 0, component means c+sμ and variances s²v give the same transformations of mixture moments. These identities require supplied finite moments. |
+| `antithetic_orthonormal_cubature_moments` | `numerics::frame`, `directions`, `Projection::node` | A real k-by-d matrix Q with k > 0 and `QᵀQ = I` gives zero mean and identity second moment under equal weights on the 2k rows `±√k Qᵣ`. Apply in the retained coordinates. The result gives no higher-moment guarantee. |
+| `variance_split_discarded_covariance_bound` | `BankPosterior::project`, `Process::project` | For any index set, finite vectors uᵢ = vᵢ + oᵢ with vᵢ orthogonal to every oⱼ, κ ≥ 0, 0 ≤ ρ ≤ 1 and arbitrary real diagonal dᵢ, `Dᵢ = (1−ρ)‖vᵢ‖² + ‖oᵢ‖²` is nonnegative. Restoring κDᵢ on the diagonal preserves each variance expression. Pairwise covariance loss is at most κ√(DᵢDⱼ) in magnitude. Numerical projections must meet the orthogonality premise. |
+| `duplicate_latent_independent_emission_gap` | `JointPrediction::draw` versus `continuous_law` | A probability vector mixes state probability measures on one measurable space. Under every state, including zero-weight states, two square-integrable emissions are independent, have equal means and each has positive variance. The variance of their difference is the strictly positive average of the two variances summed per state. This rules out exact noiseless duplicates under these hypotheses. |
+| `scale_mixture_second_and_fourth_moments` | `continuous.rs` · `ContinuousComponent`, `EllipticalMixture` | On a probability space, T is measurable, positive almost surely and square-integrable. Each Yᵢ and Yᵢ² is square-integrable. Conditional on T, assume zero means, second moments TCᵢⱼ and mixed fourth moments T²(CᵢᵢCⱼⱼ + 2Cᵢⱼ²) almost surely. Then E[T] > 0, covariance is E[T]Cᵢⱼ and squared-coordinate covariance is Var(T)CᵢᵢCⱼⱼ + 2E[T²]Cᵢⱼ². It is positive at Cᵢⱼ = 0 if both diagonals and Var(T) are positive. The conditional identities are hypotheses. |
+| `gaussian_schur_projectivity` | `gp.rs` · `Gp::predict` | For any injection of query indices, finite context, fixed real blocks Kqq, Kqc and KccInv, arbitrary query mean and fixed context residuals, restriction commutes with the Schur mean and covariance formulas. Matrix algebra alone imposes no invertibility or PSD condition and supplies no validation of a solve. |
+| `ar1_whitening_and_conditional_covariance` | `nonlinear.rs` · `Ar::objective`, `Node::predict` | On a probability space assume `abs(ρ) < 1`, σ² > 0, square-integrable e₀ and innovations, the pointwise recursion eₜ₊₁ = ρeₜ + ηₜ, Var(e₀) = σ²/(1−ρ²), Var(ηₜ) = σ², pairwise uncorrelated innovations uncorrelated with e₀, and conditional means zero and products σ²δₛₜ given e₀. Scaling the initial value by √(1−ρ²) and differencing gives covariance σ²I. Forecast errors have zero conditional means and the stated conditional and unconditional covariances. Whiteness here concerns moments. |
+| `continuous_rank_coupling_preserves_marginals` | Continuous analogue of `BalancedCoupling` | For R > 0 and 0 ≤ λ ≤ 1, each density `1−λ + λR·1_[r/R,(r+1)/R)` is nonnegative and integrates to one on [0,1). The uniform state average is pointwise one even at internal boundaries. This is a rank-space result, separate from the integer transport proof. |
+| `protected_mixture_log_regret_bound` | `EllipticalMixture::assemble` | For p₀ > 0, p₁ ≥ 0 and 0 ≤ η ≤ ηmax < 1, q = (1−η)p₀ + ηp₁ is positive and its log loss increases by at most −log(1−ηmax) relative to p₀. The inequality is pointwise where the baseline is positive. |
+| `ar1_covariance_spectral_floor` | `Node::predict` · AR dyadic innovation split | For any n ≥ 0, real ρ and σ² ≥ 0, the chronological difference B and causal accumulation L are two-sided inverses. The squared norm bound `‖Bv‖² ≤ (1+abs(ρ))²‖v‖²` gives `uᵀCu = σ²‖Lᵀu‖² ≥ σ²‖u‖²/(1+abs(ρ))²` for C = σ²LLᵀ. The geometric quotient alone requires abs(ρ) ≠ 1. Row zero represents lead one. Fractional times and repeated rows need separate treatment. |
+| `polynomial_kernel_psd` | `Candidates::discover`, `gp.rs` · `Kernel::covariance` | For d > 0, λ ≥ 0, any finite number of real d-vectors and any real weights, the quadratic form for `λ(1 + zᵢ·zⱼ/d)²` is nonnegative. This certifies the interaction term. The base kernel, empty-feature fallback and floating-point factorization are separate. |
+
+For a centered scalar Gaussian scale mixture with conditional variance TC and
+C > 0, the diagonal fourth moment is 3E[T²]C². Dividing by (E[T]C)² and
+subtracting three gives **ExKurt(Y) = 3 Var(T) / E[T]²**. This consequence
+requires a finite fourth moment and applies to a single common-scale law.
+
+### PFN captured MIR
+
+The [Anneal request](rust-verify/anneal/pfn/request.json) captures the eight
+`u64`-input functions in [lib.rs](rust-verify/anneal/pfn/lib.rs), a copy of
+`crates/numenomics-sbi/src/pfn_kernels.rs`. The [workflow](.github/workflows/verify.yml)
+pins the local bytes to SHA-256
+`777c70e3b8e58755476ac0bab619d2660381623ea0b7be7864bb79a2e9a31e89`.
+The [proof](rust-verify/anneal/pfn/Proof.lean) checks returns against the
+[models](rust-verify/anneal/pfn/Spec.lean) on every valid MIR entry, including
+the failure branches. For the bounds below M = 2²⁴ and Dmax = 2M².
+
+| Kernel and caller in `pfn.rs` | Exact return contract |
+|---|---|
+| `context_key` · `attention_keys` | True iff 0 < c < n, row < n and key < c. This checks one visibility edge. |
+| `prefix_step` · `anchor` | True iff i < k ≤ M, lo ≤ hi ≤ M, lo = 0 when i = 0 and hi = M when i+1 = k. |
+| `positive_endpoint` · `anchor` | For 0 < k ≤ M, i ≤ k and c ≤ M, returns i + floor((M−k)c/M). Otherwise returns M+1. |
+| `mass_delta` · `anchor` | Returns hi−lo for lo < hi ≤ M and zero otherwise. |
+| `owns_ticket` · `ticket` | True iff lo ≤ t < hi ≤ M. Adjacent valid intervals have disjoint ownership. |
+| `conformal_rank` · `TrajectoryCalibrator::fit` | Returns n+1−floor((n+1)a/M) for 0 < n < 2³² and 0 < a < M, zero otherwise. |
+| `tv_term` · `verify_finite_events` | For 0 < z,s ≤ M, n ≤ z and q ≤ s, returns the absolute difference between sn and qz. Otherwise returns Dmax+1. |
+| `tv_accept` · `verify_finite_events` | True iff 0 < z,s ≤ M, 0 < b ≤ 32767, a ≤ b, d ≤ Dmax and bd ≤ 2asz. |
+
+The caller must validate the witness, reduce the counts, sum the residuals
+and check any omitted-evidence bound. Those loops, training, numerical
+linear algebra, random streams and deployed binaries lie outside the capture.
 
 ## SOTA plan after 46702a0
 
