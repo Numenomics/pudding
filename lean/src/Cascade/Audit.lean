@@ -21,6 +21,7 @@ import Cascade.Kernels.StickyZigZagCoupled
 import Cascade.Certificates.CertFloatingPoint
 import Cascade.Specs.Milestone5Sanity
 import Cascade.Transforms.MultiDriverCgtt
+import Cascade.Transforms.DiscoveryScreen
 import Cascade.Kernels.SplitHarmonicWindow
 import Cascade.Bridges.MultiChartTailBridge
 import Cascade.Transforms.LatentGeometry
@@ -276,6 +277,10 @@ Each audited theorem has exactly the type of its frozen `Cascade.Spec` statement
 #print axioms Cascade.MultiDriverCgtt.hasFDerivAt_gaussFiberPotential_y
 #print axioms Cascade.MultiDriverCgtt.gaussFiberGradY_second_diff_zero
 #print axioms Cascade.MultiDriverCgtt.gaussFiberGradA_second_diff
+#print axioms Cascade.DiscoveryScreen.commutator_rank_le
+#print axioms Cascade.DiscoveryScreen.screen_eq_batch
+#print axioms Cascade.DiscoveryScreen.screen_prefix
+#print axioms Cascade.DiscoveryScreen.remaining_warmup_after_screen
 
 -- SOTA Pillar 2 (Track M2): Split-Harmonic Flow & Antithetic Windowed Orbit (Cascade/SplitHarmonicWindow.lean)
 #print axioms Cascade.SplitHarmonicWindow.harmonicStep_energy_invariant

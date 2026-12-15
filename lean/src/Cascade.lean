@@ -80,6 +80,7 @@ import Cascade.Transforms.GirsanovWiener
 import Cascade.Transforms.IltTransport
 import Cascade.Transforms.LatentGeometry
 import Cascade.Transforms.MultiDriverCgtt
+import Cascade.Transforms.DiscoveryScreen
 import Cascade.Transforms.Normalization
 import Cascade.Transforms.OrdinalAndWalls
 import Cascade.Transforms.Pullback
