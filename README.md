@@ -1,12 +1,12 @@
 # Pudding
 
-*The proof is in the pudding.* Mechanized Lean 4 mathematical proofs and Rust MIR/Miri verification for [`Numenomics/numenomics`](https://github.com/Numenomics/numenomics), [`Numenomics/apin`](https://github.com/Numenomics/apin), and the [Numenomics research papers](https://papers.numenomics.com).
+*The proof is in the pudding.* Mechanized Lean 4 Mathlib mathematical proofs for [`Numenomics/numenomics`](https://github.com/Numenomics/numenomics), [`Numenomics/apin`](https://github.com/Numenomics/apin), and the [Numenomics research papers](https://papers.numenomics.com).
 
-## Structure
+> Deductive MIR verification (`cargo-anneal`) and dynamic memory/concurrency checks (Miri) live directly alongside the Rust source in [`numenomics/crates/numenomics-kernels`](https://github.com/Numenomics/numenomics/tree/main/crates/numenomics-kernels).
 
-### Lean 4 formalizations (`lean/src/`)
+## Lean 4 libraries (`lean/src/`)
 
-All Lean 4 proofs target Mathlib (`v4.36.0`) and are organized into three libraries:
+All proofs target Mathlib (`v4.36.0`) and are organized into three domain libraries:
 
 - **`Cascade`** (`lean/src/Cascade/`):
   - `Transforms/` — Multi-driver CGTT bijections and Hessian commutator identities, rotation-equivariant third-derivative Gram driver recovery and Gaussian $\chi^2$ threshold (`ConditionalGaussianRisk`), funnel pullbacks, affine/shear maps, implicit Laplace transport, wall/ordinal charts, Schur hoisting, and Girsanov–Wiener reductions.
@@ -19,11 +19,6 @@ All Lean 4 proofs target Mathlib (`v4.36.0`) and are organized into three librar
 - **`Sbi`** (`lean/src/Sbi/`): `Prism` simulation-based inference (`Sbi/Prism/`: support bijections, chart-mixture rational-quadratic flows, permutation-invariant summaries, EM stacking, and prior shift), split-conformal calibration (`Sbi/Calibration.lean`), and `DeFinettiEpistemicPFN` projective predictive laws and integer certificates (`Sbi/Pfn/`).
 
 [`comparator/`](comparator/README.md) holds `leanprover/comparator` kernel-replay challenge specifications for key Cascade and Referee v2 modules.
-
-### Rust verification (`rust-verify/`)
-
-- **[`rust-verify/anneal/`](rust-verify/anneal/README.md)**: `cargo-anneal` MIR capture and Lean proof replay across eight verification units (21 Rust functions) plus six negative-control mutants.
-- **[`rust-verify/miri/`](rust-verify/miri/README.md)**: Miri dynamic Undefined Behavior, Tree/Stacked Borrows, and concurrency harnesses and mutant checks.
 
 ## Build and audit
 
