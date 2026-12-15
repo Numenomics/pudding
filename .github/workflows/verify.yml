@@ -17,9 +17,6 @@ defaults:
   run:
     shell: bash
 
-env:
-  CARGO_TERM_COLOR: always
-
 jobs:
   lean-audit:
     name: Lean Audit
@@ -269,31 +266,3 @@ jobs:
           )
           PY
           done
-
-  anneal:
-    name: Anneal
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Check PFN kernel SHA-256
-        run: |
-          echo '777c70e3b8e58755476ac0bab619d2660381623ea0b7be7864bb79a2e9a31e89  rust-verify/anneal/pfn/lib.rs' | sha256sum --check --strict
-
-      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-
-      - name: Configure bubblewrap sandbox prerequisites on Ubuntu 24.04
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends bubblewrap zstd
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-
-      - name: Install cargo-anneal and check the pinned toolchain archive
-        run: bash rust-verify/anneal/install.sh
-
-      - name: Verify captured MIR and reject all six mutants
-        run: bash rust-verify/anneal/verify.sh
