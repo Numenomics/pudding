@@ -87,6 +87,9 @@ theorem bijective : Function.Bijective (toTheta pre inner T) :=
 
 def lin (M : Mat d) : Vec d →L[ℝ] Vec d := (toLin' M).toContinuousLinearMap
 
+private theorem lin_mul (A B : Mat d) : lin (A * B) = (lin A).comp (lin B) :=
+  ContinuousLinearMap.ext fun v => (mulVec_mulVec v A B).symm
+
 theorem affine_deriv (W : Whitening d) (x : Vec d) :
     HasFDerivAt W.apply (lin W.L) x :=
   (lin W.L).hasFDerivAt.const_add W.center
@@ -95,11 +98,7 @@ theorem composite_deriv (y : Vec d) (J : Mat d)
     (hJ : HasFDerivAt T (lin J) (inner.apply y)) :
     HasFDerivAt (toTheta pre inner T) (lin (pre.L * J * inner.L)) y := by
   have h := (affine_deriv pre _).comp y (hJ.comp y (affine_deriv inner y))
-  have heq : lin (pre.L * J * inner.L) =
-      (lin pre.L).comp ((lin J).comp (lin inner.L)) := by
-    ext v i
-    simp [lin, toLin'_apply, mulVec_mulVec, Matrix.mul_assoc]
-  rw [heq]
+  rw [Matrix.mul_assoc, lin_mul, lin_mul]
   exact h
 
 /-- A base log-density gradient passes through all three transposes. The derivative
@@ -122,11 +121,7 @@ theorem composite_vjp (y g : Vec d) (J : Mat d) (f : Vec d → ℝ)
 theorem hessian_congruence (w : Vec d) (grad : Vec d → Vec d) (H : Mat d)
     (hH : HasFDerivAt grad (lin H) (pre.apply w)) :
     HasFDerivAt (fun x => pre.Lᵀ *ᵥ grad (pre.apply x)) (lin (pre.Lᵀ * H * pre.L)) w := by
-  have heq : lin (pre.Lᵀ * H * pre.L) =
-      (lin pre.Lᵀ).comp ((lin H).comp (lin pre.L)) := by
-    ext v i
-    simp [lin, toLin'_apply, mulVec_mulVec, Matrix.mul_assoc]
-  rw [heq]
+  rw [Matrix.mul_assoc, lin_mul, lin_mul]
   exact (lin pre.Lᵀ).hasFDerivAt.comp w (hH.comp w (affine_deriv pre w))
 
 /-- The internal log target retains the varying log Jacobian. Restoring both
@@ -138,8 +133,8 @@ theorem pullback_density (logp : Vec d → ℝ) (y : Vec d) (J : Mat d)
     Real.exp (logp (toTheta pre inner T y)) *
       |LinearMap.det (fderiv ℝ (toTheta pre inner T) y).toLinearMap| := by
   rw [(composite_deriv pre inner T y J hT).fderiv]
-  change _ = _ * |LinearMap.det (toLin' (pre.L * J * inner.L))|
-  rw [LinearMap.det_toLin']
+  change _ = _ * |(pre.L * J * inner.L).mulVecLin.det|
+  rw [Matrix.det_mulVecLin]
   rw [Real.exp_add, Real.exp_add, Real.exp_add, Real.exp_log (abs_pos.mpr hJ),
     Real.exp_log (abs_pos.mpr pre.nonsingular), Real.exp_log (abs_pos.mpr inner.nonsingular),
     det_mul, det_mul, abs_mul, abs_mul]

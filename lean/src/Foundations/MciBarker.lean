@@ -134,7 +134,7 @@ namespace Phase3MciBarker
 
 open CascadeVNext.Phase3MciBarkerSpec
 
-variable {X : Type*} [Fintype X] [DecidableEq X]
+variable {X : Type*} [Fintype X]
 
 /-- Any row-stochastic kernel satisfying detailed balance preserves `π`. -/
 theorem invariant_of_detailed_balance {π : X → ℝ} {K : X → X → ℝ}
@@ -148,7 +148,7 @@ theorem invariant_of_detailed_balance {π : X → ℝ} {K : X → X → ℝ}
     _ = π y := by rw [hrow y, mul_one]
 
 /-- `mhKernel` is row-stochastic by construction. -/
-theorem mhKernel_row_sum (q α : X → X → ℝ) (x : X) :
+theorem mhKernel_row_sum [DecidableEq X] (q α : X → X → ℝ) (x : X) :
     ∑ y : X, mhKernel q α x y = 1 := by
   have hxx : mhKernel q α x x
       = 1 - ∑ z ∈ Finset.univ.erase x, q x z * α x z := by
@@ -193,7 +193,7 @@ theorem imh_detailed_balance_proof :
           simp only [imhAlpha, hdiv2]; ring
 
 /-- Off-diagonal IMH kernel entries satisfy detailed balance (helper). -/
-private theorem imhKernel_db (π q0 : X → ℝ) (hπ : ∀ x, 0 < π x) (hq : ∀ x, 0 < q0 x) :
+private theorem imhKernel_db [DecidableEq X] (π q0 : X → ℝ) (hπ : ∀ x, 0 < π x) (hq : ∀ x, 0 < q0 x) :
     ∀ x y : X, π x * imhKernel π q0 x y = π y * imhKernel π q0 y x := by
   intro x y
   by_cases hxy : y = x

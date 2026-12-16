@@ -40,7 +40,7 @@ theorem poe_gaussian_k_experts_precision_and_mean :
   · intro hK k
     obtain ⟨j, hj⟩ : ∃ j, j ≠ k := by
       by_contra h
-      push_neg at h
+      push Not at h
       have : Fintype.card (Fin K) ≤ 1 :=
         Fintype.card_le_one_iff.mpr (fun a b => (h a).trans (h b).symm)
       simp at this
@@ -118,11 +118,7 @@ theorem thermodynamic_integration_log_z : ThermodynamicIntegrationLogZProp := by
       ((continuous_const.mul (Real.continuous_exp.comp
         (continuous_id.mul continuous_const))).div hZc fun x => (hZpos x).ne').mul
         continuous_const
-    first
-      | exact continuous_finsetSum _ fun i _ => hi i
-      | exact continuous_finset_sum _ fun i _ => hi i
-      | exact continuous_sum _ fun i _ => hi i
-      | fun_prop
+    exact continuous_finsetSum _ fun i _ => hi i
   refine ⟨hd, ?_⟩
   exact (intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hd x)
     (hEc.intervalIntegrable 0 1)).symm
@@ -158,7 +154,7 @@ theorem metropolis_hastings_detailed_balance : MetropolisHastingsDetailedBalance
         rw [mul_comm]; exact div_mul_cancel₀ _ hb.ne'
       have e2 : π j * Q j i * (π i * Q i j / (π j * Q j i)) = π i * Q i j := by
         rw [mul_comm]; exact div_mul_cancel₀ _ ha.ne'
-      simp only [h1, h2, if_false]
+      simp only [h1, h2, ite_false]
       rw [← mul_assoc, ← mul_assoc, mul_min_of_nonneg _ _ hb.le,
         mul_min_of_nonneg _ _ ha.le, mul_one, mul_one, e1, e2, min_comm]
   have hS : ∀ i, ∑ k ∈ Finset.univ.erase i, Q i k * α i k ≤ 1 := fun i =>
@@ -173,13 +169,14 @@ theorem metropolis_hastings_detailed_balance : MetropolisHastingsDetailedBalance
     intro i
     rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i),
       Finset.sum_congr rfl (fun j hj => (show K i j = Q i j * α i j by
-        rw [hK, if_neg (Finset.ne_of_mem_erase hj).symm])), hK, if_pos rfl]
+        rw [hK, ite_eq_right (Finset.ne_of_mem_erase hj).symm])), hK, ite_eq_left rfl]
     ring
   have hDB : ∀ i j, π i * K i j = π j * K j i := by
     intro i j
     by_cases h : i = j
     · subst h; rfl
-    · rw [hK, hK, if_neg h, if_neg (Ne.symm h)]; exact hsym i j
+    · rw [hK, hK, ite_eq_right h, ite_eq_right (Ne.symm h)]
+      exact hsym i j
   refine ⟨?_, hrow, hDB, ?_⟩
   · intro i j; rw [hK]; split_ifs
     · linarith [hS i]
@@ -275,7 +272,7 @@ theorem kish_ess_bounds : KishEssBoundsProp := by
   have hsq_pos : 0 < ∑ i, (w i) ^ 2 := by
     refine Finset.sum_pos' (fun i _ => sq_nonneg _) ?_
     by_contra h
-    push_neg at h
+    push Not at h
     have : ∑ i, w i ≤ 0 := Finset.sum_nonpos fun i _ => by
       nlinarith [hw i, h i (Finset.mem_univ i)]
     linarith

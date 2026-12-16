@@ -37,9 +37,7 @@ variable {d : ℕ}
 
 /-- `T_aff` as a constant plus a continuous linear map. -/
 theorem affApply_eq_clm (shift : Vec d) (S : Matrix (Fin d) (Fin d) ℝ) :
-    affApply shift S = fun w => shift + (Matrix.toLin' S).toContinuousLinearMap w := by
-  funext w
-  simp [affApply, Matrix.toLin'_apply]
+    affApply shift S = fun w => shift + (Matrix.toLin' S).toContinuousLinearMap w := rfl
 
 theorem affApply_hasFDerivAt (shift : Vec d) (S : Matrix (Fin d) (Fin d) ℝ) (w : Vec d) :
     HasFDerivAt (affApply shift S) (Matrix.toLin' S).toContinuousLinearMap w := by
@@ -59,8 +57,8 @@ theorem affApply_bijective (shift : Vec d) (S : Matrix (Fin d) (Fin d) ℝ) (hS 
   · simp [affApply, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hu]
 
 theorem det_toContinuousLinearMap_toLin' (S : Matrix (Fin d) (Fin d) ℝ) :
-    (Matrix.toLin' S).toContinuousLinearMap.det = S.det := by
-  simp [ContinuousLinearMap.det, LinearMap.det_toLin']
+    (Matrix.toLin' S).toContinuousLinearMap.det = S.det :=
+  Matrix.det_mulVecLin S
 
 theorem clm_det_comp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (A B : E →L[ℝ] E) : (A.comp B).det = A.det * B.det := by

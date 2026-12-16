@@ -386,7 +386,7 @@ lemma lintegral_comp_affine_lt_top {d : ℕ} {M : Matrix (Fin d) (Fin d) ℝ} (h
     (μ : Vec d) {G : Vec d → ℝ≥0∞} (hG : Measurable G) (hfin : ∫⁻ x, G x < ∞) :
     ∫⁻ z, G (M *ᵥ (z - μ)) < ∞ := by
   rw [lintegral_sub_right_eq_self (fun z => G (M *ᵥ z)) μ]
-  have h2 : ∫⁻ z, G (M *ᵥ z) = ∫⁻ x, G x ∂(Measure.map (Matrix.toLin' M) volume) := by
+  have h2 : ∫⁻ z, G (M *ᵥ z) = ∫⁻ x, G x ∂(Measure.map M.mulVecLin volume) := by
     rw [lintegral_map hG (LinearMap.continuous_on_pi _).measurable]
     rfl
   rw [h2, Real.map_matrix_volume_pi_eq_smul_volume_pi hM, lintegral_smul_measure]

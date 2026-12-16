@@ -473,14 +473,14 @@ lemma measurePreserving_mulVec_orth_volume {d : ℕ} {Q : Matrix (Fin d) (Fin d)
     MeasurePreserving (fun u : Vec d => Q *ᵥ u)
       (volume : Measure (Vec d)) (volume : Measure (Vec d)) := by
   have hdet_abs : |Q.det| = 1 := orth_abs_det hQ
-  have hdet_ne : LinearMap.det (Matrix.toLin' Q) ≠ 0 := by
-    rw [LinearMap.det_toLin']
+  have hdet_ne : LinearMap.det Q.mulVecLin ≠ 0 := by
+    rw [Matrix.det_mulVecLin]
     intro h0
     rw [h0, abs_zero] at hdet_abs
     norm_num at hdet_abs
-  refine ⟨(LinearMap.continuous_of_finiteDimensional (Matrix.toLin' Q)).measurable, ?_⟩
-  change Measure.map (Matrix.toLin' Q) volume = volume
-  rw [Measure.map_linearMap_addHaar_eq_smul_addHaar volume hdet_ne, LinearMap.det_toLin',
+  refine ⟨(LinearMap.continuous_of_finiteDimensional Q.mulVecLin).measurable, ?_⟩
+  change Measure.map Q.mulVecLin volume = volume
+  rw [Measure.map_linearMap_addHaar_eq_smul_addHaar volume hdet_ne, Matrix.det_mulVecLin,
     abs_inv, hdet_abs, inv_one, ENNReal.ofReal_one, one_smul]
 
 lemma measurePreserving_mulVec_orth_stdGauss {d : ℕ} {Q : Matrix (Fin d) (Fin d) ℝ}
@@ -618,7 +618,7 @@ private lemma lintegral_vec_polar {d : ℕ} (hd : 1 ≤ d) {F : Vec d → ℝ≥
       (Measure.comap Subtype.val (volume : Measure (EuclideanSpace ℝ (Fin d)))) :=
     hmpPol.symm ePol
   have hFsub : Measurable fun x : ↑({0}ᶜ : Set (EuclideanSpace ℝ (Fin d))) => F (eLp d x.1) :=
-    hF.comp ((eLp d).measurable.comp measurable_subtype_coe)
+    hF.comp ((eLp d).measurable.comp measurable_subtypeVal)
   rw [← hmpPolSymm.lintegral_comp hFsub]
   have hsimp : (fun p : ↑(Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1) × ↑(Set.Ioi (0 : ℝ)) =>
       F (eLp d (ePol.symm p).1)) =
@@ -633,8 +633,8 @@ private lemma lintegral_vec_polar {d : ℕ} (hd : 1 ≤ d) {F : Vec d → ℝ≥
       ↑(Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1) × ↑(Set.Ioi (0 : ℝ)) =>
       F (fun i => p.2.1 * eLp d p.1.1 i) := by
     refine hF.comp (Measurable.of_eval fun i => ?_)
-    exact (measurable_subtype_coe.comp measurable_snd).mul
-      ((measurable_pi_apply i).comp ((eLp d).measurable.comp (measurable_subtype_coe.comp measurable_fst)))
+    exact (measurable_subtypeVal.comp measurable_snd).mul
+      ((measurable_pi_apply i).comp ((eLp d).measurable.comp (measurable_subtypeVal.comp measurable_fst)))
   exact lintegral_prod _ hprod_m.aemeasurable
 
 private lemma sqn_eLp_unitSphere {d : ℕ}
@@ -651,10 +651,10 @@ private lemma lintegral_volumeIoiPow_Iic {d : ℕ} (hd : 1 ≤ d) {a : ℝ} (ha 
       ENNReal.ofReal (a ^ d / (d : ℝ)) := by
   unfold Measure.volumeIoiPow
   have hdens_m : Measurable fun r : ↑(Set.Ioi (0 : ℝ)) => ENNReal.ofReal (r.1 ^ (d - 1)) :=
-    ENNReal.measurable_ofReal.comp ((measurable_subtype_coe).pow_const _)
+    ENNReal.measurable_ofReal.comp ((measurable_subtypeVal).pow_const _)
   have hind_m : Measurable fun r : ↑(Set.Ioi (0 : ℝ)) => if r.1 ≤ a then (1 : ℝ≥0∞) else 0 := by
     refine Measurable.ite ?_ measurable_const measurable_const
-    exact measurableSet_le measurable_subtype_coe measurable_const
+    exact measurableSet_le measurable_subtypeVal measurable_const
   rw [lintegral_withDensity_eq_lintegral_mul _ hdens_m hind_m]
   simp only [Pi.mul_apply]
   rw [lintegral_subtype_comap measurableSet_Ioi
@@ -727,12 +727,12 @@ private lemma lintegral_sphereUnif_eq_mul_toSphere {d : ℕ} (hd : 1 ≤ d) :
           ENNReal.ofReal ((2 * π) ^ (-(d : ℝ) / 2) * Real.exp (-0.5 * r.1 ^ 2)) := by
         refine ENNReal.measurable_ofReal.comp ?_
         exact measurable_const.mul (Real.measurable_exp.comp
-          (measurable_const.mul ((measurable_subtype_coe).pow_const 2)))
+          (measurable_const.mul ((measurable_subtypeVal).pow_const 2)))
       rw [lintegral_const_mul _ hgm]
     simp_rw [hinner]
     have hgm_s : Measurable fun u : ↑(Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1) =>
         g (eLp d u.1) :=
-      hg.comp ((eLp d).measurable.comp measurable_subtype_coe)
+      hg.comp ((eLp d).measurable.comp measurable_subtypeVal)
     rw [lintegral_mul_const _ hgm_s]
   have h1 : (∫⁻ u : ↑(Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1),
       (1 : ℝ≥0∞) ∂((volume : Measure (EuclideanSpace ℝ (Fin d))).toSphere)) * C = 1 := by
@@ -934,7 +934,7 @@ private lemma hasFDerivAt_kickCone {d : ℕ} (f : Vec d) (ε : ℝ) {v : Vec d} 
       ext h
       simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply,
         add_apply, FunLike.coe_smul, Pi.smul_apply, vecDotCLM_apply, kickConeDeriv,
-        LinearMap.coe_toContinuousLinearMap', Matrix.toLin'_apply,
+        LinearMap.coe_toContinuousLinearMap', Matrix.toLin'_apply', Matrix.mulVecLin_apply,
         Matrix.add_mulVec, Matrix.one_mulVec, Pi.add_apply, Matrix.mulVec, dotProduct,
         Matrix.of_apply, smul_eq_mul, vecDot]
       have hsum : ∑ j : Fin d,
@@ -968,8 +968,7 @@ private lemma det_kickConeDeriv {d : ℕ} {f v : Vec d} (hf : sqn f ≠ 0) (ε :
           (Real.cosh (mamsKickDelta f ε) - 1) * mamsUnitForce f j))).det := by
     unfold kickConeDeriv
     dsimp only
-    rw [← LinearMap.det_toLin']
-    rfl
+    exact Matrix.det_mulVecLin _
   rw [hdet, det_one_add_outer, vecDot_add_right, vecDot_smul_right, vecDot_smul_right,
     vecDot_self, he]
   unfold mamsKickDenom
@@ -1079,13 +1078,13 @@ theorem mamsKickSphericalJacobian : Cascade.mamsKickSphericalJacobian := by
             simp only [hr1, ↓reduceIte, mul_zero]
         rw [hfun]
         have hind_m : Measurable fun r : ↑(Set.Ioi (0 : ℝ)) => if r.1 ≤ 1 then (1 : ℝ≥0∞) else 0 :=
-          Measurable.ite (measurableSet_le measurable_subtype_coe measurable_const)
+          Measurable.ite (measurableSet_le measurable_subtypeVal measurable_const)
             measurable_const measurable_const
         rw [lintegral_const_mul _ hind_m, lintegral_volumeIoiPow_Iic hd1 zero_lt_one, one_pow]
       simp_rw [hinner]
       have hgm_s : Measurable fun u : ↑(Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1) =>
           g (eLp d u.1) :=
-        hg.comp ((eLp d).measurable.comp measurable_subtype_coe)
+        hg.comp ((eLp d).measurable.comp measurable_subtypeVal)
       rw [lintegral_mul_const _ hgm_s]
     -- Compute the `S` integral via polar coordinates.
     have hS_eq : ∫⁻ v in S,
@@ -1157,7 +1156,7 @@ theorem mamsKickSphericalJacobian : Cascade.mamsKickSphericalJacobian := by
             simp only [hrD, ↓reduceIte, mul_zero]
         rw [hfun]
         have hind_m : Measurable fun r : ↑(Set.Ioi (0 : ℝ)) => if r.1 ≤ D⁻¹ then (1 : ℝ≥0∞) else 0 :=
-          Measurable.ite (measurableSet_le measurable_subtype_coe measurable_const)
+          Measurable.ite (measurableSet_le measurable_subtypeVal measurable_const)
             measurable_const measurable_const
         rw [lintegral_const_mul _ hind_m, lintegral_volumeIoiPow_Iic hd1 hDinv_pos]
         -- Combine `ENNReal.ofReal D * ENNReal.ofReal (D⁻¹ ^ d / d)`.
@@ -1181,7 +1180,7 @@ theorem mamsKickSphericalJacobian : Cascade.mamsKickSphericalJacobian := by
       have hgm_s : Measurable fun u : ↑(Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1) =>
           g (mamsKick f ε (eLp d u.1)) *
             ENNReal.ofReal (Real.exp (mamsKickLogJac f ε (eLp d u.1))) :=
-        hlhs_m.comp ((eLp d).measurable.comp measurable_subtype_coe)
+        hlhs_m.comp ((eLp d).measurable.comp measurable_subtypeVal)
       rw [lintegral_mul_const _ hgm_s]
     -- Cancel the nonzero finite factor `ENNReal.ofReal (1 / d)`.
     have hfac_pos : (0 : ℝ) < 1 / (d : ℝ) := by positivity
@@ -1712,18 +1711,16 @@ private lemma abs_det_fderiv_refreshInvolution {d : ℕ} {c s : ℝ} (hcs : c ^ 
     rwa [clm_det_comp, clm_det_id] at h
   -- Step 2: Explicit `R ∈ O(d)` with `R₂ p = Ψ p` and `Ψ ∘ R₂ = R₂ ∘ Ψ`.
   obtain ⟨R, hR_orth, hRp⟩ := exists_orth_eq_refreshInvolution hcs hp
-  let Rlin : Vec d →L[ℝ] Vec d := (Matrix.toLin' R).toContinuousLinearMap
+  let Rlin : Vec d →L[ℝ] Vec d := R.mulVecLin.toContinuousLinearMap
   let R₂ : (Vec d × Vec d) →L[ℝ] (Vec d × Vec d) := Rlin.prodMap Rlin
   have hR₂_p : R₂ p = Ψ p := hRp
   have hR₂_det_ne : R₂.det ≠ 0 := by
-    let RTlin : Vec d →L[ℝ] Vec d := (Matrix.toLin' Rᵀ).toContinuousLinearMap
+    let RTlin : Vec d →L[ℝ] Vec d := Rᵀ.mulVecLin.toContinuousLinearMap
     let RT₂ : (Vec d × Vec d) →L[ℝ] (Vec d × Vec d) := RTlin.prodMap RTlin
     have hcomp : RT₂.comp R₂ = ContinuousLinearMap.id ℝ (Vec d × Vec d) := by
-      apply ContinuousLinearMap.ext
-      rintro ⟨X, Y⟩
-      apply Prod.ext
-      · simp [RT₂, R₂, RTlin, Rlin, Matrix.mulVec_mulVec, hR_orth]
-      · simp [RT₂, R₂, RTlin, Rlin, Matrix.mulVec_mulVec, hR_orth]
+      have hinv (x : Vec d) : Rᵀ *ᵥ (R *ᵥ x) = x := by
+        rw [Matrix.mulVec_mulVec, hR_orth, Matrix.one_mulVec]
+      exact ContinuousLinearMap.ext fun q => Prod.ext (hinv q.1) (hinv q.2)
     have hdet := congrArg ContinuousLinearMap.det hcomp
     rw [clm_det_comp, clm_det_id] at hdet
     intro h0

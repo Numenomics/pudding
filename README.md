@@ -6,10 +6,10 @@
 
 ## Lean 4 libraries (`lean/src/`)
 
-All proofs target Mathlib (`v4.36.0`) and are organized into three domain libraries:
+The three libraries use Lean and Mathlib `v4.37.0`.
 
 - **`Cascade`** (`lean/src/Cascade/`):
-  - `Transforms/` — Multi-driver CGTT bijections and Hessian commutator identities, rotation-equivariant third-derivative Gram driver recovery and Gaussian $\chi^2$ threshold (`ConditionalGaussianRisk`), funnel pullbacks, affine/shear maps, implicit Laplace transport, wall/ordinal charts, Schur hoisting, and Girsanov–Wiener reductions.
+  - `Transforms/` — Multi-driver CGTT bijections, [rank bounds for individual and stacked Hessian commutators](lean/src/Cascade/Transforms/DiscoveryScreen.lean), rotation-equivariant third-derivative Gram driver recovery and Gaussian $\chi^2$ threshold (`ConditionalGaussianRisk`), funnel pullbacks, affine/shear maps, implicit Laplace transport, wall/ordinal charts, Schur hoisting, and Girsanov–Wiener reductions.
   - `Kernels/` — Split-harmonic `ROW-MHMC` antithetic windows, WALNUTS and NUTS orbit composition, MAMS spherical geometry, delayed acceptance, Suwa–Todo lifting, Sticky Zig-Zag and SPDMP generators, `CDO-Kinetic` flows, and Block CSIR.
   - `Bridges/` — `C^2` radial tail-lightening multi-chart DEO bridges, waste-free tempered SMC and Feynman–Kac unbiasedness, `StateGraph` MBAR/GLS cycle holonomy (`CycleGraphHolonomy`), coupled $L$-lag telescoping and censoring limits (`CoupledCensoring`), defensive importance sampling, and Philox substream bijectivity.
   - `Certificates/` — CROWN-OS\* interval enclosures, Stein-SOS dyadic expectation bounds, finite-sample PSIS midpoint bias and self-normalized ratio reversal (`PsisFiniteSample`), Dekker double-float and outward-rounded interval arithmetic, total-variation meeting bounds, and `apin` Referee v2 split-reference risk, variance floor, paired cancellation, and unnormalized IS risk (`RefereeRisk`, `RefereeWeightedRisk`).
@@ -18,7 +18,7 @@ All proofs target Mathlib (`v4.36.0`) and are organized into three domain librar
 - **`Foundations`** (`lean/src/Foundations/`): Reusable probability, Bayesian inference, decision theory, exponential families, information geometry, concentration, Markov chain ergodicity, Langevin diffusions, variational bounds, sequential Monte Carlo, and RQMC theory.
 - **`Sbi`** (`lean/src/Sbi/`): `Prism` simulation-based inference (`Sbi/Prism/`: support bijections, chart-mixture rational-quadratic flows, permutation-invariant summaries, EM stacking, and prior shift), split-conformal calibration (`Sbi/Calibration.lean`), and `DeFinettiEpistemicPFN` projective predictive laws and integer certificates (`Sbi/Pfn/`).
 
-[`comparator/`](comparator/README.md) holds `leanprover/comparator` kernel-replay challenge specifications for key Cascade and Referee v2 modules.
+[`comparator/`](comparator/README.md) holds the `lake comparator` specifications for selected Cascade and Referee v2 proofs. You can also [replay every audited proof](comparator/README.md#replay-every-audited-proof) in the Lean kernel.
 
 ## Build and audit
 
@@ -34,7 +34,7 @@ lake env lean src/Sbi/Prism/Audit.lean
 lake env lean src/Sbi/PfnAudit.lean
 ```
 
-No `sorry`, `admit`, `axiom`, `native_decide`, `bv_decide`, `unsafe`, `opaque`, `implemented_by`, or `extern` declarations are allowed anywhere under `lean/src/` (enforced in [`.github/workflows/verify.yml`](.github/workflows/verify.yml)).
+[CI](.github/workflows/verify.yml) rejects `sorry`, `admit`, `axiom`, `native_decide`, `bv_decide`, `unsafe`, `opaque`, `implemented_by`, `extern`, and `maxHeartbeats` in Lean code under `lean/src/`.
 
 ## License
 

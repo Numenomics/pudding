@@ -1,7 +1,6 @@
 import Mathlib.Data.Matrix.Basic
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Probability.Moments.Variance
 import Mathlib.Tactic
 
 /-!
@@ -26,7 +25,7 @@ and Rank 2 (`tce/stein_zv.rs`: `ZvStein`):
 noncomputable section
 
 open scoped BigOperators
-open MeasureTheory
+open MeasureTheory ProbabilityTheory
 
 namespace CascadeVNext.Phase3ShearStein
 
@@ -112,25 +111,10 @@ theorem stein_control_variate_unbiased
     (hg_int : ∀ m : Fin p, Integrable (g m) μ)
     (hg_zero : ∀ m : Fin p, ∫ ω, g m ω ∂μ = 0) :
     ∫ ω, (f ω - ∑ m : Fin p, c m * g m ω) ∂μ = ∫ ω, f ω ∂μ := by
-  have h_ind : ∀ s : Finset (Fin p),
-      Integrable (fun ω => ∑ m ∈ s, c m * g m ω) μ ∧
-      ∫ ω, (∑ m ∈ s, c m * g m ω) ∂μ = 0 := by
-    intro s
-    induction s using Finset.induction_on with
-    | empty =>
-      simp
-    | @insert a s ha ih =>
-      have ha_int : Integrable (fun ω => c a * g a ω) μ := (hg_int a).const_mul (c a)
-      have h_eq : (fun ω => ∑ m ∈ insert a s, c m * g m ω) =
-          (fun ω => c a * g a ω + ∑ m ∈ s, c m * g m ω) := by
-        ext ω
-        exact Finset.sum_insert ha
-      rw [h_eq]
-      refine ⟨ha_int.add ih.1, ?_⟩
-      rw [integral_add ha_int ih.1, integral_const_mul, hg_zero a, mul_zero, zero_add, ih.2]
-  have hsum_int : Integrable (fun ω => ∑ m : Fin p, c m * g m ω) μ := (h_ind Finset.univ).1
-  have hsum_zero : ∫ ω, (∑ m : Fin p, c m * g m ω) ∂μ = 0 := (h_ind Finset.univ).2
-  rw [integral_sub hf hsum_int, hsum_zero, sub_zero]
+  have hcg : ∀ i ∈ Finset.univ, Integrable (fun ω => c i * g i ω) μ :=
+    fun i _ => (hg_int i).const_mul (c i)
+  rw [integral_sub hf (integrable_finsetSum _ hcg), integral_finsetSum _ hcg]
+  simp [integral_const_mul, hg_zero]
 
 /-- **Theorem 3 (ZV-Stein Optimal Variance Reduction):**
 When `g` satisfies the Stein identity `∫ g dμ = 0` and `Var(g) > 0`, the optimal
@@ -153,38 +137,22 @@ theorem stein_zv_variance_reduction
     varZV ≤ varf ∧
     (cov ≠ 0 → varZV < varf) := by
   intro mf varf varg cov βStar varZV
-  have hf1 : Integrable f μ := hf.integrable one_le_two
-  have hfc_mem : MemLp (fun ω => f ω - mf) 2 μ := hf.sub (memLp_const mf)
-  have h_sq_f : Integrable (fun ω => (f ω - mf) ^ 2) μ := hfc_mem.integrable_sq
-  have h_sq_g : Integrable (fun ω => (g ω) ^ 2) μ := hg.integrable_sq
-  have h_cross : Integrable (fun ω => (f ω - mf) * g ω) μ := hfc_mem.integrable_mul hg
-  have h_expand :
-      varZV = varf - 2 * βStar * cov + βStar ^ 2 * varg := by
-    calc
-      varZV = ∫ ω, (fun ω => (f ω - mf) ^ 2) ω +
-          ((fun ω => -2 * βStar * ((f ω - mf) * g ω)) + (fun ω => βStar ^ 2 * g ω ^ 2)) ω ∂μ := by
-            dsimp [varZV]
-            congr 1
-            ext ω
-            ring
-      _ = ∫ ω, (f ω - mf) ^ 2 ∂μ +
-          ∫ ω, ((fun ω => -2 * βStar * ((f ω - mf) * g ω)) + (fun ω => βStar ^ 2 * g ω ^ 2)) ω ∂μ :=
-            integral_add h_sq_f ((h_cross.const_mul (-2 * βStar)).add (h_sq_g.const_mul (βStar ^ 2)))
-      _ = varf + ((-2 * βStar) * cov + (βStar ^ 2) * varg) := by
-            have h2 := integral_add (h_cross.const_mul (-2 * βStar)) (h_sq_g.const_mul (βStar ^ 2))
-            erw [h2, integral_const_mul, integral_const_mul]
-      _ = varf - 2 * βStar * cov + βStar ^ 2 * varg := by ring
+  have hβg := hg.const_mul βStar
+  have h_expand : varZV = varf - 2 * (βStar * cov) + βStar ^ 2 * varg := by
+    have hfg : AEMeasurable (fun ω => f ω - βStar * g ω) μ := hf.aemeasurable.sub hβg.aemeasurable
+    have h := variance_fun_sub hf hβg
+    rw [covariance_const_mul_right, variance_const_mul, variance_eq_integral hfg,
+      variance_eq_integral hf.aemeasurable, variance_eq_integral hg.aemeasurable] at h
+    simpa only [covariance, integral_sub (hf.integrable one_le_two) (hβg.integrable one_le_two),
+      integral_const_mul, hg_zero, mul_zero, sub_zero] using h
   have h_id : varZV = varf - cov ^ 2 / varg := by
     rw [h_expand]
-    dsimp [βStar]
+    dsimp only [βStar]
     have hvne : varg ≠ 0 := ne_of_gt hg_pos
     field_simp [hvne]
     ring
-  have h_nonneg : 0 ≤ cov ^ 2 / varg := div_nonneg (sq_nonneg cov) (le_of_lt hg_pos)
-  refine ⟨h_id, ?_, ?_⟩
-  · linarith
-  · intro hcov
-    have h_pos : 0 < cov ^ 2 / varg := div_pos (sq_pos_of_ne_zero hcov) hg_pos
-    linarith
+  rw [h_id]
+  exact ⟨rfl, sub_le_self _ (div_nonneg (sq_nonneg _) hg_pos.le),
+    fun h => sub_lt_self _ (div_pos (sq_pos_of_ne_zero h) hg_pos)⟩
 
 end CascadeVNext.Phase3ShearStein

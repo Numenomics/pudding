@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Cascade.Transforms.DiscoveryScreen",
+  "solution_module": "Cascade.Transforms.DiscoveryScreen",
+  "theorem_names": [
+    "Cascade.DiscoveryScreen.commutator_gram_rank_eq",
+    "Cascade.DiscoveryScreen.stacked_commutator_rank_le",
+    "Cascade.DiscoveryScreen.adjacent_commutator_rank_le",
+    "Cascade.DiscoveryScreen.commutator_rank_le",
+    "Cascade.DiscoveryScreen.stacked_rank_gap",
+    "Cascade.DiscoveryScreen.screen_eq_batch",
+    "Cascade.DiscoveryScreen.screen_prefix",
+    "Cascade.DiscoveryScreen.remaining_warmup_after_screen"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

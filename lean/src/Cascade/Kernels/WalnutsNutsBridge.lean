@@ -1495,7 +1495,7 @@ theorem rustOrderWalnutsNuts_arbitrary_depth {α : Type*}
       ((∀ (i j : Fin (2 ^ (D + 1))), i.1 < 2 ^ D → ¬ j.1 < 2 ^ D →
           partialNutsDoublingKernel valid diamOk (D + 1) orb weight i j =
             min 1 (sumR / sumL) * (weight (totR ⟨j.1 - 2 ^ D, by omega⟩) / sumR)) ∧
-       (∀ (i j : Fin (2 ^ (D + 1))) (hi : ¬ i.1 < 2 ^ D) (hj : j.1 < 2 ^ D),
+       (∀ (i j : Fin (2 ^ (D + 1))) (_ : ¬ i.1 < 2 ^ D) (hj : j.1 < 2 ^ D),
           partialNutsDoublingKernel valid diamOk (D + 1) orb weight i j =
             min 1 (sumL / sumR) * (weight (totL ⟨j.1, hj⟩) / sumL))) ∧
       -- (2) Depth D+2: for EITHER left-half or right-half embedding of `orb`, both crossing

@@ -28,6 +28,7 @@ import Cascade.Transforms.LatentGeometry
 import Cascade.Bridges.PlanSampling
 import Cascade.Kernels.RandomizedWalnuts
 import Cascade.Certificates.RefereeRisk
+import Cascade.Certificates.RefereeWeightedRisk
 import Cascade.Transforms.GirsanovWiener
 import Cascade.Transforms.SchurHoisting
 import Cascade.Transforms.OrdinalAndWalls
@@ -46,14 +47,14 @@ import Cascade.Certificates.DekkerDoubleFloat
 import Cascade.Kernels.VerletReversibility
 import Cascade.Kernels.SpdmpCarryover
 import Cascade.Specs.EnginePhase2Sanity
+import Cascade.Shells.ShellOverlap
 
 /-!
 # Axiom audit
 
-Imports every theorem module and prints the axioms behind every exported theorem.
-Each must depend only on `propext`, `Classical.choice` and `Quot.sound`. No
-`sorryAx`, no custom axiom, and no `Lean.ofReduceBool` (native code) may appear.
-Each audited theorem has exactly the type of its frozen `Cascade.Spec` statement.
+This audit covers proofs of frozen specifications and theorems stated directly
+in the proof modules. CI checks each declaration below against the permitted
+axioms `propext`, `Classical.choice` and `Quot.sound`.
 -/
 
 #print axioms Cascade.Transform.logAddExp_eq
@@ -277,7 +278,13 @@ Each audited theorem has exactly the type of its frozen `Cascade.Spec` statement
 #print axioms Cascade.MultiDriverCgtt.hasFDerivAt_gaussFiberPotential_y
 #print axioms Cascade.MultiDriverCgtt.gaussFiberGradY_second_diff_zero
 #print axioms Cascade.MultiDriverCgtt.gaussFiberGradA_second_diff
+
+-- Exact rank bounds and early stopping for the CGTT discovery screen
+#print axioms Cascade.DiscoveryScreen.commutator_gram_rank_eq
+#print axioms Cascade.DiscoveryScreen.stacked_commutator_rank_le
+#print axioms Cascade.DiscoveryScreen.adjacent_commutator_rank_le
 #print axioms Cascade.DiscoveryScreen.commutator_rank_le
+#print axioms Cascade.DiscoveryScreen.stacked_rank_gap
 #print axioms Cascade.DiscoveryScreen.screen_eq_batch
 #print axioms Cascade.DiscoveryScreen.screen_prefix
 #print axioms Cascade.DiscoveryScreen.remaining_warmup_after_screen
@@ -351,6 +358,16 @@ Each audited theorem has exactly the type of its frozen `Cascade.Spec` statement
 #print axioms Cascade.RefereeRisk.mse_eq_bias_sq_add_var
 #print axioms Cascade.RefereeRisk.within_run_variance_isolation
 #print axioms Cascade.RefereeRisk.shared_ref_cross_replicate_biased
+
+-- Paired and importance-weighted split references
+#print axioms Cascade.RefereeWeightedRisk.paired_split_ref_diff_eq
+#print axioms Cascade.RefereeWeightedRisk.split_ref_mse_variance_exact
+#print axioms Cascade.RefereeWeightedRisk.split_ref_variance_floor
+#print axioms Cascade.RefereeWeightedRisk.unnormalized_is_split_ref_mse
+#print axioms Cascade.RefereeWeightedRisk.unnormalized_is_split_ref_bias_sq
+#print axioms Cascade.RefereeWeightedRisk.unnormalized_is_split_ref_target_var
+#print axioms Cascade.RefereeWeightedRisk.correlated_biased_ref_mse_error
+#print axioms Cascade.RefereeWeightedRisk.min_capped_reciprocal_bias_ess_biased
 
 -- SOTA plan (Cascade/LatentGeometry.lean)
 #print axioms Cascade.LatentGeometry.solve_apply
@@ -659,3 +676,18 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms CascadeVNext.Sanity2.gauss_markov_hypotheses
 #print axioms CascadeVNext.Sanity2.poe_bridge_hypotheses
 #print axioms CascadeVNext.Sanity2.greedy_selection_witness
+
+/-! ## Finite probability table overlap and stationary acceptance -/
+
+#print axioms CascadeVNext.ShellOverlap.point_lower
+#print axioms CascadeVNext.ShellOverlap.row_bounds
+#print axioms CascadeVNext.ShellOverlap.table_bounds
+#print axioms CascadeVNext.ShellOverlap.tv_sandwich
+#print axioms CascadeVNext.ShellOverlap.oracle_comparison
+#print axioms CascadeVNext.ShellOverlap.ceiling
+#print axioms CascadeVNext.ShellOverlap.tied_pair
+#print axioms CascadeVNext.ShellOverlap.paired_score
+#print axioms CascadeVNext.ShellOverlap.root_product
+#print axioms CascadeVNext.ShellOverlap.swapped_slope
+#print axioms CascadeVNext.ShellOverlap.symmetry_obstruction
+#print axioms CascadeVNext.ShellOverlap.mixture_guard

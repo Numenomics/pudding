@@ -135,7 +135,8 @@ theorem split_ref_mse_variance_exact (i : Fin R)
     have he : (4 : ℝ≥0∞) / 2 = 2 := by
       rw [show (4 : ℝ≥0∞) = 2 * 2 by norm_num,
         ENNReal.mul_div_cancel_right (by norm_num) (by norm_num)]
-    simpa [he, Real.rpow_two, sq_abs] using h4.norm_rpow_div 2
+    simpa [he, Real.rpow_two, sq_abs] using
+      h4.norm_rpow_div (q := 2) (by norm_num) (by norm_num)
   have hm : Measurable (fun x : ℝ => x - p) := by fun_prop
   have hs := hm.pow_const 2
   obtain ⟨hL, hEL, hVL⟩ := replicate_moments i (X := fun r ω => Q r ω - p)

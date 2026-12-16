@@ -52,10 +52,10 @@ theorem lintegral_comp_affine {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) (hA : A
     (m : Vec d) {g : Vec d → ℝ≥0∞} (hg : Measurable g) :
     ∫⁻ z, g (A⁻¹ *ᵥ (z - m)) = ENNReal.ofReal |A.det| * ∫⁻ ε, g ε := by
   rw [lintegral_sub_right_eq_self (fun z => g (A⁻¹ *ᵥ z)) m]
-  have hinv : (Matrix.toLin' A⁻¹).det = A.det⁻¹ := by
-    rw [LinearMap.det_toLin', Matrix.det_nonsing_inv, Ring.inverse_eq_inv']
-  have hdet : LinearMap.det (Matrix.toLin' A⁻¹) ≠ 0 := by rw [hinv]; exact inv_ne_zero hA
-  change ∫⁻ z, g (Matrix.toLin' A⁻¹ z) = _
+  have hinv : A⁻¹.mulVecLin.det = A.det⁻¹ := by
+    rw [Matrix.det_mulVecLin, Matrix.det_nonsing_inv, Ring.inverse_eq_inv']
+  have hdet : A⁻¹.mulVecLin.det ≠ 0 := by rw [hinv]; exact inv_ne_zero hA
+  change ∫⁻ z, g (A⁻¹.mulVecLin z) = _
   rw [← lintegral_map hg (LinearMap.continuous_of_finiteDimensional _).measurable,
     Measure.map_linearMap_addHaar_eq_smul_addHaar volume hdet, lintegral_smul_measure, hinv,
     inv_inv, smul_eq_mul]

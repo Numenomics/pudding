@@ -26,7 +26,7 @@ lemma gibbs {ι : Type*} [Fintype ι] (q r : ι → ℝ) (hq : ∀ i, 0 < q i) (
     have h1 := Real.log_le_sub_one_of_pos (div_pos (hr i) (hq i))
     calc q i * Real.log (r i / q i) ≤ q i * (r i / q i - 1) :=
           mul_le_mul_of_nonneg_left h1 (hq i).le
-      _ = r i - q i := by have := (hq i).ne'; field_simp <;> ring
+      _ = r i - q i := by rw [mul_sub, mul_div_cancel₀ _ (hq i).ne', mul_one]
   have h2 : ∀ i, q i * Real.log (q i / r i) = -(q i * Real.log (r i / q i)) := fun i => by
     rw [Real.log_div (hq i).ne' (hr i).ne', Real.log_div (hr i).ne' (hq i).ne']; ring
   have hs := Finset.sum_le_sum (fun i (_ : i ∈ Finset.univ) => h i)
@@ -41,7 +41,7 @@ lemma jensen_log {ι : Type*} [Fintype ι] (a x : ι → ℝ) (ha : ∀ i, 0 ≤
   have hS : 0 < ∑ i, a i * x i := by
     obtain ⟨i, -, hi⟩ : ∃ i ∈ Finset.univ, 0 < a i := by
       by_contra h
-      push_neg at h
+      push Not at h
       have : ∑ i, a i ≤ 0 := Finset.sum_nonpos h
       linarith
     exact Finset.sum_pos' (fun j _ => mul_nonneg (ha j) (hx j).le)
@@ -127,7 +127,7 @@ theorem mean_field_cavi_coordinate_optimal :
 
 lemma tempered_core {n : ℕ} (π₀ L q : Fin n → ℝ) (β : ℝ) (unnorm : Fin n → ℝ) (Z : ℝ)
     (pβ : Fin n → ℝ) (elbo : ℝ)
-    (hπ : ∀ i, 0 < π₀ i) (hL : ∀ i, 0 < L i) (hq : ∀ i, 0 < q i) (hq1 : ∑ i, q i = 1)
+    (hπ : ∀ i, 0 < π₀ i) (_hL : ∀ i, 0 < L i) (hq : ∀ i, 0 < q i) (hq1 : ∑ i, q i = 1)
     (hun : ∀ i, unnorm i = π₀ i * Real.exp (β * Real.log (L i))) (hZ : Z = ∑ i, unnorm i)
     (hp : ∀ i, pβ i = unnorm i / Z)
     (helbo : elbo = ∑ i, q i * (Real.log (π₀ i) + β * Real.log (L i) - Real.log (q i))) :
@@ -255,7 +255,9 @@ lemma chi2_core {n : ℕ} (p q : Fin n → ℝ) (chi2 : ℝ)
       simp
   · congr 1
     have per : ∀ i, (p i) ^ 2 / q i = (p i - q i) ^ 2 / q i + 2 * p i - q i := by
-      intro i; have := (hq i).ne'; field_simp <;> ring
+      intro i
+      field_simp [(hq i).ne']
+      ring
     rw [Finset.sum_congr rfl (fun i _ => per i), Finset.sum_sub_distrib, Finset.sum_add_distrib,
       ← Finset.mul_sum, hp1, hq1, ← hchi]
     ring
@@ -284,14 +286,18 @@ lemma ot_core {ι : Type*} [Fintype ι] (c γ : ι → ℝ) (ε : ℝ) (Z : ℝ)
   have hεne := hε.ne'
   constructor
   · have e : ∀ x, γS x * c x + ε * (γS x * Real.log (γS x)) = γS x * (-ε * Real.log Z) := by
-      intro x; rw [hlog]; field_simp <;> ring
+      intro x
+      rw [hlog]
+      field_simp
+      ring
     rw [Finset.mul_sum, ← Finset.sum_add_distrib, Finset.sum_congr rfl (fun x _ => e x),
       ← Finset.sum_mul, hSsum, one_mul]
   · have per : ∀ x, ε * (γ x * Real.log (γ x / γS x)) =
         γ x * c x + ε * (γ x * Real.log (γ x)) + γ x * (ε * Real.log Z) := by
       intro x
       rw [Real.log_div (hγ x).ne' (hSpos x).ne', hlog]
-      field_simp <;> ring
+      field_simp
+      ring
     have key : ε * ∑ x, γ x * Real.log (γ x / γS x) =
         ∑ x, γ x * c x + ε * ∑ x, γ x * Real.log (γ x) + ε * Real.log Z := by
       rw [Finset.mul_sum, Finset.sum_congr rfl (fun x _ => per x), Finset.sum_add_distrib,
@@ -308,7 +314,6 @@ theorem entropic_ot_gibbs_optimal :
   obtain ⟨h1, h2⟩ := ot_core (fun x : Fin m × Fin n => c x.1 x.2) (fun x => γ x.1 x.2) ε Z
     (fun x => γStar x.1 x.2) hε (fun x => hγ x.1 x.2)
     (by simp only [Fintype.sum_prod_type]; exact hγ1) hZ (fun _ => rfl)
-  beta_reduce at h1 h2
   simp only [Fintype.sum_prod_type] at h1 h2
   exact ⟨h1, h2⟩
 
@@ -318,11 +323,10 @@ theorem natural_gradient_reparam_invariance_1d :
     Phase3VariationalSpec.NaturalGradientReparamInvariance1DProp := by
   unfold Phase3VariationalSpec.NaturalGradientReparamInvariance1DProp
   intro Iθ dLθ g' hI hg Iφ dLφ
-  have hsq : 0 < g' ^ 2 := lt_of_le_of_ne (sq_nonneg g') (Ne.symm (pow_ne_zero 2 hg))
+  have hsq := sq_pos_of_ne_zero hg
   refine ⟨mul_pos hI hsq, ?_⟩
   show g' * (dLθ * g' / (Iθ * g' ^ 2)) = dLθ / Iθ
-  have := hI.ne'
-  field_simp <;> ring
+  field_simp
 
 /-! ## R8 -/
 
@@ -340,8 +344,7 @@ theorem laplace_evidence_gaussian_1d :
   have h2 := integral_sub_right_eq_self (μ := (volume : Measure ℝ)) (fun x : ℝ => Real.exp (-(τ / 2) * x ^ 2)) μ
   beta_reduce at h2
   rw [h2, integral_gaussian]
-  have hτ' := hτ.ne'
-  rw [show Real.pi / (τ / 2) = 2 * Real.pi / τ by field_simp <;> ring]
+  rw [show Real.pi / (τ / 2) = 2 * Real.pi / τ by field_simp]
 
 #print axioms mean_field_cavi_coordinate_optimal
 #print axioms tempered_elbo_identity_and_bound

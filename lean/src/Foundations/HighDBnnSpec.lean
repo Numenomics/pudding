@@ -14,8 +14,7 @@
       round-robin across `B` symmetric modes).
 -/
 
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.Real.Sqrt
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 namespace CascadeVNext.Phase3HighDBnnSpec

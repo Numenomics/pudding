@@ -96,7 +96,7 @@ theorem gamma_poisson_conjugate_update :
   have hprod1 : (∏ i : Fin n, lam ^ (y i)) = lam ^ (∑ i, y i) := by
     simpa using Finset.prod_pow_eq_pow_sum Finset.univ y lam
   have hprod2 : (∏ _i : Fin n, Real.exp (-lam)) = Real.exp (-((n : ℝ) * lam)) := by
-    rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← Real.exp_nat_mul]
+    rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← Real.exp_natCast_mul]
     congr 1
     ring
   have hprod : (∏ i : Fin n, lam ^ (y i) * Real.exp (-lam))
