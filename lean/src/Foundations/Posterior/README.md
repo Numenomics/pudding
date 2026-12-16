@@ -13,6 +13,8 @@ For a finite alphabet, a pool of $m+1$ fresh iid draws from $Q$ and positive wei
 
 ## Marked paths and paired runs
 
+For the statistical assumptions, counterexamples and open questions, see [papers #48](https://github.com/Numenomics/papers/issues/48). In particular, `stationaryAverages` in [Chain](Chain.lean) separates two claims. At a fixed horizon the one-third correction leaves the expected report unchanged for each initial position. Under the stationary marked law it also reduces squared error by at least the Dirichlet energy of the query divided by $9n$.
+
 * [WindowControl](WindowControl.lean) and [Chain](Chain.lean) prove the mean identity from arbitrary starts and the variance comparisons at stationarity for a fixed horizon. The finite marked-law identities are hypotheses. Fitting a kernel does not prove stationarity.
 * [Bridge](Bridge.lean) and [Contrast](Contrast.lean) give conditional mean and loss comparisons on finite paths with the stated partitions and hidden choices. An application must verify what is recorded and what is hidden.
 * [Windows](Windows.lean) treats a directional three-index flow. [Pairing](Pairing.lean) proves finite two-run comparisons and orientation identities. Invariance or a coupling alone does not ensure a gain for a chosen statistic.
