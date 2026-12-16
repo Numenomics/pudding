@@ -42,12 +42,17 @@ import Foundations.RqmcPolish
 import Foundations.MciBarker
 import Foundations.ShearStein
 import Foundations.SymmetryNrpt
+import Foundations.Hierarchical
+import Foundations.MethodOpt
+import Foundations.MetricAndSbi
+import Foundations.Transform
 
 /-!
-# Cascade vNext Phase 3 — Consolidated Axiom & Spec-Type Audit (281 Declarations)
+# Foundations axiom and specification audit
 
-Every declaration below (277 explicit `example : <SpecProp> := <Theorem>` checks plus
-4 additional `#print axioms` declarations) is audited with `#print axioms`.
+Each `example` checks a theorem against its specification. The axiom audit also
+covers theorems stated directly in the proof files. Forwarding aliases and helper
+lemmas are omitted from the list.
 Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 -/
 -- Pilot (6)
@@ -369,7 +374,7 @@ example : CascadeVNext.Phase3HighDBnnSpec.CenteredFunnelSufficientStatsProp := C
 example : CascadeVNext.Phase3HighDBnnSpec.LowRankDiagSpdProp := CascadeVNext.Phase3HighDBnn.low_rank_diag_spd
 example : CascadeVNext.Phase3HighDBnnSpec.HighDSymT2MixtureInvarianceProp := CascadeVNext.Phase3HighDBnn.high_d_sym_t2_mixture_invariance
 
--- Prior-fitted networks (15)
+-- Axiom dependencies
 
 #print axioms CascadeVNext.defensive_ess_floor_general
 #print axioms CascadeVNext.is_kahn_marshall_optimal
@@ -619,6 +624,9 @@ example : CascadeVNext.Phase3HighDBnnSpec.HighDSymT2MixtureInvarianceProp := Cas
 #print axioms CascadeVNext.Phase3MciBarker.barker_detailed_balance_proof
 #print axioms CascadeVNext.Phase3MciBarker.barker_kernel_invariant_proof
 #print axioms CascadeVNext.Phase3MciBarker.barker_symmetric_accept_eq_barker_proof
+#print axioms CascadeVNext.Phase3MciBarker.invariant_of_detailed_balance
+#print axioms CascadeVNext.Phase3MciBarker.mhKernel_row_sum
+#print axioms CascadeVNext.Phase3MciBarker.mci_meet_iff
 #print axioms CascadeVNext.Phase3ShearStein.polynomial_shear_bijection_unit_jacobian
 #print axioms CascadeVNext.Phase3ShearStein.stein_control_variate_unbiased
 #print axioms CascadeVNext.Phase3ShearStein.stein_zv_variance_reduction
@@ -627,3 +635,49 @@ example : CascadeVNext.Phase3HighDBnnSpec.HighDSymT2MixtureInvarianceProp := Cas
 #print axioms CascadeVNext.syed_round_trip_rate_bound
 
 #print axioms CascadeVNext.pilot_proposal_evidence
+
+#print axioms CascadeVNext.Hierarchical.funnel_forward_inverse
+#print axioms CascadeVNext.Hierarchical.funnel_inverse_forward
+#print axioms CascadeVNext.Hierarchical.funnel_log_jacobian_sum
+#print axioms CascadeVNext.Hierarchical.funnel_pushforward_pi_invariance
+#print axioms CascadeVNext.Hierarchical.funnel_evidence_invariant
+#print axioms CascadeVNext.Hierarchical.orthogonal_det_sq_one
+#print axioms CascadeVNext.Hierarchical.orthogonal_log_abs_det_zero
+#print axioms CascadeVNext.Hierarchical.asis_noncentered_jacobian_pos
+#print axioms CascadeVNext.Hierarchical.asis_mh_detailed_balance
+#print axioms CascadeVNext.Hierarchical.involutive_mh_detailed_balance
+#print axioms CascadeVNext.Hierarchical.bnn_sign_flip_involution
+#print axioms CascadeVNext.Hierarchical.bnn_neuron_swap_involution
+#print axioms CascadeVNext.Hierarchical.multilevel_normal_schur_identity
+
+#print axioms CascadeVNext.Phase3MethodOpt.affine_teleport_involution
+#print axioms CascadeVNext.Phase3MethodOpt.affine_teleport_detailed_balance
+#print axioms CascadeVNext.Phase3MethodOpt.affine_teleport_matched_acceptance_one
+#print axioms CascadeVNext.Phase3MethodOpt.per_chart_mixture_reversible
+#print axioms CascadeVNext.Phase3MethodOpt.per_chart_mixture_invariant
+#print axioms CascadeVNext.Phase3MethodOpt.kernel_comp_invariant
+#print axioms CascadeVNext.Phase3MethodOpt.kantorovichDual_concave
+#print axioms CascadeVNext.Phase3MethodOpt.laguerre_cell_supergradient
+#print axioms CascadeVNext.Phase3MethodOpt.laguerre_mass_balance_global_optimum
+
+#print axioms CascadeVNext.MetricAndSbi.nutpie_gaussian_exact_recovery
+#print axioms CascadeVNext.MetricAndSbi.nutpie_scale_equivariance
+#print axioms CascadeVNext.MetricAndSbi.nutpie_log_error_le_worst
+#print axioms CascadeVNext.MetricAndSbi.nutpie_log_error_lt_worst_of_ne
+#print axioms CascadeVNext.MetricAndSbi.nutpie_minimax_unique
+#print axioms CascadeVNext.MetricAndSbi.defensive_mixture_density_ratio_bound
+#print axioms CascadeVNext.MetricAndSbi.defensive_mixture_second_moment_integrand_bound
+#print axioms CascadeVNext.MetricAndSbi.sbi_importance_expectation_unbiased
+#print axioms CascadeVNext.MetricAndSbi.sbi_importance_evidence_unbiased
+#print axioms CascadeVNext.MetricAndSbi.kl_integrand_ge_diff
+#print axioms CascadeVNext.MetricAndSbi.gibbs_inequality_kl_nonneg
+#print axioms CascadeVNext.MetricAndSbi.gibbs_inequality_strict_of_mismatch
+
+#print axioms CascadeVNext.Transform.pushforward_pi_invariance
+#print axioms CascadeVNext.Transform.pushforward_evidence_invariant
+#print axioms CascadeVNext.Transform.unit_jacobian_shear_det_one
+#print axioms CascadeVNext.Transform.unit_jacobian_shear_log_det_zero
+#print axioms CascadeVNext.Transform.funnel_triangular_log_jacobian
+#print axioms CascadeVNext.Transform.split_pilot_is_unbiased_given_half_a
+#print axioms CascadeVNext.Transform.chi2_dominance_monotone_in_second_moment
+#print axioms CascadeVNext.Transform.log_weight_variance_gate_monotone

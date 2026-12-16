@@ -21,24 +21,17 @@ def accepted (xs ys : List Atom) := (xs.map (fun x => row x ys)).sum
 
 private theorem combine {a b c d : Rat} (h : a ≤ b) (g : c ≤ d) : a+c ≤ b+d := by grind
 
+private theorem mul_le_mul {a b c d : Rat} (hab : a ≤ b) (hcd : c ≤ d)
+    (hc : 0 ≤ c) (hb : 0 ≤ b) : a*c ≤ b*d :=
+  calc
+    a*c ≤ b*c := Rat.mul_le_mul_of_nonneg_right hab hc
+    _   ≤ b*d := Rat.mul_le_mul_of_nonneg_left hcd hb
+
 theorem point_lower (x y : Atom) : common x * common y ≤ flow x y := by
-  have a : 0 ≤ common y := by
-    have := y.hp
-    have := y.hq
-    simp only [common, Rat.min_def]
-    grind
-  have b : common x ≤ x.p ∧ common x ≤ x.q := by
-    simp only [common, Rat.min_def]
-    grind
-  have c : common y ≤ y.p ∧ common y ≤ y.q := by
-    simp only [common, Rat.min_def]
-    grind
-  have h := Rat.mul_le_mul_of_nonneg_right b.1 a
-  have i := Rat.mul_le_mul_of_nonneg_right b.2 a
-  have j := Rat.mul_le_mul_of_nonneg_left c.2 x.hp
-  have k := Rat.mul_le_mul_of_nonneg_left c.1 x.hq
-  simp only [flow, Rat.min_def]
-  grind
+  have hy : 0 ≤ common y := Std.le_min_iff.mpr ⟨y.hp, y.hq⟩
+  exact Std.le_min_iff.mpr
+    ⟨mul_le_mul Std.min_le_left Std.min_le_right hy x.hp,
+     mul_le_mul Std.min_le_right Std.min_le_left hy x.hq⟩
 
 theorem row_bounds (x : Atom) (ys : List Atom) :
     common x * overlap ys ≤ row x ys ∧
@@ -47,14 +40,10 @@ theorem row_bounds (x : Atom) (ys : List Atom) :
   induction ys with
   | nil => simp [overlap,row] <;> decide +kernel
   | cons y ys ih =>
-    have u : flow x y ≤ x.p*y.q ∧ flow x y ≤ x.q*y.p := by
-      simp only [flow, Rat.min_def]
-      grind
-    have l := combine (point_lower x y) ih.1
-    have p := combine u.1 ih.2.1
-    have q := combine u.2 ih.2.2
-    simp only [row,overlap,List.map_cons,List.sum_cons] at l p q ⊢
-    grind
+    simp only [row, overlap, List.map_cons, List.sum_cons, Rat.mul_add]
+    exact ⟨combine (point_lower x y) ih.1,
+           combine Std.min_le_left ih.2.1,
+           combine Std.min_le_right ih.2.2⟩
 
 theorem table_bounds (xs ys : List Atom)
     (hp : (ys.map Atom.p).sum = 1) (hq : (ys.map Atom.q).sum = 1) :
@@ -63,15 +52,9 @@ theorem table_bounds (xs ys : List Atom)
   | nil => simp [overlap,accepted] <;> decide +kernel
   | cons x xs ih =>
     have h := row_bounds x ys
-    rw [hp,hq] at h
-    have u : row x ys ≤ common x := by
-      unfold common
-      simp only [Rat.min_def]
-      grind
-    have l := combine h.1 ih.1
-    have r := combine u ih.2
-    simp only [accepted,overlap,List.map_cons,List.sum_cons] at l r ⊢
-    grind
+    simp only [hp, hq, Rat.mul_one] at h
+    simp only [accepted, overlap, List.map_cons, List.sum_cons, Rat.add_mul]
+    exact ⟨combine h.1 ih.1, combine (Std.le_min_iff.mpr h.2) ih.2⟩
 
 def tv (xs : List Atom) := 1 - overlap xs
 def rejection (xs : List Atom) := 1 - accepted xs xs
@@ -122,13 +105,8 @@ theorem paired_score (bias scale R : Rat) :
 /-- Pointwise step in the affinity bound on stationary acceptance. -/
 theorem root_product (f b : Rat) (hf : 0 ≤ f) (hb : 0 ≤ b) :
     (min f b)^2 ≤ f*b := by
-  by_cases h : f ≤ b
-  · have := Rat.mul_le_mul_of_nonneg_left h hf
-    simp only [Rat.min_def]
-    grind
-  · have := Rat.mul_le_mul_of_nonneg_left (show b ≤ f by grind) hb
-    simp only [Rat.min_def]
-    grind
+  rw [Rat.pow_succ _ 1, Rat.pow_one]
+  exact mul_le_mul Std.min_le_left Std.min_le_right (Std.le_min_iff.mpr ⟨hf, hb⟩) hf
 
 /-- The two orientations of the acceptance slope. The comparison sign
 σ belongs to the first orientation. After exchange each term uses the

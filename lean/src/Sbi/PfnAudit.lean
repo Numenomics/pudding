@@ -3,7 +3,26 @@ import Sbi.Pfn.Spec
 import Sbi.Pfn.Core
 import Sbi.Pfn.V2
 
-/-! # SBI Calibration & Epistemic PFN Axiom Audit -/
+/-! # SBI calibration and epistemic PFN axiom and specification audit -/
+
+-- Calibration, defensive importance sampling and square-root allocation
+example : CascadeVNext.Spec.conformal_sorted_rank := CascadeVNext.SbiCalibration.conformal_sorted_rank
+example : CascadeVNext.Spec.conformal_contains_iff := CascadeVNext.SbiCalibration.conformal_contains_iff
+example : CascadeVNext.Spec.conformal_rank_bounds := CascadeVNext.SbiCalibration.conformal_rank_bounds
+example : CascadeVNext.Spec.conformal_count := CascadeVNext.SbiCalibration.conformal_count
+example : CascadeVNext.Spec.conformal_coverage := CascadeVNext.SbiCalibration.conformal_coverage
+example : CascadeVNext.Spec.cap_log_prob_block := CascadeVNext.SbiCalibration.cap_log_prob_block
+example : CascadeVNext.Spec.cap_weight_bounded := CascadeVNext.SbiCalibration.cap_weight_bounded
+example : CascadeVNext.Spec.cap_weight_bounded_likelihood := CascadeVNext.SbiCalibration.cap_weight_bounded_likelihood
+example : CascadeVNext.Spec.cap_weight_unbiased := CascadeVNext.SbiCalibration.cap_weight_unbiased
+example : CascadeVNext.Spec.cap_evidence_unbiased := CascadeVNext.SbiCalibration.cap_evidence_unbiased
+example : CascadeVNext.Spec.cap_second_moment := CascadeVNext.SbiCalibration.cap_second_moment
+example : CascadeVNext.Spec.sqrt_alloc_simplify := CascadeVNext.SbiCalibration.sqrt_alloc_simplify
+example : CascadeVNext.Spec.sqrt_alloc_exact := CascadeVNext.SbiCalibration.sqrt_alloc_exact
+example : CascadeVNext.Spec.sqrt_alloc_fresh := CascadeVNext.SbiCalibration.sqrt_alloc_fresh
+example : CascadeVNext.Spec.sqrt_alloc_rust_suboptimal := CascadeVNext.SbiCalibration.sqrt_alloc_rust_suboptimal
+example : CascadeVNext.Spec.sqrt_alloc_rust_k := CascadeVNext.SbiCalibration.sqrt_alloc_rust_k
+example : CascadeVNext.Spec.sqrt_alloc_integer_step := CascadeVNext.SbiCalibration.sqrt_alloc_integer_step
 
 #print axioms CascadeVNext.SbiCalibration.conformal_sorted_rank
 #print axioms CascadeVNext.SbiCalibration.conformal_contains_iff
@@ -23,6 +42,7 @@ import Sbi.Pfn.V2
 #print axioms CascadeVNext.SbiCalibration.sqrt_alloc_rust_k
 #print axioms CascadeVNext.SbiCalibration.sqrt_alloc_integer_step
 
+-- Prior-fitted networks (15)
 example : CascadeVNext.PriorFittedNetworkSpec.conditional_log_score := CascadeVNext.PriorFittedNetwork.conditional_log_score
 example : CascadeVNext.PriorFittedNetworkSpec.set_predict_equivariant := CascadeVNext.PriorFittedNetwork.set_predict_equivariant
 example : CascadeVNext.PriorFittedNetworkSpec.epistemic_projective := CascadeVNext.PriorFittedNetwork.epistemic_projective
@@ -62,13 +82,6 @@ example : CascadeVNext.PriorFittedNetworkV2Spec.ar1_covariance_spectral_floor :=
   CascadeVNext.PriorFittedNetworkV2.ar1_covariance_spectral_floor
 example : CascadeVNext.PriorFittedNetworkV2Spec.polynomial_kernel_psd :=
   CascadeVNext.PriorFittedNetworkV2.polynomial_kernel_psd
-
--- Keep stdout restricted to the dependency records parsed by CI.
-#guard_msgs (drop info) in
-#check CascadeVNext.PriorFittedNetworkV2.ar1_covariance_spectral_floor
-#guard_msgs (drop info) in
-#check CascadeVNext.PriorFittedNetworkV2.polynomial_kernel_psd
-
 
 #print axioms CascadeVNext.PriorFittedNetwork.conditional_log_score
 #print axioms CascadeVNext.PriorFittedNetwork.set_predict_equivariant
