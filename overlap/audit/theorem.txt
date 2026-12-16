@@ -1,0 +1,3 @@
+'Overlap.arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Overlap.scalar_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Overlap.exact_all' depends on axioms: [propext, Classical.choice, Quot.sound]
