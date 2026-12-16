@@ -512,7 +512,7 @@ theorem speculative_da_bit_identical : Cascade.Milestone2Spec.speculative_da_bit
     | zero =>
       simp [daSpecRun, daSeqRun]
     | succ rem =>
-      rw [daSpecRun]
+      simp only [daSpecRun]
       set batchLen := min b (rem + 1)
       set batch := (List.range batchLen).map fun off => stepFn (step + off) cur
       set committed := daCommitBatch cur batch
@@ -618,7 +618,7 @@ theorem speculative_da_error_equiv : Cascade.Milestone2Spec.speculative_da_error
     | zero =>
       simp [daSpecRunErr, daSeqRunErr]
     | succ rem =>
-      rw [daSpecRunErr]
+      simp only [daSpecRunErr]
       have hspec := daCommitBatchErr_spec stepFn (min b (rem + 1)) step (rem + 1) cur
         (Nat.min_le_right b _)
       dsimp only at hspec

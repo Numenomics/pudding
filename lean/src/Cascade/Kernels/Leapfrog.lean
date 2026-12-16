@@ -62,7 +62,8 @@ private lemma gradCLM_comp_toLin' (A : Matrix (Fin d) (Fin d) ℝ) (g : Vec d) :
     (gradCLM g).comp (Matrix.toLin' A).toContinuousLinearMap = gradCLM (Aᵀ *ᵥ g) := by
   ext h
   simp only [ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap',
-    Matrix.toLin'_apply, gradCLM_apply, Matrix.mulVec, dotProduct, Matrix.transpose_apply]
+    Matrix.toLin'_apply', Matrix.mulVecLin_apply, gradCLM_apply, Matrix.mulVec, dotProduct,
+    Matrix.transpose_apply]
   simp_rw [Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
@@ -256,8 +257,7 @@ private lemma hasFDerivAt_comp5 (ε : Vec d) :
 
 private lemma hasFDerivAt_chartEps (ch : Chart d) (z : Vec d) :
     HasFDerivAt ch.eps (Matrix.toLin' ch.L⁻¹).toContinuousLinearMap z := by
-  have heq : ch.eps = fun x => (Matrix.toLin' ch.L⁻¹).toContinuousLinearMap (x - ch.center) := by
-    funext x; simp [Chart.eps, Matrix.toLin'_apply]
+  have heq : ch.eps = fun x => (Matrix.toLin' ch.L⁻¹).toContinuousLinearMap (x - ch.center) := rfl
   rw [heq]
   simpa using ((Matrix.toLin' ch.L⁻¹).toContinuousLinearMap.hasFDerivAt).comp z
     ((hasFDerivAt_id z).sub_const ch.center)
@@ -909,8 +909,7 @@ private lemma chartWhitenedLeapfrog_props (ch : Chart d) (hdet : ch.L.det ≠ 0)
     Function.bijective_iff_has_inverse.2 ⟨lift, hul, hlu⟩
   have hlift_cd : ContDiff ℝ 1 lift := by
     have h1 : ContDiff ℝ 1 ch.eps := by
-      have heq : ch.eps = fun z => (Matrix.toLin' ch.L⁻¹).toContinuousLinearMap (z - ch.center) := by
-        funext z; simp [Chart.eps, Matrix.toLin'_apply]
+      have heq : ch.eps = fun z => (Matrix.toLin' ch.L⁻¹).toContinuousLinearMap (z - ch.center) := rfl
       rw [heq]
       exact (Matrix.toLin' ch.L⁻¹).toContinuousLinearMap.contDiff.comp (contDiff_id.sub contDiff_const)
     exact (h1.comp contDiff_fst).prodMk contDiff_snd

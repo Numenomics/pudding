@@ -142,7 +142,7 @@ theorem orthogonal_log_abs_det_zero {K : ℕ} (Q : Matrix (Fin K) (Fin K) ℝ)
 theorem asis_noncentered_jacobian_pos (J : ℕ) (lt : ℝ) :
     (Real.exp lt) ^ J = Real.exp ((J : ℝ) * lt) ∧ 0 < (Real.exp lt) ^ J := by
   refine ⟨?_, pow_pos (Real.exp_pos lt) J⟩
-  rw [← Real.exp_nat_mul]
+  rw [← Real.exp_natCast_mul]
 
 /-- **Exact ASIS Metropolis–Hastings detailed balance**:
 for target density `π > 0` and Jacobian `J > 0` at `x` and `J' > 0` at `y`,

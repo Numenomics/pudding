@@ -248,8 +248,7 @@ theorem exists_weighted_fit (B : Matrix Ed V ℝ) (Ω : Matrix Ed Ed ℝ) (hΩ :
     apply Submodule.eq_of_le_of_finrank_eq
     · rw [show N = Bᵀ * (Ω * B) from rfl, mulVecLin_mul]
       exact LinearMap.range_comp_le_range _ _
-    · change N.rank = Bᵀ.rank
-      rw [rank_transpose]
+    · rw [finrank_range_mulVecLin Bᵀ, rank_transpose, ← finrank_range_mulVecLin B]
       have h := N.mulVecLin.finrank_range_add_finrank_ker
       rw [hk] at h
       exact Nat.add_right_cancel (h.trans B.mulVecLin.finrank_range_add_finrank_ker.symm)

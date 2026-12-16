@@ -65,9 +65,8 @@ def mulVecCLM {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : (Fin n → ℝ) →
     mulVecCLM A x = A *ᵥ x := rfl
 
 theorem toMatrix'_mulVecCLM {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
-    LinearMap.toMatrix' (mulVecCLM A : (Fin n → ℝ) →ₗ[ℝ] (Fin m → ℝ)) = A := by
-  rw [mulVecCLM, LinearMap.coe_toContinuousLinearMap, ← Matrix.toLin'_apply',
-    LinearMap.toMatrix'_toLin']
+    LinearMap.toMatrix' (mulVecCLM A : (Fin n → ℝ) →ₗ[ℝ] (Fin m → ℝ)) = A :=
+  Matrix.toMatrix'_mulVecLin A
 
 /-! ### The quadratic map `δ` -/
 

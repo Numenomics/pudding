@@ -309,7 +309,7 @@ theorem gaussian_marginal : Spec.gaussian_marginal := by
   have hdet : Lᵀ.det = ∏ i, L i i := by
     rw [Matrix.det_transpose, Matrix.det_of_isLowerTriangular L hL.1]
   have hpos : 0 < Lᵀ.det := hdet ▸ Finset.prod_pos (fun i _ => hL.2.1 i)
-  have heval (w : Fin d → ℝ) : Real.exp (q.eval w) = f (Matrix.toLin' Lᵀ w) := by
+  have heval (w : Fin d → ℝ) : Real.exp (q.eval w) = f (Lᵀ.mulVecLin w) := by
     unfold Quadratic.eval
     rw [← hy, hL.2.2, cholesky_linear, cholesky_quad]
     change Real.exp (q.c + yv ⬝ᵥ (Lᵀ *ᵥ w) -
@@ -319,7 +319,7 @@ theorem gaussian_marginal : Spec.gaussian_marginal := by
     simp only [dotProduct, pow_two, Finset.sum_sub_distrib, ← Finset.sum_div]
     ring
   have hmf : Continuous f := by dsimp only [f]; fun_prop
-  have hlin : Measurable (Matrix.toLin' Lᵀ : (Fin d → ℝ) → Fin d → ℝ) :=
+  have hlin : Measurable (Lᵀ.mulVecLin : (Fin d → ℝ) → Fin d → ℝ) :=
     (LinearMap.continuous_of_finiteDimensional _).measurable
   simp_rw [heval]
   rw [← integral_map hlin.aemeasurable hmf.measurable.aestronglyMeasurable,

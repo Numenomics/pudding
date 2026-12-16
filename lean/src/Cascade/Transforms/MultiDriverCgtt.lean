@@ -201,7 +201,7 @@ theorem twoBranchScale_sq_inv {r m : ℕ} (logPrecA logPrecB : Vec r → Vec m)
     (a : Vec r) (j : Fin m) :
     (Real.exp (-twoBranchLogPrec logPrecA logPrecB a j / 2)) ^ 2 =
       (Real.exp (logPrecA a j) + Real.exp (logPrecB a j))⁻¹ := by
-  rw [← twoBranchPrec_eq_add, ← Real.exp_neg, ← Real.exp_nat_mul]
+  rw [← twoBranchPrec_eq_add, ← Real.exp_neg, ← Real.exp_natCast_mul]
   congr 1
   ring
 
@@ -301,7 +301,7 @@ theorem cgtt_cond_gauss_pullback_factor {r m : ℕ} (pA : Vec r → ℝ)
             meanFn a j) ^ 2 =
         ∑ j : Fin m, eps j ^ 2 := by
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [hu j, mul_pow, ← mul_assoc, ← Real.exp_nat_mul, ← Real.exp_add]
+    rw [hu j, mul_pow, ← mul_assoc, ← Real.exp_natCast_mul, ← Real.exp_add]
     have h0 : logPrecFn a j + (2 : ℕ) * (-logPrecFn a j / 2) = 0 := by push_cast; ring
     rw [h0, Real.exp_zero, one_mul]
   rw [hsum]
@@ -539,9 +539,7 @@ theorem hasFDerivAt_gaussFiberPotential_y {r m : ℕ} (φ : Vec r → ℝ) (b : 
           (Matrix.toLin' (Hyy a)).toContinuousLinearMap) y := by
       have hM : (fun y' : Vec m => (Hyy a *ᵥ y') i) =
           fun y' => ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) i).comp
-            (Matrix.toLin' (Hyy a)).toContinuousLinearMap) y' := by
-        funext y'
-        simp [Matrix.toLin'_apply]
+            (Matrix.toLin' (Hyy a)).toContinuousLinearMap) y' := rfl
       rw [hM]
       exact ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) i).comp
         (Matrix.toLin' (Hyy a)).toContinuousLinearMap).hasFDerivAt
@@ -567,7 +565,7 @@ theorem hasFDerivAt_gaussFiberPotential_y {r m : ℕ} (φ : Vec r → ℝ) (b : 
             (((Hyy a *ᵥ y) i) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) i))) =
       vecDotCLM (gaussFiberGradY b Hyy a y) := by
     ext v
-    simp [vecDotCLM, gaussFiberGradY, Matrix.toLin'_apply]
+    simp [vecDotCLM, gaussFiberGradY]
     rw [vecDot_add_left]
     congr 1
     have hsum_split :

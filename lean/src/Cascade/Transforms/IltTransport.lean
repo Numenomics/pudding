@@ -126,7 +126,7 @@ theorem ilt_scale_prior_dominated : Spec2.ilt_scale_prior_dominated := by
   have hApos : 0 < a.hAt phi k := hA ▸ mul_pos hk (Real.exp_pos _)
   have hsq : (Real.exp (-2 * (phi j - a.phiBar j)))⁻¹
       = Real.exp (phi j - a.phiBar j) ^ 2 := by
-    rw [← Real.exp_neg, ← Real.exp_nat_mul]
+    rw [← Real.exp_neg, ← Real.exp_natCast_mul]
     congr 1
     push_cast
     ring
@@ -166,7 +166,7 @@ theorem ilt_pullback_integral : Spec2.ilt_pullback_integral := by
   set M := Matrix.diagonal (a.scale phi) * a.cholCov with hM
   have hdetM : M.det = (∏ k, a.scale phi k) * a.cholCov.det := by
     rw [hM, Matrix.det_mul, Matrix.det_diagonal]
-  let L : (Fin d → ℝ) →L[ℝ] (Fin d → ℝ) := LinearMap.toContinuousLinearMap (Matrix.toLin' M)
+  let L : (Fin d → ℝ) →L[ℝ] (Fin d → ℝ) := M.mulVecLin.toContinuousLinearMap
   have hx : a.xOf phi = fun eps => a.predict phi + L eps := by
     funext eps k
     rw [Ilt.xOf_eq]
@@ -183,8 +183,7 @@ theorem ilt_pullback_integral : Spec2.ilt_pullback_integral := by
   have key := integral_image_eq_integral_abs_det_fderiv_smul volume MeasurableSet.univ hderiv
     hinj f
   rw [himg, Measure.restrict_univ] at key
-  have hL : L.det = M.det := by
-    simp [L, LinearMap.det_toLin']
+  have hL : L.det = M.det := Matrix.det_mulVecLin M
   rw [key, ← hdetM, hL]
   simp only [smul_eq_mul]
   exact integral_const_mul _ _
