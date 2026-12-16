@@ -1,4 +1,5 @@
 import Foundations.PilotProposal
+import Foundations.Posterior
 import Foundations.Pilot
 import Foundations.Cascade
 import Foundations.OptBounds
@@ -681,3 +682,338 @@ example : CascadeVNext.Phase3HighDBnnSpec.HighDSymT2MixtureInvarianceProp := Cas
 #print axioms CascadeVNext.Transform.split_pilot_is_unbiased_given_half_a
 #print axioms CascadeVNext.Transform.chi2_dominance_monotone_in_second_moment
 #print axioms CascadeVNext.Transform.log_weight_variance_gate_monotone
+
+-- Specializing the cardinality assumptions recovers the original 256-output
+-- statements. Abstract the size first so elaboration does not enumerate
+-- functions out of Fin 256.
+section
+open Posterior.LogDelete Posterior.LogProject
+
+example (offset : ℝ) (f : (Fin 256 → Bool) → ℝ)
+    (hf : ∀ x, f x ∈ Set.Icc (0 : ℝ) 1) :
+    208 * |select raw (fun a => ell a + offset) f - test (law raw ell) f| < priorityDeficit := by
+  generalize hn : 256 = n at *
+  exact sameProblem (by simp [hn]) offset f hf
+
+example (offset : ℝ) (f : (Fin 256 → Bool) → ℝ)
+    (hf : ∀ x, f x ∈ Set.Icc (0 : ℝ) 1) :
+    208 * |select raw (fun a => ell a + offset) f - test (law raw ell) f| <
+    test gprob (noHigh (ι := Fin 256)) - test (law raw ell) (allLow (ι := Fin 256)) := by
+  generalize hn : 256 = n at *
+  exact comparison256 (by simp [hn]) offset f hf
+
+example (c : ℝ) (f : (Fin 256 → Bool) → ℝ)
+    (hf : ∀ x, f x ∈ Set.Icc (0 : ℝ) 1) :
+    208 * |estimate raw (projection (fun a => ell a + c)) f - test (law raw ell) f| <
+    test gprob (noHigh (ι := Fin 256)) - test (law raw ell) (allLow (ι := Fin 256)) := by
+  generalize hn : 256 = n at *
+  exact sameBinary (by simp [hn]) c f hf
+
+end
+
+-- Finite posterior calculations and sampler comparisons, including supporting lemmas.
+-- Bridge
+#print axioms Posterior.Bridge.centeredRow
+#print axioms Posterior.Bridge.orth
+#print axioms Posterior.Bridge.meanZero
+#print axioms Posterior.Bridge.cost
+#print axioms Posterior.Bridge.nonnegD
+#print axioms Posterior.Bridge.cross
+#print axioms Posterior.Bridge.totalCross
+#print axioms Posterior.Bridge.colorCost
+#print axioms Posterior.Bridge.colorCross
+#print axioms Posterior.Bridge.colorZero
+#print axioms Posterior.Bridge.mean
+#print axioms Posterior.Bridge.coldPath
+
+-- Chain
+#print axioms Posterior.FinitePath.collect
+#print axioms Posterior.FinitePath.disintegrate
+#print axioms Posterior.FinitePath.reverse
+#print axioms Posterior.FinitePath.leftLaw
+#print axioms Posterior.FinitePath.rightLaw
+#print axioms Posterior.FinitePath.stationary
+#print axioms Posterior.FinitePath.future
+#print axioms Posterior.FinitePath.nonnegF
+#print axioms Posterior.FinitePath.energyNonneg
+#print axioms Posterior.FinitePath.fsub
+#print axioms Posterior.FinitePath.fadd
+#print axioms Posterior.FinitePath.fscale
+#print axioms Posterior.FinitePath.contract
+#print axioms Posterior.FinitePath.polar
+#print axioms Posterior.FinitePath.stepZero
+#print axioms Posterior.FinitePath.stepCost
+#print axioms Posterior.FinitePath.stepCov
+#print axioms Posterior.FinitePath.expLinear
+#print axioms Posterior.FinitePath.expSub
+#print axioms Posterior.FinitePath.correctionMean
+#print axioms Posterior.FinitePath.firstMoment
+#print axioms Posterior.FinitePath.anyStart
+#print axioms Posterior.FinitePath.secondMomentPath
+#print axioms Posterior.FinitePath.secondRec
+#print axioms Posterior.FinitePath.gainBound
+#print axioms Posterior.FinitePath.fullPath
+#print axioms Posterior.FinitePath.finiteGain
+#print axioms Posterior.FinitePath.noIncrease
+#print axioms Posterior.FinitePath.systemInjective
+#print axioms Posterior.FinitePath.existsReport
+#print axioms Posterior.FinitePath.stationaryAverages
+
+-- Contrast
+#print axioms Posterior.HiddenChoice.posLeft
+#print axioms Posterior.HiddenChoice.posRight
+#print axioms Posterior.HiddenChoice.conductancePos
+#print axioms Posterior.HiddenChoice.chargePos
+#print axioms Posterior.HiddenChoice.noCross
+#print axioms Posterior.HiddenChoice.preserves
+#print axioms Posterior.HiddenChoice.squareIdentity
+#print axioms Posterior.HiddenChoice.squareSaving
+#print axioms Posterior.HiddenChoice.sharpAtFloor
+#print axioms Posterior.HiddenChoice.interpolate
+#print axioms Posterior.HiddenChoice.convexSaving
+#print axioms Posterior.HiddenChoice.shiftRaw
+#print axioms Posterior.HiddenChoice.throughRaw
+#print axioms Posterior.HiddenChoice.aggregate
+#print axioms Posterior.HiddenChoice.squaredPath
+#print axioms Posterior.HiddenChoice.convexPath
+#print axioms Posterior.HiddenChoice.meanPath
+
+-- Deletion
+#print axioms Posterior.LogDelete.gapPositive
+#print axioms Posterior.LogDelete.smallExp
+#print axioms Posterior.LogDelete.expBack
+#print axioms Posterior.LogDelete.highCharge
+#print axioms Posterior.LogDelete.lowCharge
+#print axioms Posterior.LogDelete.clipCost
+#print axioms Posterior.LogDelete.pointCost
+#print axioms Posterior.LogDelete.shift
+#print axioms Posterior.LogDelete.normalization
+#print axioms Posterior.LogDelete.normBound
+#print axioms Posterior.LogDelete.valid
+#print axioms Posterior.LogDelete.exchange
+#print axioms Posterior.LogDelete.pool
+#print axioms Posterior.LogDelete.dq
+#print axioms Posterior.LogDelete.single
+#print axioms Posterior.LogDelete.meanLog
+#print axioms Posterior.LogDelete.target
+#print axioms Posterior.LogDelete.singleGap
+#print axioms Posterior.LogDelete.productGap
+#print axioms Posterior.LogDelete.pooledForm
+#print axioms Posterior.LogDelete.divergenceNonneg
+#print axioms Posterior.LogDelete.oneAverage
+#print axioms Posterior.LogDelete.over
+#print axioms Posterior.LogDelete.complementSel
+#print axioms Posterior.LogDelete.complementTest
+#print axioms Posterior.LogDelete.wholeBatch
+#print axioms Posterior.LogDelete.optimize
+#print axioms Posterior.LogDelete.optimizedBatch
+#print axioms Posterior.LogDelete.noClipUpper
+#print axioms Posterior.LogDelete.noClip
+#print axioms Posterior.LogDelete.bound256
+#print axioms Posterior.LogDelete.lowEntropy
+#print axioms Posterior.LogDelete.highEntropy
+#print axioms Posterior.LogDelete.witness
+#print axioms Posterior.LogDelete.rangeWitness
+#print axioms Posterior.LogDelete.exactDeficit
+#print axioms Posterior.LogDelete.sameProblem
+#print axioms Posterior.LogDelete.gateLaw
+#print axioms Posterior.LogDelete.productTest
+#print axioms Posterior.LogDelete.allLowProb
+#print axioms Posterior.LogDelete.noHighProb
+#print axioms Posterior.LogDelete.comparison256
+
+-- Envelope
+#print axioms Posterior.CrossedRejection.below_tangent_cap
+#print axioms Posterior.CrossedRejection.positive_half
+#print axioms Posterior.CrossedRejection.positive_side
+#print axioms Posterior.CrossedRejection.positive_remainder
+#print axioms Posterior.CrossedRejection.global_upper
+#print axioms Posterior.CrossedRejection.global_lower
+#print axioms Posterior.CrossedRejection.second_nonneg
+#print axioms Posterior.CrossedRejection.regression_bound
+#print axioms Posterior.CrossedRejection.shift_fourth
+#print axioms Posterior.CrossedRejection.independent_fourth
+#print axioms Posterior.CrossedRejection.residual_nonneg
+#print axioms Posterior.CrossedRejection.fourth_core
+#print axioms Posterior.CrossedRejection.independent_bound
+#print axioms Posterior.CrossedRejection.point_width
+#print axioms Posterior.CrossedRejection.mass_ceiling
+#print axioms Posterior.CrossedRejection.conditional_law
+#print axioms Posterior.CrossedRejection.finite_certificate
+
+-- Grid
+#print axioms Posterior.PosteriorGrid.limits
+#print axioms Posterior.PosteriorGrid.boundedAbs
+#print axioms Posterior.PosteriorGrid.discriminant
+#print axioms Posterior.PosteriorGrid.likelihoodUniform
+#print axioms Posterior.PosteriorGrid.acceptance
+#print axioms Posterior.PosteriorGrid.grid6808
+
+-- Pairing
+#print axioms Posterior.PairedRuns.iidLaw
+#print axioms Posterior.PairedRuns.pairedLaw
+#print axioms Posterior.PairedRuns.productIdentity
+#print axioms Posterior.PairedRuns.iidMoment
+#print axioms Posterior.PairedRuns.pairedMoment
+#print axioms Posterior.PairedRuns.riskExpansion
+#print axioms Posterior.PairedRuns.gainIdentity
+#print axioms Posterior.PairedRuns.pairedSafe
+#print axioms Posterior.PairedRuns.safeSquare
+#print axioms Posterior.PairedRuns.entryBound
+#print axioms Posterior.PairedRuns.riskDifference
+#print axioms Posterior.PairedRuns.momentBound
+#print axioms Posterior.PairedRuns.universalCeiling
+#print axioms Posterior.PairedRuns.medianOptimal
+#print axioms Posterior.PairedRuns.flipCentered
+#print axioms Posterior.PairedRuns.orientLaw
+#print axioms Posterior.PairedRuns.flipRule
+
+-- Poisson
+#print axioms Posterior.PoissonBudget.tangent
+#print axioms Posterior.PoissonBudget.square
+#print axioms Posterior.PoissonBudget.optimum
+#print axioms Posterior.PoissonBudget.stability
+#print axioms Posterior.PoissonBudget.scalarIdentity
+#print axioms Posterior.PoissonBudget.decompose
+#print axioms Posterior.PoissonBudget.finiteUpper
+#print axioms Posterior.PoissonBudget.parameter
+
+-- Projection
+#print axioms Posterior.LogProject.scalarCost
+#print axioms Posterior.LogProject.scoreBudget
+#print axioms Posterior.LogProject.negativeMass
+#print axioms Posterior.LogProject.thresholdExists
+#print axioms Posterior.LogProject.projected
+#print axioms Posterior.LogProject.proportional
+#print axioms Posterior.LogProject.unchanged
+#print axioms Posterior.LogProject.swapSigned
+#print axioms Posterior.LogProject.splitSigned
+#print axioms Posterior.LogProject.signedUpper
+#print axioms Posterior.LogProject.projectedUpper
+#print axioms Posterior.LogProject.anyBatch
+#print axioms Posterior.LogProject.projectionBound
+#print axioms Posterior.LogProject.uniqueIfSmall
+#print axioms Posterior.LogProject.projectedNoClip
+#print axioms Posterior.LogProject.finite256
+#print axioms Posterior.LogProject.separation
+#print axioms Posterior.LogProject.sameBinary
+#print axioms Posterior.LogProject.form
+#print axioms Posterior.LogProject.singleSlope
+#print axioms Posterior.LogProject.stability
+#print axioms Posterior.LogProject.testStability
+#print axioms Posterior.LogProject.rangeStability
+
+-- Reserve
+#print axioms Posterior.SequentialReserve.slices
+#print axioms Posterior.SequentialReserve.one_step
+#print axioms Posterior.SequentialReserve.path
+#print axioms Posterior.SequentialReserve.leaf
+#print axioms Posterior.SequentialReserve.interval
+#print axioms Posterior.SequentialReserve.retained
+#print axioms Posterior.SequentialReserve.decode
+#print axioms Posterior.SequentialReserve.postprocess
+#print axioms Posterior.SequentialReserve.finite_address
+#print axioms Posterior.SequentialReserve.bit_margin
+
+-- Resolution
+#print axioms Posterior.BitBudget.rem_bounds
+#print axioms Posterior.BitBudget.price_nonneg
+#print axioms Posterior.BitBudget.price_upper
+#print axioms Posterior.BitBudget.price_lower
+#print axioms Posterior.BitBudget.atom_lower
+#print axioms Posterior.BitBudget.atom_floor
+#print axioms Posterior.BitBudget.atom_up
+#print axioms Posterior.BitBudget.top
+#print axioms Posterior.BitBudget.weak_dual
+#print axioms Posterior.BitBudget.attain
+#print axioms Posterior.BitBudget.exact_threshold
+#print axioms Posterior.BitBudget.clipped_lower
+#print axioms Posterior.BitBudget.clipped_upper
+#print axioms Posterior.BitBudget.address_charge
+#print axioms Posterior.BitBudget.padded_decoder
+#print axioms Posterior.BitBudget.mass_table
+#print axioms Posterior.BitBudget.scalars
+#print axioms Posterior.BitBudget.combine
+
+-- Sums
+#print axioms Posterior.RareCorrection.cubic
+#print axioms Posterior.RareCorrection.cubic_log
+#print axioms Posterior.RareCorrection.one_sum
+#print axioms Posterior.RareCorrection.two_sums
+#print axioms Posterior.RareCorrection.squares
+#print axioms Posterior.RareCorrection.drift
+#print axioms Posterior.RareCorrection.square_absorb
+#print axioms Posterior.RareCorrection.linear_parts
+#print axioms Posterior.RareCorrection.moment_bound
+#print axioms Posterior.RareCorrection.identity
+#print axioms Posterior.RareCorrection.quartic
+#print axioms Posterior.RareCorrection.finite_square
+#print axioms Posterior.RareCorrection.dominated
+#print axioms Posterior.RareCorrection.log_sum
+#print axioms Posterior.RareCorrection.log_base_product
+#print axioms Posterior.RareCorrection.quartic_to_log
+#print axioms Posterior.RareCorrection.acceptance_gap
+#print axioms Posterior.RareCorrection.identity_three
+#print axioms Posterior.RareCorrection.quartic_three
+#print axioms Posterior.RareCorrection.sixth_minorant
+#print axioms Posterior.RareCorrection.common_shift
+
+-- Sweep
+#print axioms Posterior.OrderedSweeps.no_cost
+#print axioms Posterior.OrderedSweeps.ordered
+#print axioms Posterior.OrderedSweeps.start
+#print axioms Posterior.OrderedSweeps.next_bound
+#print axioms Posterior.OrderedSweeps.distance
+#print axioms Posterior.OrderedSweeps.edge_sum
+#print axioms Posterior.OrderedSweeps.forest_calculation
+#print axioms Posterior.OrderedSweeps.forest_roots
+#print axioms Posterior.OrderedSweeps.log_convex_growth
+#print axioms Posterior.OrderedSweeps.mean_shift
+
+-- Two
+#print axioms Posterior.PosteriorBatch.keepValid
+#print axioms Posterior.PosteriorBatch.meanValid
+#print axioms Posterior.PosteriorBatch.outputLaw
+#print axioms Posterior.PosteriorBatch.outputUnit
+#print axioms Posterior.PosteriorBatch.targetUnit
+#print axioms Posterior.PosteriorBatch.chord
+#print axioms Posterior.PosteriorBatch.meanDeviation
+#print axioms Posterior.PosteriorBatch.reduceToBinary
+#print axioms Posterior.PosteriorBatch.gainValid
+#print axioms Posterior.PosteriorBatch.outputNonneg
+#print axioms Posterior.PosteriorBatch.targetNonneg
+#print axioms Posterior.PosteriorBatch.cubic
+#print axioms Posterior.PosteriorBatch.binaryBound
+#print axioms Posterior.PosteriorBatch.guarantee
+#print axioms Posterior.PosteriorBatch.coinData
+#print axioms Posterior.PosteriorBatch.coinTV
+#print axioms Posterior.PosteriorBatch.binaryAttains
+#print axioms Posterior.PosteriorBatch.priorityFormula
+#print axioms Posterior.PosteriorBatch.comparison
+#print axioms Posterior.PosteriorBatch.anonymousReduction
+#print axioms Posterior.PosteriorBatch.anyExtension
+#print axioms Posterior.PosteriorBatch.lowFacts
+#print axioms Posterior.PosteriorBatch.twoLower
+#print axioms Posterior.PosteriorBatch.ratioIdentity
+
+-- WindowControl
+#print axioms Posterior.WindowControl.flip
+#print axioms Posterior.WindowControl.same
+#print axioms Posterior.WindowControl.difference
+#print axioms Posterior.WindowControl.centered
+#print axioms Posterior.WindowControl.orthogonal
+#print axioms Posterior.WindowControl.incoming
+#print axioms Posterior.WindowControl.positive
+#print axioms Posterior.WindowControl.secondMoment
+#print axioms Posterior.WindowControl.accumLower
+#print axioms Posterior.WindowControl.finiteMean
+
+-- Windows
+#print axioms Posterior.TrajectoryWindows.cycleSkew
+#print axioms Posterior.TrajectoryWindows.zeroRow
+#print axioms Posterior.TrajectoryWindows.zeroCol
+#print axioms Posterior.TrajectoryWindows.holds
+#print axioms Posterior.TrajectoryWindows.invariant
+#print axioms Posterior.TrajectoryWindows.rewardLaw
+#print axioms Posterior.TrajectoryWindows.difference
+#print axioms Posterior.TrajectoryWindows.comparison

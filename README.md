@@ -16,6 +16,7 @@ The three libraries use Lean and Mathlib `v4.37.0`.
   - `Shells/` — Conditional-shell, radial-tail, and guarded-leapfrog rational models and counterexamples.
   - `Specs/` — Frozen proposition specifications and non-vacuity witnesses.
 - **`Foundations`** (`lean/src/Foundations/`): Reusable probability, Bayesian inference, decision theory, exponential families, information geometry, concentration, Markov chain ergodicity, Langevin diffusions, variational bounds, sequential Monte Carlo, and RQMC theory.
+  - [Finite posterior calculations](lean/src/Foundations/Posterior/README.md) include whole-batch selection, marked-path and paired-run comparisons, rejection envelopes, finite sweeps and the cost of reporting a finite distribution.
 - **`Sbi`** (`lean/src/Sbi/`): `Prism` simulation-based inference (`Sbi/Prism/`: support bijections, chart-mixture rational-quadratic flows, permutation-invariant summaries, EM stacking, and prior shift), split-conformal calibration (`Sbi/Calibration.lean`), and `DeFinettiEpistemicPFN` projective predictive laws and integer certificates (`Sbi/Pfn/`).
 
 [`comparator/`](comparator/README.md) holds the `lake comparator` specifications for selected Cascade and Referee v2 proofs. You can also [replay every audited proof](comparator/README.md#replay-every-audited-proof) in the Lean kernel.
@@ -34,7 +35,11 @@ lake env lean src/Sbi/Prism/Audit.lean
 lake env lean src/Sbi/PfnAudit.lean
 ```
 
-[CI](.github/workflows/verify.yml) rejects `sorry`, `admit`, `axiom`, `native_decide`, `bv_decide`, `unsafe`, `opaque`, `implemented_by`, `extern`, and `maxHeartbeats` in Lean code under `lean/src/`.
+[CI](.github/workflows/verify.yml) rejects `sorry`, `admit`, `axiom`, `native_decide`, `bv_decide`, `unsafe`, `opaque`, `implemented_by`, `extern`, and `maxHeartbeats` in Lean code under `lean/src/` and `overlap/`.
+
+## Separate hypergraph reduction
+
+The [finite-alphabet projection and rounding proofs](overlap/README.md) use Lean 4.24.0 to match the external theorem they import. Their source and pinned audit record live in `overlap/`. Regular CI checks the recorded source hashes and replay inventory offline. The separate reproduction commands rebuild the conditional reduction or the complete upstream proof and all 115 local declarations.
 
 ## License
 

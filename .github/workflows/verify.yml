@@ -40,6 +40,9 @@ jobs:
         working-directory: lean
         run: lake exe cache get
 
+      - name: Check pinned overlap source hashes and replay inventory
+        run: python3 -B overlap/audit_receipt.py
+
       - name: Build Lean libraries
         working-directory: lean
         run: lake build Cascade Foundations Sbi
@@ -209,6 +212,7 @@ jobs:
           )
           files = sorted(pathlib.Path("lean/src").rglob("*.lean"))
           assert files, "No Lean files found under lean/src"
+          files += sorted(pathlib.Path("overlap").glob("*.lean"))
           bad = []
           for p in files:
               clean = strip_lean_comments(p.read_text(encoding="utf-8"))

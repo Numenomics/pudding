@@ -58,6 +58,7 @@ import Foundations.OptBoundsSpec
 import Foundations.Pilot
 import Foundations.PilotProposal
 import Foundations.PilotSpec
+import Foundations.Posterior
 import Foundations.ProbMatrix
 import Foundations.ProbMatrixSpec
 import Foundations.PseudoMarginalAsis

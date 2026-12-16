@@ -1,0 +1,15 @@
+Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+Using Overlap.exact_all
+PASS EventDefinitions 0 claims. Axioms none SHA256 9181466aa16bfcd874c5f7946845caf76e1b48be24d254960eb8446fd3a6c98c
+PASS ProductLaw 12 claims. Axioms Classical.choice, Quot.sound, propext SHA256 790da02996467776b5a5df560a89cd8f678ae13a3624cfbd914fc0b9421c22b3
+PASS EventGraph 20 claims. Axioms Classical.choice, Quot.sound, propext SHA256 3119f1c84010767f2bab6f1653482dc49fb03ac5cb3205ba8cd5dfaf9ee88b08
+PASS EventConcentration 5 claims. Axioms Classical.choice, Quot.sound, propext SHA256 f7b56fd5b06b602e6d696cbf62897dce782ae63950fd003945882723e4e54de8
+PASS DegreeLimit 11 claims. Axioms Classical.choice, Quot.sound, propext SHA256 462801fe3145748551417241057411693437eb43f06e991b7c311c40d12b02af
+PASS EventProfile 14 claims. Axioms Classical.choice, Quot.sound, propext SHA256 8e9208f2425d413b1efba1086a52c2546f65ee70707368f34002bfa6f162493a
+PASS SymmetricEvent 7 claims. Axioms Classical.choice, Quot.sound, propext SHA256 7ef13a0156ec5047eea33ac8a7e9f36c76980bc4c87cdb9690499df4f2ca6940
+PASS EventWitness 9 claims. Axioms Classical.choice, Quot.sound, propext SHA256 eb7bbed42fe43bffa28f198bb79b087884357ad17b1cd184bccfb70e28639dbd
+PASS EventResidual 11 claims. Axioms Classical.choice, Quot.sound, propext SHA256 e5028138b226b2cfff1cc48e1c323f7635740f087aa4fb1b086a698dabd4d8c9
+PASS TailRisk 15 claims. Axioms Classical.choice, Quot.sound, propext SHA256 cdbb83318334d664d71c4df2a1841edf85dab4d9a7465e82417342091a8fe170
+PASS Rounding 5 claims. Axioms Classical.choice, Quot.sound, propext SHA256 dc80267ea946780ca8d3ac5cb414bd5e11172dcb461a5cc1dbbba68461da0b7c
+PASS AppliedOverlap 6 claims. Axioms Classical.choice, Quot.sound, propext SHA256 585a1cdc4c75526eadea76f66af81895d956e6aa73ed98f6fd46f1d1145ea6a1
+PASS 115 Lean claims, including private lemmas.
