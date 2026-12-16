@@ -1,6 +1,6 @@
 # Comparator checks for Cascade and the referee
 
-The five JSON files list 96 proved theorem names. Each file names the same module
+The six JSON files list 104 proved theorem names. Each file names the same module
 as both `challenge_module` and `solution_module`. Running it in one checkout checks
 local consistency. If a statement or definition changes on both sides, that check
 can still pass. The JSON alone does not freeze its meaning.
@@ -12,26 +12,47 @@ are proposals without compiled statements, shipped JSON files or accepted proofs
 
 ## Local consistency check
 
-Use the pinned [Lean toolchain](../lean/lean-toolchain) and [Mathlib version](../lean/lakefile.toml).
-Install [`comparator`](https://github.com/leanprover/comparator),
-[`landrun`](https://github.com/Zouuup/landrun), and
-[`lean4export`](https://github.com/leanprover/lean4export) and make them
-available on `PATH` (or set `COMPARATOR_LANDRUN`, `COMPARATOR_LEAN4EXPORT`,
-and — only if nanoda is ever enabled — `COMPARATOR_NANODA`). Then, from
-`pudding/lean/`:
+The pinned [Lean toolchain](../lean/lean-toolchain) includes `lake comparator`
+and its matching exporter. On Linux, install [Bubblewrap](https://github.com/containers/bubblewrap)
+and put `bwrap` on `PATH` or set `COMPARATOR_BWRAP` to its path. Run the checks
+as an unprivileged user from `pudding/lean/` with the committed [manifest](../lean/lake-manifest.json).
 
 ```sh
-lake update
-lake exe cache get
-lake env comparator ../comparator/MultiDriverCgtt.json
-lake env comparator ../comparator/SplitHarmonicWindow.json
-lake env comparator ../comparator/MultiChartTailBridge.json
-lake env comparator ../comparator/RefereeRisk.json
-lake env comparator ../comparator/WalnutsNutsBridge.json
+(
+  set -e
+  lake exe cache get
+  for spec in ../comparator/*.json; do
+    lake comparator --config="$spec"
+  done
+)
 ```
 
 An exit code of zero and `Your solution is okay!` indicate a successful local check.
-Use only trusted dependencies and caches when preparing the reference tree.
+Add `--json` to `lake comparator` for a report with separate results for statement
+comparison, axiom checks and kernel replay.
+
+## Replay every audited proof
+
+From `pudding/lean/` in a trusted checkout, use Bash to export the declarations
+listed in the four CI audits along with their dependencies. The exporter loads
+local build artifacts. `lake check --from-export` checks the resulting proof
+terms and axioms. It skips the build and makes no comparison to a reference.
+
+```bash
+(
+  set -eu
+  lake build Cascade Foundations Sbi
+  audits=(src/Cascade/Audit.lean src/Foundations/Audit.lean src/Sbi/Prism/Audit.lean src/Sbi/PfnAudit.lean)
+  names=$(awk '$1 == "#print" && $2 == "axioms" {print $3}' "${audits[@]}")
+  test -n "$names"
+  mapfile -t targets <<< "$names"
+  proofs=$(mktemp)
+  trap 'rm -f -- "$proofs"' EXIT
+  printf 'Exporting %d audited declarations\n' "${#targets[@]}"
+  lake env leanexport Cascade Foundations Sbi -- Quot Quot.mk Quot.lift Quot.ind "${targets[@]}" > "$proofs"
+  lake check --from-export="$proofs"
+)
+```
 
 ## Independent review of a replacement proof
 
@@ -53,6 +74,7 @@ Use only trusted dependencies and caches when preparing the reference tree.
 | Spec | Module (`challenge_module` = `solution_module`) | Theorems | Role |
 | --- | --- | ---: | --- |
 | [`MultiDriverCgtt.json`](MultiDriverCgtt.json) | `Cascade.Transforms.MultiDriverCgtt` ([source](../lean/src/Cascade/Transforms/MultiDriverCgtt.lean)) | 24 | Multi-driver CGTT bijectivity, `logaddexp` precision interpolation, B1-T2 pullback factorization, Hessian commutator transverse cancellation/kernel, Gaussian-fiber score second differences |
+| [`DiscoveryScreen.json`](DiscoveryScreen.json) | `Cascade.Transforms.DiscoveryScreen` ([source](../lean/src/Cascade/Transforms/DiscoveryScreen.lean)) | 8 | Individual and stacked commutator rank bounds, Gram matrix accumulation, an exact example separating the tests, and early stopping |
 | [`SplitHarmonicWindow.json`](SplitHarmonicWindow.json) | `Cascade.Kernels.SplitHarmonicWindow` ([source](../lean/src/Cascade/Kernels/SplitHarmonicWindow.lean)) | 29 | Exact 1D/`d`-D harmonic energy conservation, unit Jacobian, split-harmonic reversibility, antithetic window kernel positivity/stochasticity/detailed balance/variance dominance, fixed-origin counterexample & random-origin restoration |
 | [`MultiChartTailBridge.json`](MultiChartTailBridge.json) | `Cascade.Bridges.MultiChartTailBridge` ([source](../lean/src/Cascade/Bridges/MultiChartTailBridge.lean)) | 24 | Genuine $C^2$ Johnson–Geyer radial tail-lightening map, fixed-`z` mode-jump detailed balance, zero-weight floor counterexample, pushforward Stein unbiasedness & Rademacher Jensen gap |
 | [`RefereeRisk.json`](RefereeRisk.json) | `Cascade.Certificates.RefereeRisk` ([source](../lean/src/Cascade/Certificates/RefereeRisk.lean)) | 11 | `apin` Referee v2 split-reference MSE unbiasedness vs single-reference $\operatorname{Var}(A)$ bias, cross-replicate U-statistic squared-bias isolation, shared-reference contamination counterexample |
@@ -358,10 +380,8 @@ def SplitHarmonicFp64Perturbation : Prop :=
 
 - `openai/math`, `lean/../comparator/README.md` and `*.json` specs;
   `history.md` (`statements_only` workflow).
-- [`leanprover/comparator`](https://github.com/leanprover/comparator) —
-  configuration format, `landrun`/`lean4export` sandboxing, definition holes.
-- [`landrun`](https://github.com/Zouuup/landrun),
-  [`lean4export`](https://github.com/leanprover/lean4export).
+- [Validating a Lean proof](https://lean-lang.org/doc/reference/latest/ValidatingProofs/)
+  and `lake help comparator` describe the trust assumptions and configuration format.
 - [`../lean/src/Cascade/Audit.lean`](../lean/src/Cascade/Audit.lean) and
   [`../lean/src/Foundations/Audit.lean`](../lean/src/Foundations/Audit.lean) — axiom audits
   (`lake env lean src/Cascade/Audit.lean`).

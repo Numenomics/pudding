@@ -278,7 +278,13 @@ axioms `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms Cascade.MultiDriverCgtt.hasFDerivAt_gaussFiberPotential_y
 #print axioms Cascade.MultiDriverCgtt.gaussFiberGradY_second_diff_zero
 #print axioms Cascade.MultiDriverCgtt.gaussFiberGradA_second_diff
+
+-- Exact rank bounds and early stopping for the CGTT discovery screen
+#print axioms Cascade.DiscoveryScreen.commutator_gram_rank_eq
+#print axioms Cascade.DiscoveryScreen.stacked_commutator_rank_le
+#print axioms Cascade.DiscoveryScreen.adjacent_commutator_rank_le
 #print axioms Cascade.DiscoveryScreen.commutator_rank_le
+#print axioms Cascade.DiscoveryScreen.stacked_rank_gap
 #print axioms Cascade.DiscoveryScreen.screen_eq_batch
 #print axioms Cascade.DiscoveryScreen.screen_prefix
 #print axioms Cascade.DiscoveryScreen.remaining_warmup_after_screen
