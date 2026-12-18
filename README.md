@@ -41,6 +41,10 @@ lake env lean src/Sbi/PfnAudit.lean
 
 The [finite-alphabet projection and rounding proofs](overlap/README.md) use Lean 4.24.0 to match the external theorem they import. Their source and pinned audit record live in `overlap/`. Regular CI checks the recorded source hashes and replay inventory offline. The separate reproduction commands rebuild the conditional reduction or the complete upstream proof and all 115 local declarations.
 
+## Archived research methods
+
+[`methods/`](methods/README.md) keeps 15 dropped research candidates from the papers repository, with their written proofs and Python checkers. CI does not build or check them.
+
 ## License
 
 Licensed under the [Apache License, Version 2.0](LICENSE).
