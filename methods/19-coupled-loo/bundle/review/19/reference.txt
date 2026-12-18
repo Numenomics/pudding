@@ -1,0 +1,8 @@
+wells reference 26 ms 60.491454001748934 total -2040.1199467603014 vs 18 {'effect': np.float64(8.801993529199921e-18), 'point': np.float64(1.5681416286174666e-17), 'total': np.float64(2.0539125955565396e-15), 'max_effect': np.float64(8.326672684688674e-17), 'max_point': np.float64(1.1102230246251565e-16)}
+wells finished
+nes reference 24 ms 20.550439978251234 total -780.4594347965121 vs 16 {'effect': np.float64(2.001599511797101e-17), 'point': np.float64(0.0), 'total': np.float64(0.0), 'max_effect': np.float64(5.551115123125783e-17), 'max_point': np.float64(0.0)}
+nes finished
+sim reference 16 ms 59.4979029847309 total -503.52866125183084 vs 12 {'effect': np.float64(6.559471294236905e-14), 'point': np.float64(1.0912322478089168e-14), 'total': np.float64(2.795180753523141e-12), 'max_effect': np.float64(6.143835440397538e-13), 'max_point': np.float64(6.106226635438361e-14)}
+sim finished
+spike reference 24 ms 279.62633199058473 total -638.0477455149057 vs 18 {'effect': np.float64(1.814097788509098e-12), 'point': np.float64(4.1265661134833456e-13), 'total': np.float64(-1.1224285390021294e-10), 'max_effect': np.float64(1.2098988477760031e-11), 'max_point': np.float64(1.1082246231808313e-12)}
+spike finished

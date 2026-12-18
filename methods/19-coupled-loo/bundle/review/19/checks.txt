@@ -1,0 +1,6 @@
+Bernstein certificate, depth 19 gap >= 5.559745863967367e-13 secant >= 3.69491191803595
+Tail fixture, saved winners 645 raw -0.22015599058855156 patched -0.4383477435181067 reference -0.4483341810956227
+PSIS cross-check, largest discrepancy 2.7755575615628914e-15
+Integrated control, max absolute centering error 3.3727668393026426e-15
+Saved aggregates, failures and four trial reruns passed
+Independent diagonal and log-Jacobian expansions agree through 12 terms. Tuned TV/h³ 0.02304409850972333

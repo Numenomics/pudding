@@ -1,0 +1,41 @@
+PASS signed variance square and cube by exact monomial comparison
+PASS exact collision counts with shared parents over 729 colorings
+PASS all 21 Hessian coefficients, exact reflection, trace and PSD certificates
+Sharp mesoscopic constant [1.52752523165194, 1.52752523165195]
+g=4096, displacements 0..0, 1 magnitude classes
+Z2 [2.7154922024, 2.7154922025] original floor [0.9981857219, 0.9981857220]
+  original b= 1  ceiling [0.3698973717, 0.3698973718]  factor [2.7034525691, 2.7034525692]
+  original b= 4  ceiling [0.7807869584, 0.7807869585]  factor [1.2807590971, 1.2807590972]
+  original b=16  ceiling [0.9411208107, 0.9411208108]  factor [1.0625628384, 1.0625628385]
+  original b=64  ceiling [0.9861059596, 0.9861059597]  factor [1.0140898046, 1.0140898047]
+  tilted Jensen acceptance floor [0.9986705456, 0.9986705457]
+  tilted signed  b= 1  ceiling [0.3693592480, 0.3693592481]  factor [2.7073912604, 2.7073912605]
+  tilted rotated b= 1  ceiling [0.3708904411, 0.3708904412]  factor [2.6962139999, 2.6962140000]
+  tilted signed  b=64  ceiling [0.9856120633, 0.9856120634]  factor [1.0145979713, 1.0145979714]
+  tilted rotated b=64  ceiling [0.9860299172, 0.9860299173]  factor [1.0141680109, 1.0141680110]
+  tilted rotated graph m<=8g  ceiling [0.9870786920, 0.9870786921]  factor [1.0130904536, 1.0130904537]
+g=4096, displacements 1..32, 32 magnitude classes
+Z2 [6.0074899333, 6.0074899334] original floor [0.9959495548, 0.9959495549]
+  original b= 1  ceiling [0.2185667472, 0.2185667473]  factor [4.5752613908, 4.5752613909]
+  original b= 4  ceiling [0.6856637091, 0.6856637092]  factor [1.4584409043, 1.4584409044]
+  original b=16  ceiling [0.9125211357, 0.9125211358]  factor [1.0958650280, 1.0958650281]
+  original b=64  ceiling [0.9801123791, 0.9801123792]  factor [1.0202911638, 1.0202911639]
+  tilted Jensen acceptance floor [0.9973816095, 0.9973816096]
+  tilted signed  b= 1  ceiling [0.2177505839, 0.2177505840]  factor [4.5924101863, 4.5924101864]
+  tilted rotated b= 1  ceiling [0.3726939770, 0.3726939771]  factor [2.6831665164, 2.6831665165]
+  tilted signed  b=64  ceiling [0.9786694191, 0.9786694192]  factor [1.0217954913, 1.0217954914]
+  tilted rotated b=64  ceiling [0.9873586722, 0.9873586723]  factor [1.0128031768, 1.0128031769]
+  tilted rotated graph m<=8g  ceiling [0.9884050946, 0.9884050947]  factor [1.0117309243, 1.0117309244]
+g=4096, displacements 2..64, 32 magnitude classes
+Z2 [208.3997658094, 208.3997658095] original floor [0.9806392112, 0.9806392113]
+  original b= 1  ceiling [0.0455852695, 0.0455852696]  factor [21.9369109887, 21.9369109888]
+  original b= 4  ceiling [0.4686888358, 0.4686888359]  factor [2.1336117346, 2.1336117347]
+  original b=16  ceiling [0.8392659993, 0.8392659994]  factor [1.1915173505, 1.1915173506]
+  original b=64  ceiling [0.9708527928, 0.9708527929]  factor [1.0300222725, 1.0300222726]
+  tilted Jensen acceptance floor [0.9893651708, 0.9893651709]
+  tilted signed  b= 1  ceiling [0.0447792172, 0.0447792173]  factor [22.3317883151, 22.3317883152]
+  tilted rotated b= 1  ceiling [0.3797590752, 0.3797590753]  factor [2.6332484594, 2.6332484595]
+  tilted signed  b=64  ceiling [0.9621535001, 0.9621535002]  factor [1.0393351994, 1.0393351995]
+  tilted rotated b=64  ceiling [0.9955241426, 0.9955241427]  factor [1.0044959807, 1.0044959808]
+  tilted rotated graph m<=8g  ceiling [0.9965677951, 0.9965677952]  factor [1.0034440254, 1.0034440255]
+PASS finite certificates and all integral margin cuts

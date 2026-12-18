@@ -1,0 +1,16 @@
+pi in [3.14159265358979323846264338327950, 3.14159265358979323846264338327951]
+log(2) in [0.69314718055994530941723212145817, 0.69314718055994530941723212145818]
+L-1 Gaussian lower expression in [0.00000100040653965955169, 0.00000100040653965955178]
+L uniform upper expression in [0.00000099984538928457032, 0.00000099984538928457040]
+L optimizing t (upper envelope) in [7.0667159412842, 7.0667159412860]
+L tighter upper expression in [0.00000099981985587788654, 0.00000099981985587788662]
+L+12 information-tail bound Q + charge in [0.00000099960519471862674, 0.00000099960519471862682]
+Failure for log2 N <= 2821772543.68682861
+Success for log2 N >= 2821772543.69558716
+Refined failure for log2 N <= 2821772543.68753862
+Refined success for log2 N >= 2821772543.68864847
+Support only: failure through 2821772523.76522350, success from 2821772523.76522446
+Arbitrary weights: smallest exponent for a power-of-two support budget 2821772524
+Exact four-label allocation and dual checks: 1456
+Adverse control: width 2, clipping .2 and .6 reverse phase order.
+PASS: minimax fair-bit cap 2821772544.

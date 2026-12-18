@@ -1,0 +1,12 @@
+shifted twins [Fraction(0, 1), Fraction(-1, 2), Fraction(1, 2)] log prefactor -1/4 root offsets 1/2 1/2
+group size, root classes, toy integral: (2, 2, Fraction(983, 30))
+exhaustive signed root comparisons and integral reroots: 2592 trees with marks
+7 level root classes 3 signed DAG nodes 14
+7 unique root classes 7 signed DAG nodes 38
+31 level root classes 5 signed DAG nodes 26
+31 unique root classes 31 signed DAG nodes 182
+127 level root classes 7 signed DAG nodes 38
+127 unique root classes 127 signed DAG nodes 758
+cycle rejected
+Two-variable separators: 512 exact contractions, two unsafe plans rejected
+Fresh independent interiors: 1552 one shared interior: 1352

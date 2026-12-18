@@ -1,0 +1,9 @@
+Rational scalar, strip, clipping and interpolation bounds passed
+Mode to fixed-parent mean < 3.79, radius 24 log-evidence error < 2^-181
+650 exact monomial differences and 14 boundary addresses passed
+81 adaptive intervals, 2269 padded and unpadded words passed
+16 signed edge encodings, 2 invalid graphs, all 6145 strided outputs passed
+Tilted signed path passed evidence, CDF, odds and conditioning checks, refill sizes [128, 128, 44]
+Adverse control confirmed > 2^93 inflation of a Gaussian tail-to-center ratio
+Two-branch complement identity and evidence-weighted root CDF passed
+PASS

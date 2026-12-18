@@ -1,0 +1,4 @@
+PASS 453 tree actions, exact inversions, traces and energy comparisons.
+PASS 60 exact weighted series tails including order 6 and 600 coefficient bounds.
+PASS 54 weighted trees, inversions, traces and weighted domination.
+PASS conjugate sign, power bounds and 16 full dual cancellations.

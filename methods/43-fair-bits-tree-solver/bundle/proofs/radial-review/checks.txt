@@ -1,0 +1,17 @@
+PASS source equivalence apart from 9 parameter edits and module packaging
+PASS analytic and floor budgets for both codes, including 2^26 updates
+     uniform analytic bounds: raw H tail < 2^-247, loss integrand tail < 2^-338
+     positive-mixture omitted fraction < 2^-300; propagated P error < 2^-285
+PASS 1536 bits: both starting shapes, four paired states, signed cuts and subtraction control
+PASS 1536 bits: extreme log odds and propagation before the next guard
+PASS 1536 bits: threshold +/- one energy unit, d=2 to 1, near-tangent disk, tiny P stop
+PASS 1536 bits: normal CDF and inverse at signed fine seams, saturation and extreme ratios
+PASS 1536 bits: exact half-address tie, zero padding, 43 subdivisions, terminal r=0 and r<0
+PASS 1536 bits: actual empty-forest root, central label, charged width, log mass and next signed cut
+PASS 512 bits: both starting shapes, four paired states, signed cuts and subtraction control
+PASS 512 bits: extreme log odds and propagation before the next guard
+PASS 512 bits: threshold +/- one energy unit, d=2 to 1, near-tangent disk, tiny P stop
+PASS 512 bits: normal CDF and inverse at signed fine seams, saturation and extreme ratios
+PASS 512 bits: exact half-address tie, zero padding, 43 subdivisions, terminal r=0 and r<0
+PASS 512 bits: actual empty-forest root, central label, charged width, log mass and next signed cut
+PASS deterministic interval audit

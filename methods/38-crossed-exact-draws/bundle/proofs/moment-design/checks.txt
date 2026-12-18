@@ -1,0 +1,6 @@
+(5) fourth-power certificate: positive mean term and cross coefficient < 12
+(4), (9), (15) local acceptance and residual variance constants verified
+(10) g=4096, -log(acceptance) < 1339/1000 < log 4
+(21) cubic divergence and monotonicity polynomial identities verified
+(20) finite marked event, J=8/81, both second differences and group density verified
+(17) delta=1/5 gives one-spare exponent 3/5 and two-spare exponent 9/10

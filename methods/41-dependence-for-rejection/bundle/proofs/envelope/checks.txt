@@ -1,0 +1,10 @@
+Gaussian quartic mean in [0.997806201593, 0.997806201594]
+Gaussian quartic variance in [0.001053523612, 0.001053523613]
+tilted centered second moment in [0.001073683598, 0.001073683599]
+H mass in [17.218146563113, 17.218146563114]
+lower Z / exp(nu) in [0.999351099539, 0.999351099540]
+upper Z / exp(nu) in [1.004885091295, 1.004885091296]
+certified acceptance floor in [0.994492910877, 0.994492910878]
+certified factor over original in [3.767402477636, 3.767402477637]
+full-likelihood probability ceiling in [0.005507089122, 0.005507089123]
+PASS balanced 4096 x 4096. 8192 posterior coordinates. Order J=1.

@@ -1,0 +1,9 @@
+Scalar split: lower 3/5, trial acceptance 11/15, wrong residual detected
+Final correction: unequal normalizers, common mass 1/4, one-shot mass 19/28
+Returns: before flag P(0)=25/39, at flag 1, timed switch 3/4 vs 1/2
+Double star: degree 12 on both sides, elimination width 1, contraction 1/5
+Tier fixture: reversals 0, wins 4/12, contrast likelihood curvature 0
+Tier fixture: reversals 1, wins 5/11, contrast likelihood curvature 7/4
+Tier size 2^20: necessary charged sweeps > 8192/9 at flag probability 1/2
+Noncommuting product: common mass 47/48 and energy bounds verified
+Necessary admission: accelerated log log N > 25839009792 and Gaussian log g > 27648 (g > 10^12000)

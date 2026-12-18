@@ -1,0 +1,41 @@
+Balanced g=4096, J=1. Family power sums and distinct-index partitions.
+nu  [0.997806201593096, 0.997806201593097]
+E_Q s^2  [0.001053523612290, 0.001053523612291]
+E_H s^2  [0.001073683598886, 0.001073683598887]
+H mass  [17.218146563113332, 17.218146563113333]
+Z- / exp(nu)  [0.999351099539171, 0.999351099539172]
+Z+ / exp(nu)  [1.004885091295083, 1.004885091295084]
+acceptance floor  [0.994492910877223, 0.994492910877224]
+ratio floor against original  [3.767402477636021, 3.767402477636022]
+full checks per attempt, ceiling  [0.005507089122776, 0.005507089122777]
+full checks per return, ceiling  [0.005537585097432, 0.005537585097433]
+correction label probability  [0.004599242671671, 0.004599242671672]
+T3 lower / exp(nu)  [0.999877116209928, 0.999877116209929]
+even polynomial upper / exp(nu)  [1.001153615975419, 1.001153615975420]
+even proposal acceptance floor  [0.998724971128184, 0.998724971128185]
+original proposal, stronger floor  [0.995016370400420, 0.995016370400421]
+full checks per attempt with degree ten, ceiling  [0.0000000009604097673, 0.0000000009604097674]
+full checks per return with degree ten, ceiling  [0.0000000009657281181, 0.0000000009657281182]
+Scalar resources for the original two-square proposal.
+main trials per attempt, ceiling  [8192.037480750, 8192.037480751]
+correction trials per attempt, ceiling  [8276.468039684, 8276.468039685]
+all trials per attempt, ceiling  [8192.425797379, 8192.425797380]
+all normal/exponential draws per attempt, ceiling  [8197.695813586, 8197.695813587]
+all trials per return, ceiling  [8233.458303889, 8233.458303890]
+all normal/exponential draws per return, ceiling  [8238.754715450, 8238.754715451]
+even proposal trials per return, ceiling  [8202.549192851, 8202.549192852]
+even proposal normal/exponential draws per return, ceiling  [8206.777647040, 8206.777647041]
+Upper-component coefficient and row-expansion counts.
+J=1 downward closure of quartic square: 336 1355
+J=1 if all odd-total prefix monomials vanish: 204 862
+J=1 full weighted basis: 374 1495
+J=2 first square full weighted basis: 107837409 10026857001
+J=2 even replacement full weighted basis: 2632243 83963794
+J=1 trial bounds for all prefixes, normal/tilted normal/exponential: 31 223 2205
+even proposal with L=6, acceptance floor  [0.999028573156311, 0.999028573156312]
+ratio floor against the sharper L=6 product  [2.909003986453760, 2.909003986453761]
+L=6 even proposal with degree ten, checks per return, ceiling  [0.0000000009611594120, 0.0000000009611594121]
+L=6 even proposal trials per return, ceiling  [8200.031522468, 8200.031522469]
+L=6 even proposal normal/exponential draws per return, ceiling  [8204.177676323, 8204.177676324]
+All-success row violates the L=8 integrability condition.
+PASS

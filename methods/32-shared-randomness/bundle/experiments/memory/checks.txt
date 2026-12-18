@@ -1,0 +1,5 @@
+30 arbitrary graph tilted/regression/finite-difference checks, 16 diagonal optima, 240 saved fits and 2080 pilots
+MA exact rational comparisons 0.749957084492052 0.5009474323458196 0.7498254955734998 0.5
+Six full matrix posterior tests agree with the rank-two calculation
+24 finite mixture designs, core and tail checks
+PASS sparse Gaussian and label checks

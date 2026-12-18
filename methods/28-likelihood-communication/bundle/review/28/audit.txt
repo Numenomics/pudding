@@ -1,0 +1,12 @@
+ascending-prefix error 0.9654455445544554 suffix error -0.014752475247524752
+L 0.0000003 m 5 rate 17.7920721 logdet -172.609495
+L 0.8 m 10 rate 2.99904552 logdet -118.407662
+L 6 m 12 rate 1.12520952 logdet -56.636541
+L 41 m 9 rate 0.225474542 logdet -8.88653585
+largest relative determinant discrepancy 6.023e-77
+144 dense covariance checks, all subset masks checked through rank 8
+normalized long-range charge, p 10000 ratios [1.024651, 1.052702, 1.10887, 1.116418]
+normalized long-range charge, p 1000000 ratios [1.002069, 1.004805, 1.010277, 1.010345]
+finite maximum-volume check, order 4 max error 6.684722031147228e-05
+new r4 packet {'bits': 1027, 'rejected': 4, 'level': 0, 'bound_tv': 8.61634262666334e-05} truncation rejected, zero approximation rejected
+all checks passed

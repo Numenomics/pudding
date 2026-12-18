@@ -1,0 +1,6 @@
+Unclipped fold at -18, minimum -161/18   Clipped slopes 5/6 and 7/6
+Null conditional, harmonic precision and prior determinant verified
+Coupled cubic, volume term and mean residual verified. E R = -557587981/3725568000
+Linear shift, trace, quartic Stein solve and cutoff verified. Tilt mean = -42751/352800
+Finite two-candidate errors under free coupling and iid sampling: 1/6 7/36
+p=3/4, b=1, N=2, x=4/3. Limiting TV > 0.07006 even coupled, > 0.0783 iid

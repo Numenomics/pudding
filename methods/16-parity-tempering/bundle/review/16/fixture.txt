@@ -1,0 +1,1 @@
+{'draws': 50000, 'attempts': 56483, 'solves': 39059, 'deficient': 16248, 'inconsistent': 12031, 'rejected': 6483, 'expected_attempts': 1.1308943002254275, 'observed_vs_law': 0.008035421285539574, 'law_vs_truth': 0.17485973966160553, 'skipped_rejection_vs_law': 0.09955082381809217, 'thin_vs_truth': 0.18750757573129376, 'failure_mass': 0.31050515280122726}

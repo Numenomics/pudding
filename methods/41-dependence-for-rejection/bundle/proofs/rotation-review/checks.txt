@@ -1,0 +1,25 @@
+PASS 21 quadratic coefficients at 3 shifts, positive match and eigenvector
+fixed and optimized coefficients [1.527525231651946, 1.527525231651947] [1.290994448735805, 1.290994448735806]
+PASS exact within-block covariances, trace recovery, conditional contractions
+PASS exact first-round ratios on all 64 four-vertex graphs, 192 nonedges
+PASS exact interaction weights and bounds in a rotated rational example
+PASS ordered sign-pair and triangle factors
+g=4096, step=0, classes=1, Z2 [2.7154922024, 2.7154922025]
+  sparse floor [0.9986705456, 0.9986705457]  original scalar factor [2.7073912604, 2.7073912605]
+  original scalar and b=64 ceilings [0.3693592480, 0.3693592481] [0.9856120633, 0.9856120634]
+  reviewed rotated factors, b=64 and m<=8g [1.0141680109, 1.0141680110] [1.0130904536, 1.0130904537]
+  new rotated factors, b=64 and m<=8g      [1.0141769694, 1.0141769695] [1.0585400807, 1.0585400808]
+  new rotated ceilings, b=64 and m<=8g     [0.9860212074, 0.9860212075] [0.9446973413, 0.9446973414]
+g=4096, step=1, classes=32, Z2 [6.0074899333, 6.0074899334]
+  sparse floor [0.9973816095, 0.9973816096]  original scalar factor [4.5924101863, 4.5924101864]
+  original scalar and b=64 ceilings [0.2177505839, 0.2177505840] [0.9786694191, 0.9786694192]
+  reviewed rotated factors, b=64 and m<=8g [1.0128031768, 1.0128031769] [1.0117309243, 1.0117309244]
+  new rotated factors, b=64 and m<=8g      [1.0128120912, 1.0128120913] [1.0569533091, 1.0569533092]
+  new rotated ceilings, b=64 and m<=8g     [0.9873499819, 0.9873499820] [0.9461155864, 0.9461155865]
+g=4096, step=2, classes=32, Z2 [208.3997658094, 208.3997658095]
+  sparse floor [0.9893651708, 0.9893651709]  original scalar factor [22.3317883151, 22.3317883152]
+  original scalar and b=64 ceilings [0.0447792172, 0.0447792173] [0.9621535001, 0.9621535002]
+  reviewed rotated factors, b=64 and m<=8g [1.0044959807, 1.0044959808] [1.0034440254, 1.0034440255]
+  new rotated factors, b=64 and m<=8g      [1.0045047263, 1.0045047264] [1.0478000522, 1.0478000523]
+  new rotated ceilings, b=64 and m<=8g     [0.9955154752, 0.9955154753] [0.9543805594, 0.9543805595]
+PASS all tilted bounds in the review table and both finite improvements

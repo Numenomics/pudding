@@ -1,0 +1,9 @@
+available mass beyond ball in [0.0000009998706499, 0.0000009998706500]
+reserve, upper envelope in [0.0000009578814418, 0.0000009578814419]
+excluded energy and Gaussian tails, upper envelope in [0.0000009998724597, 0.0000009998724598]
+PASS root allocation, retained mass, comparison of both cumulative tails, grid widths
+PASS elementary functions, Stirling remainder, both expansions and accumulated errors
+PASS inverse cuts, saturation, symmetry and independent normal quadrature
+PASS initial gamma, maximum energy update and descending gamma shape
+PASS d=1,2,3, both sides of 128, tiny-radius stops and beta recurrence
+PASS one-edge arithmetic decoder, interior prefix and designated tail return

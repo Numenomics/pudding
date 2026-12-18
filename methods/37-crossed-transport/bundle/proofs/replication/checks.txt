@@ -1,0 +1,5 @@
+Cubic Stein identity and log determinant: E C^2 = 195 E R = 98
+Omitting trace shift leaves variance 500/9
+Selection identity: score = 72/125 second difference = -12/625
+Fair data: total variance constant 41/3 optimized 5/3
+p=3/4, b=1: limiting two-candidate TV > 44/625

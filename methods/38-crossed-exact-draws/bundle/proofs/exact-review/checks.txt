@@ -1,0 +1,10 @@
+Fourth powers: exact coefficient interpolation at 225 points; fair signs attain equality.
+Limiting negative log acceptance constants: balanced 1, fair 4, local 4+4a^2.
+g=4096, L=8: negative log acceptance < 1338707/1000000; acceptance > 1/4.
+g=4096, L=6: negative log acceptance < 1088702/1000000; acceptance > 1/3.
+Modified sampler per success: scalar trials per coordinate < 17/5, full checks < 1/250.
+Prior fallback: first-row obstruction at g=4096, expectation >= 2^16769024.
+Positive polynomial identity, conjugate signs and logistic derivative bounds through order six verified.
+Mean inflation (8), three rectangle power sums through degree six and three deleted pairs verified.
+Square-weighted conditional probabilities: all 36 labeled outcomes agree exactly, total mass = 1.
+Local cumulant updates: moments 1 through 4 at each of 5 Gaussian prefixes agree exactly.

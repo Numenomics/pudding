@@ -1,0 +1,11 @@
+Exact inverse, all-direction root brackets and both decoders passed at k = 2, 4, 8, 12
+Original exponent -0.01315198. Product bound verified through k = 1024
+M = 2^256, k = 4, worst linear error for +/-5 eta = 0.01013307
+M = 2^512, k = 19, worst linear error for +/-5 eta = 0.002383719
+M = 2^1024, k = 78, worst linear error for +/-5 eta = 1.814535e-05
+M = 2^2048, k = 314, worst linear error for +/-5 eta = 1.169789e-09
+Invalid degree-2 shortcut on sqrt(x) rejects at 3/16, true density accepts
+sparse (15.0, 68.0, 55.5)
+dense (24.0, 7.0, 17.0)
+small (15.0, 34.5, 74.5)
+72 rows, 2760282 logged proposal comparisons, no discrepancies

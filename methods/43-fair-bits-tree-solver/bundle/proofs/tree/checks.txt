@@ -1,0 +1,10 @@
+PASS 4 mode sweeps, degree range, message and quadrature precision, evidence
+PASS positive reporting interpolants, signed reverse messages and exact sums
+Uniform upper certificate at 2821772544 bits in [0.00000099984538928, 0.00000099984538929]
+Gaussian lower certificate at 2821772543 bits in [0.00000100040653965, 0.00000100040653966]
+Upper charge for ideal high-information tail in [0.00000099960519471, 0.00000099960519472]
+PASS constructed bound with 2821772556 fair bits including zero padding
+PASS 4225 cardinal identities, direct/polynomial sums, clipping and convolution
+PASS 8191 finite tapes and every dyadic boundary for the reduced decoder
+PASS exact polynomial integrals, reflected moments and enclosed median
+PASS one-edge evidence, both directions, CDF reflection, finite tape and graph checks
