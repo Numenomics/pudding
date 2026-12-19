@@ -46,6 +46,7 @@ import Foundations.SymmetryNrpt
 import Foundations.Hierarchical
 import Foundations.MethodOpt
 import Foundations.MetricAndSbi
+import Foundations.QuantitativeSbc
 import Foundations.Transform
 
 /-!
@@ -1017,3 +1018,42 @@ end
 #print axioms Posterior.TrajectoryWindows.rewardLaw
 #print axioms Posterior.TrajectoryWindows.difference
 #print axioms Posterior.TrajectoryWindows.comparison
+
+-- QuantitativeSbc (37)
+#print axioms Foundations.QuantitativeSbc.stepVector_risk
+#print axioms Foundations.QuantitativeSbc.rankScore_bounds
+#print axioms Foundations.QuantitativeSbc.stepWeight_nonneg
+#print axioms Foundations.QuantitativeSbc.sum_stepWeight
+#print axioms Foundations.QuantitativeSbc.expected_rankScore_eq
+#print axioms Foundations.QuantitativeSbc.cdfRisk_bounds
+#print axioms Foundations.QuantitativeSbc.singleTruth_bias_bounds
+#print axioms Foundations.QuantitativeSbc.rankLowerScore_gap
+#print axioms Foundations.QuantitativeSbc.rankLowerScore_ge
+#print axioms Foundations.QuantitativeSbc.clipRisk_contraction
+#print axioms Foundations.QuantitativeSbc.popoviciu_bound
+#print axioms Foundations.QuantitativeSbc.mean_abs_dev_le_sqrt_var
+#print axioms Foundations.QuantitativeSbc.prop5_upper
+#print axioms Foundations.QuantitativeSbc.noEvaluator_endpoint_risks
+#print axioms Foundations.QuantitativeSbc.model2Law_eq_model1Law_of_injective
+#print axioms Foundations.QuantitativeSbc.model1Law_nonneg
+#print axioms Foundations.QuantitativeSbc.model2Law_nonneg
+#print axioms Foundations.QuantitativeSbc.model1Law_sum_one
+#print axioms Foundations.QuantitativeSbc.model2Law_sum_one
+#print axioms Foundations.QuantitativeSbc.collision_prob_le
+#print axioms Foundations.QuantitativeSbc.tv_model1_model2_le
+#print axioms Foundations.QuantitativeSbc.leCam_two_point
+#print axioms Foundations.QuantitativeSbc.prop5_lower_lecam
+#print axioms Foundations.QuantitativeSbc.cone_moments_small
+#print axioms Foundations.QuantitativeSbc.cone_moments_nonneg
+#print axioms Foundations.QuantitativeSbc.contest_string_factorization
+#print axioms Foundations.QuantitativeSbc.contest_marginal_law
+#print axioms Foundations.QuantitativeSbc.contest_marginal_sum_one
+#print axioms Foundations.QuantitativeSbc.contest_conditional_indep_of_k
+#print axioms Foundations.QuantitativeSbc.condStringWeight_sum_one
+#print axioms Foundations.QuantitativeSbc.contest_sufficiency_reduction
+#print axioms Foundations.QuantitativeSbc.lp_weak_duality
+#print axioms Foundations.QuantitativeSbc.contest_second_moment_lt_two
+#print axioms Foundations.QuantitativeSbc.contest_nonneg_lower_bound
+#print axioms Foundations.QuantitativeSbc.signedScore_range
+#print axioms Foundations.QuantitativeSbc.contest_signed_upper_bound
+#print axioms Foundations.QuantitativeSbc.contest_signed_beats_nonneg
