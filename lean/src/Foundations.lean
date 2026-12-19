@@ -63,6 +63,7 @@ import Foundations.ProbMatrix
 import Foundations.ProbMatrixSpec
 import Foundations.PseudoMarginalAsis
 import Foundations.PseudoMarginalAsisSpec
+import Foundations.QuantitativeSbc
 import Foundations.RosenbrockHsgp
 import Foundations.RosenbrockHsgpSpec
 import Foundations.RqmcPolish
