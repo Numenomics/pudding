@@ -1,0 +1,16 @@
+available Q_k(x)  [0.0000009998706499962805, 0.0000009998706524794863]
+volume charge with exact delta  [0.0000009577632877877412, 0.0000009577632901663721]
+volume charge with Bernoulli bound  [0.0000009578814418487890, 0.0000009578814442277134]
+inner-window union bound  [0.0000000000001423829043, 0.0000000000001423829044]
+energy plus inner-window bound  [0.0000009998724597140094, 0.0000009998724621972193]
+full conservative TV bound  [0.0000009998724609907831, 0.0000009998724634739929]
+uniform local midpoint error bound  [0.0000000000001515862179, 0.0000000000001515862180]
+positive width slack  [0.000000000000000000000204313611, 0.000000000000000000000204313612]
+empty-forest lower test at L-1  [0.0000010004065396574364, 0.0000010004065421462271]
+integer allocation, including 2^-46 allowance  [0.0000009998706642071353, 0.0000009998706666903410]
+PASS  root, stops, both tails, integer splits, necessary bit, second upper bound
+PASS  adaptive interval counts: 544 leaf-budget pairs, fragmentation control loses 3/2
+PASS  integer allocation: 972 budget instances, strict real-to-integer gap 7/80
+d=2 excess from integer counts  [0.0000008144649164650420, 0.0000008144649164650423]
+PASS  Gaussian integer conjugate needs an allowance, horizontal shift covers it
+PASS  unimodal CDF compression: 2^64 implicit labels, 65 exact blocks

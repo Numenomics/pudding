@@ -1,0 +1,9 @@
+# [Research candidate — how much dependence does exact posterior rejection require after whitening?](https://github.com/Numenomics/papers/issues/41)
+
+## Independent theorem check · 16 December 2026
+
+The fixed-coordinate coefficient and the obstruction for sparse directed graphs survived a second mathematical check. At balance the latest proof proposes $\sqrt{5/3}$ as the optimal coefficient after **orthogonal** rotation, with $\sqrt{7/3}$ in the original coordinates. It uses a single plane rotation for attainability. With $m$ directed edges the new lower bound on negative log acceptance is $1/(1+2m/g)-O(1/g)$. The coefficient for general directed graphs is still open. The rotation theorem itself warrants a new proof check.
+
+For $g=4096$, a second calculation gives a comparison on an observable class of **asymmetric** margins. Conditional on admissible margins, the revised proposal accepts above 99.3126%, whereas every independent-block proposal of size at most 64 accepts below 98.7673% in the specified coordinates. A relative advantage also holds through block size 128. The event has probability above 99.78% under independent fair trials and above 99.34% under the specified fixed, balanced effects $\pm\operatorname{atanh}(1/128)$ in both families. Neither probability is asserted for effects drawn from the model priors.
+
+The first version of the asymmetric calculation used the within-family coefficient on the common shift. Its inequality was false. The revised proof uses $2g/(2g+4)$ on that direction and passes an independent exact check. Local sources include proofs/sums-review, proofs/blocks-review, proofs/asymmetric-review and proofs/rotation-review. The Lean file covers the pointwise identities and the two different eigenvalues. The full comparisons, sampling costs and asymptotic constants are written arguments. The main practical question is the cost of a reliable finite-precision implementation.

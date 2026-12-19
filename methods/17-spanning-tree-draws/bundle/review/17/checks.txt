@@ -1,0 +1,13 @@
+K4 old: 4096 path identities, max log error 4.61e-15, acceptance 0.3897902
+K4 diag: 4096 path identities, max log error 4.5e-15, acceptance 0.7271080
+K4 local: 4096 path identities, max log error 4.44e-15, acceptance 0.2163051
+Spectral checks 474 at distance 1e-7, max logdet residual 3.17e-14
+Bottleneck fallback checks 25
+Triangle s=0.5: 4000 draws, max moment z 1.954, acceptance 0.82169 vs quadrature 0.82876
+Triangle s=2.5: 4000 draws, max moment z 0.924, acceptance 0.71710 vs quadrature 0.72136
+Two types ac-b^2=2.11: 15625 ordered tree pairs, relative error 2.22e-16
+Two types ac-b^2=-15.97: 15625 ordered tree pairs, relative error 0
+Cycle n=8: exact acceptance old 0.0007936, diagonal 0.1402, dual 0.83763
+Cycle n=64: exact acceptance old 3.8146e-33, diagonal 1.348e-08, dual 0.97704
+Cycle n=512: exact acceptance old 3.2378e-268, diagonal 1.4284e-64, dual 0.99708
+Saved timing, approximation and binary selector rows checked.

@@ -1,0 +1,8 @@
+PASS original and tightened interpolation, signed floors, local/global error budgets
+PASS star and global bounds   2^-69 < worst TV < 2^-68, 2^-70 < worst CDF < 2^-69
+PASS all 6145 signed reverse knots vs analytic enclosure, |b|_1/sum(b) > 2^48
+PASS upward direct products on m=256, coarse projection on all smaller meshes
+PASS exact degree-64 telescoping prefixes including both lattice extremes
+PASS exact path composition, dyadic rounding, row correction and prefix moments
+PASS mixed directed signs, offsets +/-2^20, exclusions, isolate and invalid inputs
+PASS exact antiderivative vs independently enclosed Gaussian CDF, midpoint bias detected

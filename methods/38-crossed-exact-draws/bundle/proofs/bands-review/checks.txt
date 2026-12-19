@@ -1,0 +1,7 @@
+PASS local series through degree 12, KL cubic sign and both fourth bounds
+PASS revised explicit proposals have -log(acceptance) > 10^20
+PASS 72 exact incident derivative sums, including repeated odds and column signs
+PASS weighted reversibility, resolvent, lazy minorization and damped span contraction
+PASS grouped score cancellation and both binomial sums through degree 27
+PASS original log(g) > 30396, log(-log(acceptance)) > 7464, revised exponent -1
+PASS complete-attempt switch gives (1/2, 1/2), interruption gives (5/8, 3/8)

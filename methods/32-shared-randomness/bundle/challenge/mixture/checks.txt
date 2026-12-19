@@ -1,0 +1,5 @@
+1369 cells, maximum endpoint log discrepancy 2.04e-11
+35 designs, both tail grids and all bounds verified
+Exact 4-label switch, TV of an unweighted-root switch 0.247059
+512 paths, compensated square-root expectation 0.794599478
+Forward moment identity and integral bound checked at orders 1.5, 2 and 4

@@ -1,0 +1,5 @@
+Water level 3/4. Exponentiated double budgets 7/3 < 3 < 7/2 < 4.
+Extended ratio 35/6. Minimum certified lower bound in (19): 1/576
+Polynomial interpolation passed for (14) and both half-mask joins.
+All 27 bin vectors passed. Reweighted central mass 225/256 vs 1/9.
+Flat rejection construction beats 7/20 by exact quadratic comparison.

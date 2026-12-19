@@ -1,0 +1,8 @@
+PASS balanced data, g > 720000000 and log acceptance < -4000000000000000
+PASS uniform conjugate constant and all polynomial safeguard endpoint bounds
+PASS crossed Hessian and Loewner bounds, 50 dual tests, reversed order fails 50/50
+PASS 16 dyadic depths, both bad weights and the equal-count split fail uniform bounds
+PASS g=262144 compressed binary array, exact score cancellation and 24 grouped sums
+PASS 9 grouped comparisons, 288 independent exp/log enclosures through degree 9
+PASS small-ball and exterior-integral constants for six dimensions
+PASS 100 derivative bounds and 48 refinement budgets

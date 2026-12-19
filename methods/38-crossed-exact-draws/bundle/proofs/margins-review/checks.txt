@@ -1,0 +1,6 @@
+PASS all 512 binary 3x3 arrays, all cuts, threshold scan, averaging and saturated 4x4 cut
+PASS sharp range construction, exact fractional cut extrema at 2, 4, 8, 16, 32, 64 levels
+PASS 512 grouped score identities, omitted correction fails 464 times, 52 signed power sums
+PASS 16-dimensional noncommuting square root, exact dual cancellation, all slack bounds, swapped inverse fails
+PASS conjugate 1/72, balanced log bound with 350, safeguard constants and first-flag counterexample
+PASS 441 cubic field identities, 240 sphere moments and the sqrt(d) volume factor in 10 dimensions

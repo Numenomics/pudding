@@ -1,0 +1,10 @@
+Three rectangles and three holes, degrees 2..8 agree. Quadratic 20/9, cubic 97688/27783.
+Dual cubic signs and mean-stretch quadratic identity agree.
+Connected-only updates reproduce 20 direct conditional moments through order four.
+Lower-label split integrates on eight bins. First-trial acceptance 12/17.
+All six cross-cut score identities have positive sign.
+All 16 product and score queries match direct sums with deletions.
+Depth 7/8 walk multiplicities, stochastic overlap, Huber and squared bounds pass.
+Sorted pin sums agree. A fixed outlier pin costs 240 against the proposed bound 60.
+Pre-second-flag probability of zero 3/4. First flagged value alone gives one.
+Old prior fallback at g=82 has fair-data mean attempts at least 2^6560.

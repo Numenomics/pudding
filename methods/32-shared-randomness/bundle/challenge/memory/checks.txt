@@ -1,0 +1,5 @@
+76 forests, 27 infeasible naive proposals, 0 infeasible discounted
+max |duality gap| 3.01187250690571408393142272E-26
+largest g D2 max errors in cost and slope 2.957946614985671e-06 1.604245300549392e-05
+finite pilot e/e_hat bounds 0.6825744157593866 0.6838046030291733 failure at most 0.002860955950519233
+one-bit ESS 0.9678828980765735 and 3 asymmetric controls

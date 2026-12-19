@@ -1,0 +1,5 @@
+central sum with one unread sign per block 15752961/16777216
+rank drop 2 to 1, exact covariance comparison passed
+weighted continuous fiber density and product mean 539/6912 12289/12672
+branch, acceptance, TV, clipping bound 1/4 73/128 19765/598016 83/1024
+branch, acceptance, TV, clipping bound 3/4 1/2 0 0
