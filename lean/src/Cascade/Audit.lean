@@ -53,6 +53,8 @@ import Cascade.Bridges.AntitheticDefensiveV06
 import Cascade.Transforms.IntraLogSumExpAndTreeV06
 import Cascade.Bridges.FactorizedLiftAndFrozenIsV06
 import Cascade.Certificates.SharpTruncatedTvV06
+import Cascade.Kernels.AdaptiveWalnutsV06
+import Cascade.Transforms.MultiParentFunnelAndBasinV06
 
 /-!
 # Axiom audit
@@ -769,3 +771,57 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Certificates.SharpTruncatedTvV06.rademacher_single_probe_miss_le_half
 #print axioms Cascade.Certificates.SharpTruncatedTvV06.rademacher_j_probes_miss_le_pow_half
 #print axioms Cascade.Certificates.SharpTruncatedTvV06.rademacher_tightness_witness
+
+/-! ## Cascade v0.6 M2 (`AdaptiveWalnutsV06`, `MultiParentFunnelAndBasinV06`) -/
+
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.fisherDiagRaw_pos
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.clamp_mem_Icc
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.fisherDiag_pos_and_mem_Icc
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.logShrink_pos
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.logShrink_self
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.logShrink_mem_Icc
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.lowRankApply_symm
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.lowRankApply_comp
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.lowRankApply_one
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.lowRank_bessel
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.lowRank_quadForm_eq
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.lowRank_quadForm_bounds
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.lowRank_spd
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.lowRank_condition_bound
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.lowRank_whitening_identity
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.dplr_quadForm_bounds
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.dplr_spd
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.dplr_whitening_kinetic_energy
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.detailed_balance_preserves_pi
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.frozen_plan_iter_preserves_pi
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.pilot_averaged_production_preserves_pi
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.pCont_eq_div
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.pCont_bounds
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.logRatio_eq_log_acc_div
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.logRatio_antisym
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.logRatio_self
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.walnuts_logRatio_sum_antisym
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.walnuts_detailed_balance_weight_cancel
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.pCont_at_tol
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.walnuts_bounded_halving_accept_floor
+#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.forward_eq
+#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.inverse_forward
+#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.forward_inverse
+#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.forward_strict_lower_triangular
+#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.forward_diag_deriv
+#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.logDetJ_eq_sum_log_diag
+#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.scale_bounds
+#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.abs_logDetJ_le
+#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.local_log_scale_cancel
+#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.local_log_scale_cancel_abs
+#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.local_newton_location_recovery
+#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.entropyAdjustedElbo_eq_log_Z
+#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.equal_mass_basins_elbo_eq
+#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.equal_mass_basins_raw_gap
+#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.higher_mass_basin_elbo_gap
+#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.iter_preserves_mass
+#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.warmup_basin_preserves_pi
+#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.post_selection_unbiased_of_prob_one
+#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.post_selection_unbiased_of_const
+#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.post_selection_bias_decomp
+#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.post_selection_strict_bias_witness

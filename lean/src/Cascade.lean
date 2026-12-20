@@ -26,6 +26,7 @@ import Cascade.Certificates.RefereeRisk
 import Cascade.Certificates.RefereeWeightedRisk
 import Cascade.Certificates.SharpTruncatedTvV06
 import Cascade.Certificates.SteinSosCert
+import Cascade.Kernels.AdaptiveWalnutsV06
 import Cascade.Kernels.BlockCsir
 import Cascade.Kernels.CdoKinetic
 import Cascade.Kernels.DelayedAcceptance
@@ -84,6 +85,7 @@ import Cascade.Transforms.IltTransport
 import Cascade.Transforms.IntraLogSumExpAndTreeV06
 import Cascade.Transforms.LatentGeometry
 import Cascade.Transforms.MultiDriverCgtt
+import Cascade.Transforms.MultiParentFunnelAndBasinV06
 import Cascade.Transforms.DiscoveryScreen
 import Cascade.Transforms.Normalization
 import Cascade.Transforms.OrdinalAndWalls
