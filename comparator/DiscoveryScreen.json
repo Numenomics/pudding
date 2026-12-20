@@ -1,5 +1,5 @@
 {
-  "challenge_module": "PinnedBase.Cascade.Transforms.DiscoveryScreen",
+  "challenge_module": "ComparatorChallenges.DiscoveryScreen",
   "solution_module": "Cascade.Transforms.DiscoveryScreen",
   "theorem_names": [
     "Cascade.DiscoveryScreen.commutator_gram_rank_eq",

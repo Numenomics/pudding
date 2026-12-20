@@ -1,5 +1,5 @@
 {
-  "challenge_module": "PinnedBase.Cascade.Transforms.IntraLogSumExpAndTreeV06",
+  "challenge_module": "ComparatorChallenges.IntraLogSumExpAndTreeV06",
   "solution_module": "Cascade.Transforms.IntraLogSumExpAndTreeV06",
   "theorem_names": [
     "Cascade.Transforms.IntraLogSumExpAndTreeV06.temperedLse_one",

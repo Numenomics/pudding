@@ -1,5 +1,5 @@
 {
-  "challenge_module": "PinnedBase.Cascade.Bridges.FactorizedLiftAndFrozenIsV06",
+  "challenge_module": "ComparatorChallenges.FactorizedLiftAndFrozenIsV06",
   "solution_module": "Cascade.Bridges.FactorizedLiftAndFrozenIsV06",
   "theorem_names": [
     "Cascade.Bridges.FactorizedLiftAndFrozenIsV06.lift_preserves_tv",

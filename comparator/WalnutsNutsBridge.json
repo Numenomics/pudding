@@ -1,5 +1,5 @@
 {
-  "challenge_module": "PinnedBase.Cascade.Kernels.WalnutsNutsBridge",
+  "challenge_module": "ComparatorChallenges.WalnutsNutsBridge",
   "solution_module": "Cascade.Kernels.WalnutsNutsBridge",
   "theorem_names": [
     "Cascade.WalnutsNutsBridge.walnutsPartialInvolutionBijection",

@@ -1,5 +1,5 @@
 {
-  "challenge_module": "PinnedBase.Cascade.Certificates.SharpTruncatedTvV06",
+  "challenge_module": "ComparatorChallenges.SharpTruncatedTvV06",
   "solution_module": "Cascade.Certificates.SharpTruncatedTvV06",
   "theorem_names": [
     "Cascade.Certificates.SharpTruncatedTvV06.Z_tilde_bounds",

@@ -1,16 +1,46 @@
 # Comparator checks for Cascade and the referee
 
 The eleven JSON files list 174 proved theorem names (104 original Cascade and
-Referee v2 theorems plus 70 Cascade v0.6 theorems). Every spec sets
-`challenge_module` to `PinnedBase.<solution_module>` so running
-`lake comparator --config=<spec>` directly without an external challenge export
-**fails closed** instead of checking a module against itself.
+Referee v2 theorems plus 70 Cascade v0.6 theorems). Every spec pairs a separate
+statement-only challenge module (`ComparatorChallenges.<Name>` under
+[`../lean/challenges/ComparatorChallenges/`](../lean/challenges/ComparatorChallenges/))
+with its proved `solution_module` under `lean/src/`:
 
-[`verify.py`](verify.py) compares the working tree against an immutable export
-built from a clean temporary git worktree at the base revision pinned in
-[`baseline.json`](baseline.json) (or the pull request's base SHA in CI). That
-freezes every theorem name, type, universe level, safety level, and transitively
-referenced definition against co-modification.
+1. **Direct `lake comparator`** (`lake comparator --config=../comparator/<Name>.json`
+   from `lean/`) builds and compares `solution_module` against the distinct
+   statement-only `ComparatorChallenges.<Name>` module (matching `openai/math`'s
+   separate-challenge layout). Keeping challenge files in `lean/challenges/`
+   (outside `lean/src/`) preserves zero `sorry` / zero forbidden tokens across
+   all of `lean/src/` and keeps `lake build Cascade Foundations Sbi` untouched.
+2. **Pinned base-ref verification ([`verify.py`](verify.py))** compares the
+   working tree's `solution_module` against an immutable export built from a
+   clean temporary git worktree at the base revision pinned in
+   [`baseline.json`](baseline.json) (or the pull request's base SHA in CI), so a
+   single PR cannot silently co-modify `ComparatorChallenges/` and `lean/src/`
+   together.
+
+In Lean `v4.37.0`:
+
+- **3 of 11** challenge files (`DiscoveryScreen`, `IntraLogSumExpAndTreeV06`,
+  `RefereeRisk`) use `module` + `public import` + `@[expose] public section`.
+- **4 of 11** (`MultiChartTailBridge`, `MultiDriverCgtt`, `SplitHarmonicWindow`,
+  `WalnutsNutsBridge`) use legacy `import` because `Cascade.Specs.*` are not yet
+  Lean `module` files (`cannot import non-module ... from module`).
+- **4 of 11** (`AntitheticDefensiveV06`, `FactorizedLiftAndFrozenIsV06`,
+  `SchurCollapseV06`, `SharpTruncatedTvV06`) use legacy `import` because Lean
+  `v4.37.0` computes a different `ReducibilityHints.regular` height under
+  `module` vs non-`module` (e.g., `peel`: `22` vs `23`, `signVec`: `5` vs `23`),
+  and `Lake/Check/Compare.lean`'s strict `ConstantInfo` equality rejects any
+  height mismatch even when `type` and `value` are bit-for-bit identical.
+- **Direct `lake comparator` note for `MultiDriverCgtt.json`**: `10/11` specs
+  pass `--check-local-challenges` directly. `MultiDriverCgtt.json` passes
+  pinned base-ref verification (`verify.py`), while direct comparison against
+  `ComparatorChallenges.MultiDriverCgtt` fails solely on `vecDotCLM` because
+  `src/Cascade/Transforms/MultiDriverCgtt.lean` calls `private lemma
+  vecDot_add_right` inside `vecDotCLM`'s `map_add'` field (which Lean mangles
+  to `_private.Cascade.Transforms.MultiDriverCgtt.0.vecDot_add_right`). Making
+  that lemma public or inlining its proof in a reviewed commit that bumps
+  `baseline.json` resolves it cleanly.
 
 The three [open challenges](#open-statements_only-community-challenges) are
 proposals without compiled statements, shipped JSON files or accepted proofs.
@@ -23,8 +53,11 @@ and put `bwrap` on `PATH` or set `COMPARATOR_BWRAP` to its path. Run the checks
 as an unprivileged user from `pudding/` with the committed [manifest](../lean/lake-manifest.json):
 
 ```bash
-# Fast offline check of baseline pins, spec policies, and Audit.lean coverage
+# Fast offline check of baseline pins, spec policies, challenge files, and Audit.lean coverage
 python3 -B comparator/verify.py --check-manifest-only
+
+# Direct lake comparator against local ComparatorChallenges.* modules (also works per spec from lean/)
+python3 -B comparator/verify.py --check-local-challenges
 
 # Full sandboxed comparison against the pinned base commit in baseline.json
 python3 -B comparator/verify.py
@@ -97,8 +130,8 @@ terms and axioms. It skips the build and makes no comparison to a reference.
 
 ## Shipped specifications
 
-Each spec sets `"challenge_module": "PinnedBase.<solution_module>"` and is pinned
-in [`baseline.json`](baseline.json).
+Each spec sets `"challenge_module": "ComparatorChallenges.<Name>"` (distinct
+from `"solution_module"`) and is pinned in [`baseline.json`](baseline.json).
 
 | Spec | `solution_module` | Theorems | Role |
 | --- | --- | ---: | --- |

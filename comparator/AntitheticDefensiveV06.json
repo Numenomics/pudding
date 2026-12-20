@@ -1,5 +1,5 @@
 {
-  "challenge_module": "PinnedBase.Cascade.Bridges.AntitheticDefensiveV06",
+  "challenge_module": "ComparatorChallenges.AntitheticDefensiveV06",
   "solution_module": "Cascade.Bridges.AntitheticDefensiveV06",
   "theorem_names": [
     "Cascade.Bridges.AntitheticDefensiveV06.antithetic_unbiased",

@@ -6,12 +6,14 @@ This script prevents theorem-statement and definition co-modification drift:
 1. Validates every ``comparator/*.json`` spec against the trusted baseline
    (``git show <base_ref>:comparator/baseline.json`` when present, otherwise
    the local ``comparator/baseline.json``).
-2. Enforces ``challenge_module == f"PinnedBase.{solution_module}"`` so direct
-   same-tree ``lake comparator`` runs fail closed instead of silently checking
-   a module against itself.
+2. Enforces ``challenge_module == f"ComparatorChallenges.{stem}"`` (distinct
+   statement-only Lean challenge module under ``lean/challenges/``) so direct
+   ``lake comparator --config=<spec>`` works out of the box against a separate
+   ``challenge_module != solution_module``.
 3. Enforces standard-only ``permitted_axioms``, empty ``definition_names``,
    ``enable_nanoda: false``, and presence of every theorem in
-   ``lean/src/Cascade/Audit.lean``.
+   ``lean/src/Cascade/Audit.lean``. Also ensures ``lean/challenges/`` contains
+   no forbidden tokens other than ``sorry``.
 4. Builds and exports every challenge module from an isolated temporary git
    worktree at ``<base_ref>`` using the exact Lean v4.37.0 ``leanexport``
    target list (theorems + permitted axioms + kernel primitives + Quot).
@@ -27,6 +29,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -35,12 +38,16 @@ from typing import Any
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 COMPARATOR_DIR = ROOT / "comparator"
 LEAN_DIR = ROOT / "lean"
+CHALLENGES_DIR = LEAN_DIR / "challenges" / "ComparatorChallenges"
 BASELINE_PATH = COMPARATOR_DIR / "baseline.json"
 AUDIT_PATH = LEAN_DIR / "src" / "Cascade" / "Audit.lean"
 
 ALLOWED_AXIOMS = ["propext", "Quot.sound", "Classical.choice"]
 ALLOWED_AXIOMS_SET = frozenset(ALLOWED_AXIOMS)
-CHALLENGE_PREFIX = "PinnedBase."
+CHALLENGE_LIB = "ComparatorChallenges"
+CHALLENGE_FORBIDDEN = re.compile(
+    r"\b(admit|axiom|native_decide|bv_decide|unsafe|opaque|implemented_by|extern|maxHeartbeats)\b"
+)
 
 # Built-in kernel constants required by Lean v4.37.0's `lake comparator`
 # (see Lake/CLI/Check.lean `primitiveTargets`).
@@ -194,14 +201,46 @@ def validate_specs(
         if not isinstance(sol, str) or not sol:
             errors.append(f"{name}: invalid solution_module {sol!r}")
             continue
+        stem = pathlib.Path(name).stem
+        expected_chal = f"{CHALLENGE_LIB}.{stem}"
         if not isinstance(chal, str) or chal == sol:
             errors.append(
                 f"{name}: challenge_module must differ from solution_module (got {chal!r})"
             )
-        elif chal != f"{CHALLENGE_PREFIX}{sol}":
+        elif chal != expected_chal:
             errors.append(
-                f"{name}: expected challenge_module '{CHALLENGE_PREFIX}{sol}', got {chal!r}"
+                f"{name}: expected challenge_module '{expected_chal}', got {chal!r}"
             )
+        chal_file = CHALLENGES_DIR / f"{stem}.lean"
+        if not chal_file.is_file():
+            errors.append(f"{name}: missing challenge file {chal_file.relative_to(ROOT)}")
+        else:
+            raw_chal = chal_file.read_text(encoding="utf-8")
+            out_chars: list[str] = []
+            ci, cn, depth = 0, len(raw_chal), 0
+            while ci < cn:
+                if depth == 0 and raw_chal[ci : ci + 2] == "--":
+                    while ci < cn and raw_chal[ci] != "\n":
+                        ci += 1
+                    out_chars.append(" ")
+                elif raw_chal[ci : ci + 2] == "/-":
+                    if depth == 0:
+                        out_chars.append(" ")
+                    depth += 1
+                    ci += 2
+                elif depth > 0 and raw_chal[ci : ci + 2] == "-/":
+                    depth -= 1
+                    ci += 2
+                else:
+                    if depth == 0:
+                        out_chars.append(raw_chal[ci])
+                    ci += 1
+            chal_text = "".join(out_chars)
+            bad_tokens = sorted(set(CHALLENGE_FORBIDDEN.findall(chal_text)))
+            if bad_tokens:
+                errors.append(
+                    f"{name}: forbidden tokens in {chal_file.relative_to(ROOT)}: {bad_tokens}"
+                )
 
         if defs != []:
             errors.append(f"{name}: definition_names must be [], got {defs!r}")
@@ -361,19 +400,17 @@ def format_failure_reason(report: dict[str, Any]) -> str:
     return "; ".join(reasons) or f"judgement={report.get('judgement')!r}"
 
 
-def run_comparator(name: str, challenge_export: pathlib.Path, timeout: int) -> tuple[bool, str]:
+def run_comparator(
+    name: str,
+    challenge_export: pathlib.Path | None,
+    timeout: int,
+) -> tuple[bool, str]:
     spec_path = COMPARATOR_DIR / name
-    proc = run(
-        [
-            "lake",
-            "comparator",
-            f"--config={spec_path}",
-            f"--challenge-from-export={challenge_export}",
-            "--json",
-        ],
-        cwd=LEAN_DIR,
-        timeout=timeout,
-    )
+    cmd = ["lake", "comparator", f"--config={spec_path}"]
+    if challenge_export is not None:
+        cmd.append(f"--challenge-from-export={challenge_export}")
+    cmd.append("--json")
+    proc = run(cmd, cwd=LEAN_DIR, timeout=timeout)
     stdout = proc.stdout.strip()
     if not stdout:
         return False, f"rc={proc.returncode}, empty stdout, stderr={proc.stderr.strip()[:500]}"
@@ -413,6 +450,11 @@ def parse_args() -> argparse.Namespace:
         action="append",
         default=None,
         help="Run only the named spec (e.g., DiscoveryScreen or DiscoveryScreen.json). Repeatable.",
+    )
+    parser.add_argument(
+        "--check-local-challenges",
+        action="store_true",
+        help="Run direct `lake comparator --config=<spec>` against local ComparatorChallenges.* modules",
     )
     parser.add_argument(
         "--challenge-export-dir",
@@ -467,6 +509,29 @@ def main() -> int:
 
     tmp_export_dir: tempfile.TemporaryDirectory[str] | None = None
     try:
+        if args.check_local_challenges:
+            failures = 0
+            for name, spec in selected:
+                print(
+                    f"Comparing {name} ({len(spec['theorem_names'])} theorems) "
+                    f"against {spec['challenge_module']}..."
+                )
+                ok, msg = run_comparator(name, None, timeout=args.timeout)
+                status = "PASS" if ok else "FAIL"
+                print(f"  [{status}] {name}: {msg}")
+                if not ok:
+                    failures += 1
+            if failures:
+                print(
+                    f"\nFAILED: {failures}/{len(selected)} local comparator spec(s) rejected",
+                    file=sys.stderr,
+                )
+                return 1
+            print(
+                f"\nPASSED: all {len(selected)} spec(s) accepted against ComparatorChallenges"
+            )
+            return 0
+
         if args.challenge_export_dir is not None:
             exports = {}
             for name, _ in selected:

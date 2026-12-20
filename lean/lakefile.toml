@@ -1,6 +1,5 @@
 name = "Pudding"
 version = "0.2.0"
-srcDir = "src"
 defaultTargets = ["Cascade", "Foundations", "Sbi"]
 # Prism uses the module system. The other proofs still use legacy imports of Mathlib.
 allowNonModules = true
@@ -17,9 +16,16 @@ rev = "v4.37.0"
 
 [[lean_lib]]
 name = "Cascade"
+srcDir = "src"
 
 [[lean_lib]]
 name = "Foundations"
+srcDir = "src"
 
 [[lean_lib]]
 name = "Sbi"
+srcDir = "src"
+
+[[lean_lib]]
+name = "ComparatorChallenges"
+srcDir = "challenges"

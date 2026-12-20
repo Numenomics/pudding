@@ -1,5 +1,5 @@
 {
-  "challenge_module": "PinnedBase.Cascade.Transforms.SchurCollapseV06",
+  "challenge_module": "ComparatorChallenges.SchurCollapseV06",
   "solution_module": "Cascade.Transforms.SchurCollapseV06",
   "theorem_names": [
     "Cascade.Transforms.SchurCollapseV06.stabilized_schur_quadratic_decomp",
