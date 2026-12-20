@@ -1,4 +1,6 @@
 import Cascade.Specs.PilotSpec
+import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-!
 # Route A: exact `0.50` Gaussian ESS floor and `χ²` finiteness

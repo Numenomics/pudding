@@ -1,4 +1,7 @@
 import Cascade.Bridges.CoupledLag
+import Mathlib.Probability.Distributions.Bernoulli
+import Mathlib.Probability.Distributions.Geometric
+import Mathlib.Probability.Moments.Variance
 
 /-!
 # Censoring and truncation of coupled estimators

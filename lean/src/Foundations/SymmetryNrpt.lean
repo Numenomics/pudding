@@ -1,4 +1,13 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Cascade vNext Phase 3 — Symmetry-Quotiented Inference & Non-Reversible PT

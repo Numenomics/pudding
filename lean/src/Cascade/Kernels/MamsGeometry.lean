@@ -2,6 +2,9 @@ import Cascade.Specs.Milestone3Spec
 import Cascade.Transforms.FunnelBasic
 import Cascade.Kernels.Leapfrog
 import Cascade.Transforms.Normalization
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
+import Mathlib.MeasureTheory.Constructions.HaarToSphere
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # MAMS Spherical Geometry & Partial Geodesic Refresh (Milestone 3, Slice 1)

@@ -45,7 +45,10 @@
   FROZEN SPEC: Proofs live in `CascadeVNext.PriorFittedNetwork`.
 -/
 
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Data.Nat.Dist
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Cascade.Specs.EnginePhase1Spec
 
 noncomputable section

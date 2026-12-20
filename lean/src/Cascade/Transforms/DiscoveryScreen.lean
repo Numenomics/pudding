@@ -1,4 +1,5 @@
 import Cascade.Transforms.MultiDriverCgtt
+import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 The Stage 1 screen in `numenomics-vnext/src/cascade/discover.rs` tests adjacent

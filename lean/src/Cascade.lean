@@ -1,9 +1,11 @@
 import Cascade.Audit
+import Cascade.Bridges.AntitheticDefensiveV06
 import Cascade.Bridges.Chi2
 import Cascade.Bridges.CoupledCensoring
 import Cascade.Bridges.CoupledLag
 import Cascade.Bridges.CycleGraphHolonomy
 import Cascade.Bridges.DefensiveIS
+import Cascade.Bridges.FactorizedLiftAndFrozenIsV06
 import Cascade.Bridges.MultiChartTailBridge
 import Cascade.Bridges.PlanSampling
 import Cascade.Bridges.PoeBridge
@@ -22,6 +24,7 @@ import Cascade.Certificates.DekkerDoubleFloat
 import Cascade.Certificates.PsisFiniteSample
 import Cascade.Certificates.RefereeRisk
 import Cascade.Certificates.RefereeWeightedRisk
+import Cascade.Certificates.SharpTruncatedTvV06
 import Cascade.Certificates.SteinSosCert
 import Cascade.Kernels.BlockCsir
 import Cascade.Kernels.CdoKinetic
@@ -78,12 +81,14 @@ import Cascade.Transforms.FunnelBasic
 import Cascade.Transforms.FunnelDeriv
 import Cascade.Transforms.GirsanovWiener
 import Cascade.Transforms.IltTransport
+import Cascade.Transforms.IntraLogSumExpAndTreeV06
 import Cascade.Transforms.LatentGeometry
 import Cascade.Transforms.MultiDriverCgtt
 import Cascade.Transforms.DiscoveryScreen
 import Cascade.Transforms.Normalization
 import Cascade.Transforms.OrdinalAndWalls
 import Cascade.Transforms.Pullback
+import Cascade.Transforms.SchurCollapseV06
 import Cascade.Transforms.SchurHoisting
 import Cascade.Transforms.Shear
 import Cascade.Transforms.Transform

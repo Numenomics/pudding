@@ -1,4 +1,5 @@
 import Cascade.Specs.PilotSpec
+import Mathlib.Data.BitVec
 
 /-!
 # Track 2: bit-exact proofs for `numenomics-core::rng` and `stage_chain_id`

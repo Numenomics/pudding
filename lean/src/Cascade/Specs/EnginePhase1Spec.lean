@@ -1,4 +1,11 @@
-import Mathlib
+import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.SpecialFunctions.Sigmoid
+import Mathlib.Combinatorics.SimpleGraph.Basic
+import Mathlib.Data.Matrix.Mul
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Probability.Distributions.Gaussian.Real
+import Mathlib.Probability.Independence.Basic
+import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 
 /-!
 # Numenomics Cascade vNext, Phase 1 — frozen formal specification

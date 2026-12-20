@@ -1,4 +1,5 @@
 import Cascade.Specs.PilotSpec
+import Mathlib.Data.Finset.Functor
 
 /-!
 # Numenomics Cascade v5.4 — Milestone 2 frozen formal specification

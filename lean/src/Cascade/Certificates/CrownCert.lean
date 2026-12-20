@@ -1,4 +1,5 @@
 import Cascade.Specs.Milestone4Spec
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /-!
 # Milestone 4, Slice 2 — CROWN-OS* Certified Evidence Verifier (`cert.rs:29–1191`)

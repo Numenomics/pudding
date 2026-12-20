@@ -1,4 +1,6 @@
 import Cascade.Specs.PilotSpec
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 /-!
 # `T_aff`: dense SPD and DPLR whitening

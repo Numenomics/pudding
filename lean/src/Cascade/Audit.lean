@@ -48,6 +48,11 @@ import Cascade.Kernels.VerletReversibility
 import Cascade.Kernels.SpdmpCarryover
 import Cascade.Specs.EnginePhase2Sanity
 import Cascade.Shells.ShellOverlap
+import Cascade.Transforms.SchurCollapseV06
+import Cascade.Bridges.AntitheticDefensiveV06
+import Cascade.Transforms.IntraLogSumExpAndTreeV06
+import Cascade.Bridges.FactorizedLiftAndFrozenIsV06
+import Cascade.Certificates.SharpTruncatedTvV06
 
 /-!
 # Axiom audit
@@ -691,3 +696,76 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms CascadeVNext.ShellOverlap.swapped_slope
 #print axioms CascadeVNext.ShellOverlap.symmetry_obstruction
 #print axioms CascadeVNext.ShellOverlap.mixture_guard
+
+/-! ## Cascade v0.6 foundations (`SchurCollapseV06`, `AntitheticDefensiveV06`, `IntraLogSumExpAndTreeV06`) -/
+
+#print axioms Cascade.Transforms.SchurCollapseV06.stabilized_schur_quadratic_decomp
+#print axioms Cascade.Transforms.SchurCollapseV06.stabilized_schur_mode_identity
+#print axioms Cascade.Transforms.SchurCollapseV06.stabilized_schur_quadratic_at_mode
+#print axioms Cascade.Transforms.SchurCollapseV06.cholesky_det_sq
+#print axioms Cascade.Transforms.SchurCollapseV06.cholesky_log_det
+#print axioms Cascade.Transforms.SchurCollapseV06.schur_block_quadratic_decomp
+#print axioms Cascade.Transforms.SchurCollapseV06.schur_block_at_opt
+#print axioms Cascade.Transforms.SchurCollapseV06.cpr_hvp_recovers_entry
+#print axioms Cascade.Transforms.SchurCollapseV06.isCprColoring_of_dist2_symm
+#print axioms Cascade.Transforms.SchurCollapseV06.diagonal_block_single_hvp
+#print axioms Cascade.Transforms.SchurCollapseV06.quadratic_grad_diff_recovers_hessian
+#print axioms Cascade.Transforms.SchurCollapseV06.quadratic_trapezoidal_identity
+#print axioms Cascade.Transforms.SchurCollapseV06.affine_peel_bijective
+#print axioms Cascade.Transforms.SchurCollapseV06.affine_peel_det_scaling
+#print axioms Cascade.Transforms.SchurCollapseV06.affine_peel_preserves_quadratic
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.antithetic_unbiased
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.antithetic_variance_eq
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.antithetic_variance_le
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.antithetic_variance_lt_half_of_cov_neg
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.antithetic_ess_gt_pair_count
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.antithetic_affine_variance_zero
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.schur_antithetic_cond_unbiased
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.schur_antithetic_joint_unbiased
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.schur_antithetic_linear_cond_variance_zero
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.secondMoment_qMix_two_regime
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.cascade_v06_defensive_shrink
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.kishEss_bounds
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.cascade_v06_t1_gate_max_weight
+#print axioms Cascade.Transforms.IntraLogSumExpAndTreeV06.temperedLse_one
+#print axioms Cascade.Transforms.IntraLogSumExpAndTreeV06.temperedLse_ge_entry
+#print axioms Cascade.Transforms.IntraLogSumExpAndTreeV06.temperedLse_le_max_add
+#print axioms Cascade.Transforms.IntraLogSumExpAndTreeV06.temperedWeight_order_preserving
+#print axioms Cascade.Transforms.IntraLogSumExpAndTreeV06.temperedWeight_ratio_power
+#print axioms Cascade.Transforms.IntraLogSumExpAndTreeV06.temperedWeight_ratio_strictly_lifted
+#print axioms Cascade.Transforms.IntraLogSumExpAndTreeV06.signed_logistic_to_cosh
+#print axioms Cascade.Transforms.IntraLogSumExpAndTreeV06.signed_logistic_canonical_identity
+#print axioms Cascade.Transforms.IntraLogSumExpAndTreeV06.canonical_potential_sign_flip
+#print axioms Cascade.Transforms.IntraLogSumExpAndTreeV06.Z_q_bounds
+#print axioms Cascade.Transforms.IntraLogSumExpAndTreeV06.log_evidence_error_bound
+#print axioms Cascade.Transforms.IntraLogSumExpAndTreeV06.composite_tv_error_bound_tight
+#print axioms Cascade.Transforms.IntraLogSumExpAndTreeV06.composite_tv_error_bound
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.lift_preserves_tv
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.lift_preserves_kl
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.lift_preserves_kl_reverse
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.gaussian_1d_marginal_exact
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.gaussian_diag_product_marginal_exact
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.gaussian_diag_log_marginal_exact
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.frozen_dependent_unnormalized_unbiased_cond
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.frozen_dependent_unnormalized_unbiased_tower
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.snis_mse_bound
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.snis_bias_bound
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.snis_mse_and_bias_bounds
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.factorized_lift_single_block_unbiased
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.factorized_lift_multi_block_unbiased_cond
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.factorized_lift_multi_block_unbiased_joint
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.single_block_second_moment_iid
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.factorized_lift_exact_product_rel_var
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.factorized_lift_log_budget
+#print axioms Cascade.Certificates.SharpTruncatedTvV06.Z_tilde_bounds
+#print axioms Cascade.Certificates.SharpTruncatedTvV06.log_evidence_ratio_bounds
+#print axioms Cascade.Certificates.SharpTruncatedTvV06.sharp_truncated_tv_bound
+#print axioms Cascade.Certificates.SharpTruncatedTvV06.sharp_truncated_tv_no_trunc
+#print axioms Cascade.Certificates.SharpTruncatedTvV06.sharp_truncated_tv_attained_three_point
+#print axioms Cascade.Certificates.SharpTruncatedTvV06.projDelProb_sum_one
+#print axioms Cascade.Certificates.SharpTruncatedTvV06.projDelProb_nonneg
+#print axioms Cascade.Certificates.SharpTruncatedTvV06.one_spare_marginal_density_eq
+#print axioms Cascade.Certificates.SharpTruncatedTvV06.one_spare_tv_bound_finite
+#print axioms Cascade.Certificates.SharpTruncatedTvV06.rademacher_single_probe_miss_le_half
+#print axioms Cascade.Certificates.SharpTruncatedTvV06.rademacher_j_probes_miss_le_pow_half
+#print axioms Cascade.Certificates.SharpTruncatedTvV06.rademacher_tightness_witness

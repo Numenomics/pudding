@@ -1,4 +1,5 @@
 import Cascade.Specs.EnginePhase1Spec
+import Mathlib.Probability.Kernel.Invariance
 
 /-!
 # Numenomics Cascade vNext, Phase 2 — frozen formal specification
