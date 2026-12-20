@@ -25,6 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Install elan
@@ -42,6 +43,9 @@ jobs:
 
       - name: Check pinned overlap source hashes and replay inventory
         run: python3 -B overlap/audit_receipt.py
+
+      - name: Check comparator spec manifest and baseline pins
+        run: python3 -B comparator/verify.py --check-manifest-only
 
       - name: Build Lean libraries
         working-directory: lean
@@ -270,3 +274,43 @@ jobs:
           )
           PY
           done
+
+  comparator:
+    name: Comparator (Pinned Base Ref)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install bubblewrap
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+
+      - name: Install elan
+        run: |
+          set -euo pipefail
+          curl -fsSL \
+            -o "${RUNNER_TEMP}/elan-init.sh" \
+            "https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh"
+          sh "${RUNNER_TEMP}/elan-init.sh" -y --default-toolchain none
+          echo "${HOME}/.elan/bin" >> "${GITHUB_PATH}"
+
+      - name: Fetch Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+
+      - name: Verify comparator specs against pinned base revision
+        env:
+          PR_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+        run: |
+          set -euo pipefail
+          if [ -n "${PR_BASE_SHA}" ]; then
+            python3 -B comparator/verify.py --base-ref "${PR_BASE_SHA}"
+          else
+            python3 -B comparator/verify.py
+          fi

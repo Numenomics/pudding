@@ -1,0 +1,26 @@
+{
+  "challenge_module": "ComparatorChallenges.IntraLogSumExpAndTreeV06",
+  "solution_module": "Cascade.Transforms.IntraLogSumExpAndTreeV06",
+  "theorem_names": [
+    "Cascade.Transforms.IntraLogSumExpAndTreeV06.temperedLse_one",
+    "Cascade.Transforms.IntraLogSumExpAndTreeV06.temperedLse_ge_entry",
+    "Cascade.Transforms.IntraLogSumExpAndTreeV06.temperedLse_le_max_add",
+    "Cascade.Transforms.IntraLogSumExpAndTreeV06.temperedWeight_order_preserving",
+    "Cascade.Transforms.IntraLogSumExpAndTreeV06.temperedWeight_ratio_power",
+    "Cascade.Transforms.IntraLogSumExpAndTreeV06.temperedWeight_ratio_strictly_lifted",
+    "Cascade.Transforms.IntraLogSumExpAndTreeV06.signed_logistic_to_cosh",
+    "Cascade.Transforms.IntraLogSumExpAndTreeV06.signed_logistic_canonical_identity",
+    "Cascade.Transforms.IntraLogSumExpAndTreeV06.canonical_potential_sign_flip",
+    "Cascade.Transforms.IntraLogSumExpAndTreeV06.Z_q_bounds",
+    "Cascade.Transforms.IntraLogSumExpAndTreeV06.log_evidence_error_bound",
+    "Cascade.Transforms.IntraLogSumExpAndTreeV06.composite_tv_error_bound_tight",
+    "Cascade.Transforms.IntraLogSumExpAndTreeV06.composite_tv_error_bound"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

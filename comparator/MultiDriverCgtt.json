@@ -1,5 +1,5 @@
 {
-  "challenge_module": "Cascade.Transforms.MultiDriverCgtt",
+  "challenge_module": "ComparatorChallenges.MultiDriverCgtt",
   "solution_module": "Cascade.Transforms.MultiDriverCgtt",
   "theorem_names": [
     "Cascade.MultiDriverCgtt.cgtt_left_inverse",

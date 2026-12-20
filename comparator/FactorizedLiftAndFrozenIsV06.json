@@ -1,0 +1,30 @@
+{
+  "challenge_module": "ComparatorChallenges.FactorizedLiftAndFrozenIsV06",
+  "solution_module": "Cascade.Bridges.FactorizedLiftAndFrozenIsV06",
+  "theorem_names": [
+    "Cascade.Bridges.FactorizedLiftAndFrozenIsV06.lift_preserves_tv",
+    "Cascade.Bridges.FactorizedLiftAndFrozenIsV06.lift_preserves_kl",
+    "Cascade.Bridges.FactorizedLiftAndFrozenIsV06.lift_preserves_kl_reverse",
+    "Cascade.Bridges.FactorizedLiftAndFrozenIsV06.gaussian_1d_marginal_exact",
+    "Cascade.Bridges.FactorizedLiftAndFrozenIsV06.gaussian_diag_product_marginal_exact",
+    "Cascade.Bridges.FactorizedLiftAndFrozenIsV06.gaussian_diag_log_marginal_exact",
+    "Cascade.Bridges.FactorizedLiftAndFrozenIsV06.frozen_dependent_unnormalized_unbiased_cond",
+    "Cascade.Bridges.FactorizedLiftAndFrozenIsV06.frozen_dependent_unnormalized_unbiased_tower",
+    "Cascade.Bridges.FactorizedLiftAndFrozenIsV06.snis_mse_bound",
+    "Cascade.Bridges.FactorizedLiftAndFrozenIsV06.snis_bias_bound",
+    "Cascade.Bridges.FactorizedLiftAndFrozenIsV06.snis_mse_and_bias_bounds",
+    "Cascade.Bridges.FactorizedLiftAndFrozenIsV06.factorized_lift_single_block_unbiased",
+    "Cascade.Bridges.FactorizedLiftAndFrozenIsV06.factorized_lift_multi_block_unbiased_cond",
+    "Cascade.Bridges.FactorizedLiftAndFrozenIsV06.factorized_lift_multi_block_unbiased_joint",
+    "Cascade.Bridges.FactorizedLiftAndFrozenIsV06.single_block_second_moment_iid",
+    "Cascade.Bridges.FactorizedLiftAndFrozenIsV06.factorized_lift_exact_product_rel_var",
+    "Cascade.Bridges.FactorizedLiftAndFrozenIsV06.factorized_lift_log_budget"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

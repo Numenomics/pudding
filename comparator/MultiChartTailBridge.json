@@ -1,5 +1,5 @@
 {
-  "challenge_module": "Cascade.Bridges.MultiChartTailBridge",
+  "challenge_module": "ComparatorChallenges.MultiChartTailBridge",
   "solution_module": "Cascade.Bridges.MultiChartTailBridge",
   "theorem_names": [
     "Cascade.MultiChartTailBridge.radialF_at_R",

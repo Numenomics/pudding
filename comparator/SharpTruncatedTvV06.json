@@ -1,0 +1,25 @@
+{
+  "challenge_module": "ComparatorChallenges.SharpTruncatedTvV06",
+  "solution_module": "Cascade.Certificates.SharpTruncatedTvV06",
+  "theorem_names": [
+    "Cascade.Certificates.SharpTruncatedTvV06.Z_tilde_bounds",
+    "Cascade.Certificates.SharpTruncatedTvV06.log_evidence_ratio_bounds",
+    "Cascade.Certificates.SharpTruncatedTvV06.sharp_truncated_tv_bound",
+    "Cascade.Certificates.SharpTruncatedTvV06.sharp_truncated_tv_no_trunc",
+    "Cascade.Certificates.SharpTruncatedTvV06.sharp_truncated_tv_attained_three_point",
+    "Cascade.Certificates.SharpTruncatedTvV06.projDelProb_sum_one",
+    "Cascade.Certificates.SharpTruncatedTvV06.projDelProb_nonneg",
+    "Cascade.Certificates.SharpTruncatedTvV06.one_spare_marginal_density_eq",
+    "Cascade.Certificates.SharpTruncatedTvV06.one_spare_tv_bound_finite",
+    "Cascade.Certificates.SharpTruncatedTvV06.rademacher_single_probe_miss_le_half",
+    "Cascade.Certificates.SharpTruncatedTvV06.rademacher_j_probes_miss_le_pow_half",
+    "Cascade.Certificates.SharpTruncatedTvV06.rademacher_tightness_witness"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

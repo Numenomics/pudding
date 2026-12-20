@@ -1,0 +1,28 @@
+{
+  "challenge_module": "ComparatorChallenges.SchurCollapseV06",
+  "solution_module": "Cascade.Transforms.SchurCollapseV06",
+  "theorem_names": [
+    "Cascade.Transforms.SchurCollapseV06.stabilized_schur_quadratic_decomp",
+    "Cascade.Transforms.SchurCollapseV06.stabilized_schur_mode_identity",
+    "Cascade.Transforms.SchurCollapseV06.stabilized_schur_quadratic_at_mode",
+    "Cascade.Transforms.SchurCollapseV06.cholesky_det_sq",
+    "Cascade.Transforms.SchurCollapseV06.cholesky_log_det",
+    "Cascade.Transforms.SchurCollapseV06.schur_block_quadratic_decomp",
+    "Cascade.Transforms.SchurCollapseV06.schur_block_at_opt",
+    "Cascade.Transforms.SchurCollapseV06.cpr_hvp_recovers_entry",
+    "Cascade.Transforms.SchurCollapseV06.isCprColoring_of_dist2_symm",
+    "Cascade.Transforms.SchurCollapseV06.diagonal_block_single_hvp",
+    "Cascade.Transforms.SchurCollapseV06.quadratic_grad_diff_recovers_hessian",
+    "Cascade.Transforms.SchurCollapseV06.quadratic_trapezoidal_identity",
+    "Cascade.Transforms.SchurCollapseV06.affine_peel_bijective",
+    "Cascade.Transforms.SchurCollapseV06.affine_peel_det_scaling",
+    "Cascade.Transforms.SchurCollapseV06.affine_peel_preserves_quadratic"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

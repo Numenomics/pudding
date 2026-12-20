@@ -1,5 +1,5 @@
 {
-  "challenge_module": "Cascade.Certificates.RefereeRisk",
+  "challenge_module": "ComparatorChallenges.RefereeRisk",
   "solution_module": "Cascade.Certificates.RefereeRisk",
   "theorem_names": [
     "Cascade.RefereeRisk.split_ref_cross_algebra",

@@ -1,35 +1,93 @@
 # Comparator checks for Cascade and the referee
 
-The six JSON files list 104 proved theorem names. Each file names the same module
-as both `challenge_module` and `solution_module`. Running it in one checkout checks
-local consistency. If a statement or definition changes on both sides, that check
-can still pass. The JSON alone does not freeze its meaning.
+The eleven JSON files list 174 proved theorem names (104 original Cascade and
+Referee v2 theorems plus 70 Cascade v0.6 theorems). Every spec pairs a separate
+statement-only challenge module (`ComparatorChallenges.<Name>` under
+[`../lean/challenges/ComparatorChallenges/`](../lean/challenges/ComparatorChallenges/))
+with its proved `solution_module` under `lean/src/`:
 
-For independent review, export the challenge from a separate trusted tree at a
-pinned revision. Keep its sources, dependencies, cache and export outside the
-submission's control. The three [open challenges](#open-statements_only-community-challenges)
-are proposals without compiled statements, shipped JSON files or accepted proofs.
+1. **Direct `lake comparator`** (`lake comparator --config=../comparator/<Name>.json`
+   from `lean/`) builds and compares `solution_module` against the distinct
+   statement-only `ComparatorChallenges.<Name>` module (matching `openai/math`'s
+   separate-challenge layout). Keeping challenge files in `lean/challenges/`
+   (outside `lean/src/`) preserves zero `sorry` / zero forbidden tokens across
+   all of `lean/src/` and keeps `lake build Cascade Foundations Sbi` untouched.
+2. **Pinned base-ref verification ([`verify.py`](verify.py))** compares the
+   working tree's `solution_module` against an immutable export built from a
+   clean temporary git worktree at the base revision pinned in
+   [`baseline.json`](baseline.json) (or the pull request's base SHA in CI), so a
+   single PR cannot silently co-modify `ComparatorChallenges/` and `lean/src/`
+   together.
 
-## Local consistency check
+In Lean `v4.37.0`:
+
+- **3 of 11** challenge files (`DiscoveryScreen`, `IntraLogSumExpAndTreeV06`,
+  `RefereeRisk`) use `module` + `public import` + `@[expose] public section`.
+- **4 of 11** (`MultiChartTailBridge`, `MultiDriverCgtt`, `SplitHarmonicWindow`,
+  `WalnutsNutsBridge`) use legacy `import` because `Cascade.Specs.*` are not yet
+  Lean `module` files (`cannot import non-module ... from module`).
+- **4 of 11** (`AntitheticDefensiveV06`, `FactorizedLiftAndFrozenIsV06`,
+  `SchurCollapseV06`, `SharpTruncatedTvV06`) use legacy `import` because Lean
+  `v4.37.0` computes a different `ReducibilityHints.regular` height under
+  `module` vs non-`module` (e.g., `peel`: `22` vs `23`, `signVec`: `5` vs `23`),
+  and `Lake/Check/Compare.lean`'s strict `ConstantInfo` equality rejects any
+  height mismatch even when `type` and `value` are bit-for-bit identical.
+- **Direct `lake comparator` note for `MultiDriverCgtt.json`**: `10/11` specs
+  pass `--check-local-challenges` directly. `MultiDriverCgtt.json` passes
+  pinned base-ref verification (`verify.py`), while direct comparison against
+  `ComparatorChallenges.MultiDriverCgtt` fails solely on `vecDotCLM` because
+  `src/Cascade/Transforms/MultiDriverCgtt.lean` calls `private lemma
+  vecDot_add_right` inside `vecDotCLM`'s `map_add'` field (which Lean mangles
+  to `_private.Cascade.Transforms.MultiDriverCgtt.0.vecDot_add_right`). Making
+  that lemma public or inlining its proof in a reviewed commit that bumps
+  `baseline.json` resolves it cleanly.
+
+The three [open challenges](#open-statements_only-community-challenges) are
+proposals without compiled statements, shipped JSON files or accepted proofs.
+
+## Pinned base-ref verification
 
 The pinned [Lean toolchain](../lean/lean-toolchain) includes `lake comparator`
 and its matching exporter. On Linux, install [Bubblewrap](https://github.com/containers/bubblewrap)
 and put `bwrap` on `PATH` or set `COMPARATOR_BWRAP` to its path. Run the checks
-as an unprivileged user from `pudding/lean/` with the committed [manifest](../lean/lake-manifest.json).
+as an unprivileged user from `pudding/` with the committed [manifest](../lean/lake-manifest.json):
 
-```sh
-(
-  set -e
-  lake exe cache get
-  for spec in ../comparator/*.json; do
-    lake comparator --config="$spec"
-  done
-)
+```bash
+# Fast offline check of baseline pins, spec policies, challenge files, and Audit.lean coverage
+python3 -B comparator/verify.py --check-manifest-only
+
+# Direct lake comparator against local ComparatorChallenges.* modules (also works per spec from lean/)
+python3 -B comparator/verify.py --check-local-challenges
+
+# Full sandboxed comparison against the pinned base commit in baseline.json
+python3 -B comparator/verify.py
+
+# Compare against an explicit trusted base revision (used by CI on pull requests)
+python3 -B comparator/verify.py --base-ref origin/main
+
+# Run a single spec
+python3 -B comparator/verify.py --spec DiscoveryScreen
 ```
 
-An exit code of zero and `Your solution is okay!` indicate a successful local check.
-Add `--json` to `lake comparator` for a report with separate results for statement
-comparison, axiom checks and kernel replay.
+When `--base-ref` already contains `comparator/baseline.json`, `verify.py` loads
+the baseline from `--base-ref` (not the working tree) so a pull request cannot
+bypass drift detection by editing `baseline.json` alongside a theorem.
+
+To pre-export challenges from a trusted tree for repeated or air-gapped checks:
+
+```bash
+# Export once from the pinned base revision into a trusted directory
+python3 -B comparator/verify.py --export-challenges-to /path/to/trusted-exports
+
+# Reuse the pre-built exports in later runs
+python3 -B comparator/verify.py --challenge-export-dir /path/to/trusted-exports
+```
+
+A manual `lake comparator --challenge-from-export=<ref.ndjson>` call in Lean
+`v4.37.0` requires the challenge export to include all 26 kernel primitive
+constants (`Nat.add` ... `outParam`) and the `Quot` builtins in addition to
+`theorem_names` and `permitted_axioms`; `verify.py` passes the exact list from
+`Lake/CLI/Check.lean`.
 
 ## Replay every audited proof
 
@@ -57,21 +115,25 @@ terms and axioms. It skips the build and makes no comparison to a reference.
 ## Independent review of a replacement proof
 
 1. Build and export the original challenge from the trusted tree before compiling
-   any submitted code. Record the revision and the reference export.
+   any submitted code (`python3 -B comparator/verify.py --export-challenges-to <dir>`).
+   Record the revision and the reference export.
 2. Stage the replacement in an isolated solution tree. Compare the source with the
    reference. Only proof bodies may change. The specs set `definition_names: []`
    and allow no definition holes.
-3. Compare the sandboxed solution export against the independently prepared reference.
-   Check the fully qualified names, types, universe and safety levels. Replay the
-   proof terms in the Lean kernel (`enable_nanoda: false`). Rerunning the same-module
-   commands above in the submission tree cannot perform this comparison.
+3. Compare the sandboxed solution export against the independently prepared reference
+   using `verify.py --challenge-export-dir <dir>` (which invokes `lake comparator`
+   inside `bwrap` with `enable_nanoda: false`). Check the fully qualified names,
+   types, universe and safety levels, and Lean kernel replay.
 4. Run `lake env lean src/Cascade/Audit.lean` and check that dependencies stay within
    `propext`, `Quot.sound` and `Classical.choice`. The `apin` `lean_verified` badge
    requires both the independent sandboxed comparison and the axiom audit.
 
 ## Shipped specifications
 
-| Spec | Module (`challenge_module` = `solution_module`) | Theorems | Role |
+Each spec sets `"challenge_module": "ComparatorChallenges.<Name>"` (distinct
+from `"solution_module"`) and is pinned in [`baseline.json`](baseline.json).
+
+| Spec | `solution_module` | Theorems | Role |
 | --- | --- | ---: | --- |
 | [`MultiDriverCgtt.json`](MultiDriverCgtt.json) | `Cascade.Transforms.MultiDriverCgtt` ([source](../lean/src/Cascade/Transforms/MultiDriverCgtt.lean)) | 24 | Multi-driver CGTT bijectivity, `logaddexp` precision interpolation, B1-T2 pullback factorization, Hessian commutator transverse cancellation/kernel, Gaussian-fiber score second differences |
 | [`DiscoveryScreen.json`](DiscoveryScreen.json) | `Cascade.Transforms.DiscoveryScreen` ([source](../lean/src/Cascade/Transforms/DiscoveryScreen.lean)) | 8 | Individual and stacked commutator rank bounds, Gram matrix accumulation, an exact example separating the tests, and early stopping |
@@ -79,6 +141,11 @@ terms and axioms. It skips the build and makes no comparison to a reference.
 | [`MultiChartTailBridge.json`](MultiChartTailBridge.json) | `Cascade.Bridges.MultiChartTailBridge` ([source](../lean/src/Cascade/Bridges/MultiChartTailBridge.lean)) | 24 | Genuine $C^2$ Johnson–Geyer radial tail-lightening map, fixed-`z` mode-jump detailed balance, zero-weight floor counterexample, pushforward Stein unbiasedness & Rademacher Jensen gap |
 | [`RefereeRisk.json`](RefereeRisk.json) | `Cascade.Certificates.RefereeRisk` ([source](../lean/src/Cascade/Certificates/RefereeRisk.lean)) | 11 | `apin` Referee v2 split-reference MSE unbiasedness vs single-reference $\operatorname{Var}(A)$ bias, cross-replicate U-statistic squared-bias isolation, shared-reference contamination counterexample |
 | [`WalnutsNutsBridge.json`](WalnutsNutsBridge.json) | `Cascade.Kernels.WalnutsNutsBridge` ([source](../lean/src/Cascade/Kernels/WalnutsNutsBridge.lean)) | 8 | WALNUTS partial-involution bijection, partial-orbit stochasticity, partial/combined WALNUTS–NUTS orbit invariance, Rust-order selection, low-rank kinetic evenness, target-marginal invariance |
+| [`SchurCollapseV06.json`](SchurCollapseV06.json) | `Cascade.Transforms.SchurCollapseV06` ([source](../lean/src/Cascade/Transforms/SchurCollapseV06.lean)) | 15 | Stabilized Schur quadratic decomposition, Cholesky determinant/log-det, CPR Hessian coloring & HVP recovery, affine peel bijection/scaling |
+| [`AntitheticDefensiveV06.json`](AntitheticDefensiveV06.json) | `Cascade.Bridges.AntitheticDefensiveV06` ([source](../lean/src/Cascade/Bridges/AntitheticDefensiveV06.lean)) | 13 | Antithetic unbiasedness/variance dominance/ESS bounds, Schur antithetic conditional & joint unbiasedness, defensive mixture shrinkage, Kish ESS & T1 gate |
+| [`IntraLogSumExpAndTreeV06.json`](IntraLogSumExpAndTreeV06.json) | `Cascade.Transforms.IntraLogSumExpAndTreeV06` ([source](../lean/src/Cascade/Transforms/IntraLogSumExpAndTreeV06.lean)) | 13 | Tempered log-sum-exp bounds, weight order preservation & ratio lifting, signed logistic/cosh identities, evidence & composite TV error bounds |
+| [`FactorizedLiftAndFrozenIsV06.json`](FactorizedLiftAndFrozenIsV06.json) | `Cascade.Bridges.FactorizedLiftAndFrozenIsV06` ([source](../lean/src/Cascade/Bridges/FactorizedLiftAndFrozenIsV06.lean)) | 17 | Lift TV/KL invariance, Gaussian diagonal marginalization, frozen-dependent unbiasedness, SNIS MSE/bias bounds, factorized lift product variance & log budget |
+| [`SharpTruncatedTvV06.json`](SharpTruncatedTvV06.json) | `Cascade.Certificates.SharpTruncatedTvV06` ([source](../lean/src/Cascade/Certificates/SharpTruncatedTvV06.json)) | 12 | Sharp truncated TV & log-evidence ratio bounds with 3-point attainment, leave-one-spare marginal TV bound, Rademacher probe miss bounds & tightness |
 
 The [Cascade audit](../lean/src/Cascade/Audit.lean) also covers the seven theorems in
 [Walnuts](../lean/src/Cascade/Kernels/Walnuts.lean), which the bridge imports. There is no separate
@@ -86,13 +153,14 @@ The [Cascade audit](../lean/src/Cascade/Audit.lean) also covers the seven theore
 
 ### Keeping the specs in sync
 
-When a theorem is added to or removed from a `Cascade` module: regenerate
-that module's `theorem_names` from the module's `#print axioms` block in
+When a theorem is added to or removed from a covered `Cascade` module: regenerate
+that module's `theorem_names` from its `#print axioms` block in
 [`../lean/src/Cascade/Audit.lean`](../lean/src/Cascade/Audit.lean) (source declarations and
-audit lines must agree exactly), re-run the comparator command above, and
-update the counts in this README. Never widen
-`permitted_axioms` to admit `sorryAx`/`Lean.ofReduceBool`, and never add a
-definition hole without the human-review step described above.
+audit lines must agree exactly), update [`baseline.json`](baseline.json) and the
+table above in a human-reviewed commit, and re-run `python3 -B comparator/verify.py`.
+Never widen `permitted_axioms` to admit `sorryAx`/`Lean.ofReduceBool`, never set
+`challenge_module == solution_module`, and never add a definition hole without
+the human-review step described above.
 
 ---
 

@@ -1,5 +1,5 @@
 {
-  "challenge_module": "Cascade.Kernels.SplitHarmonicWindow",
+  "challenge_module": "ComparatorChallenges.SplitHarmonicWindow",
   "solution_module": "Cascade.Kernels.SplitHarmonicWindow",
   "theorem_names": [
     "Cascade.SplitHarmonicWindow.harmonicStep_energy_invariant",
