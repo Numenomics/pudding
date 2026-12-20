@@ -1,0 +1,26 @@
+{
+  "challenge_module": "PinnedBase.Cascade.Bridges.AntitheticDefensiveV06",
+  "solution_module": "Cascade.Bridges.AntitheticDefensiveV06",
+  "theorem_names": [
+    "Cascade.Bridges.AntitheticDefensiveV06.antithetic_unbiased",
+    "Cascade.Bridges.AntitheticDefensiveV06.antithetic_variance_eq",
+    "Cascade.Bridges.AntitheticDefensiveV06.antithetic_variance_le",
+    "Cascade.Bridges.AntitheticDefensiveV06.antithetic_variance_lt_half_of_cov_neg",
+    "Cascade.Bridges.AntitheticDefensiveV06.antithetic_ess_gt_pair_count",
+    "Cascade.Bridges.AntitheticDefensiveV06.antithetic_affine_variance_zero",
+    "Cascade.Bridges.AntitheticDefensiveV06.schur_antithetic_cond_unbiased",
+    "Cascade.Bridges.AntitheticDefensiveV06.schur_antithetic_joint_unbiased",
+    "Cascade.Bridges.AntitheticDefensiveV06.schur_antithetic_linear_cond_variance_zero",
+    "Cascade.Bridges.AntitheticDefensiveV06.secondMoment_qMix_two_regime",
+    "Cascade.Bridges.AntitheticDefensiveV06.cascade_v06_defensive_shrink",
+    "Cascade.Bridges.AntitheticDefensiveV06.kishEss_bounds",
+    "Cascade.Bridges.AntitheticDefensiveV06.cascade_v06_t1_gate_max_weight"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

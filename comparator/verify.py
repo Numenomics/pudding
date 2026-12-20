@@ -1,0 +1,513 @@
+#!/usr/bin/env python3
+"""Verify comparator specifications against a pinned base git revision.
+
+This script prevents theorem-statement and definition co-modification drift:
+
+1. Validates every ``comparator/*.json`` spec against the trusted baseline
+   (``git show <base_ref>:comparator/baseline.json`` when present, otherwise
+   the local ``comparator/baseline.json``).
+2. Enforces ``challenge_module == f"PinnedBase.{solution_module}"`` so direct
+   same-tree ``lake comparator`` runs fail closed instead of silently checking
+   a module against itself.
+3. Enforces standard-only ``permitted_axioms``, empty ``definition_names``,
+   ``enable_nanoda: false``, and presence of every theorem in
+   ``lean/src/Cascade/Audit.lean``.
+4. Builds and exports every challenge module from an isolated temporary git
+   worktree at ``<base_ref>`` using the exact Lean v4.37.0 ``leanexport``
+   target list (theorems + permitted axioms + kernel primitives + Quot).
+5. Runs ``lake comparator --config=<spec> --challenge-from-export=<ref> --json``
+   so the solution is built, exported, statement-compared, axiom-checked, and
+   kernel-replayed inside ``bwrap`` against the immutable base-ref export.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import tempfile
+from typing import Any
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+COMPARATOR_DIR = ROOT / "comparator"
+LEAN_DIR = ROOT / "lean"
+BASELINE_PATH = COMPARATOR_DIR / "baseline.json"
+AUDIT_PATH = LEAN_DIR / "src" / "Cascade" / "Audit.lean"
+
+ALLOWED_AXIOMS = ["propext", "Quot.sound", "Classical.choice"]
+ALLOWED_AXIOMS_SET = frozenset(ALLOWED_AXIOMS)
+CHALLENGE_PREFIX = "PinnedBase."
+
+# Built-in kernel constants required by Lean v4.37.0's `lake comparator`
+# (see Lake/CLI/Check.lean `primitiveTargets`).
+PRIMITIVE_TARGETS = [
+    "Nat.add",
+    "Nat.sub",
+    "Nat.mul",
+    "Nat.pow",
+    "Nat.gcd",
+    "Nat.div",
+    "Nat.mod",
+    "Nat.beq",
+    "Nat.ble",
+    "Nat.land",
+    "Nat.lor",
+    "Nat.xor",
+    "Nat.shiftLeft",
+    "Nat.shiftRight",
+    "String.ofList",
+    "Char.ofNat",
+    "List",
+    "eagerReduce",
+    "Nat",
+    "String",
+    "String.mk",
+    "Char",
+    "optParam",
+    "autoParam",
+    "semiOutParam",
+    "outParam",
+]
+
+QUOT_BUILTINS = ["Quot", "Quot.mk", "Quot.lift", "Quot.ind"]
+
+
+def sha256_names(names: list[str]) -> str:
+    payload = ("\n".join(names) + "\n").encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def run(
+    cmd: list[str],
+    *,
+    cwd: pathlib.Path | None = None,
+    timeout: int | None = None,
+    capture: bool = True,
+) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        cmd,
+        cwd=str(cwd) if cwd else None,
+        text=True,
+        capture_output=capture,
+        timeout=timeout,
+    )
+
+
+def git_show_json(ref: str, rel_path: str) -> dict[str, Any] | None:
+    proc = run(["git", "-C", str(ROOT), "show", f"{ref}:{rel_path}"])
+    if proc.returncode != 0:
+        return None
+    return json.loads(proc.stdout)
+
+
+def resolve_commit(ref: str) -> str:
+    proc = run(["git", "-C", str(ROOT), "rev-parse", "--verify", f"{ref}^{{commit}}"])
+    if proc.returncode != 0:
+        raise RuntimeError(f"Could not resolve base ref '{ref}': {proc.stderr.strip()}")
+    return proc.stdout.strip()
+
+
+def load_audited_theorems() -> set[str]:
+    if not AUDIT_PATH.is_file():
+        raise RuntimeError(f"Missing audit file: {AUDIT_PATH}")
+    audited: set[str] = set()
+    for line in AUDIT_PATH.read_text(encoding="utf-8").splitlines():
+        parts = line.strip().split()
+        if len(parts) >= 3 and parts[0] == "#print" and parts[1] == "axioms":
+            audited.add(parts[2])
+    if not audited:
+        raise RuntimeError(f"No `#print axioms` declarations found in {AUDIT_PATH}")
+    return audited
+
+
+def load_local_specs() -> dict[str, dict[str, Any]]:
+    specs: dict[str, dict[str, Any]] = {}
+    for path in sorted(COMPARATOR_DIR.glob("*.json")):
+        if path.name == "baseline.json":
+            continue
+        specs[path.name] = json.loads(path.read_text(encoding="utf-8"))
+    if not specs:
+        raise RuntimeError(f"No comparator spec JSON files found in {COMPARATOR_DIR}")
+    return specs
+
+
+def validate_baseline_schema(baseline: dict[str, Any], source: str) -> None:
+    if baseline.get("schema_version") != 1:
+        raise RuntimeError(f"{source}: unsupported schema_version {baseline.get('schema_version')!r}")
+    if baseline.get("permitted_axioms") != ALLOWED_AXIOMS:
+        raise RuntimeError(
+            f"{source}: permitted_axioms must be {ALLOWED_AXIOMS}, got {baseline.get('permitted_axioms')!r}"
+        )
+    ref = baseline.get("challenge_ref")
+    if not isinstance(ref, str) or not ref:
+        raise RuntimeError(f"{source}: missing or empty challenge_ref")
+    if not isinstance(baseline.get("specs"), dict) or not baseline["specs"]:
+        raise RuntimeError(f"{source}: missing or empty specs map")
+
+
+def load_trusted_baseline(base_ref: str | None) -> tuple[dict[str, Any], str]:
+    """Load the baseline to enforce.
+
+    When ``base_ref`` already contains ``comparator/baseline.json``, prefer
+    that version so a pull request cannot bypass drift checks by editing
+    ``baseline.json`` in the same commit as a theorem change.
+    """
+    local_baseline = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
+    validate_baseline_schema(local_baseline, "comparator/baseline.json")
+
+    if base_ref is not None:
+        base_sha = resolve_commit(base_ref)
+        remote_baseline = git_show_json(base_sha, "comparator/baseline.json")
+        if remote_baseline is not None:
+            validate_baseline_schema(remote_baseline, f"{base_sha}:comparator/baseline.json")
+            return remote_baseline, base_sha
+        return local_baseline, base_sha
+
+    base_sha = resolve_commit(local_baseline["challenge_ref"])
+    return local_baseline, base_sha
+
+
+def validate_specs(
+    specs: dict[str, dict[str, Any]],
+    baseline: dict[str, Any],
+    base_sha: str,
+    audited: set[str],
+) -> None:
+    errors: list[str] = []
+
+    baseline_specs: dict[str, dict[str, Any]] = baseline["specs"]
+    for name in sorted(baseline_specs):
+        if name not in specs:
+            errors.append(f"{name}: missing from comparator/ (pinned by baseline)")
+
+    for name, spec in sorted(specs.items()):
+        chal = spec.get("challenge_module")
+        sol = spec.get("solution_module")
+        thms = spec.get("theorem_names")
+        defs = spec.get("definition_names")
+        axioms = spec.get("permitted_axioms")
+
+        if not isinstance(sol, str) or not sol:
+            errors.append(f"{name}: invalid solution_module {sol!r}")
+            continue
+        if not isinstance(chal, str) or chal == sol:
+            errors.append(
+                f"{name}: challenge_module must differ from solution_module (got {chal!r})"
+            )
+        elif chal != f"{CHALLENGE_PREFIX}{sol}":
+            errors.append(
+                f"{name}: expected challenge_module '{CHALLENGE_PREFIX}{sol}', got {chal!r}"
+            )
+
+        if defs != []:
+            errors.append(f"{name}: definition_names must be [], got {defs!r}")
+
+        if spec.get("enable_nanoda", False) is not False:
+            errors.append(f"{name}: enable_nanoda must be false")
+
+        if "external_kernels" in spec:
+            errors.append(f"{name}: unexpected external_kernels override")
+
+        if not isinstance(axioms, list) or not axioms:
+            errors.append(f"{name}: permitted_axioms must be a non-empty list")
+        else:
+            if len(axioms) != len(set(axioms)):
+                errors.append(f"{name}: duplicate entries in permitted_axioms")
+            extra = sorted(set(axioms) - ALLOWED_AXIOMS_SET)
+            if extra:
+                errors.append(f"{name}: forbidden permitted_axioms {extra}")
+
+        if not isinstance(thms, list) or not thms or not all(isinstance(t, str) and t for t in thms):
+            errors.append(f"{name}: theorem_names must be a non-empty list of strings")
+            continue
+        if len(thms) != len(set(thms)):
+            errors.append(f"{name}: duplicate entries in theorem_names")
+
+        missing_audit = [t for t in thms if t not in audited]
+        if missing_audit:
+            errors.append(f"{name}: theorems missing from Cascade/Audit.lean: {missing_audit}")
+
+        if name in baseline_specs:
+            pin = baseline_specs[name]
+            if sol != pin["module"]:
+                errors.append(
+                    f"{name}: solution_module changed from pinned {pin['module']!r} to {sol!r}"
+                )
+            if len(thms) != pin["theorem_count"]:
+                errors.append(
+                    f"{name}: theorem count changed from pinned {pin['theorem_count']} to {len(thms)}"
+                )
+            digest = sha256_names(thms)
+            if digest != pin["theorem_names_sha256"]:
+                errors.append(
+                    f"{name}: theorem_names hash changed from pinned {pin['theorem_names_sha256']} to {digest}"
+                )
+        else:
+            # Also guard legacy base revisions that predate baseline.json.
+            legacy = git_show_json(base_sha, f"comparator/{name}")
+            if legacy is not None:
+                legacy_thms = set(legacy.get("theorem_names", []))
+                dropped = sorted(legacy_thms - set(thms))
+                if dropped:
+                    errors.append(f"{name}: dropped theorems present at {base_sha[:12]}: {dropped}")
+
+    if errors:
+        msg = "\n".join(f"  - {e}" for e in errors)
+        raise RuntimeError(f"Comparator specification check failed:\n{msg}")
+
+
+def export_targets(spec: dict[str, Any]) -> list[str]:
+    axioms = spec["permitted_axioms"]
+    targets = list(spec["theorem_names"]) + list(axioms) + PRIMITIVE_TARGETS
+    if "Quot.sound" in axioms:
+        targets.extend(QUOT_BUILTINS)
+    # Preserve order while deduplicating.
+    return list(dict.fromkeys(targets))
+
+
+def module_rel_path(module: str) -> pathlib.Path:
+    return pathlib.Path("lean") / "src" / pathlib.Path(*module.split(".")).with_suffix(".lean")
+
+
+def build_and_export_challenges(
+    base_sha: str,
+    selected: list[tuple[str, dict[str, Any]]],
+    export_dir: pathlib.Path,
+    *,
+    keep_worktree: bool,
+    timeout: int,
+) -> tuple[dict[str, pathlib.Path], pathlib.Path | None]:
+    export_dir.mkdir(parents=True, exist_ok=True)
+    wt_dir = pathlib.Path(tempfile.mkdtemp(prefix="pudding-comparator-wt-"))
+    print(f"Creating clean challenge worktree at {base_sha[:12]} ({wt_dir})...")
+    proc = run(["git", "-C", str(ROOT), "worktree", "add", "--detach", str(wt_dir), base_sha])
+    if proc.returncode != 0:
+        raise RuntimeError(f"git worktree add failed:\n{proc.stderr}")
+
+    try:
+        modules = list(dict.fromkeys(spec["solution_module"] for _, spec in selected))
+        for mod in modules:
+            if not (wt_dir / module_rel_path(mod)).is_file():
+                raise RuntimeError(
+                    f"Challenge module {mod} ({module_rel_path(mod)}) not found at {base_sha}"
+                )
+
+        lean_wt = wt_dir / "lean"
+        print(f"Fetching Mathlib cache in challenge worktree...")
+        cache_proc = run(["lake", "exe", "cache", "get"], cwd=lean_wt, timeout=timeout, capture=False)
+        if cache_proc.returncode != 0:
+            raise RuntimeError(f"lake exe cache get failed in challenge worktree (rc={cache_proc.returncode})")
+
+        print(f"Building {len(modules)} challenge module(s) in challenge worktree...")
+        build_proc = run(["lake", "build", *modules], cwd=lean_wt, timeout=timeout, capture=False)
+        if build_proc.returncode != 0:
+            raise RuntimeError(f"lake build failed in challenge worktree (rc={build_proc.returncode})")
+
+        exports: dict[str, pathlib.Path] = {}
+        for name, spec in selected:
+            mod = spec["solution_module"]
+            out_path = export_dir / f"{pathlib.Path(name).stem}.ndjson"
+            targets = export_targets(spec)
+            print(f"Exporting challenge {name} ({mod}, {len(spec['theorem_names'])} theorems)...")
+            with out_path.open("w", encoding="utf-8") as fh:
+                exp_proc = subprocess.run(
+                    ["lake", "env", "leanexport", mod, "--", *targets],
+                    cwd=str(lean_wt),
+                    stdout=fh,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                    timeout=timeout,
+                )
+            if exp_proc.returncode != 0 or out_path.stat().st_size == 0:
+                raise RuntimeError(
+                    f"leanexport failed for {name} (rc={exp_proc.returncode}): {exp_proc.stderr.strip()}"
+                )
+            exports[name] = out_path
+        return exports, (wt_dir if keep_worktree else None)
+    finally:
+        if not keep_worktree:
+            rm_proc = run(["git", "-C", str(ROOT), "worktree", "remove", "--force", str(wt_dir)])
+            if rm_proc.returncode != 0:
+                print(
+                    f"WARNING: failed to remove temp worktree {wt_dir}: {rm_proc.stderr.strip()}",
+                    file=sys.stderr,
+                )
+
+
+def format_failure_reason(report: dict[str, Any]) -> str:
+    inner = report.get("report", {})
+    reasons: list[str] = []
+    for step in ("build_solution", "export_solution", "compare_statements", "check_axioms"):
+        info = inner.get(step, {})
+        if info.get("judgement") == "failure":
+            out = info.get("output", {})
+            detail = ""
+            if "str" in out:
+                detail = out["str"].get("string", "").strip()
+            elif "proc" in out:
+                stderr = out["proc"].get("stderr", "").strip()
+                stdout = out["proc"].get("stdout", "").strip()
+                detail = stderr or stdout
+            reasons.append(f"{step}: {detail[:500]}" if detail else step)
+    for kname, kinfo in inner.get("kernel_reports", {}).items():
+        if kinfo.get("judgement") == "failure":
+            out = kinfo.get("output", {})
+            detail = out.get("str", {}).get("string", "").strip() or out.get("proc", {}).get("stderr", "").strip()
+            reasons.append(f"kernel[{kname}]: {detail[:500]}" if detail else f"kernel[{kname}]")
+    return "; ".join(reasons) or f"judgement={report.get('judgement')!r}"
+
+
+def run_comparator(name: str, challenge_export: pathlib.Path, timeout: int) -> tuple[bool, str]:
+    spec_path = COMPARATOR_DIR / name
+    proc = run(
+        [
+            "lake",
+            "comparator",
+            f"--config={spec_path}",
+            f"--challenge-from-export={challenge_export}",
+            "--json",
+        ],
+        cwd=LEAN_DIR,
+        timeout=timeout,
+    )
+    stdout = proc.stdout.strip()
+    if not stdout:
+        return False, f"rc={proc.returncode}, empty stdout, stderr={proc.stderr.strip()[:500]}"
+    try:
+        report = json.loads(stdout)
+    except json.JSONDecodeError as exc:
+        return False, f"rc={proc.returncode}, invalid JSON ({exc}): {stdout[:300]}"
+
+    inner = report.get("report", {})
+    ok = (
+        proc.returncode == 0
+        and report.get("judgement") == "accepted"
+        and report.get("sandboxed") is True
+        and inner.get("compare_statements", {}).get("judgement") == "success"
+        and inner.get("check_axioms", {}).get("judgement") == "success"
+        and inner.get("kernel_reports", {}).get("Lean default", {}).get("judgement") == "success"
+    )
+    if ok:
+        return True, "accepted (sandboxed, statement-matched, axioms-clean, kernel-replayed)"
+    return False, format_failure_reason(report)
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--base-ref",
+        default=None,
+        help="Git ref/commit SHA for the immutable challenge export (default: baseline.json challenge_ref)",
+    )
+    parser.add_argument(
+        "--check-manifest-only",
+        action="store_true",
+        help="Validate baseline.json, comparator/*.json, and Audit.lean without running Lean",
+    )
+    parser.add_argument(
+        "--spec",
+        action="append",
+        default=None,
+        help="Run only the named spec (e.g., DiscoveryScreen or DiscoveryScreen.json). Repeatable.",
+    )
+    parser.add_argument(
+        "--challenge-export-dir",
+        type=pathlib.Path,
+        default=None,
+        help="Use pre-built <dir>/<stem>.ndjson challenge exports instead of building a base-ref worktree",
+    )
+    parser.add_argument(
+        "--export-challenges-to",
+        type=pathlib.Path,
+        default=None,
+        help="Persist exported challenge NDJSON files in this directory",
+    )
+    parser.add_argument(
+        "--keep-worktree",
+        action="store_true",
+        help="Do not delete the temporary challenge git worktree (for debugging)",
+    )
+    parser.add_argument(
+        "--timeout",
+        type=int,
+        default=600,
+        help="Per-step timeout in seconds (default: 600)",
+    )
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    specs = load_local_specs()
+    audited = load_audited_theorems()
+    baseline, base_sha = load_trusted_baseline(args.base_ref)
+    validate_specs(specs, baseline, base_sha, audited)
+
+    total_theorems = sum(len(s["theorem_names"]) for s in specs.values())
+    print(
+        f"OK: validated {len(specs)} comparator specs ({total_theorems} theorems) "
+        f"against pinned base {base_sha[:12]} and Audit.lean"
+    )
+    if args.check_manifest_only:
+        return 0
+
+    if args.spec:
+        wanted = {s if s.endswith(".json") else f"{s}.json" for s in args.spec}
+        unknown = sorted(wanted - set(specs))
+        if unknown:
+            print(f"ERROR: unknown spec(s): {unknown}", file=sys.stderr)
+            return 2
+        selected = [(name, specs[name]) for name in sorted(wanted)]
+    else:
+        selected = sorted(specs.items())
+
+    tmp_export_dir: tempfile.TemporaryDirectory[str] | None = None
+    try:
+        if args.challenge_export_dir is not None:
+            exports = {}
+            for name, _ in selected:
+                p = args.challenge_export_dir / f"{pathlib.Path(name).stem}.ndjson"
+                if not p.is_file():
+                    raise RuntimeError(f"Missing pre-built challenge export: {p}")
+                exports[name] = p
+        else:
+            if args.export_challenges_to is not None:
+                export_dir = args.export_challenges_to.resolve()
+            else:
+                tmp_export_dir = tempfile.TemporaryDirectory(prefix="pudding-comparator-exports-")
+                export_dir = pathlib.Path(tmp_export_dir.name)
+            exports, kept_wt = build_and_export_challenges(
+                base_sha,
+                selected,
+                export_dir,
+                keep_worktree=args.keep_worktree,
+                timeout=args.timeout,
+            )
+            if kept_wt is not None:
+                print(f"Kept challenge worktree at: {kept_wt}")
+
+        failures = 0
+        for name, spec in selected:
+            print(f"Comparing {name} ({len(spec['theorem_names'])} theorems) against {base_sha[:12]}...")
+            ok, msg = run_comparator(name, exports[name], timeout=args.timeout)
+            status = "PASS" if ok else "FAIL"
+            print(f"  [{status}] {name}: {msg}")
+            if not ok:
+                failures += 1
+
+        if failures:
+            print(f"\nFAILED: {failures}/{len(selected)} comparator spec(s) rejected", file=sys.stderr)
+            return 1
+        print(f"\nPASSED: all {len(selected)} comparator spec(s) accepted against {base_sha[:12]}")
+        return 0
+    finally:
+        if tmp_export_dir is not None:
+            tmp_export_dir.cleanup()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

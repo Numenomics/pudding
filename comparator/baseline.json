@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "challenge_ref": "ebad2c086464d5bcbc1ea85e962d897a1c3bfd4c",
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "specs": {
+    "AntitheticDefensiveV06.json": {
+      "module": "Cascade.Bridges.AntitheticDefensiveV06",
+      "theorem_count": 13,
+      "theorem_names_sha256": "f8bb3f05a829ad608ef5f1124f78fb0e84d067037eaf799da00d8d8810d6d466"
+    },
+    "DiscoveryScreen.json": {
+      "module": "Cascade.Transforms.DiscoveryScreen",
+      "theorem_count": 8,
+      "theorem_names_sha256": "ae3dc49fdb5810550e56acafa8fa4cab8dcc6429c638f6d9ca0f84866ebbd9af"
+    },
+    "FactorizedLiftAndFrozenIsV06.json": {
+      "module": "Cascade.Bridges.FactorizedLiftAndFrozenIsV06",
+      "theorem_count": 17,
+      "theorem_names_sha256": "ccf247a29030acda42535df0bc4b3f6a6c689c8a8c7143398da6f13e1fb42a00"
+    },
+    "IntraLogSumExpAndTreeV06.json": {
+      "module": "Cascade.Transforms.IntraLogSumExpAndTreeV06",
+      "theorem_count": 13,
+      "theorem_names_sha256": "e82f2a0ec9623e0f59e2fe4858a79369dac95afb36d9285cc4fcf68af2712d7d"
+    },
+    "MultiChartTailBridge.json": {
+      "module": "Cascade.Bridges.MultiChartTailBridge",
+      "theorem_count": 24,
+      "theorem_names_sha256": "ca489ad14c470a1be0cafd909035af50f87a981e06caceacf614ca62648df67d"
+    },
+    "MultiDriverCgtt.json": {
+      "module": "Cascade.Transforms.MultiDriverCgtt",
+      "theorem_count": 24,
+      "theorem_names_sha256": "d3f1b70e4543c635ee828a9622b4d59675a57cca938ae479a736c1300f608f3c"
+    },
+    "RefereeRisk.json": {
+      "module": "Cascade.Certificates.RefereeRisk",
+      "theorem_count": 11,
+      "theorem_names_sha256": "9660ecedf9dfc9fd989b55235655d5364933338bdcd960c907dff36e1c6759d1"
+    },
+    "SchurCollapseV06.json": {
+      "module": "Cascade.Transforms.SchurCollapseV06",
+      "theorem_count": 15,
+      "theorem_names_sha256": "ad497d8cbed272d13d4f8f3697395be25bc01ac2593c6e5673e601536196ddf7"
+    },
+    "SharpTruncatedTvV06.json": {
+      "module": "Cascade.Certificates.SharpTruncatedTvV06",
+      "theorem_count": 12,
+      "theorem_names_sha256": "258ea63546eb760713f6987d72656b43fdd975ae58ae1c563d78a41792aa9561"
+    },
+    "SplitHarmonicWindow.json": {
+      "module": "Cascade.Kernels.SplitHarmonicWindow",
+      "theorem_count": 29,
+      "theorem_names_sha256": "e17be6711d3517123197d5516107eacf14be2cca8fa3533c327becd8afe5687f"
+    },
+    "WalnutsNutsBridge.json": {
+      "module": "Cascade.Kernels.WalnutsNutsBridge",
+      "theorem_count": 8,
+      "theorem_names_sha256": "89df3eee1269cbdd6eaea463a25c96ce69c7e503d2a9ae7b9c4267f5f4f3c7f8"
+    }
+  }
+}
