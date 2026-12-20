@@ -1,3 +1,6 @@
+import Mathlib.Analysis.Calculus.FDeriv.Add
+import Mathlib.Analysis.Calculus.FDeriv.Comp
+import Mathlib.Analysis.Calculus.FDeriv.Pi
 import Mathlib.Data.Matrix.Basic
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Probability.Moments.Variance
@@ -11,8 +14,10 @@ and Rank 2 (`tce/stein_zv.rs`: `ZvStein`):
 
 1. `polynomial_shear_bijection_unit_jacobian`:
    Any strictly lower-triangular shear `T(u)_k = u_k - p_k(u_{0:k-1})` on `ℝ^d`
-   is a bijection with explicit `O(d)` forward-substitution inverse, and any unit
-   lower-triangular Jacobian matrix `DT(u)` has `det DT(u) = 1`.
+   is a bijection with explicit `O(d)` forward-substitution inverse, and whenever
+   each `p_k` is differentiable, its actual Fréchet Jacobian matrix
+   `DT(u)_{i,j} = (fderiv ℝ T u (Pi.single j 1)) i` is unit lower-triangular and
+   has `det DT(u) = 1`.
 2. `stein_control_variate_unbiased`:
    For any frozen coefficient vector `c : Fin p → ℝ` and Stein basis `{g_m}`
    satisfying `∫ g_m dμ = 0`, `∫ (f - ∑ m, c m * g m) dμ = ∫ f dμ` (F-11 exact).
@@ -82,24 +87,87 @@ lemma shearInverse_right {d : ℕ} (p : ∀ k : Fin d, (Fin k.1 → ℝ) → ℝ
   rw [shearInverseAux_eq p z k.2]
   ring
 
+/-- Continuous linear projection onto the strict prefix coordinates `0..k-1`. -/
+def shearPrefixProj {d : ℕ} (k : Fin d) : (Fin d → ℝ) →L[ℝ] (Fin k.1 → ℝ) :=
+  ContinuousLinearMap.pi fun i : Fin k.1 =>
+    ContinuousLinearMap.proj (R := ℝ) ⟨i.1, lt_trans i.2 k.2⟩
+
+/-- Explicit Fréchet derivative of `shearForward p` at `u`. -/
+def shearFDeriv {d : ℕ} (p : ∀ k : Fin d, (Fin k.1 → ℝ) → ℝ) (u : Fin d → ℝ) :
+    (Fin d → ℝ) →L[ℝ] (Fin d → ℝ) :=
+  ContinuousLinearMap.pi fun k : Fin d =>
+    ContinuousLinearMap.proj (R := ℝ) k -
+      (fderiv ℝ (p k) (shearPrefixProj k u)).comp (shearPrefixProj k)
+
+/-- Actual Jacobian matrix of `shearForward p` at `u`, defined from its Fréchet derivative. -/
+def shearJacobian {d : ℕ} (p : ∀ k : Fin d, (Fin k.1 → ℝ) → ℝ) (u : Fin d → ℝ) :
+    Matrix (Fin d) (Fin d) ℝ :=
+  fun i j => (fderiv ℝ (shearForward p) u (Pi.single j 1)) i
+
+lemma shearForward_hasFDerivAt {d : ℕ} (p : ∀ k : Fin d, (Fin k.1 → ℝ) → ℝ) (u : Fin d → ℝ)
+    (hp : ∀ k : Fin d, DifferentiableAt ℝ (p k) (fun i => u ⟨i.1, lt_trans i.2 k.2⟩)) :
+    HasFDerivAt (shearForward p) (shearFDeriv p u) u := by
+  refine hasFDerivAt_pi.mpr fun k => ?_
+  have hproj : HasFDerivAt (shearPrefixProj k) (shearPrefixProj k) u :=
+    (shearPrefixProj k).hasFDerivAt
+  have hpk : HasFDerivAt (p k) (fderiv ℝ (p k) (shearPrefixProj k u)) (shearPrefixProj k u) :=
+    (hp k).hasFDerivAt
+  exact (ContinuousLinearMap.proj (R := ℝ) k).hasFDerivAt.sub (hpk.comp u hproj)
+
+lemma shearForward_differentiableAt {d : ℕ} (p : ∀ k : Fin d, (Fin k.1 → ℝ) → ℝ) (u : Fin d → ℝ)
+    (hp : ∀ k : Fin d, DifferentiableAt ℝ (p k) (fun i => u ⟨i.1, lt_trans i.2 k.2⟩)) :
+    DifferentiableAt ℝ (shearForward p) u :=
+  (shearForward_hasFDerivAt p u hp).differentiableAt
+
+lemma shearPrefixProj_single_eq_zero {d : ℕ} {i j : Fin d} (hij : i ≤ j) :
+    shearPrefixProj i (Pi.single j (1 : ℝ)) = 0 := by
+  ext m
+  have hne : (⟨m.1, lt_trans m.2 i.2⟩ : Fin d) ≠ j := by
+    intro h
+    have : m.1 = j.1 := congrArg Fin.val h
+    exact (lt_of_lt_of_le m.2 hij).ne this
+  simp [shearPrefixProj, Pi.single_eq_of_ne hne]
+
+lemma shearJacobian_upper_eq_zero {d : ℕ} (p : ∀ k : Fin d, (Fin k.1 → ℝ) → ℝ) (u : Fin d → ℝ)
+    (hp : ∀ k : Fin d, DifferentiableAt ℝ (p k) (fun i => u ⟨i.1, lt_trans i.2 k.2⟩))
+    {i j : Fin d} (hij : i < j) :
+    shearJacobian p u i j = 0 := by
+  have hf := (shearForward_hasFDerivAt p u hp).fderiv
+  have hne : i ≠ j := ne_of_lt hij
+  simp [shearJacobian, hf, shearFDeriv, shearPrefixProj_single_eq_zero hij.le,
+    Pi.single_eq_of_ne hne]
+
+lemma shearJacobian_diag_eq_one {d : ℕ} (p : ∀ k : Fin d, (Fin k.1 → ℝ) → ℝ) (u : Fin d → ℝ)
+    (hp : ∀ k : Fin d, DifferentiableAt ℝ (p k) (fun i => u ⟨i.1, lt_trans i.2 k.2⟩))
+    (i : Fin d) :
+    shearJacobian p u i i = 1 := by
+  have hf := (shearForward_hasFDerivAt p u hp).fderiv
+  simp [shearJacobian, hf, shearFDeriv, shearPrefixProj_single_eq_zero le_rfl]
+
+lemma shearJacobian_det_eq_one {d : ℕ} (p : ∀ k : Fin d, (Fin k.1 → ℝ) → ℝ) (u : Fin d → ℝ)
+    (hp : ∀ k : Fin d, DifferentiableAt ℝ (p k) (fun i => u ⟨i.1, lt_trans i.2 k.2⟩)) :
+    (shearJacobian p u).det = 1 := by
+  rw [Matrix.det_of_isLowerTriangular (shearJacobian p u)
+    (fun _ _ hij => shearJacobian_upper_eq_zero p u hp hij)]
+  simp [shearJacobian_diag_eq_one p u hp]
+
 /-- **Theorem 1 (Triangular Shear Bijection & Unit Jacobian):**
 Every strictly lower-triangular shear `T(u)_k = u_k - p_k(u_{0:k-1})` is a bijection
-`ℝ^d → ℝ^d` with explicit forward-substitution inverse, and any unit lower-triangular
-Jacobian matrix `J` satisfies `det J = 1`. -/
+`ℝ^d → ℝ^d` with explicit forward-substitution inverse, and whenever each `p_k` is
+differentiable, the actual Fréchet Jacobian matrix `shearJacobian p u` satisfies
+`det (shearJacobian p u) = 1` at every point `u`. -/
 theorem polynomial_shear_bijection_unit_jacobian
     (d : ℕ) (p : ∀ k : Fin d, (Fin k.1 → ℝ) → ℝ)
-    (J : Matrix (Fin d) (Fin d) ℝ)
-    (h_lower : ∀ i j : Fin d, i < j → J i j = 0)
-    (h_diag : ∀ i : Fin d, J i i = 1) :
+    (hp : ∀ k : Fin d, Differentiable ℝ (p k)) :
     Function.Bijective (shearForward p) ∧
     (∀ u, shearInverse p (shearForward p u) = u) ∧
     (∀ z, shearForward p (shearInverse p z) = z) ∧
-    J.det = 1 := by
+    (∀ u, (shearJacobian p u).det = 1) := by
   refine ⟨?_, shearInverse_left p, shearInverse_right p, ?_⟩
   · exact Function.bijective_iff_has_inverse.mpr
       ⟨shearInverse p, shearInverse_left p, shearInverse_right p⟩
-  · rw [Matrix.det_of_isLowerTriangular J h_lower]
-    simp [h_diag]
+  · intro u
+    exact shearJacobian_det_eq_one p u (fun k => hp k _)
 
 /-- **Theorem 2 (ZV-Stein Control Variate Exact F-11 Unbiasedness):**
 For any frozen coefficient vector `c : Fin p → ℝ` and Stein basis `{g_m}` with

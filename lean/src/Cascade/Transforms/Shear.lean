@@ -1,4 +1,5 @@
 import Cascade.Specs.PilotSpec
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 /-!
 # `T_qtm`: the quadratic shear

@@ -2,6 +2,7 @@ import Cascade.Specs.Milestone4Spec
 import Cascade.Kernels.StickyZigZag
 import Cascade.Certificates.CrownCert
 import Cascade.Certificates.SteinSosCert
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Milestone 4 anti-vacuity witnesses

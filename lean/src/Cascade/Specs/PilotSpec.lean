@@ -1,4 +1,9 @@
-import Mathlib
+import Mathlib.Analysis.Calculus.ContDiff.Defs
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
+import Mathlib.Probability.Independence.Basic
 
 /-!
 # Numenomics Cascade v5.4 — frozen formal specification

@@ -1,4 +1,10 @@
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-! Spectral recovery from independent funnel blocks, and scalar Gaussian proposal risk. -/
 

@@ -1,4 +1,6 @@
 import Cascade.Specs.PilotSpec
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.MeasureTheory.Integral.Pi
 
 /-!
 # Normalising constants of the defensive mixture `q_0`

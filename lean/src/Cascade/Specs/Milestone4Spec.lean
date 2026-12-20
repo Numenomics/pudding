@@ -1,4 +1,5 @@
 import Cascade.Specs.Milestone3Spec
+import Mathlib.Algebra.Polynomial.Derivative
 
 /-!
 # Numenomics Cascade v5.4 — Milestone 4 frozen formal specification

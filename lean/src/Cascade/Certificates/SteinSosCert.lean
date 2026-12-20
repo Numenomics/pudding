@@ -1,4 +1,7 @@
 import Cascade.Specs.Milestone4Spec
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.Topology.Algebra.Polynomial
 
 /-!
 # Numenomics Cascade v5.4 — Milestone 4, Slice 3: Stein-SOS Certified Expectation Verifier

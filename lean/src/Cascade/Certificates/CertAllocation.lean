@@ -1,4 +1,6 @@
 import Cascade.Specs.EnginePhase1Spec
+import Mathlib.Probability.Moments.SubGaussian
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Certified core allocation

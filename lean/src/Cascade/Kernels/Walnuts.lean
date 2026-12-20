@@ -1,4 +1,6 @@
 import Cascade.Specs.Milestone3Spec
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
+import Mathlib.MeasureTheory.Order.Group.Lattice
 
 /-!
 # Slice 3: Low-Rank Metric, Omelyan MN2, & WALNUTS Micro-Stepping
