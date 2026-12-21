@@ -1,7 +1,7 @@
 # Comparator checks for Cascade and the referee
 
-The eleven JSON files list 174 proved theorem names (104 original Cascade and
-Referee v2 theorems plus 70 Cascade v0.6 theorems). Every spec pairs a separate
+The 15 JSON files list 300 proved theorem names (104 original Cascade and
+Referee v2 theorems plus 196 Cascade v0.6 theorems). Every spec pairs a separate
 statement-only challenge module (`ComparatorChallenges.<Name>` under
 [`../lean/challenges/ComparatorChallenges/`](../lean/challenges/ComparatorChallenges/))
 with its proved `solution_module` under `lean/src/`:

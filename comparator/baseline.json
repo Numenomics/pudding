@@ -49,6 +49,12 @@
       "theorem_count": 21,
       "theorem_names_sha256": "a91f484f9aa7a2480a92f9225ae54b03c39aedab60d8089a7a498c32e1ef60ef"
     },
+    "PrincipledFixesV063.json": {
+      "module": "Cascade.Transforms.PrincipledFixesV063",
+      "challenge_ref": "local",
+      "theorem_count": 38,
+      "theorem_names_sha256": "2934e2cb24204cdfad8a5b9e49ce8017de97ba97572fa6f6b412f7efd9dc1abe"
+    },
     "RefereeRisk.json": {
       "module": "Cascade.Certificates.RefereeRisk",
       "theorem_count": 11,
