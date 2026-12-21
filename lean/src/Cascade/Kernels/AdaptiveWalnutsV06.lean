@@ -30,17 +30,27 @@ Formalizes the mathematical invariants for Layer-1 Adaptive-WALNUTS:
    - `dplr_quadForm_bounds`, `dplr_spd`, and `dplr_whitening_kinetic_energy`: full DPLR
      operator `D^{1/2} C D^{1/2}` bounds, SPD, and kinetic energy `(1/2) pᵀ M⁻¹ p = (1/2) ‖z‖²`.
 
-3. **Frozen-metric warmup/production separation (zero adaptation bias)**:
+3. **Frozen-metric warmup/production separation (conditional invariance)**:
    - `detailed_balance_preserves_pi`: a `π`-reversible row-stochastic kernel `K(θ)` preserves `π`.
-   - `frozen_plan_iter_preserves_pi`: every `t`-step production iterate `K(θ)^t` preserves `π`.
+   - `frozen_plan_iter_preserves_pi`: every `t`-step production iterate `K(θ)^t` preserves `π`
+     when initialized at `π` (conditional invariance given detailed balance, row-stochasticity,
+     and stationary initialization; does not prove ergodicity or convergence from arbitrary
+     non-stationary initializations, nor that the runtime warmup produces reversible kernels).
    - `pilot_averaged_production_preserves_pi`: averaging over any normalized pilot plan law `ν`
-     preserves `π` identically at every production horizon `t`.
+     preserves `π` identically at every production horizon `t` when each frozen kernel satisfies
+     detailed balance and is initialized at `π`.
 
-4. **WALNUTS randomized level-ratio antisymmetry and bounded halving**:
-   - `pCont_eq_div` and `pCont_bounds`: `0 ≤ p_cont(e) < 1` for `e ≥ 0`, `tol > 0`.
-   - `logRatio_eq_log_acc_div`, `logRatio_antisym`, `logRatio_self`, and
-     `walnuts_logRatio_sum_antisym`: exact antisymmetry under trajectory reversal.
-   - `walnuts_detailed_balance_weight_cancel`: exact Boltzmann weight cancellation.
+4. **WALNUTS cumulative continuation-probability ratio antisymmetry and bounded halving**:
+   - `pCont_eq_div`, `pCont_pos`, and `pCont_bounds`: `0 ≤ p_cont(e) < 1` for `e ≥ 0`, `tol > 0`
+     (and `0 < p_cont(e)` for `e > 0`).
+   - `logRatio_eq_log_cont_div`, `logRatio_antisym`, `logRatio_self`, and
+     `walnuts_logRatio_sum_antisym`: exact antisymmetry of the coarse-level continuation-probability
+     log-ratio `log p_cont(e_rev) - log p_cont(e_fwd)` (assuming symmetric acceptance `p_acc`
+     cancels at the selected level `k`, matching `RandomizedWalnuts.lean` and `nuts.rs`).
+   - `walnuts_cumulative_cont_ratio_eq_exp_sum`, `walnuts_detailed_balance_weight_cancel`, and
+     `walnuts_detailed_balance_cont_prod_cancel`: algebraic Boltzmann weight cancellation for
+     the cumulative continuation-probability ratio `∑_{j<k} [log p_cont(e_{r,j}) - log p_cont(e_{f,j})]`.
+     (Does not formalize full leapfrog integrator reversibility or floating-point rounding.)
    - `pCont_at_tol` and `walnuts_bounded_halving_accept_floor`: halving floor `1 / 2` for `e ≤ tol`.
 -/
 
@@ -481,7 +491,7 @@ theorem dplr_whitening_kinetic_energy (d : Fin n → ℝ) (hd_pos : ∀ i, 0 < d
 
 end DplrMetric
 
-/-! ## 3. Frozen-Metric Warmup/Production Separation (Zero Adaptation Bias) -/
+/-! ## 3. Frozen-Metric Warmup/Production Separation (Conditional Invariance) -/
 
 section FrozenPlanSeparation
 
@@ -524,7 +534,9 @@ theorem frozen_plan_iter_preserves_pi
       exact funext fun j => detailed_balance_preserves_pi K π θ hdb hrow j
 
 /-- Averaging over any normalized pilot plan distribution `ν` preserves `π` identically
-at every production step `t` (zero warmup bias leaks into the production stationary law). -/
+at every production step `t`, conditioned on each frozen kernel `K θ` satisfying detailed
+balance and row-stochasticity and on stationary initialization at `π`. (Does not prove
+ergodicity or convergence from an arbitrary non-stationary warmup state.) -/
 theorem pilot_averaged_production_preserves_pi [Fintype Plan]
     (ν : Plan → ℝ) (hν_sum : ∑ θ : Plan, ν θ = 1)
     (K : Plan → Fin n → Fin n → ℝ) (π : Fin n → ℝ)
@@ -538,7 +550,7 @@ theorem pilot_averaged_production_preserves_pi [Fintype Plan]
 
 end FrozenPlanSeparation
 
-/-! ## 4. WALNUTS Randomized Level-Ratio Antisymmetry & Bounded Halving -/
+/-! ## 4. WALNUTS Cumulative Continuation-Probability Ratio & Bounded Halving -/
 
 /-- Sixth-power level-acceptance probability `1 / (1 + (e / tol)^6)`. -/
 def pAcc (tol e : ℝ) : ℝ :=
@@ -548,9 +560,13 @@ def pAcc (tol e : ℝ) : ℝ :=
 def pCont (tol e : ℝ) : ℝ :=
   1 - pAcc tol e
 
-/-- Level log-ratio between reverse and forward acceptance probabilities. -/
+/-- Coarse-level log continuation-probability ratio between reverse and forward
+refinement paths: `log (p_cont(e_rev)) - log (p_cont(e_fwd))`.
+(Matches `RandomizedWalnuts.walnutsLevelProb_coarse_ratio` and `nuts.rs`: when
+forward/reverse acceptance `p_acc` at the selected level `k` is symmetric, it cancels,
+leaving only the coarser continuation factors `j < k`.) -/
 def logRatio (tol e_fwd e_rev : ℝ) : ℝ :=
-  Real.log (1 - pCont tol e_rev) - Real.log (1 - pCont tol e_fwd)
+  Real.log (pCont tol e_rev) - Real.log (pCont tol e_fwd)
 
 private lemma sixth_pow_nonneg (x : ℝ) : 0 ≤ x ^ 6 := by
   have h : x ^ 6 = (x ^ 3) ^ 2 := by ring
@@ -566,6 +582,12 @@ theorem pCont_eq_div (tol e : ℝ) :
   field_simp [hd]
   ring
 
+/-- For strictly positive error `e > 0` and tolerance `tol > 0`, `0 < p_cont(e)`. -/
+theorem pCont_pos {tol e : ℝ} (htol : 0 < tol) (he : 0 < e) :
+    0 < pCont tol e := by
+  rw [pCont_eq_div]
+  positivity
+
 /-- For any error `e ≥ 0` and tolerance `tol > 0`, `0 ≤ p_cont(e) < 1`. -/
 theorem pCont_bounds {tol e : ℝ} (_htol : 0 < tol) (_he : 0 ≤ e) :
     0 ≤ pCont tol e ∧ pCont tol e < 1 := by
@@ -577,23 +599,14 @@ theorem pCont_bounds {tol e : ℝ} (_htol : 0 < tol) (_he : 0 ≤ e) :
     have : 0 < 1 / (1 + (e / tol) ^ 6) := div_pos one_pos (by linarith)
     linarith
 
-/-- Expresses `logRatio` as `log (pAcc tol e_rev / pAcc tol e_fwd)`. -/
-theorem logRatio_eq_log_acc_div (tol e_fwd e_rev : ℝ) :
-    logRatio tol e_fwd e_rev = Real.log (pAcc tol e_rev / pAcc tol e_fwd) := by
-  unfold logRatio pCont
-  have hfwd_pos : 0 < pAcc tol e_fwd := by
-    unfold pAcc
-    have h6 : 0 ≤ (e_fwd / tol) ^ 6 := sixth_pow_nonneg (e_fwd / tol)
-    positivity
-  have hrev_pos : 0 < pAcc tol e_rev := by
-    unfold pAcc
-    have h6 : 0 ≤ (e_rev / tol) ^ 6 := sixth_pow_nonneg (e_rev / tol)
-    positivity
-  have hs1 : 1 - (1 - pAcc tol e_rev) = pAcc tol e_rev := by ring
-  have hs2 : 1 - (1 - pAcc tol e_fwd) = pAcc tol e_fwd := by ring
-  rw [hs1, hs2, Real.log_div hrev_pos.ne' hfwd_pos.ne']
+/-- Expresses `logRatio` as `log (pCont tol e_rev / pCont tol e_fwd)` for positive errors. -/
+theorem logRatio_eq_log_cont_div {tol e_fwd e_rev : ℝ}
+    (htol : 0 < tol) (hfwd : 0 < e_fwd) (hrev : 0 < e_rev) :
+    logRatio tol e_fwd e_rev = Real.log (pCont tol e_rev / pCont tol e_fwd) := by
+  unfold logRatio
+  rw [Real.log_div (pCont_pos htol hrev).ne' (pCont_pos htol hfwd).ne']
 
-/-- Exact antisymmetry of the WALNUTS level log-ratio under trajectory reversal. -/
+/-- Exact antisymmetry of the WALNUTS coarse continuation log-ratio under trajectory reversal. -/
 theorem logRatio_antisym (tol e_fwd e_rev : ℝ) :
     logRatio tol e_fwd e_rev = -logRatio tol e_rev e_fwd := by
   unfold logRatio
@@ -604,20 +617,69 @@ theorem logRatio_self (tol e : ℝ) : logRatio tol e e = 0 := by
   unfold logRatio
   ring
 
-/-- Accumulated log-ratio across `k` coarser halving levels is antisymmetric under reversal. -/
+/-- Accumulated continuation log-ratio across `k` coarser halving levels is antisymmetric
+under reversal. -/
 theorem walnuts_logRatio_sum_antisym {k : ℕ} (tol : ℝ) (e_fwd e_rev : Fin k → ℝ) :
     ∑ j : Fin k, logRatio tol (e_fwd j) (e_rev j) =
       -∑ j : Fin k, logRatio tol (e_rev j) (e_fwd j) := by
   rw [← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun j _ => logRatio_antisym tol (e_fwd j) (e_rev j)
 
-/-- Exact Boltzmann detailed-balance weight cancellation for WALNUTS proposals. -/
-theorem walnuts_detailed_balance_weight_cancel (H0 H1 tol e_fwd e_rev : ℝ) :
-    Real.exp (-H1) * Real.exp (logRatio tol e_fwd e_rev) =
-      Real.exp (-H0) * Real.exp (-(H1 - H0) + logRatio tol e_fwd e_rev) := by
+/-- Exact exponential identity linking the cumulative continuation log-ratio
+`∑_{j<k} [log p_cont(e_{r,j}) - log p_cont(e_{f,j})]` to the product of coarse-level
+continuation-probability ratios `∏_{j<k} (p_cont(e_{r,j}) / p_cont(e_{f,j}))`. -/
+theorem walnuts_cumulative_cont_ratio_eq_exp_sum {k : ℕ} {tol : ℝ}
+    (e_fwd e_rev : Fin k → ℝ) (htol : 0 < tol)
+    (hfwd : ∀ j : Fin k, 0 < e_fwd j) (hrev : ∀ j : Fin k, 0 < e_rev j) :
+    Real.exp (∑ j : Fin k, logRatio tol (e_fwd j) (e_rev j)) =
+      ∏ j : Fin k, (pCont tol (e_rev j) / pCont tol (e_fwd j)) := by
+  rw [Real.exp_sum]
+  refine Finset.prod_congr rfl fun j _ => ?_
+  rw [logRatio_eq_log_cont_div htol (hfwd j) (hrev j),
+    Real.exp_log (div_pos (pCont_pos htol (hrev j)) (pCont_pos htol (hfwd j)))]
+
+/-- Exact algebraic Boltzmann detailed-balance weight cancellation for WALNUTS proposals
+using the cumulative continuation-probability ratio `∑_{j<k} [log p_cont(e_{r,j}) - log p_cont(e_{f,j})]`. -/
+theorem walnuts_detailed_balance_weight_cancel {k : ℕ}
+    (H0 H1 tol : ℝ) (e_fwd e_rev : Fin k → ℝ) :
+    Real.exp (-H1) * Real.exp (∑ j : Fin k, logRatio tol (e_fwd j) (e_rev j)) =
+      Real.exp (-H0) *
+        Real.exp (-(H1 - H0) + ∑ j : Fin k, logRatio tol (e_fwd j) (e_rev j)) := by
   rw [← Real.exp_add, ← Real.exp_add]
   congr 1
   ring
+
+/-- Explicit continuation-product detailed-balance cancellation across `k` coarser halving levels
+(with symmetric acceptance `p_acc` already canceled at the selected level `k`):
+`exp(-H1) * ∏_{j<k} p_cont(e_{r,j}) = exp(-H0) * (∏_{j<k} p_cont(e_{f,j})) * exp(-(H1 - H0) + ∑_{j<k} logRatio)`. -/
+theorem walnuts_detailed_balance_cont_prod_cancel {k : ℕ}
+    (H0 H1 tol : ℝ) (e_fwd e_rev : Fin k → ℝ) (htol : 0 < tol)
+    (hfwd : ∀ j : Fin k, 0 < e_fwd j) (hrev : ∀ j : Fin k, 0 < e_rev j) :
+    Real.exp (-H1) * (∏ j : Fin k, pCont tol (e_rev j)) =
+      Real.exp (-H0) * (∏ j : Fin k, pCont tol (e_fwd j)) *
+        Real.exp (-(H1 - H0) + ∑ j : Fin k, logRatio tol (e_fwd j) (e_rev j)) := by
+  rw [Real.exp_add, walnuts_cumulative_cont_ratio_eq_exp_sum e_fwd e_rev htol hfwd hrev]
+  have hcancel :
+      (∏ j : Fin k, pCont tol (e_fwd j)) *
+          (∏ j : Fin k, (pCont tol (e_rev j) / pCont tol (e_fwd j))) =
+        ∏ j : Fin k, pCont tol (e_rev j) := by
+    rw [← Finset.prod_mul_distrib]
+    refine Finset.prod_congr rfl fun j _ => ?_
+    exact mul_div_cancel₀ _ (pCont_pos htol (hfwd j)).ne'
+  have hH : Real.exp (-H0) * Real.exp (-(H1 - H0)) = Real.exp (-H1) := by
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  calc
+    Real.exp (-H1) * (∏ j : Fin k, pCont tol (e_rev j))
+        = (Real.exp (-H0) * Real.exp (-(H1 - H0))) *
+            ((∏ j : Fin k, pCont tol (e_fwd j)) *
+              (∏ j : Fin k, (pCont tol (e_rev j) / pCont tol (e_fwd j)))) := by
+            rw [hH, hcancel]
+    _ = Real.exp (-H0) * (∏ j : Fin k, pCont tol (e_fwd j)) *
+          (Real.exp (-(H1 - H0)) *
+            (∏ j : Fin k, (pCont tol (e_rev j) / pCont tol (e_fwd j)))) := by
+            ring
 
 /-- At the tolerance boundary `e = tol`, continuation probability is exactly `1 / 2`. -/
 theorem pCont_at_tol {tol : ℝ} (htol : 0 < tol) : pCont tol tol = 1 / 2 := by

@@ -1,0 +1,34 @@
+{
+  "challenge_module": "ComparatorChallenges.MultiParentFunnelAndBasinV06",
+  "solution_module": "Cascade.Transforms.MultiParentFunnelAndBasinV06",
+  "theorem_names": [
+    "Cascade.Transforms.MultiParentFunnelAndBasinV06.forward_eq",
+    "Cascade.Transforms.MultiParentFunnelAndBasinV06.inverse_forward",
+    "Cascade.Transforms.MultiParentFunnelAndBasinV06.forward_inverse",
+    "Cascade.Transforms.MultiParentFunnelAndBasinV06.forward_strict_lower_triangular",
+    "Cascade.Transforms.MultiParentFunnelAndBasinV06.forward_diag_deriv",
+    "Cascade.Transforms.MultiParentFunnelAndBasinV06.logDetJ_eq_sum_log_diag",
+    "Cascade.Transforms.MultiParentFunnelAndBasinV06.scale_bounds",
+    "Cascade.Transforms.MultiParentFunnelAndBasinV06.abs_logDetJ_le",
+    "Cascade.Transforms.MultiParentFunnelAndBasinV06.local_log_scale_cancel",
+    "Cascade.Transforms.MultiParentFunnelAndBasinV06.local_log_scale_cancel_abs",
+    "Cascade.Transforms.MultiParentFunnelAndBasinV06.local_newton_location_recovery",
+    "Cascade.Transforms.MultiParentFunnelAndBasinV06.entropyAdjustedElbo_eq_log_Z",
+    "Cascade.Transforms.MultiParentFunnelAndBasinV06.equal_mass_basins_elbo_eq",
+    "Cascade.Transforms.MultiParentFunnelAndBasinV06.equal_mass_basins_raw_gap",
+    "Cascade.Transforms.MultiParentFunnelAndBasinV06.higher_mass_basin_elbo_gap",
+    "Cascade.Transforms.MultiParentFunnelAndBasinV06.iter_preserves_mass",
+    "Cascade.Transforms.MultiParentFunnelAndBasinV06.warmup_basin_preserves_pi",
+    "Cascade.Transforms.MultiParentFunnelAndBasinV06.post_selection_unbiased_of_prob_one",
+    "Cascade.Transforms.MultiParentFunnelAndBasinV06.post_selection_unbiased_of_const",
+    "Cascade.Transforms.MultiParentFunnelAndBasinV06.post_selection_bias_decomp",
+    "Cascade.Transforms.MultiParentFunnelAndBasinV06.post_selection_strict_bias_witness"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

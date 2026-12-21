@@ -760,6 +760,7 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.single_block_second_moment_iid
 #print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.factorized_lift_exact_product_rel_var
 #print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.factorized_lift_log_budget
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.factorized_lift_log_budget_pos
 #print axioms Cascade.Certificates.SharpTruncatedTvV06.Z_tilde_bounds
 #print axioms Cascade.Certificates.SharpTruncatedTvV06.log_evidence_ratio_bounds
 #print axioms Cascade.Certificates.SharpTruncatedTvV06.sharp_truncated_tv_bound
@@ -797,12 +798,15 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Kernels.AdaptiveWalnutsV06.frozen_plan_iter_preserves_pi
 #print axioms Cascade.Kernels.AdaptiveWalnutsV06.pilot_averaged_production_preserves_pi
 #print axioms Cascade.Kernels.AdaptiveWalnutsV06.pCont_eq_div
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.pCont_pos
 #print axioms Cascade.Kernels.AdaptiveWalnutsV06.pCont_bounds
-#print axioms Cascade.Kernels.AdaptiveWalnutsV06.logRatio_eq_log_acc_div
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.logRatio_eq_log_cont_div
 #print axioms Cascade.Kernels.AdaptiveWalnutsV06.logRatio_antisym
 #print axioms Cascade.Kernels.AdaptiveWalnutsV06.logRatio_self
 #print axioms Cascade.Kernels.AdaptiveWalnutsV06.walnuts_logRatio_sum_antisym
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.walnuts_cumulative_cont_ratio_eq_exp_sum
 #print axioms Cascade.Kernels.AdaptiveWalnutsV06.walnuts_detailed_balance_weight_cancel
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.walnuts_detailed_balance_cont_prod_cancel
 #print axioms Cascade.Kernels.AdaptiveWalnutsV06.pCont_at_tol
 #print axioms Cascade.Kernels.AdaptiveWalnutsV06.walnuts_bounded_halving_accept_floor
 #print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.forward_eq

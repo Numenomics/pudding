@@ -9,31 +9,36 @@ Formalizes the mathematical invariants for the v0.6 M3 structural pass and contr
 
 1. **Structural hierarchical non-centering & regularized (Finnish) horseshoe bijection**:
    - General triangular non-centering bijection `T(u, v) = (u, μ u + exp(φ u) * v)` with exact
-     left/right inverses, bijectivity, block lower-triangular Jacobian determinant
-     `∏ j, exp(φ u j)`, log-determinant `∑ j, φ u j`, and pullback log-density identity.
+     pointwise left/right inverses, bijectivity, algebraic block lower-triangular matrix
+     determinant `∏ j, exp(φ u j)`, log-determinant `∑ j, φ u j`, and algebraic pullback
+     log-density identity. (Does not formalize a measure-theoretic change-of-variables theorem
+     for the pushforward measure on `ℝ^{m+n}`.)
    - Regularized (Finnish) horseshoe log-scale `horseshoeLogScale`: exact equivalence to the
      harmonic-mean slab-regularized variance `(c² · τ²λ²) / (c² + τ²λ²)`, strict positivity,
      strict upper bounds `< c²` and `< τ²λ²`, and exact prior-plus-Jacobian cancellation.
    - Composition with Pass 0 affine peeling (`SchurCollapseV06.peel` / `unpeel`): exact
-     left/right inverses, bijectivity, additive log-Jacobian, and exact cancellation
-     `-log |det A| + log |det A| = 0`.
+     pointwise left/right inverses, bijectivity, algebraic additive block-triangular log-Jacobian,
+     and exact cancellation `-log |det A| + log |det A| = 0`.
 
 2. **Structural-support superset CPR coloring & IR admission soundness (Astra §2.1)**:
    - `IsSupportSuperset S H` and `IsStructuralCprColoring S color` imply `IsCprColoring H color`
      (bridging to `SchurCollapseV06`) and exact masked decoding
-     `maskedCprDecode S H color i j = H i j` for every `(i, j)` (zero and nonzero entries alike).
+     `maskedCprDecode S H color i j = H i j` for every `(i, j)` (zero and nonzero entries alike),
+     in exact real arithmetic given exact HVPs and a valid support superset `S`.
    - Global quadratic admission soundness: any finite sum of structurally quadratic factors in `w`
      equals a single global `quadPotential` with summed constant, linear vector, and symmetric
      precision matrix; closed under arbitrary linear pullback `w ↦ L *ᵥ w`.
 
-3. **`OutputContract` separation & digital-shift RQMC unbiasedness (Astra §1, §2.3)**:
+3. **`OutputContract` separation & finite-grid digital-shift RQMC unbiasedness (Astra §1, §2.3)**:
    - Antithetic vs i.i.d. pair laws on a finite state space: `P_anti(X₁ + X₂ = 2μ) = 1`,
      `P_iid(X₁ + X₂ = 2μ) < 1`, total-variation event lower bound, and constructive `Fin 2`
      witness with exact `TV = 1 / 2 > 0`.
-   - Digital-shift RQMC on `BitVec k`: `x ↦ x ^^^ s` is an involution / bijection for every
-     shift `s`; averaging over all uniform shifts `s : BitVec k` yields exact marginal
-     uniformity for every fixed net point and exact unbiasedness for any point set
-     `pts : Fin N → BitVec k` (`N > 0`) without any independence assumption between net points.
+   - Digital-shift RQMC on the finite `BitVec k` dyadic grid: `x ↦ x ^^^ s` is an involution /
+     bijection for every shift `s`; averaging over all uniform shifts `s : BitVec k` yields exact
+     discrete marginal uniformity for every fixed net point and exact unbiasedness for any point
+     set `pts : Fin N → BitVec k` (`N > 0`) without any independence assumption between net points.
+     (Establishes exact finite-grid unbiasedness on `BitVec k`; continuous `[0, 1)^d` proposals
+     and IEEE-754 floating-point conversions are approximated by this discrete grid model.)
 -/
 
 noncomputable section
@@ -93,7 +98,9 @@ theorem nonCenter_bijective {m n : ℕ}
   Function.bijective_iff_has_inverse.mpr
     ⟨nonCenterInv μ φ, nonCenter_left_inv μ φ, nonCenter_right_inv μ φ⟩
 
-/-- Determinant of the block lower-triangular non-centering Jacobian equals `∏ j, exp(φu j)`. -/
+/-- Exact algebraic determinant of the block lower-triangular matrix `nonCenterJacobian`
+equals `∏ j, exp(φu j)`. (Algebraic matrix determinant only; does not prove a measure-theoretic
+change-of-variables formula for the pushforward measure.) -/
 theorem nonCenterJacobian_det {m n : ℕ}
     (C : Matrix (Fin n) (Fin m) ℝ) (φu : Fin n → ℝ) :
     (nonCenterJacobian C φu).det = ∏ j : Fin n, Real.exp (φu j) := by
@@ -113,8 +120,9 @@ theorem nonCenterJacobian_logDet {m n : ℕ}
     Real.log (nonCenterJacobian C φu).det = ∑ j : Fin n, φu j := by
   rw [nonCenterJacobian_det, ← Real.exp_sum, Real.log_exp]
 
-/-- Exact pullback log-density identity combining the target log-density evaluated at
-`nonCenterFwd μ φ x` with the Jacobian log-determinant (and round-trip recovery from `y`). -/
+/-- Exact algebraic pullback log-density identity combining the target log-density evaluated at
+`nonCenterFwd μ φ x` with the block-triangular matrix log-determinant (and pointwise round-trip
+recovery from `y`). Does not formalize measure-theoretic Lebesgue change of variables. -/
 theorem nonCenter_pullback_logDensity {m n : ℕ}
     (logP : (Fin m → ℝ) × (Fin n → ℝ) → ℝ)
     (μ φ : (Fin m → ℝ) → (Fin n → ℝ))
@@ -590,9 +598,11 @@ theorem digitalShift_marginal_prob {k : ℕ} (x y₀ : BitVec k) :
   rw [digitalShift_uniform_marginal x (fun y => if y = y₀ then (1 : ℝ) else 0)]
   simp
 
-/-- Exact unbiasedness of digital-shift RQMC for ANY point set `pts : Fin N → BitVec k`
-(`N > 0`) and ANY function `f : BitVec k → ℝ`, requiring NO independence assumption
-between net points. -/
+/-- Exact unbiasedness of digital-shift RQMC on the finite `BitVec k` dyadic grid for ANY
+point set `pts : Fin N → BitVec k` (`N > 0`) and ANY function `f : BitVec k → ℝ`, requiring
+NO independence assumption between net points. (Models the continuous proposal stream as a
+finite `2^k`-point XOR grid; does not formalize continuous Lebesgue unbiasedness or IEEE-754
+rounding.) -/
 theorem digitalShift_rqmc_unbiased {k N : ℕ} (hN : 0 < N)
     (f : BitVec k → ℝ) (pts : Fin N → BitVec k) :
     (1 / (2 ^ k : ℝ)) * ∑ s : BitVec k, rqmcEstimator f pts s =

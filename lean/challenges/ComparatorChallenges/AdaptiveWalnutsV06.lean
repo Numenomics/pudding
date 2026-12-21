@@ -209,18 +209,23 @@ def pCont (tol e : ℝ) : ℝ :=
   1 - pAcc tol e
 
 def logRatio (tol e_fwd e_rev : ℝ) : ℝ :=
-  Real.log (1 - pCont tol e_rev) - Real.log (1 - pCont tol e_fwd)
+  Real.log (pCont tol e_rev) - Real.log (pCont tol e_fwd)
 
 theorem pCont_eq_div (tol e : ℝ) :
     pCont tol e = (e / tol) ^ 6 / (1 + (e / tol) ^ 6) := by
+  sorry
+
+theorem pCont_pos {tol e : ℝ} (htol : 0 < tol) (he : 0 < e) :
+    0 < pCont tol e := by
   sorry
 
 theorem pCont_bounds {tol e : ℝ} (_htol : 0 < tol) (_he : 0 ≤ e) :
     0 ≤ pCont tol e ∧ pCont tol e < 1 := by
   sorry
 
-theorem logRatio_eq_log_acc_div (tol e_fwd e_rev : ℝ) :
-    logRatio tol e_fwd e_rev = Real.log (pAcc tol e_rev / pAcc tol e_fwd) := by
+theorem logRatio_eq_log_cont_div {tol e_fwd e_rev : ℝ}
+    (htol : 0 < tol) (hfwd : 0 < e_fwd) (hrev : 0 < e_rev) :
+    logRatio tol e_fwd e_rev = Real.log (pCont tol e_rev / pCont tol e_fwd) := by
   sorry
 
 theorem logRatio_antisym (tol e_fwd e_rev : ℝ) :
@@ -235,9 +240,26 @@ theorem walnuts_logRatio_sum_antisym {k : ℕ} (tol : ℝ) (e_fwd e_rev : Fin k 
       -∑ j : Fin k, logRatio tol (e_rev j) (e_fwd j) := by
   sorry
 
-theorem walnuts_detailed_balance_weight_cancel (H0 H1 tol e_fwd e_rev : ℝ) :
-    Real.exp (-H1) * Real.exp (logRatio tol e_fwd e_rev) =
-      Real.exp (-H0) * Real.exp (-(H1 - H0) + logRatio tol e_fwd e_rev) := by
+theorem walnuts_cumulative_cont_ratio_eq_exp_sum {k : ℕ} {tol : ℝ}
+    (e_fwd e_rev : Fin k → ℝ) (htol : 0 < tol)
+    (hfwd : ∀ j : Fin k, 0 < e_fwd j) (hrev : ∀ j : Fin k, 0 < e_rev j) :
+    Real.exp (∑ j : Fin k, logRatio tol (e_fwd j) (e_rev j)) =
+      ∏ j : Fin k, (pCont tol (e_rev j) / pCont tol (e_fwd j)) := by
+  sorry
+
+theorem walnuts_detailed_balance_weight_cancel {k : ℕ}
+    (H0 H1 tol : ℝ) (e_fwd e_rev : Fin k → ℝ) :
+    Real.exp (-H1) * Real.exp (∑ j : Fin k, logRatio tol (e_fwd j) (e_rev j)) =
+      Real.exp (-H0) *
+        Real.exp (-(H1 - H0) + ∑ j : Fin k, logRatio tol (e_fwd j) (e_rev j)) := by
+  sorry
+
+theorem walnuts_detailed_balance_cont_prod_cancel {k : ℕ}
+    (H0 H1 tol : ℝ) (e_fwd e_rev : Fin k → ℝ) (htol : 0 < tol)
+    (hfwd : ∀ j : Fin k, 0 < e_fwd j) (hrev : ∀ j : Fin k, 0 < e_rev j) :
+    Real.exp (-H1) * (∏ j : Fin k, pCont tol (e_rev j)) =
+      Real.exp (-H0) * (∏ j : Fin k, pCont tol (e_fwd j)) *
+        Real.exp (-(H1 - H0) + ∑ j : Fin k, logRatio tol (e_fwd j) (e_rev j)) := by
   sorry
 
 theorem pCont_at_tol {tol : ℝ} (htol : 0 < tol) : pCont tol tol = 1 / 2 := by

@@ -960,7 +960,11 @@ theorem factorized_lift_exact_product_rel_var
 
 /-- Sufficient log budget corollary (Astra §2.2):
 if `0 ≤ v j` and `∑ j, v j / K j ≤ log (1 + V)` (`V ≥ 0`), then
-`(∏ j, (1 + v j / K j)) - 1 ≤ V`. -/
+`(∏ j, (1 + v j / K j)) - 1 ≤ V`.
+
+Note: kept without `(hK : ∀ j, 0 < K j)` to match the pinned comparator spec at `ebad2c0`;
+for `K j = 0`, Lean's total division evaluates `v j / (0 : ℝ) = 0`. See
+`factorized_lift_log_budget_pos` for the version with explicit positive-denominator hypothesis. -/
 theorem factorized_lift_log_budget {v : Fin J → ℝ} {K : Fin J → ℕ} {V : ℝ}
     (hv : ∀ j, 0 ≤ v j) (hV : 0 ≤ V)
     (h_budget : ∑ j : Fin J, v j / (K j : ℝ) ≤ Real.log (1 + V)) :
@@ -980,6 +984,14 @@ theorem factorized_lift_log_budget {v : Fin J → ℝ} {K : Fin J → ℕ} {V : 
         Real.exp_le_exp.mpr h_budget
       _ = 1 + V := Real.exp_log (by linarith)
   linarith
+
+/-- Strengthened sufficient log budget corollary with explicit positive sample counts
+`hK : ∀ j, 0 < K j` (preventing Lean's total-division convention `v j / 0 = 0`). -/
+theorem factorized_lift_log_budget_pos {v : Fin J → ℝ} {K : Fin J → ℕ} {V : ℝ}
+    (_hK : ∀ j, 0 < K j) (hv : ∀ j, 0 ≤ v j) (hV : 0 ≤ V)
+    (h_budget : ∑ j : Fin J, v j / (K j : ℝ) ≤ Real.log (1 + V)) :
+    (∏ j : Fin J, (1 + v j / (K j : ℝ))) - 1 ≤ V :=
+  factorized_lift_log_budget hv hV h_budget
 
 end FactorizedLiftDec
 
