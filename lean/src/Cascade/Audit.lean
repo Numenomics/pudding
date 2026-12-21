@@ -55,6 +55,7 @@ import Cascade.Bridges.FactorizedLiftAndFrozenIsV06
 import Cascade.Certificates.SharpTruncatedTvV06
 import Cascade.Kernels.AdaptiveWalnutsV06
 import Cascade.Transforms.MultiParentFunnelAndBasinV06
+import Cascade.Transforms.StructuralPassAndContractV06
 
 /-!
 # Axiom audit
@@ -825,3 +826,40 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.post_selection_unbiased_of_const
 #print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.post_selection_bias_decomp
 #print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.post_selection_strict_bias_witness
+
+/-! ## Cascade v0.6 M3 (`StructuralPassAndContractV06`) -/
+
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.nonCenter_left_inv
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.nonCenter_right_inv
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.nonCenter_bijective
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.nonCenterJacobian_det
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.nonCenterJacobian_det_pos
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.nonCenterJacobian_logDet
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.nonCenter_pullback_logDensity
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.horseshoe_scale_eq_harmonic
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.horseshoe_scale_pos
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.horseshoe_scale_lt_slab
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.horseshoe_scale_lt_local
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.horseshoe_prior_cancellation
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.horseshoe_prior_cancellation_regularized
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.affinePeel_nonCenter_left_inv
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.affinePeel_nonCenter_right_inv
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.affinePeel_nonCenter_bijective
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.affinePeel_nonCenter_logJacobian
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.affinePeel_nonCenter_logJacobian_cancel
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.isCprColoring_of_structural
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.masked_cpr_decode_eq_entry
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.global_quadratic_sum_sound
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.global_quadratic_admission_sound
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.quadPotential_linear_pullback
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.antitheticPairLaw_valid
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.iidPairLaw_valid
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.antithetic_pair_sum_prob_one
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.iid_pair_sum_prob_lt_one
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.finTV_event_lower_bound
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.antithetic_vs_iid_separation_witness
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.digitalShift_involutive
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.digitalShift_bijective
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.digitalShift_uniform_marginal
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.digitalShift_marginal_prob
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.digitalShift_rqmc_unbiased
