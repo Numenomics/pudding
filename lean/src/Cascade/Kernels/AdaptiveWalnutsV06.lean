@@ -1,6 +1,8 @@
+import Cascade.Kernels.RandomizedWalnuts
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.MeasureTheory.Measure.WithDensity
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -52,6 +54,34 @@ Formalizes the mathematical invariants for Layer-1 Adaptive-WALNUTS:
      the cumulative continuation-probability ratio `∑_{j<k} [log p_cont(e_{r,j}) - log p_cont(e_{f,j})]`.
      (Does not formalize full leapfrog integrator reversibility or floating-point rounding.)
    - `pCont_at_tol` and `walnuts_bounded_halving_accept_floor`: halving floor `1 / 2` for `e ≤ tol`.
+
+5. **General invertible block-congruence `BdLr` SPD & kinetic-whitening theorems**:
+   - `lowRankApply_spd_of_pos`, `lowRankMatrix_mulVec`, `lowRankMatrix_isSymm`, `lowRankMatrix_posDef`:
+     matrix bridge for `A = I + ∑_a (λ_a - 1) u_a u_aᵀ` assuming only `IsOrthonormal u` and `λ_a > 0`.
+   - `bdlrMatrix_isSymm`, `bdlr_quadForm_eq`, `bdlrMatrix_posDef`, `bdlr_kinetic_whitening_eq`,
+     `bdlr_kinetic_whitening_pos`, and `bdlr_full_whitening_kinetic_energy`: symmetry, strict SPD, and
+     exact kinetic-energy whitening `(1/2) pᵀ M⁻¹ p = (1/2) (Cᵀ p)ᵀ A (Cᵀ p) = (1/2) ‖z‖²` for any
+     invertible congruence `C` (with `p = C⁻ᵀ A⁻¹/² z`).
+   - `diagSqrtMatrix_isUnit_det`, `bdlrBlock_isUnit_det`, `bdlrBlock_isSymm`, `bdlrBlock_posDef`,
+     `bdlrBlock_full_whitening_kinetic_energy`, and `bdlrBlock_eq_dplr_of_one`: specialization to the
+     `nuts.rs` block operator `M⁻¹ = D^{1/2} L_blk A L_blkᵀ D^{1/2}`, recovering `dplrApply` at `L_blk = I`.
+
+6. **Soft-randomized capped WALNUTS level normalization & labelled-flux bridge**:
+   - Bridges directly to `Cascade.RandomizedWalnuts` (`pAcc_eq_walnutsSoftAccept`,
+     `pCont_eq_one_sub_walnutsSoftAccept`, `softLevelProb_lt`, `softLevelProb_cap`).
+   - `softLevelProb_nonneg` and `softLevelProb_sum_eq_one`: exact nonnegativity and normalization
+     `∑_{k=0}^{kMax} P(k) = 1` for all `e_j ∈ ℝ`, including `e_j = 0`.
+   - `softLevelProb_zero_error_cut`, `softLevelProb_zero_error_at_zero`,
+     `softLevelProb_zero_error_gt_zero`, and `softLevelProb_pos_implies_coarse_pos`: exact zero-error
+     boundary behavior and positive-support nonvanishing (no division by zero or `log 0`).
+   - `softLevelProb_coarse_ratio` and `softLevelProb_ratio_eq_exp_logRatio_sum`: exact coarse-level
+     ratio and exponential log-ratio identity on the positive-probability support.
+   - `softAcceptProb_nonneg`, `softAcceptProb_le_one`, `softAcceptProb_eq_min_exp_delta`,
+     `softLevelFlux_eq_min`, `softLevelFlux_sym`, `softLevelFlux_sym_of_exp_ratio`,
+     `softLevel_integral_detailed_balance`, `softLevel_capped_sum_detailed_balance`, and
+     `softLevel_capped_boltzmann_invariance`: general-state / continuous-state labelled-flux detailed
+     balance and unconditional Boltzmann-measure invariance for the capped soft-randomized level
+     kernel with volume-preserving, flip-involutive dyadic leapfrog maps `Φ_k`.
 -/
 
 noncomputable section
@@ -699,5 +729,789 @@ theorem walnuts_bounded_halving_accept_floor {tol e : ℝ}
   have hs : 1 - (1 - 1 / (1 + (e / tol) ^ 6)) = 1 / (1 + (e / tol) ^ 6) := by ring
   rw [hs]
   exact div_le_div_of_nonneg_left (by norm_num) (by linarith) (by linarith)
+
+/-! ## 5. General Invertible Block-Congruence `BdLr` SPD & Kinetic-Whitening Theorems
+
+Extends Section 2 from the diagonal-congruence case (`M⁻¹ = D^{1/2} A D^{1/2}`) to the full
+block-diagonal-plus-low-rank congruence operator implemented in `nuts.rs`:
+`M⁻¹ = C A Cᵀ` where `A = I + U diag(λ - 1) Uᵀ` with orthonormal columns `U` and `λ_a > 0`,
+and `C` is any invertible matrix (covering `C = D^{1/2} L_blk` for any positive diagonal `D`
+and invertible block factor `L_blk`). -/
+
+section BdlrMetric
+
+open scoped Matrix
+
+variable {n m : ℕ}
+
+/-- Strict positive definiteness of `lowRankApply u lam` assuming only `∀ a, 0 < lam a`
+(no caller-supplied eigenvalue bounds `lam_lo ≤ 1 ≤ lam_hi` required). -/
+theorem lowRankApply_spd_of_pos (u : Fin m → Fin n → ℝ) (hu : IsOrthonormal u)
+    (lam : Fin m → ℝ) (hlam_pos : ∀ a : Fin m, 0 < lam a)
+    {v : Fin n → ℝ} (hv : v ≠ 0) :
+    0 < dot v (lowRankApply u lam v) := by
+  let r : Fin n → ℝ := fun i => v i - ∑ a : Fin m, dot (u a) v * u a i
+  have hbes : sqNorm r + ∑ a : Fin m, (dot (u a) v) ^ 2 = sqNorm v := lowRank_bessel u hu v
+  have hdecomp : dot v (lowRankApply u lam v) =
+      sqNorm r + ∑ a : Fin m, lam a * (dot (u a) v) ^ 2 := by
+    rw [lowRank_quadForm_eq, ← hbes, add_assoc]
+    congr 1
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun a _ => by ring
+  rw [hdecomp]
+  have hr_nn : 0 ≤ sqNorm r := sqNorm_nonneg r
+  have hs_nn : 0 ≤ ∑ a : Fin m, lam a * (dot (u a) v) ^ 2 :=
+    Finset.sum_nonneg fun a _ => mul_nonneg (hlam_pos a).le (sq_nonneg _)
+  by_contra hle
+  push Not at hle
+  have hzero : sqNorm r + ∑ a : Fin m, lam a * (dot (u a) v) ^ 2 = 0 := le_antisymm hle (add_nonneg hr_nn hs_nn)
+  have hr_zero : sqNorm r = 0 := by linarith
+  have hs_zero : ∑ a : Fin m, lam a * (dot (u a) v) ^ 2 = 0 := by linarith
+  have hdot_zero : ∀ a : Fin m, dot (u a) v = 0 := by
+    intro a
+    have hterm_zero := (Finset.sum_eq_zero_iff_of_nonneg
+      (fun b _ => mul_nonneg (hlam_pos b).le (sq_nonneg _))).mp hs_zero a (Finset.mem_univ a)
+    have hsq_zero : (dot (u a) v) ^ 2 = 0 :=
+      (mul_eq_zero.mp hterm_zero).resolve_left (hlam_pos a).ne'
+    exact sq_eq_zero_iff.mp hsq_zero
+  have hr_fun_zero : r = 0 := by
+    by_contra hr_ne
+    exact (sqNorm_pos_of_ne_zero hr_ne).ne' hr_zero
+  apply hv
+  ext i
+  have hri : v i - ∑ a : Fin m, dot (u a) v * u a i = 0 := congr_fun hr_fun_zero i
+  have hsum_zero : ∑ a : Fin m, dot (u a) v * u a i = 0 :=
+    Finset.sum_eq_zero fun a _ => by rw [hdot_zero a, zero_mul]
+  change v i = 0
+  linarith
+
+/-- Matrix representation of the orthogonal low-rank core
+`A = I + ∑_a (λ_a - 1) u_a u_aᵀ`. -/
+def lowRankMatrix (u : Fin m → Fin n → ℝ) (lam : Fin m → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  1 + ∑ a : Fin m, (lam a - 1) • Matrix.vecMulVec (u a) (u a)
+
+/-- Diagonal square-root matrix `D^{1/2}`. -/
+def diagSqrtMatrix (d : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  Matrix.diagonal fun i => Real.sqrt (d i)
+
+/-- General congruence `BdLr` inverse-mass matrix `M⁻¹ = C A Cᵀ`. -/
+def bdlrMatrix (C : Matrix (Fin n) (Fin n) ℝ) (u : Fin m → Fin n → ℝ) (lam : Fin m → ℝ) :
+    Matrix (Fin n) (Fin n) ℝ :=
+  C * lowRankMatrix u lam * Matrix.transpose C
+
+/-- Matrix-vector action of `lowRankMatrix` agrees identically with `lowRankApply`. -/
+theorem lowRankMatrix_mulVec (u : Fin m → Fin n → ℝ) (lam : Fin m → ℝ) (v : Fin n → ℝ) :
+    (lowRankMatrix u lam).mulVec v = lowRankApply u lam v := by
+  ext i
+  unfold lowRankMatrix lowRankApply
+  rw [Matrix.add_mulVec, Matrix.one_mulVec, Pi.add_apply]
+  congr 1
+  simp only [Matrix.mulVec, dotProduct, Matrix.sum_apply, Matrix.smul_apply, Matrix.vecMulVec_apply,
+    smul_eq_mul]
+  calc
+    ∑ j : Fin n, (∑ a : Fin m, (lam a - 1) * (u a i * u a j)) * v j
+        = ∑ j : Fin n, ∑ a : Fin m, (lam a - 1) * (u a j * v j) * u a i := by
+            refine Finset.sum_congr rfl fun j _ => ?_
+            rw [Finset.sum_mul]
+            refine Finset.sum_congr rfl fun a _ => by ring
+    _ = ∑ a : Fin m, ∑ j : Fin n, (lam a - 1) * (u a j * v j) * u a i :=
+            Finset.sum_comm
+    _ = ∑ a : Fin m, (lam a - 1) * dot (u a) v * u a i := by
+            refine Finset.sum_congr rfl fun a _ => ?_
+            unfold dot
+            rw [Finset.mul_sum, Finset.sum_mul]
+
+/-- Symmetry of the low-rank core matrix `A = I + ∑_a (λ_a - 1) u_a u_aᵀ`. -/
+theorem lowRankMatrix_isSymm (u : Fin m → Fin n → ℝ) (lam : Fin m → ℝ) :
+    (lowRankMatrix u lam).IsSymm := by
+  unfold lowRankMatrix
+  ext i j
+  simp only [Matrix.transpose_apply, Matrix.add_apply, Matrix.one_apply,
+    Matrix.sum_apply, Matrix.smul_apply, Matrix.vecMulVec_apply, smul_eq_mul]
+  congr 1
+  · by_cases h : i = j <;> simp [h, eq_comm]
+  · refine Finset.sum_congr rfl fun a _ => by ring
+
+/-- Strict positive definiteness of `lowRankMatrix u lam` for orthonormal `u` and `λ_a > 0`. -/
+theorem lowRankMatrix_posDef (u : Fin m → Fin n → ℝ) (hu : IsOrthonormal u)
+    (lam : Fin m → ℝ) (hlam_pos : ∀ a : Fin m, 0 < lam a) :
+    (lowRankMatrix u lam).PosDef := by
+  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_, ?_⟩
+  · rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial]
+    exact (lowRankMatrix_isSymm u lam).eq
+  · intro v hv
+    rw [star_trivial, lowRankMatrix_mulVec]
+    exact lowRankApply_spd_of_pos u hu lam hlam_pos hv
+
+/-- Symmetry of the general congruence operator `M⁻¹ = C A Cᵀ`. -/
+theorem bdlrMatrix_isSymm (C : Matrix (Fin n) (Fin n) ℝ)
+    (u : Fin m → Fin n → ℝ) (lam : Fin m → ℝ) :
+    (bdlrMatrix C u lam).IsSymm := by
+  unfold bdlrMatrix
+  change (C * lowRankMatrix u lam * Matrix.transpose C)ᵀ =
+    C * lowRankMatrix u lam * Matrix.transpose C
+  rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
+    (lowRankMatrix_isSymm u lam).eq, Matrix.mul_assoc]
+
+/-- Exact congruence quadratic-form identity:
+`pᵀ (C A Cᵀ) p = (Cᵀ p)ᵀ A (Cᵀ p)`. -/
+theorem bdlr_quadForm_eq (C : Matrix (Fin n) (Fin n) ℝ)
+    (u : Fin m → Fin n → ℝ) (lam : Fin m → ℝ) (p : Fin n → ℝ) :
+    dotProduct p ((bdlrMatrix C u lam).mulVec p) =
+      dotProduct (Cᵀ.mulVec p) ((lowRankMatrix u lam).mulVec (Cᵀ.mulVec p)) := by
+  unfold bdlrMatrix
+  rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
+    ← Matrix.mulVec_transpose]
+
+/-- Strict positive definiteness of `M⁻¹ = C A Cᵀ` for any invertible matrix `C`,
+orthonormal columns `u`, and positive eigenvalues `λ_a > 0`. -/
+theorem bdlrMatrix_posDef (C : Matrix (Fin n) (Fin n) ℝ) (hC : IsUnit C.det)
+    (u : Fin m → Fin n → ℝ) (hu : IsOrthonormal u)
+    (lam : Fin m → ℝ) (hlam_pos : ∀ a : Fin m, 0 < lam a) :
+    (bdlrMatrix C u lam).PosDef := by
+  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_, ?_⟩
+  · rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial]
+    exact (bdlrMatrix_isSymm C u lam).eq
+  · intro p hp
+    rw [star_trivial, bdlr_quadForm_eq]
+    have hCT_ne : Cᵀ.mulVec p ≠ 0 := by
+      intro hzero
+      apply hp
+      have hCT_unit : IsUnit Cᵀ.det := by rwa [Matrix.det_transpose]
+      have hinv : Cᵀ⁻¹ * Cᵀ = 1 := Matrix.nonsing_inv_mul Cᵀ hCT_unit
+      calc
+        p = (1 : Matrix (Fin n) (Fin n) ℝ).mulVec p := (Matrix.one_mulVec p).symm
+        _ = (Cᵀ⁻¹ * Cᵀ).mulVec p := by rw [hinv]
+        _ = Cᵀ⁻¹.mulVec (Cᵀ.mulVec p) := (Matrix.mulVec_mulVec p Cᵀ⁻¹ Cᵀ).symm
+        _ = Cᵀ⁻¹.mulVec 0 := by rw [hzero]
+        _ = 0 := Matrix.mulVec_zero _
+    rw [lowRankMatrix_mulVec]
+    exact lowRankApply_spd_of_pos u hu lam hlam_pos hCT_ne
+
+/-- Exact kinetic-energy whitening identity for any congruence matrix `C`:
+`(1 / 2) pᵀ M⁻¹ p = (1 / 2) (Cᵀ p)ᵀ A (Cᵀ p)`. -/
+theorem bdlr_kinetic_whitening_eq (C : Matrix (Fin n) (Fin n) ℝ)
+    (u : Fin m → Fin n → ℝ) (lam : Fin m → ℝ) (p : Fin n → ℝ) :
+    (1 / 2 : ℝ) * dotProduct p ((bdlrMatrix C u lam).mulVec p) =
+      (1 / 2 : ℝ) * dotProduct (Cᵀ.mulVec p) ((lowRankMatrix u lam).mulVec (Cᵀ.mulVec p)) := by
+  rw [bdlr_quadForm_eq]
+
+/-- Strict positivity of the kinetic energy `(1 / 2) pᵀ M⁻¹ p` for all nonzero momenta `p`. -/
+theorem bdlr_kinetic_whitening_pos (C : Matrix (Fin n) (Fin n) ℝ) (hC : IsUnit C.det)
+    (u : Fin m → Fin n → ℝ) (hu : IsOrthonormal u)
+    (lam : Fin m → ℝ) (hlam_pos : ∀ a : Fin m, 0 < lam a)
+    {p : Fin n → ℝ} (hp : p ≠ 0) :
+    0 < (1 / 2 : ℝ) * dotProduct p ((bdlrMatrix C u lam).mulVec p) := by
+  have hpos := (Matrix.posDef_iff_dotProduct_mulVec.mp
+    (bdlrMatrix_posDef C hC u hu lam hlam_pos)).2 hp
+  rw [star_trivial] at hpos
+  linarith
+
+/-- Full whitened kinetic-energy identity for `M⁻¹ = C A Cᵀ`:
+for `p = C⁻ᵀ A⁻¹/² z`, `(1 / 2) pᵀ M⁻¹ p = (1 / 2) ‖z‖²`. -/
+theorem bdlr_full_whitening_kinetic_energy (C : Matrix (Fin n) (Fin n) ℝ) (hC : IsUnit C.det)
+    (u : Fin m → Fin n → ℝ) (hu : IsOrthonormal u)
+    (lam : Fin m → ℝ) (hlam_pos : ∀ a : Fin m, 0 < lam a) (z : Fin n → ℝ) :
+    let p : Fin n → ℝ := (C⁻¹)ᵀ.mulVec (lowRankInvSqrt u lam z)
+    (1 / 2 : ℝ) * dotProduct p ((bdlrMatrix C u lam).mulVec p) = (1 / 2 : ℝ) * sqNorm z := by
+  intro p
+  rw [bdlr_kinetic_whitening_eq]
+  have hcancel : Cᵀ.mulVec p = lowRankInvSqrt u lam z := by
+    dsimp only [p]
+    rw [Matrix.mulVec_mulVec, ← Matrix.transpose_mul, Matrix.nonsing_inv_mul C hC,
+      Matrix.transpose_one, Matrix.one_mulVec]
+  rw [hcancel, lowRankMatrix_mulVec]
+  congr 1
+  exact lowRank_whitening_identity u hu lam hlam_pos z
+
+/-- `diagSqrtMatrix d` is invertible whenever all diagonal entries satisfy `0 < d i`. -/
+theorem diagSqrtMatrix_isUnit_det (d : Fin n → ℝ) (hd_pos : ∀ i : Fin n, 0 < d i) :
+    IsUnit (diagSqrtMatrix d).det := by
+  unfold diagSqrtMatrix
+  rw [Matrix.det_diagonal]
+  exact isUnit_iff_ne_zero.mpr <| Finset.prod_ne_zero_iff.mpr fun i _ =>
+    (Real.sqrt_pos.mpr (hd_pos i)).ne'
+
+/-- Invertibility of the `nuts.rs` block-diagonal congruence factor `C = D^{1/2} L_blk`. -/
+theorem bdlrBlock_isUnit_det (d : Fin n → ℝ) (hd_pos : ∀ i : Fin n, 0 < d i)
+    (L_blk : Matrix (Fin n) (Fin n) ℝ) (hL : IsUnit L_blk.det) :
+    IsUnit (diagSqrtMatrix d * L_blk).det := by
+  rw [Matrix.det_mul]
+  exact (diagSqrtMatrix_isUnit_det d hd_pos).mul hL
+
+/-- Symmetry of the `nuts.rs` operator
+`M⁻¹ = D^{1/2} L_blk [I + U diag(λ - 1) Uᵀ] L_blkᵀ D^{1/2}`. -/
+theorem bdlrBlock_isSymm (d : Fin n → ℝ) (L_blk : Matrix (Fin n) (Fin n) ℝ)
+    (u : Fin m → Fin n → ℝ) (lam : Fin m → ℝ) :
+    (bdlrMatrix (diagSqrtMatrix d * L_blk) u lam).IsSymm :=
+  bdlrMatrix_isSymm (diagSqrtMatrix d * L_blk) u lam
+
+/-- Strict positive definiteness of the `nuts.rs` operator
+`M⁻¹ = D^{1/2} L_blk [I + U diag(λ - 1) Uᵀ] L_blkᵀ D^{1/2}`. -/
+theorem bdlrBlock_posDef (d : Fin n → ℝ) (hd_pos : ∀ i : Fin n, 0 < d i)
+    (L_blk : Matrix (Fin n) (Fin n) ℝ) (hL : IsUnit L_blk.det)
+    (u : Fin m → Fin n → ℝ) (hu : IsOrthonormal u)
+    (lam : Fin m → ℝ) (hlam_pos : ∀ a : Fin m, 0 < lam a) :
+    (bdlrMatrix (diagSqrtMatrix d * L_blk) u lam).PosDef :=
+  bdlrMatrix_posDef (diagSqrtMatrix d * L_blk)
+    (bdlrBlock_isUnit_det d hd_pos L_blk hL) u hu lam hlam_pos
+
+/-- Exact whitened kinetic energy for the `nuts.rs` block-congruence operator
+`M⁻¹ = (D^{1/2} L_blk) A (D^{1/2} L_blk)ᵀ`. -/
+theorem bdlrBlock_full_whitening_kinetic_energy (d : Fin n → ℝ) (hd_pos : ∀ i : Fin n, 0 < d i)
+    (L_blk : Matrix (Fin n) (Fin n) ℝ) (hL : IsUnit L_blk.det)
+    (u : Fin m → Fin n → ℝ) (hu : IsOrthonormal u)
+    (lam : Fin m → ℝ) (hlam_pos : ∀ a : Fin m, 0 < lam a) (z : Fin n → ℝ) :
+    let C := diagSqrtMatrix d * L_blk
+    let p : Fin n → ℝ := (C⁻¹)ᵀ.mulVec (lowRankInvSqrt u lam z)
+    (1 / 2 : ℝ) * dotProduct p ((bdlrMatrix C u lam).mulVec p) = (1 / 2 : ℝ) * sqNorm z :=
+  bdlr_full_whitening_kinetic_energy (diagSqrtMatrix d * L_blk)
+    (bdlrBlock_isUnit_det d hd_pos L_blk hL) u hu lam hlam_pos z
+
+/-- Setting `L_blk = I` recovers the diagonal-congruence `dplrApply` operator identically. -/
+theorem bdlrBlock_eq_dplr_of_one (d : Fin n → ℝ) (u : Fin m → Fin n → ℝ)
+    (lam : Fin m → ℝ) (v : Fin n → ℝ) :
+    (bdlrMatrix (diagSqrtMatrix d * 1) u lam).mulVec v = dplrApply d u lam v := by
+  have hdiag : ∀ w : Fin n → ℝ, (diagSqrtMatrix d).mulVec w = diagSqrtScale d w := by
+    intro w
+    ext i
+    simp [diagSqrtMatrix, diagSqrtScale, Matrix.mulVec_diagonal]
+  have hsymm : (diagSqrtMatrix d)ᵀ = diagSqrtMatrix d := by
+    simp [diagSqrtMatrix]
+  unfold bdlrMatrix dplrApply
+  rw [Matrix.mul_one, hsymm, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+    hdiag, lowRankMatrix_mulVec, hdiag]
+
+end BdlrMetric
+
+/-! ## 6. Soft-Randomized Capped WALNUTS Level Normalization & Labelled-Flux Bridge
+
+Connects Section 4 directly to `Cascade.RandomizedWalnuts`:
+- Proves exact nonnegativity and normalization `∑_{k=0}^{kMax} P(k) = 1` for all `e_j ∈ ℝ`,
+  including `e_j = 0` (`a(0) = 1`, `c(0) = 0`).
+- Proves exact zero-error boundary behavior (`e_0 = 0 ⟹ P(0) = 1 ∧ ∀ k ≥ 1, P(k) = 0`)
+  and positive-support nonvanishing (`P(k) > 0 ⟹ ∀ j < k, pCont(e_j) > 0`), eliminating
+  any division by zero or `log 0` on positive-probability paths.
+- Proves general-state / continuous-state labelled-flux detailed balance and Boltzmann
+  measure invariance for the capped soft-randomized level kernel using volume-preserving,
+  flip-involutive dyadic leapfrog maps `Φ_k`. -/
+
+/-- `pAcc` coincides definitionally with `Cascade.RandomizedWalnuts.walnutsSoftAccept`. -/
+theorem pAcc_eq_walnutsSoftAccept (tol e : ℝ) :
+    pAcc tol e = Cascade.RandomizedWalnuts.walnutsSoftAccept e tol :=
+  rfl
+
+/-- `pCont` coincides definitionally with `1 - Cascade.RandomizedWalnuts.walnutsSoftAccept`. -/
+theorem pCont_eq_one_sub_walnutsSoftAccept (tol e : ℝ) :
+    pCont tol e = 1 - Cascade.RandomizedWalnuts.walnutsSoftAccept e tol :=
+  rfl
+
+/-- Capped soft-randomized WALNUTS level selection probability with acceptance `pAcc tol (e j)`
+for `j < kMax` and residual mass `∏_{j < kMax} pCont tol (e j)` at `k = kMax`. -/
+def softLevelProb (kMax : ℕ) (tol : ℝ) (e : ℕ → ℝ) (k : ℕ) : ℝ :=
+  Cascade.RandomizedWalnuts.walnutsLevelProb kMax (fun j => pAcc tol (e j)) k
+
+/-- Below the cap (`k < kMax`), `softLevelProb` equals `(∏_{j < k} c(e_j)) * a(e_k)`. -/
+theorem softLevelProb_lt {kMax k : ℕ} (hk : k < kMax) (tol : ℝ) (e : ℕ → ℝ) :
+    softLevelProb kMax tol e k =
+      (∏ j ∈ Finset.range k, pCont tol (e j)) * pAcc tol (e k) := by
+  simp only [softLevelProb, Cascade.RandomizedWalnuts.walnutsLevelProb, hk, ↓reduceIte, pCont]
+  ring
+
+/-- At the cap (`k = kMax`), `softLevelProb` carries the exact residual mass `∏_{j < kMax} c(e_j)`. -/
+theorem softLevelProb_cap (kMax : ℕ) (tol : ℝ) (e : ℕ → ℝ) :
+    softLevelProb kMax tol e kMax = ∏ j ∈ Finset.range kMax, pCont tol (e j) := by
+  simp [softLevelProb, Cascade.RandomizedWalnuts.walnutsLevelProb, pCont]
+
+/-- Exact nonnegativity of `softLevelProb` for *all* `e : ℕ → ℝ` (including `e_j = 0`). -/
+theorem softLevelProb_nonneg (kMax : ℕ) (tol : ℝ) (e : ℕ → ℝ) (k : ℕ) :
+    0 ≤ softLevelProb kMax tol e k :=
+  Cascade.RandomizedWalnuts.walnutsLevelProb_nonneg kMax (fun j => pAcc tol (e j))
+    (fun j _ =>
+      ⟨(Cascade.RandomizedWalnuts.walnutsSoftAccept_pos (e j) tol).le,
+       Cascade.RandomizedWalnuts.walnutsSoftAccept_le_one (e j) tol⟩) k
+
+/-- Exact probability normalization `∑_{k=0}^{kMax} P(k) = 1` for *all* `e : ℕ → ℝ`
+(including `e_j = 0`, where `a(0) = 1` and `c(0) = 0`). -/
+theorem softLevelProb_sum_eq_one (kMax : ℕ) (tol : ℝ) (e : ℕ → ℝ) :
+    ∑ k ∈ Finset.range (kMax + 1), softLevelProb kMax tol e k = 1 :=
+  Cascade.RandomizedWalnuts.walnutsLevelProb_sum_eq_one kMax (fun j => pAcc tol (e j))
+
+/-- General zero-error cutoff: if `e j₀ = 0` at any level `j₀ < kMax`, every strictly finer
+level `k > j₀` receives probability `0`. -/
+theorem softLevelProb_zero_error_cut {kMax j₀ k : ℕ} (_hj₀ : j₀ < kMax) (hjk : j₀ < k)
+    (tol : ℝ) (e : ℕ → ℝ) (he : e j₀ = 0) :
+    softLevelProb kMax tol e k = 0 := by
+  unfold softLevelProb Cascade.RandomizedWalnuts.walnutsLevelProb
+  have hprod_zero : ∏ j ∈ Finset.range k, (1 - pAcc tol (e j)) = 0 :=
+    Finset.prod_eq_zero (Finset.mem_range.mpr hjk) (by
+      rw [he, pAcc_eq_walnutsSoftAccept, Cascade.RandomizedWalnuts.walnutsSoftAccept_at_zero,
+        sub_self])
+  rw [hprod_zero, mul_zero]
+
+/-- Zero-error boundary at level `0`: if `e 0 = 0`, then `P(0) = 1` (for every cap `kMax`). -/
+theorem softLevelProb_zero_error_at_zero (kMax : ℕ) (tol : ℝ) (e : ℕ → ℝ) (he : e 0 = 0) :
+    softLevelProb kMax tol e 0 = 1 := by
+  cases kMax with
+  | zero => simp [softLevelProb, Cascade.RandomizedWalnuts.walnutsLevelProb]
+  | succ m =>
+    rw [softLevelProb_lt (Nat.zero_lt_succ m)]
+    simp [he, pAcc_eq_walnutsSoftAccept, Cascade.RandomizedWalnuts.walnutsSoftAccept_at_zero]
+
+/-- Zero-error boundary above level `0`: if `e 0 = 0`, then `P(k) = 0` for all `k ≥ 1`. -/
+theorem softLevelProb_zero_error_gt_zero (kMax : ℕ) (tol : ℝ) (e : ℕ → ℝ)
+    (he : e 0 = 0) {k : ℕ} (hk : 1 ≤ k) :
+    softLevelProb kMax tol e k = 0 := by
+  cases kMax with
+  | zero =>
+    have hnot_lt : ¬ (k < 0) := by omega
+    have hnot_eq : k ≠ 0 := by omega
+    simp [softLevelProb, Cascade.RandomizedWalnuts.walnutsLevelProb, hnot_lt, hnot_eq]
+  | succ m =>
+    exact softLevelProb_zero_error_cut (Nat.zero_lt_succ m) (by omega) tol e he
+
+/-- Any level `k` with strictly positive selection probability `softLevelProb kMax tol e k > 0`
+has strictly positive continuation probability `pCont tol (e j) > 0` at every coarser level `j < k`
+(ruling out division by zero and `log 0` on positive-probability paths). -/
+theorem softLevelProb_pos_implies_coarse_pos {kMax k : ℕ} {tol : ℝ} {e : ℕ → ℝ}
+    (hpos : 0 < softLevelProb kMax tol e k) {j : ℕ} (hj : j < k) :
+    0 < pCont tol (e j) := by
+  have hnn : 0 ≤ pCont tol (e j) := by
+    rw [pCont_eq_one_sub_walnutsSoftAccept]
+    linarith [Cascade.RandomizedWalnuts.walnutsSoftAccept_le_one (e j) tol]
+  by_contra hle
+  push Not at hle
+  have hzero : pCont tol (e j) = 0 := le_antisymm hle hnn
+  have hprod_zero : ∏ i ∈ Finset.range k, (1 - pAcc tol (e i)) = 0 :=
+    Finset.prod_eq_zero (Finset.mem_range.mpr hj) hzero
+  have hp_zero : softLevelProb kMax tol e k = 0 := by
+    unfold softLevelProb Cascade.RandomizedWalnuts.walnutsLevelProb
+    rw [hprod_zero, mul_zero]
+  linarith
+
+/-- On positive forward probability, symmetric selected-level acceptance reduces
+`softLevelProb kMax tol eRev k / softLevelProb kMax tol eFwd k` exclusively to coarser levels `j < k`. -/
+theorem softLevelProb_coarse_ratio {kMax k : ℕ} {tol : ℝ} {eFwd eRev : ℕ → ℝ}
+    (hk : k ≤ kMax)
+    (hFwdPos : 0 < softLevelProb kMax tol eFwd k)
+    (hsel : k < kMax → pAcc tol (eRev k) = pAcc tol (eFwd k)) :
+    softLevelProb kMax tol eRev k / softLevelProb kMax tol eFwd k =
+      ∏ j ∈ Finset.range k, (pCont tol (eRev j) / pCont tol (eFwd j)) := by
+  refine Cascade.RandomizedWalnuts.walnutsLevelProb_coarse_ratio kMax k
+    (fun j => pAcc tol (eFwd j)) (fun j => pAcc tol (eRev j)) hk ?_ ?_
+  · intro hlt
+    exact ⟨hsel hlt, (Cascade.RandomizedWalnuts.walnutsSoftAccept_pos (eFwd k) tol).ne'⟩
+  · intro j hj
+    exact (softLevelProb_pos_implies_coarse_pos hFwdPos hj).ne'
+
+/-- Exact exponential log-ratio identity on the positive-probability support
+(`P_fwd(k) > 0` and `P_rev(k) > 0`): no external `e_j > 0` assumption is needed because
+positivity of both path probabilities automatically rules out `pCont = 0`. -/
+theorem softLevelProb_ratio_eq_exp_logRatio_sum {kMax k : ℕ} {tol : ℝ} {eFwd eRev : ℕ → ℝ}
+    (hk : k ≤ kMax)
+    (hFwdPos : 0 < softLevelProb kMax tol eFwd k)
+    (hRevPos : 0 < softLevelProb kMax tol eRev k)
+    (hsel : k < kMax → pAcc tol (eRev k) = pAcc tol (eFwd k)) :
+    softLevelProb kMax tol eRev k / softLevelProb kMax tol eFwd k =
+      Real.exp (∑ j ∈ Finset.range k, logRatio tol (eFwd j) (eRev j)) := by
+  rw [softLevelProb_coarse_ratio hk hFwdPos hsel, Real.exp_sum]
+  refine Finset.prod_congr rfl fun j hj => ?_
+  have hjlt : j < k := Finset.mem_range.mp hj
+  have hcf : 0 < pCont tol (eFwd j) := softLevelProb_pos_implies_coarse_pos hFwdPos hjlt
+  have hcr : 0 < pCont tol (eRev j) := softLevelProb_pos_implies_coarse_pos hRevPos hjlt
+  unfold logRatio
+  rw [← Real.log_div hcr.ne' hcf.ne', Real.exp_log (div_pos hcr hcf)]
+
+section SoftLevelFluxBalance
+
+open MeasureTheory
+
+/-- Acceptance probability for a level-`k` leapfrog proposal `z ↦ Φ z` with forward/reverse
+selection probabilities `pFwd`, `pRev`, returning `0` outside the positive-probability support
+(`pFwd z > 0 ∧ pRev z > 0`) so zero continuation probabilities never divide by zero. -/
+def softAcceptProb {α : Type*} (H : α → ℝ) (Φ : α → α)
+    (pFwd pRev : α → ℝ) (z : α) : ℝ :=
+  if 0 < pFwd z ∧ 0 < pRev z then
+    min 1 (Real.exp (-(H (Φ z) - H z)) * (pRev z / pFwd z))
+  else 0
+
+/-- Boltzmann-weighted level-`k` labelled flux `exp(-H z) * pFwd z * softAcceptProb`. -/
+def softLevelFlux {α : Type*} (H : α → ℝ) (Φ : α → α)
+    (pFwd pRev : α → ℝ) (z : α) : ℝ :=
+  Real.exp (-H z) * pFwd z * softAcceptProb H Φ pFwd pRev z
+
+theorem softAcceptProb_nonneg {α : Type*} (H : α → ℝ) (Φ : α → α)
+    (pFwd pRev : α → ℝ) (z : α) :
+    0 ≤ softAcceptProb H Φ pFwd pRev z := by
+  unfold softAcceptProb
+  split_ifs with h
+  · exact le_min (by norm_num) (mul_nonneg (Real.exp_pos _).le (div_nonneg h.2.le h.1.le))
+  · exact le_rfl
+
+theorem softAcceptProb_le_one {α : Type*} (H : α → ℝ) (Φ : α → α)
+    (pFwd pRev : α → ℝ) (z : α) :
+    softAcceptProb H Φ pFwd pRev z ≤ 1 := by
+  unfold softAcceptProb
+  split_ifs
+  · exact min_le_left _ _
+  · norm_num
+
+/-- On the positive-probability support where `pRev z / pFwd z = exp Δ`, `softAcceptProb`
+equals the exact log-ratio Metropolis rule `min 1 (exp(-(H(Φ z) - H z) + Δ))`. -/
+theorem softAcceptProb_eq_min_exp_delta {α : Type*} (H : α → ℝ) (Φ : α → α)
+    (pFwd pRev : α → ℝ) {z : α} {Δ : ℝ}
+    (hpos : 0 < pFwd z ∧ 0 < pRev z)
+    (hratio : pRev z / pFwd z = Real.exp Δ) :
+    softAcceptProb H Φ pFwd pRev z = min 1 (Real.exp (-(H (Φ z) - H z) + Δ)) := by
+  unfold softAcceptProb
+  rw [ite_eq_left hpos, hratio, ← Real.exp_add]
+
+/-- Explicit symmetric-min representation of the Boltzmann-weighted level-`k` flux. -/
+theorem softLevelFlux_eq_min {α : Type*} (H : α → ℝ) (Φ : α → α)
+    (pFwd pRev : α → ℝ) (z : α) :
+    softLevelFlux H Φ pFwd pRev z =
+      if 0 < pFwd z ∧ 0 < pRev z then
+        min (Real.exp (-H z) * pFwd z) (Real.exp (-H (Φ z)) * pRev z)
+      else 0 := by
+  unfold softLevelFlux softAcceptProb
+  split_ifs with h
+  · have hwf_pos : 0 < Real.exp (-H z) * pFwd z := mul_pos (Real.exp_pos _) h.1
+    rw [mul_min_of_nonneg _ _ hwf_pos.le, mul_one]
+    congr 1
+    have hE : Real.exp (-H z) * Real.exp (-(H (Φ z) - H z)) = Real.exp (-H (Φ z)) := by
+      rw [← Real.exp_add]
+      congr 1
+      ring
+    calc
+      Real.exp (-H z) * pFwd z * (Real.exp (-(H (Φ z) - H z)) * (pRev z / pFwd z))
+          = (Real.exp (-H z) * Real.exp (-(H (Φ z) - H z))) *
+              (pFwd z * (pRev z / pFwd z)) := by ring
+      _ = Real.exp (-H (Φ z)) * pRev z := by
+            rw [hE, mul_div_cancel₀ _ h.1.ne']
+  · simp
+
+/-- Pointwise labelled-flux detailed balance for a flip-involutive leapfrog map `Φ` with
+even Hamiltonian `H`: the forward Boltzmann-weighted flux from `z` to `flip (Φ z)` equals
+the reverse flux from `flip (Φ z)` to `z` everywhere (both inside and outside positive support). -/
+theorem softLevelFlux_sym {α : Type*} (H : α → ℝ) (flip Φ : α → α)
+    (p : α → ℝ)
+    (hHeven : ∀ z, H (flip z) = H z)
+    (hRev : ∀ z, flip (Φ (flip (Φ z))) = z)
+    (z : α) :
+    let pRev := fun x => p (flip (Φ x))
+    softLevelFlux H Φ p pRev (flip (Φ z)) = softLevelFlux H Φ p pRev z := by
+  intro pRev
+  rw [softLevelFlux_eq_min, softLevelFlux_eq_min]
+  have hH1 : H (flip (Φ z)) = H (Φ z) := hHeven (Φ z)
+  have hH2 : H (Φ (flip (Φ z))) = H z := by
+    calc
+      H (Φ (flip (Φ z))) = H (flip (Φ (flip (Φ z)))) := (hHeven _).symm
+      _ = H z := by rw [hRev z]
+  have hp1 : p (flip (Φ z)) = pRev z := rfl
+  have hp2 : pRev (flip (Φ z)) = p z := by
+    dsimp only [pRev]
+    rw [hRev z]
+  rw [hH1, hH2, hp1, hp2]
+  by_cases hc : 0 < p z ∧ 0 < pRev z
+  · simp [hc, min_comm]
+  · simp only [hc, ↓reduceIte]
+    exact ite_eq_right (fun h => hc ⟨h.2, h.1⟩)
+
+/-- Pointwise labelled-flux balance expressed via `exp Δ_soft` on the positive-probability support
+(directly matching the `nuts.rs` soft log-ratio acceptance formula). -/
+theorem softLevelFlux_sym_of_exp_ratio {α : Type*} (H : α → ℝ) (flip Φ : α → α)
+    (p Δ : α → ℝ)
+    (hHeven : ∀ z, H (flip z) = H z)
+    (hRev : ∀ z, flip (Φ (flip (Φ z))) = z)
+    (hRatio : ∀ z, 0 < p z → 0 < p (flip (Φ z)) →
+      p (flip (Φ z)) / p z = Real.exp (Δ z))
+    (z : α) :
+    let pRev := fun x => p (flip (Φ x))
+    let αFwd := if 0 < p z ∧ 0 < pRev z then
+        min 1 (Real.exp (-(H (Φ z) - H z) + Δ z))
+      else 0
+    let αBwd := if 0 < p (flip (Φ z)) ∧ 0 < pRev (flip (Φ z)) then
+        min 1 (Real.exp (-(H (Φ (flip (Φ z))) - H (flip (Φ z))) + Δ (flip (Φ z))))
+      else 0
+    Real.exp (-H (flip (Φ z))) * p (flip (Φ z)) * αBwd =
+      Real.exp (-H z) * p z * αFwd := by
+  intro pRev αFwd αBwd
+  have h1 : αFwd = softAcceptProb H Φ p pRev z := by
+    dsimp only [αFwd]
+    split_ifs with h
+    · exact (softAcceptProb_eq_min_exp_delta H Φ p pRev h (hRatio z h.1 h.2)).symm
+    · simp [softAcceptProb, h]
+  have h2 : αBwd = softAcceptProb H Φ p pRev (flip (Φ z)) := by
+    dsimp only [αBwd]
+    split_ifs with h
+    · exact (softAcceptProb_eq_min_exp_delta H Φ p pRev h
+        (hRatio (flip (Φ z)) h.1 h.2)).symm
+    · simp [softAcceptProb, h]
+  rw [h1, h2]
+  exact softLevelFlux_sym H flip Φ p hHeven hRev z
+
+private lemma softLevelFlux_measurable {α : Type*} [MeasurableSpace α]
+    (H : α → ℝ) (flip Φ : α → α) (p : α → ℝ)
+    (hHMeas : Measurable H) (hFlipMeas : Measurable flip)
+    (hΦMeas : Measurable Φ) (hPMeas : Measurable p) :
+    Measurable fun z =>
+      ENNReal.ofReal (softLevelFlux H Φ p (fun x => p (flip (Φ x))) z) := by
+  refine ENNReal.measurable_ofReal.comp ?_
+  have hpRevMeas : Measurable fun z => p (flip (Φ z)) :=
+    hPMeas.comp (hFlipMeas.comp hΦMeas)
+  have hCondMeas : MeasurableSet {z : α | 0 < p z ∧ 0 < p (flip (Φ z))} :=
+    (measurableSet_lt (measurable_const (a := (0 : ℝ))) hPMeas).inter
+      (measurableSet_lt (measurable_const (a := (0 : ℝ))) hpRevMeas)
+  have hEq : (fun z => softLevelFlux H Φ p (fun x => p (flip (Φ x))) z) =
+      Set.indicator {z : α | 0 < p z ∧ 0 < p (flip (Φ z))}
+        (fun z => min (Real.exp (-H z) * p z) (Real.exp (-H (Φ z)) * p (flip (Φ z)))) := by
+    funext z
+    rw [softLevelFlux_eq_min]
+    by_cases h : 0 < p z ∧ 0 < p (flip (Φ z)) <;> simp [Set.indicator, h]
+  change Measurable (fun z => softLevelFlux H Φ p (fun x => p (flip (Φ x))) z)
+  rw [hEq]
+  exact Measurable.indicator
+    ((Real.continuous_exp.measurable.comp hHMeas.neg |>.mul hPMeas).min
+      ((Real.continuous_exp.measurable.comp (hHMeas.comp hΦMeas).neg).mul hpRevMeas))
+    hCondMeas
+
+private lemma lintegral_sum_finset {α β : Type*} [MeasurableSpace α] [DecidableEq β]
+    (μ : Measure α) (s : Finset β) (f : β → α → ENNReal)
+    (hf : ∀ b ∈ s, Measurable (f b)) :
+    ∫⁻ z, ∑ b ∈ s, f b z ∂μ = ∑ b ∈ s, ∫⁻ z, f b z ∂μ := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a t hat ih =>
+    have ha : Measurable (f a) := hf a (Finset.mem_insert_self a t)
+    have ht : ∀ b ∈ t, Measurable (f b) := fun b hb => hf b (Finset.mem_insert_of_mem hb)
+    calc
+      ∫⁻ z, ∑ b ∈ insert a t, f b z ∂μ
+          = ∫⁻ z, f a z + ∑ b ∈ t, f b z ∂μ := by
+              refine lintegral_congr fun z => Finset.sum_insert hat
+      _ = (∫⁻ z, f a z ∂μ) + ∫⁻ z, ∑ b ∈ t, f b z ∂μ := lintegral_add_left ha _
+      _ = (∫⁻ z, f a z ∂μ) + ∑ b ∈ t, ∫⁻ z, f b z ∂μ := by rw [ih ht]
+      _ = ∑ b ∈ insert a t, ∫⁻ z, f b z ∂μ :=
+            (Finset.sum_insert (f := fun b => ∫⁻ z, f b z ∂μ) hat).symm
+
+/-- General-state / continuous-state integral detailed balance for a single dyadic level-`k`
+soft-randomized WALNUTS proposal `z ↦ flip (Φ z)` with respect to any reference measure `μ`
+(e.g., Lebesgue measure `volume` on `ℝ^{2d}`). -/
+theorem softLevel_integral_detailed_balance {α : Type*} [MeasurableSpace α]
+    (μ : Measure α) (H : α → ℝ) (flip Φ : α → α) (p : α → ℝ)
+    (hHMeas : Measurable H) (hHeven : ∀ z, H (flip z) = H z)
+    (hFlipMeas : Measurable flip) (hFlipMP : MeasurePreserving flip μ μ)
+    (hΦMeas : Measurable Φ) (hΦMP : MeasurePreserving Φ μ μ)
+    (hRev : ∀ z, flip (Φ (flip (Φ z))) = z)
+    (hPMeas : Measurable p)
+    (f g : α → ENNReal) (hf : Measurable f) (hg : Measurable g) :
+    ∫⁻ z, f z * g (flip (Φ z)) *
+        ENNReal.ofReal (softLevelFlux H Φ p (fun x => p (flip (Φ x))) z) ∂μ =
+      ∫⁻ w, f (flip (Φ w)) * g w *
+        ENNReal.ofReal (softLevelFlux H Φ p (fun x => p (flip (Φ x))) w) ∂μ := by
+  let ψ : α → α := flip ∘ Φ
+  have hψMP : MeasurePreserving ψ μ μ := hFlipMP.comp hΦMP
+  have hψMeas : Measurable ψ := hFlipMeas.comp hΦMeas
+  have hψInvol : ∀ z, ψ (ψ z) = z := hRev
+  let F : α → ENNReal := fun w =>
+    f (ψ w) * g w * ENNReal.ofReal (softLevelFlux H Φ p (fun x => p (ψ x)) w)
+  have hFMeas : Measurable F :=
+    ((hf.comp hψMeas).mul hg).mul (softLevelFlux_measurable H flip Φ p hHMeas hFlipMeas hΦMeas hPMeas)
+  have hcomp : ∫⁻ z, F (ψ z) ∂μ = ∫⁻ w, F w ∂μ := by
+    rw [← lintegral_map hFMeas hψMeas, hψMP.map_eq]
+  have hL : ∫⁻ z, f z * g (flip (Φ z)) *
+        ENNReal.ofReal (softLevelFlux H Φ p (fun x => p (flip (Φ x))) z) ∂μ =
+      ∫⁻ z, F (ψ z) ∂μ := by
+    refine lintegral_congr fun z => ?_
+    dsimp only [F, ψ, Function.comp_apply]
+    rw [hRev z, softLevelFlux_sym H flip Φ p hHeven hRev z]
+  exact hL.trans hcomp
+
+/-- Combined capped level-sum Boltzmann-weighted detailed balance across all
+`k ∈ {0, ..., kMax}` for the soft-randomized WALNUTS level selection law
+`P(k | z) = softLevelProb kMax tol (err z) k`. -/
+theorem softLevel_capped_sum_detailed_balance {α : Type*} [MeasurableSpace α]
+    (μ : Measure α) (H : α → ℝ) (flip : α → α) (Φ : ℕ → α → α)
+    (kMax : ℕ) (tol : ℝ) (err : α → ℕ → ℝ)
+    (hHMeas : Measurable H) (hHeven : ∀ z, H (flip z) = H z)
+    (hFlipMeas : Measurable flip) (hFlipMP : MeasurePreserving flip μ μ)
+    (hΦMeas : ∀ k ≤ kMax, Measurable (Φ k))
+    (hΦMP : ∀ k ≤ kMax, MeasurePreserving (Φ k) μ μ)
+    (hRev : ∀ k ≤ kMax, ∀ z, flip (Φ k (flip (Φ k z))) = z)
+    (hPMeas : ∀ k ≤ kMax, Measurable fun z => softLevelProb kMax tol (err z) k)
+    (f g : α → ENNReal) (hf : Measurable f) (hg : Measurable g) :
+    ∫⁻ z, ∑ k ∈ Finset.range (kMax + 1),
+        f z * g (flip (Φ k z)) *
+          ENNReal.ofReal (softLevelFlux H (Φ k)
+            (fun x => softLevelProb kMax tol (err x) k)
+            (fun x => softLevelProb kMax tol (err (flip (Φ k x))) k) z) ∂μ =
+      ∫⁻ w, ∑ k ∈ Finset.range (kMax + 1),
+        f (flip (Φ k w)) * g w *
+          ENNReal.ofReal (softLevelFlux H (Φ k)
+            (fun x => softLevelProb kMax tol (err x) k)
+            (fun x => softLevelProb kMax tol (err (flip (Φ k x))) k) w) ∂μ := by
+  have hLMeas : ∀ k ∈ Finset.range (kMax + 1), Measurable fun z =>
+      f z * g (flip (Φ k z)) *
+        ENNReal.ofReal (softLevelFlux H (Φ k)
+          (fun x => softLevelProb kMax tol (err x) k)
+          (fun x => softLevelProb kMax tol (err (flip (Φ k x))) k) z) := by
+    intro k hk
+    have hkle : k ≤ kMax := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+    exact (hf.mul (hg.comp (hFlipMeas.comp (hΦMeas k hkle)))).mul
+      (softLevelFlux_measurable H flip (Φ k) (fun z => softLevelProb kMax tol (err z) k)
+        hHMeas hFlipMeas (hΦMeas k hkle) (hPMeas k hkle))
+  have hRMeas : ∀ k ∈ Finset.range (kMax + 1), Measurable fun w =>
+      f (flip (Φ k w)) * g w *
+        ENNReal.ofReal (softLevelFlux H (Φ k)
+          (fun x => softLevelProb kMax tol (err x) k)
+          (fun x => softLevelProb kMax tol (err (flip (Φ k x))) k) w) := by
+    intro k hk
+    have hkle : k ≤ kMax := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+    exact ((hf.comp (hFlipMeas.comp (hΦMeas k hkle))).mul hg).mul
+      (softLevelFlux_measurable H flip (Φ k) (fun z => softLevelProb kMax tol (err z) k)
+        hHMeas hFlipMeas (hΦMeas k hkle) (hPMeas k hkle))
+  rw [lintegral_sum_finset μ _ _ hLMeas, lintegral_sum_finset μ _ _ hRMeas]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  have hkle : k ≤ kMax := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+  exact softLevel_integral_detailed_balance μ H flip (Φ k)
+    (fun z => softLevelProb kMax tol (err z) k)
+    hHMeas hHeven hFlipMeas hFlipMP (hΦMeas k hkle) (hΦMP k hkle) (hRev k hkle)
+    (hPMeas k hkle) f g hf hg
+
+/-- Unconditional Boltzmann-measure invariance of the normalized capped soft-randomized WALNUTS
+level kernel (including cap residual mass and rejection mass, requiring no assumed detailed balance). -/
+theorem softLevel_capped_boltzmann_invariance {α : Type*} [MeasurableSpace α]
+    (μ : Measure α) (H : α → ℝ) (flip : α → α) (Φ : ℕ → α → α)
+    (kMax : ℕ) (tol : ℝ) (err : α → ℕ → ℝ)
+    (hHMeas : Measurable H) (hHeven : ∀ z, H (flip z) = H z)
+    (hFlipMeas : Measurable flip) (hFlipMP : MeasurePreserving flip μ μ)
+    (hΦMeas : ∀ k ≤ kMax, Measurable (Φ k))
+    (hΦMP : ∀ k ≤ kMax, MeasurePreserving (Φ k) μ μ)
+    (hRev : ∀ k ≤ kMax, ∀ z, flip (Φ k (flip (Φ k z))) = z)
+    (hPMeas : ∀ k ≤ kMax, Measurable fun z => softLevelProb kMax tol (err z) k)
+    (g : α → ENNReal) (hg : Measurable g) :
+    let π := μ.withDensity fun z => ENNReal.ofReal (Real.exp (-H z))
+    let P := fun k z => softLevelProb kMax tol (err z) k
+    let αK := fun k z => softAcceptProb H (Φ k) (P k) (fun x => P k (flip (Φ k x))) z
+    let pStay := fun z => 1 - ∑ k ∈ Finset.range (kMax + 1), P k z * αK k z
+    ∫⁻ z, (ENNReal.ofReal (pStay z) * g z +
+        ∑ k ∈ Finset.range (kMax + 1), ENNReal.ofReal (P k z * αK k z) * g (flip (Φ k z))) ∂π =
+      ∫⁻ z, g z ∂π := by
+  intro π P αK pStay
+  have hDensMeas : Measurable fun z => ENNReal.ofReal (Real.exp (-H z)) :=
+    ENNReal.measurable_ofReal.comp (Real.continuous_exp.measurable.comp hHMeas.neg)
+  have hTermMeas : ∀ k ∈ Finset.range (kMax + 1),
+      Measurable fun z => ENNReal.ofReal (P k z * αK k z) := by
+    intro k hk
+    have hkle : k ≤ kMax := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+    have hFlux := softLevelFlux_measurable H flip (Φ k) (P k)
+      hHMeas hFlipMeas (hΦMeas k hkle) (hPMeas k hkle)
+    have hEq : (fun z => ENNReal.ofReal (P k z * αK k z)) =
+        fun z => ENNReal.ofReal (Real.exp (H z)) *
+          ENNReal.ofReal (softLevelFlux H (Φ k) (P k) (fun x => P k (flip (Φ k x))) z) := by
+      funext z
+      rw [← ENNReal.ofReal_mul (Real.exp_pos _).le]
+      congr 1
+      unfold softLevelFlux
+      dsimp only [αK]
+      rw [← mul_assoc, ← mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul]
+    rw [hEq]
+    exact (ENNReal.measurable_ofReal.comp (Real.continuous_exp.measurable.comp hHMeas)).mul hFlux
+  have hStayMeas : Measurable fun z => ENNReal.ofReal (pStay z) := by
+    have hsumMeas : Measurable fun z =>
+        ∑ k ∈ Finset.range (kMax + 1), ENNReal.ofReal (P k z * αK k z) :=
+      Finset.measurable_sum _ hTermMeas
+    have hEq : (fun z => ENNReal.ofReal (pStay z)) =
+        fun z => 1 - ∑ k ∈ Finset.range (kMax + 1), ENNReal.ofReal (P k z * αK k z) := by
+      funext z
+      have hnn : ∀ k ∈ Finset.range (kMax + 1), 0 ≤ P k z * αK k z := fun k _ =>
+        mul_nonneg (softLevelProb_nonneg kMax tol (err z) k)
+          (softAcceptProb_nonneg H (Φ k) (P k) (fun x => P k (flip (Φ k x))) z)
+      dsimp only [pStay]
+      rw [ENNReal.ofReal_sub 1 (Finset.sum_nonneg hnn), ENNReal.ofReal_one,
+        ENNReal.ofReal_sum_of_nonneg hnn]
+    rw [hEq]
+    exact measurable_const.sub hsumMeas
+  have hStayG : Measurable fun z => ENNReal.ofReal (pStay z) * g z := hStayMeas.mul hg
+  have hAccTermG : ∀ k ∈ Finset.range (kMax + 1),
+      Measurable fun z => ENNReal.ofReal (P k z * αK k z) * g (flip (Φ k z)) := fun k hk =>
+    (hTermMeas k hk).mul
+      (hg.comp (hFlipMeas.comp (hΦMeas k (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)))))
+  have hSelfTermG : ∀ k ∈ Finset.range (kMax + 1),
+      Measurable fun z => ENNReal.ofReal (P k z * αK k z) * g z := fun k hk =>
+    (hTermMeas k hk).mul hg
+  rw [lintegral_add_left hStayG, lintegral_sum_finset π _ _ hAccTermG]
+  have hSwap : ∑ k ∈ Finset.range (kMax + 1),
+        ∫⁻ z, ENNReal.ofReal (P k z * αK k z) * g (flip (Φ k z)) ∂π =
+      ∑ k ∈ Finset.range (kMax + 1),
+        ∫⁻ z, ENNReal.ofReal (P k z * αK k z) * g z ∂π := by
+    refine Finset.sum_congr rfl fun k hk => ?_
+    have hkle : k ≤ kMax := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+    have hL : ∫⁻ z, ENNReal.ofReal (P k z * αK k z) * g (flip (Φ k z)) ∂π =
+        ∫⁻ z, 1 * g (flip (Φ k z)) *
+          ENNReal.ofReal (softLevelFlux H (Φ k) (P k) (fun x => P k (flip (Φ k x))) z) ∂μ := by
+      dsimp only [π]
+      rw [lintegral_withDensity_eq_lintegral_mul μ hDensMeas (hAccTermG k hk)]
+      refine lintegral_congr fun z => ?_
+      have hmul : ENNReal.ofReal (Real.exp (-H z)) * ENNReal.ofReal (P k z * αK k z) =
+          ENNReal.ofReal (softLevelFlux H (Φ k) (P k) (fun x => P k (flip (Φ k x))) z) := by
+        rw [← ENNReal.ofReal_mul (Real.exp_pos _).le]
+        congr 1
+        unfold softLevelFlux
+        dsimp only [αK]
+        ring
+      calc
+        ENNReal.ofReal (Real.exp (-H z)) * (ENNReal.ofReal (P k z * αK k z) * g (flip (Φ k z)))
+            = (ENNReal.ofReal (Real.exp (-H z)) * ENNReal.ofReal (P k z * αK k z)) *
+                g (flip (Φ k z)) := by rw [mul_assoc]
+        _ = ENNReal.ofReal (softLevelFlux H (Φ k) (P k) (fun x => P k (flip (Φ k x))) z) *
+              g (flip (Φ k z)) := by rw [hmul]
+        _ = 1 * g (flip (Φ k z)) *
+              ENNReal.ofReal (softLevelFlux H (Φ k) (P k) (fun x => P k (flip (Φ k x))) z) := by
+            rw [one_mul, mul_comm]
+    have hR : ∫⁻ w, 1 * g w *
+          ENNReal.ofReal (softLevelFlux H (Φ k) (P k) (fun x => P k (flip (Φ k x))) w) ∂μ =
+        ∫⁻ w, ENNReal.ofReal (P k w * αK k w) * g w ∂π := by
+      dsimp only [π]
+      rw [lintegral_withDensity_eq_lintegral_mul μ hDensMeas (hSelfTermG k hk)]
+      refine lintegral_congr fun w => ?_
+      have hmul : ENNReal.ofReal (Real.exp (-H w)) * ENNReal.ofReal (P k w * αK k w) =
+          ENNReal.ofReal (softLevelFlux H (Φ k) (P k) (fun x => P k (flip (Φ k x))) w) := by
+        rw [← ENNReal.ofReal_mul (Real.exp_pos _).le]
+        congr 1
+        unfold softLevelFlux
+        dsimp only [αK]
+        ring
+      calc
+        1 * g w * ENNReal.ofReal (softLevelFlux H (Φ k) (P k) (fun x => P k (flip (Φ k x))) w)
+            = ENNReal.ofReal (softLevelFlux H (Φ k) (P k) (fun x => P k (flip (Φ k x))) w) *
+                g w := by rw [one_mul, mul_comm]
+        _ = (ENNReal.ofReal (Real.exp (-H w)) * ENNReal.ofReal (P k w * αK k w)) * g w := by
+            rw [hmul]
+        _ = ENNReal.ofReal (Real.exp (-H w)) * (ENNReal.ofReal (P k w * αK k w) * g w) := by
+            rw [mul_assoc]
+    rw [hL, softLevel_integral_detailed_balance μ H flip (Φ k) (P k)
+      hHMeas hHeven hFlipMeas hFlipMP (hΦMeas k hkle) (hΦMP k hkle) (hRev k hkle)
+      (hPMeas k hkle) (fun _ => 1) g measurable_const hg, hR]
+  rw [hSwap, ← lintegral_sum_finset π _ _ hSelfTermG, ← lintegral_add_left hStayG]
+  refine lintegral_congr fun z => ?_
+  rw [← Finset.sum_mul, ← add_mul]
+  have hnn : ∀ k ∈ Finset.range (kMax + 1), 0 ≤ P k z * αK k z := fun k _ =>
+    mul_nonneg (softLevelProb_nonneg kMax tol (err z) k)
+      (softAcceptProb_nonneg H (Φ k) (P k) (fun x => P k (flip (Φ k x))) z)
+  have hle1 : ∑ k ∈ Finset.range (kMax + 1), P k z * αK k z ≤ 1 := by
+    calc
+      ∑ k ∈ Finset.range (kMax + 1), P k z * αK k z
+          ≤ ∑ k ∈ Finset.range (kMax + 1), P k z * 1 :=
+            Finset.sum_le_sum fun k _ =>
+              mul_le_mul_of_nonneg_left
+                (softAcceptProb_le_one H (Φ k) (P k) (fun x => P k (flip (Φ k x))) z)
+                (softLevelProb_nonneg kMax tol (err z) k)
+      _ = ∑ k ∈ Finset.range (kMax + 1), P k z := by simp
+      _ = 1 := softLevelProb_sum_eq_one kMax tol (err z)
+  rw [← ENNReal.ofReal_sum_of_nonneg hnn,
+    ← ENNReal.ofReal_add (sub_nonneg.mpr hle1) (Finset.sum_nonneg hnn),
+    sub_add_cancel, ENNReal.ofReal_one, one_mul]
+
+end SoftLevelFluxBalance
 
 end Cascade.Kernels.AdaptiveWalnutsV06

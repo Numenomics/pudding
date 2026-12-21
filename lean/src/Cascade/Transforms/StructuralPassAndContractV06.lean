@@ -294,6 +294,124 @@ theorem affinePeel_nonCenter_logJacobian_cancel {m n : ℕ}
   refine ⟨?_, by ring⟩
   rw [hinv_det, abs_inv, Real.log_inv, neg_add_cancel]
 
+/-! ### Inverse-Direction Pass 0 + Pass 1 Composite Jacobian (`whitebox.rs` convention) -/
+
+/-- Inverse-direction Pass 1 + Pass 0 map matching `whitebox.rs`:
+first apply a Pass 1 transformation `u = T₁(v)`, then apply the inverse affine peel
+`z = unpeel A δ u = A⁻¹ *ᵥ (u - δ)`. -/
+def pass1ThenUnpeel {d : ℕ}
+    (A : Matrix (Fin d) (Fin d) ℝ) (δ : Fin d → ℝ)
+    (T₁ : (Fin d → ℝ) → (Fin d → ℝ)) (v : Fin d → ℝ) : Fin d → ℝ :=
+  unpeel A δ (T₁ v)
+
+/-- Inverse of `pass1ThenUnpeel`: forward peel `u = peel A δ z = A *ᵥ z + δ` followed by `T₁⁻¹`. -/
+def peelThenPass1Inv {d : ℕ}
+    (A : Matrix (Fin d) (Fin d) ℝ) (δ : Fin d → ℝ)
+    (T₁Inv : (Fin d → ℝ) → (Fin d → ℝ)) (z : Fin d → ℝ) : Fin d → ℝ :=
+  T₁Inv (peel A δ z)
+
+/-- Bijectivity of the inverse-direction composite map `v ↦ A⁻¹(T₁(v) - δ)`. -/
+theorem pass1ThenUnpeel_bijective {d : ℕ}
+    (A : Matrix (Fin d) (Fin d) ℝ) (δ : Fin d → ℝ)
+    (T₁ T₁Inv : (Fin d → ℝ) → (Fin d → ℝ))
+    (hA : IsUnit A.det)
+    (hL : Function.LeftInverse T₁Inv T₁)
+    (hR : Function.RightInverse T₁Inv T₁) :
+    Function.Bijective (pass1ThenUnpeel A δ T₁) := by
+  refine Function.bijective_iff_has_inverse.mpr ⟨peelThenPass1Inv A δ T₁Inv, ?_, ?_⟩
+  · intro v
+    unfold peelThenPass1Inv pass1ThenUnpeel
+    rw [peel_unpeel A δ (T₁ v) hA, hL v]
+  · intro z
+    unfold pass1ThenUnpeel peelThenPass1Inv
+    rw [hR (peel A δ z), unpeel_peel A δ z hA]
+
+/-- Exact composite determinant identity for `D T = A⁻¹ * D` matching `whitebox.rs`:
+`det(A⁻¹ * D) = (det A)⁻¹ * det D` for any nonsingular `A` and arbitrary matrix `D`. -/
+theorem inv_peel_composite_det {d : ℕ}
+    (A D : Matrix (Fin d) (Fin d) ℝ) (hA : IsUnit A.det) :
+    (A⁻¹ * D).det = A.det⁻¹ * D.det := by
+  have _ := hA
+  rw [Matrix.det_mul, Matrix.det_nonsing_inv, Ring.inverse_eq_inv']
+
+/-- Exact log-determinant identity for the inverse-direction composite Jacobian
+`D T = A⁻¹ * D`: `log |det(A⁻¹ * D)| = -log |det A| + log |det D|` whenever
+`A` is nonsingular and `det D ≠ 0`. -/
+theorem inv_peel_composite_logDet {d : ℕ}
+    (A D : Matrix (Fin d) (Fin d) ℝ) (hA : IsUnit A.det) (hD : D.det ≠ 0) :
+    Real.log |(A⁻¹ * D).det| = -Real.log |A.det| + Real.log |D.det| := by
+  rw [inv_peel_composite_det A D hA, abs_mul, abs_inv,
+    Real.log_mul (inv_ne_zero (abs_ne_zero.mpr hA.ne_zero)) (abs_ne_zero.mpr hD),
+    Real.log_inv]
+
+/-- Inverse-direction composite Jacobian determinant and log-determinant for a nonsingular
+peeling matrix `A` composed with any lower-triangular Pass 1 Jacobian `D` having positive
+diagonal entries `D i i = exp (φ i)` (with `φ i = 0` on non-child coordinates):
+`log |det(A⁻¹ * D)| = -log |det A| + ∑ i, φ i`. -/
+theorem inv_peel_lowerTriangular_logDet {d : ℕ}
+    (A D : Matrix (Fin d) (Fin d) ℝ) (φ : Fin d → ℝ)
+    (hA : IsUnit A.det)
+    (hD_tri : ∀ i j, i < j → D i j = 0)
+    (hD_diag : ∀ i, D i i = Real.exp (φ i)) :
+    (A⁻¹ * D).det = A.det⁻¹ * ∏ i : Fin d, Real.exp (φ i) ∧
+      Real.log |(A⁻¹ * D).det| = -Real.log |A.det| + ∑ i : Fin d, φ i := by
+  have hD_det : D.det = ∏ i : Fin d, Real.exp (φ i) := by
+    rw [Matrix.det_of_isLowerTriangular D hD_tri]
+    exact Finset.prod_congr rfl fun i _ => hD_diag i
+  have hprod_pos : 0 < ∏ i : Fin d, Real.exp (φ i) :=
+    Finset.prod_pos fun i _ => Real.exp_pos (φ i)
+  refine ⟨?_, ?_⟩
+  · rw [inv_peel_composite_det A D hA, hD_det]
+  · rw [inv_peel_composite_logDet A D hA (by rw [hD_det]; exact hprod_pos.ne'),
+      hD_det, abs_of_pos hprod_pos, ← Real.exp_sum, Real.log_exp]
+
+/-- Block-matrix specialization for inverse peeling `A⁻¹` composed with the hierarchical
+non-centering Jacobian `nonCenterJacobian C φu` on `Fin m ⊕ Fin n`:
+`det(A⁻¹ * J₁) = (det A)⁻¹ * ∏ j, exp(φu j)` and
+`log |det(A⁻¹ * J₁)| = -log |det A| + ∑ j, φu j`. -/
+theorem inv_peel_nonCenter_logDet {m n : ℕ}
+    (A : Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) ℝ)
+    (C : Matrix (Fin n) (Fin m) ℝ) (φu : Fin n → ℝ)
+    (hA : IsUnit A.det) :
+    (A⁻¹ * nonCenterJacobian C φu).det = A.det⁻¹ * ∏ j : Fin n, Real.exp (φu j) ∧
+      Real.log |(A⁻¹ * nonCenterJacobian C φu).det| =
+        -Real.log |A.det| + ∑ j : Fin n, φu j := by
+  have hdet_mul : (A⁻¹ * nonCenterJacobian C φu).det =
+      A.det⁻¹ * (nonCenterJacobian C φu).det := by
+    rw [Matrix.det_mul, Matrix.det_nonsing_inv, Ring.inverse_eq_inv']
+  have hJ_pos : 0 < (nonCenterJacobian C φu).det := nonCenterJacobian_det_pos C φu
+  refine ⟨?_, ?_⟩
+  · rw [hdet_mul, nonCenterJacobian_det]
+  · rw [hdet_mul, abs_mul, abs_inv,
+      Real.log_mul (inv_ne_zero (abs_ne_zero.mpr hA.ne_zero)) (abs_ne_zero.mpr hJ_pos.ne'),
+      Real.log_inv, abs_of_pos hJ_pos, nonCenterJacobian_logDet]
+
+/-- Concrete 2×2 counterexample (Astra review §1.3) showing the composite Jacobian
+`A⁻¹ * D` is NOT generally lower triangular even when `D = 1` (i.e., `T₁ = id`) and `A`
+is a nonsingular plane rotation (`A = !![0, -1; 1, 0]`, `A⁻¹ = !![0, 1; -1, 0]`). -/
+theorem inv_peel_composite_not_triangular_witness :
+    let A : Matrix (Fin 2) (Fin 2) ℝ := !![0, -1; 1, 0]
+    let D : Matrix (Fin 2) (Fin 2) ℝ := 1
+    IsUnit A.det ∧
+      (∀ i j : Fin 2, i < j → D i j = 0) ∧
+      (A⁻¹ * D) 0 1 ≠ 0 ∧
+      Real.log |(A⁻¹ * D).det| = -Real.log |A.det| + Real.log |D.det| := by
+  dsimp only
+  have hdetA : (!![(0 : ℝ), -1; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ).det = 1 := by
+    simp [Matrix.det_fin_two]
+  have hunitA : IsUnit (!![(0 : ℝ), -1; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ).det := by
+    rw [hdetA]; exact isUnit_one
+  have hinv_eq : (!![(0 : ℝ), -1; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ)⁻¹ = !![0, 1; -1, 0] := by
+    apply Matrix.inv_eq_right_inv
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+  refine ⟨hunitA, ?_, ?_, ?_⟩
+  · intro i j hij
+    fin_cases i <;> fin_cases j <;> simp_all
+  · rw [Matrix.mul_one, hinv_eq]
+    norm_num
+  · exact inv_peel_composite_logDet _ _ hunitA (by simp [Matrix.det_one])
+
 /-! ## 2. Structural-Support Superset CPR Coloring & IR Admission Soundness -/
 
 /-- `S` is a structural-support superset of matrix `H` if it contains the diagonal and
