@@ -55,6 +55,7 @@ import Cascade.Bridges.FactorizedLiftAndFrozenIsV06
 import Cascade.Certificates.SharpTruncatedTvV06
 import Cascade.Kernels.AdaptiveWalnutsV06
 import Cascade.Transforms.MultiParentFunnelAndBasinV06
+import Cascade.Transforms.LaplaceEvidenceV06
 import Cascade.Transforms.StructuralPassAndContractV06
 
 /-!
@@ -867,3 +868,60 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.StructuralPassAndContractV06.digitalShift_uniform_marginal
 #print axioms Cascade.Transforms.StructuralPassAndContractV06.digitalShift_marginal_prob
 #print axioms Cascade.Transforms.StructuralPassAndContractV06.digitalShift_rqmc_unbiased
+
+/-! ## Cascade v0.6.1 Proof Extensions (BdLr Block Congruence, Soft WALNUTS Flux, SPD Laplace, Inverse Peel, Schur Envelope) -/
+
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.lowRankApply_spd_of_pos
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.lowRankMatrix_mulVec
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.lowRankMatrix_isSymm
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.lowRankMatrix_posDef
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.bdlrMatrix_isSymm
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.bdlr_quadForm_eq
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.bdlrMatrix_posDef
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.bdlr_kinetic_whitening_eq
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.bdlr_kinetic_whitening_pos
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.bdlr_full_whitening_kinetic_energy
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.diagSqrtMatrix_isUnit_det
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.bdlrBlock_isUnit_det
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.bdlrBlock_isSymm
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.bdlrBlock_posDef
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.bdlrBlock_full_whitening_kinetic_energy
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.bdlrBlock_eq_dplr_of_one
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.pAcc_eq_walnutsSoftAccept
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.pCont_eq_one_sub_walnutsSoftAccept
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.softLevelProb_lt
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.softLevelProb_cap
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.softLevelProb_nonneg
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.softLevelProb_sum_eq_one
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.softLevelProb_zero_error_cut
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.softLevelProb_zero_error_at_zero
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.softLevelProb_zero_error_gt_zero
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.softLevelProb_pos_implies_coarse_pos
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.softLevelProb_coarse_ratio
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.softLevelProb_ratio_eq_exp_logRatio_sum
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.softAcceptProb_nonneg
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.softAcceptProb_le_one
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.softAcceptProb_eq_min_exp_delta
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.softLevelFlux_eq_min
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.softLevelFlux_sym
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.softLevelFlux_sym_of_exp_ratio
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.softLevel_integral_detailed_balance
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.softLevel_capped_sum_detailed_balance
+#print axioms Cascade.Kernels.AdaptiveWalnutsV06.softLevel_capped_boltzmann_invariance
+#print axioms Cascade.Transforms.LaplaceEvidenceV06.gaussian_laplace_eq_log_Z
+#print axioms Cascade.Transforms.LaplaceEvidenceV06.gaussian_laplace_eq_log_Z_of_mul_eq_one
+#print axioms Cascade.Transforms.LaplaceEvidenceV06.gaussianModeLogDensity_isotropic
+#print axioms Cascade.Transforms.LaplaceEvidenceV06.laplace_not_lower_bound_counterexample
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.pass1ThenUnpeel_bijective
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.inv_peel_composite_det
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.inv_peel_composite_logDet
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.inv_peel_lowerTriangular_logDet
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.inv_peel_nonCenter_logDet
+#print axioms Cascade.Transforms.StructuralPassAndContractV06.inv_peel_composite_not_triangular_witness
+#print axioms Cascade.Transforms.SchurCollapseV06.schur_quadCond_partial_hasDerivAt
+#print axioms Cascade.Transforms.SchurCollapseV06.schur_quadCond_total_hasDerivAt
+#print axioms Cascade.Transforms.SchurCollapseV06.schur_envelope_theorem
+#print axioms Cascade.Transforms.SchurCollapseV06.grouped_diag_det_eq
+#print axioms Cascade.Transforms.SchurCollapseV06.grouped_diag_logDet_eq
+#print axioms Cascade.Transforms.SchurCollapseV06.grouped_diag_neg_half_logDet_hasDerivAt
+#print axioms Cascade.Transforms.SchurCollapseV06.schur_grouped_diag_marginal_hasDerivAt

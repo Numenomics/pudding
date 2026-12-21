@@ -1,4 +1,9 @@
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -434,5 +439,206 @@ theorem affine_peel_grad_pullback {d : ℕ}
   rw [mulVec_sub, mulVec_sub, mulVec_add, mulVec_add, mulVec_mulVec, mulVec_mulVec,
     mulVec_mulVec]
   abel
+
+/-! ## 5. Schur Marginal Envelope-Theorem Gradient & Grouped-Diagonal Log-Determinant Derivative -/
+
+/-- Conditional quadratic log-density parameterized by a scalar core slice `t : ℝ`
+(e.g. a coordinate slice or directional slice `u₀ + t • v`):
+`ℓ(t, w) = ℓ₀(t) + g(t)ᵀ w - (1 / 2) wᵀ H(t) w`. -/
+def quadCondAt {b : ℕ} (ℓ₀ : ℝ → ℝ) (g : ℝ → Fin b → ℝ)
+    (H : ℝ → Matrix (Fin b) (Fin b) ℝ) (t : ℝ) (w : Fin b → ℝ) : ℝ :=
+  ℓ₀ t + dotProduct (g t) w - (1 / 2 : ℝ) * dotProduct w (H t *ᵥ w)
+
+/-- Partial derivative with respect to `t` of `quadCondAt ℓ₀ g H t w` holding `w` fixed. -/
+theorem schur_quadCond_partial_hasDerivAt {b : ℕ}
+    (ℓ₀ : ℝ → ℝ) (g : ℝ → Fin b → ℝ) (H : ℝ → Matrix (Fin b) (Fin b) ℝ)
+    (ℓ₀' : ℝ) (g' : Fin b → ℝ) (H' : Matrix (Fin b) (Fin b) ℝ)
+    (w : Fin b → ℝ) (t₀ : ℝ)
+    (hℓ₀ : HasDerivAt ℓ₀ ℓ₀' t₀)
+    (hg : ∀ i : Fin b, HasDerivAt (fun t => g t i) (g' i) t₀)
+    (hH : ∀ i j : Fin b, HasDerivAt (fun t => H t i j) (H' i j) t₀) :
+    HasDerivAt (fun t => quadCondAt ℓ₀ g H t w)
+      (ℓ₀' + dotProduct g' w - (1 / 2 : ℝ) * dotProduct w (H' *ᵥ w)) t₀ := by
+  have hlin : HasDerivAt (fun t => dotProduct (g t) w) (dotProduct g' w) t₀ := by
+    have : (fun t => dotProduct (g t) w) = fun t => ∑ i : Fin b, g t i * w i := rfl
+    rw [this]
+    simpa [dotProduct] using
+      HasDerivAt.fun_sum (u := (Finset.univ : Finset (Fin b)))
+        fun i _ => (hg i).mul_const (w i)
+  have hquad : HasDerivAt (fun t => dotProduct w (H t *ᵥ w)) (dotProduct w (H' *ᵥ w)) t₀ := by
+    have : (fun t => dotProduct w (H t *ᵥ w)) =
+        fun t => ∑ i : Fin b, w i * ∑ j : Fin b, H t i j * w j := rfl
+    rw [this]
+    simpa [dotProduct, mulVec] using
+      HasDerivAt.fun_sum (u := (Finset.univ : Finset (Fin b))) fun i _ =>
+        (HasDerivAt.fun_sum (u := (Finset.univ : Finset (Fin b)))
+          fun j _ => (hH i j).mul_const (w j)).const_mul (w i)
+  exact (hℓ₀.add hlin).sub (hquad.const_mul (1 / 2 : ℝ))
+
+/-- Total directional derivative of `t ↦ quadCondAt ℓ₀ g H t (wStar t)` explicitly decomposing
+into the partial derivative at `w = wStar t₀` plus the indirect term
+`∇_w ℓ(t₀, wStar t₀)ᵀ wStar'(t₀) = (g t₀ - H t₀ *ᵥ wStar t₀)ᵀ wStar'(t₀)`. -/
+theorem schur_quadCond_total_hasDerivAt {b : ℕ}
+    (ℓ₀ : ℝ → ℝ) (g : ℝ → Fin b → ℝ) (H : ℝ → Matrix (Fin b) (Fin b) ℝ)
+    (wStar : ℝ → Fin b → ℝ)
+    (ℓ₀' : ℝ) (g' : Fin b → ℝ) (H' : Matrix (Fin b) (Fin b) ℝ)
+    (wStar' : Fin b → ℝ) (t₀ : ℝ)
+    (hH_symm : (H t₀)ᵀ = H t₀)
+    (hℓ₀ : HasDerivAt ℓ₀ ℓ₀' t₀)
+    (hg : ∀ i : Fin b, HasDerivAt (fun t => g t i) (g' i) t₀)
+    (hH : ∀ i j : Fin b, HasDerivAt (fun t => H t i j) (H' i j) t₀)
+    (hw : ∀ i : Fin b, HasDerivAt (fun t => wStar t i) (wStar' i) t₀) :
+    HasDerivAt (fun t => quadCondAt ℓ₀ g H t (wStar t))
+      ((ℓ₀' + dotProduct g' (wStar t₀) - (1 / 2 : ℝ) * dotProduct (wStar t₀) (H' *ᵥ wStar t₀)) +
+        dotProduct (g t₀ - H t₀ *ᵥ wStar t₀) wStar') t₀ := by
+  have hlin : HasDerivAt (fun t => dotProduct (g t) (wStar t))
+      (dotProduct g' (wStar t₀) + dotProduct (g t₀) wStar') t₀ := by
+    have : (fun t => dotProduct (g t) (wStar t)) = fun t => ∑ i : Fin b, g t i * wStar t i := rfl
+    rw [this]
+    have hs := HasDerivAt.fun_sum (u := (Finset.univ : Finset (Fin b)))
+      fun i _ => (hg i).fun_mul (hw i)
+    convert hs using 1
+    simp only [dotProduct, ← Finset.sum_add_distrib]
+  have hquad : HasDerivAt (fun t => dotProduct (wStar t) (H t *ᵥ wStar t))
+      (dotProduct wStar' (H t₀ *ᵥ wStar t₀) +
+        dotProduct (wStar t₀) (H' *ᵥ wStar t₀) +
+        dotProduct (wStar t₀) (H t₀ *ᵥ wStar')) t₀ := by
+    have : (fun t => dotProduct (wStar t) (H t *ᵥ wStar t)) =
+        fun t => ∑ i : Fin b, wStar t i * ∑ j : Fin b, H t i j * wStar t j := rfl
+    rw [this]
+    have hs := HasDerivAt.fun_sum (u := (Finset.univ : Finset (Fin b))) fun i _ =>
+      (hw i).fun_mul (HasDerivAt.fun_sum (u := (Finset.univ : Finset (Fin b)))
+        fun j _ => (hH i j).fun_mul (hw j))
+    refine hs.congr_deriv ?_
+    simp only [dotProduct, mulVec, mul_add, Finset.mul_sum, Finset.sum_add_distrib]
+    rw [add_assoc]
+  have hraw := (hℓ₀.fun_add hlin).fun_sub (hquad.const_mul (1 / 2 : ℝ))
+  have hsym : dotProduct wStar' (H t₀ *ᵥ wStar t₀) = dotProduct (wStar t₀) (H t₀ *ᵥ wStar') :=
+    symm_dotProduct_mulVec_comm hH_symm wStar' (wStar t₀)
+  refine hraw.congr_deriv ?_
+  rw [sub_dotProduct, dotProduct_comm (H t₀ *ᵥ wStar t₀) wStar', hsym]
+  ring
+
+/-- Envelope-theorem cancellation for Schur marginalization (Astra review §1.4):
+when `wStar t₀` satisfies conditional stationarity `g t₀ - H t₀ *ᵥ wStar t₀ = 0`,
+the indirect term `∇_w ℓ(t₀, wStar t₀)ᵀ wStar'(t₀)` vanishes identically, so the total
+directional derivative of `t ↦ ℓ(t, wStar t)` equals the partial derivative
+`∂_t ℓ(t, w)|_{w = wStar t₀}`. -/
+theorem schur_envelope_theorem {b : ℕ}
+    (ℓ₀ : ℝ → ℝ) (g : ℝ → Fin b → ℝ) (H : ℝ → Matrix (Fin b) (Fin b) ℝ)
+    (wStar : ℝ → Fin b → ℝ)
+    (ℓ₀' : ℝ) (g' : Fin b → ℝ) (H' : Matrix (Fin b) (Fin b) ℝ)
+    (wStar' : Fin b → ℝ) (t₀ : ℝ)
+    (hH_symm : (H t₀)ᵀ = H t₀)
+    (hstat : g t₀ - H t₀ *ᵥ wStar t₀ = 0)
+    (hℓ₀ : HasDerivAt ℓ₀ ℓ₀' t₀)
+    (hg : ∀ i : Fin b, HasDerivAt (fun t => g t i) (g' i) t₀)
+    (hH : ∀ i j : Fin b, HasDerivAt (fun t => H t i j) (H' i j) t₀)
+    (hw : ∀ i : Fin b, HasDerivAt (fun t => wStar t i) (wStar' i) t₀) :
+    HasDerivAt (fun t => quadCondAt ℓ₀ g H t (wStar t))
+      (ℓ₀' + dotProduct g' (wStar t₀) - (1 / 2 : ℝ) * dotProduct (wStar t₀) (H' *ᵥ wStar t₀)) t₀ ∧
+    deriv (fun t => quadCondAt ℓ₀ g H t (wStar t)) t₀ =
+      deriv (fun t => quadCondAt ℓ₀ g H t (wStar t₀)) t₀ := by
+  have htot := schur_quadCond_total_hasDerivAt ℓ₀ g H wStar ℓ₀' g' H' wStar' t₀
+    hH_symm hℓ₀ hg hH hw
+  rw [hstat, zero_dotProduct, add_zero] at htot
+  have hpart := schur_quadCond_partial_hasDerivAt ℓ₀ g H ℓ₀' g' H' (wStar t₀) t₀ hℓ₀ hg hH
+  exact ⟨htot, by rw [htot.deriv, hpart.deriv]⟩
+
+/-- Multiplicity (number of eliminated coordinates) assigned to precision group `grpIdx`. -/
+def groupMult {b G : ℕ} (grp : Fin b → Fin G) (grpIdx : Fin G) : ℕ :=
+  (Finset.univ.filter (fun i : Fin b => grp i = grpIdx)).card
+
+/-- Determinant of a grouped equal-diagonal precision matrix equals `∏ g, (h g) ^ (groupMult g)`. -/
+theorem grouped_diag_det_eq {b G : ℕ}
+    (grp : Fin b → Fin G) (h : Fin G → ℝ) :
+    (diagonal fun i : Fin b => h (grp i)).det = ∏ g : Fin G, (h g) ^ groupMult grp g := by
+  rw [Matrix.det_diagonal]
+  rw [← Finset.prod_fiberwise_of_maps_to (t := (Finset.univ : Finset (Fin G)))
+    (g := grp) (fun _ _ => Finset.mem_univ _)]
+  refine Finset.prod_congr rfl fun g _ => ?_
+  calc
+    ∏ i ∈ Finset.univ.filter (fun i : Fin b => grp i = g), h (grp i)
+        = ∏ _i ∈ Finset.univ.filter (fun i : Fin b => grp i = g), h g :=
+            Finset.prod_congr rfl fun i hi => by rw [(Finset.mem_filter.mp hi).2]
+    _ = h g ^ groupMult grp g := by rw [Finset.prod_const]; rfl
+
+/-- Exact grouped-diagonal log-determinant formula matching `schur.rs`:
+`-(1 / 2) * log det(diag(h (grp i))) = -(1 / 2) * ∑ g, m_g * log(h g)`. -/
+theorem grouped_diag_logDet_eq {b G : ℕ}
+    (grp : Fin b → Fin G) (h : Fin G → ℝ) (hpos : ∀ g : Fin G, 0 < h g) :
+    -(1 / 2 : ℝ) * Real.log (diagonal fun i : Fin b => h (grp i)).det =
+      -(1 / 2 : ℝ) * ∑ g : Fin G, (groupMult grp g : ℝ) * Real.log (h g) := by
+  rw [grouped_diag_det_eq,
+    Real.log_prod fun g _ => pow_ne_zero _ (hpos g).ne']
+  congr 1
+  exact Finset.sum_congr rfl fun g _ => by rw [Real.log_pow]
+
+/-- Exact derivative of `-(1 / 2) * log det H(t)` for a grouped equal-diagonal positive
+precision matrix matching `schur.rs`:
+`d/dt [-(1 / 2) * log det H(t)]|_{t₀} = -(1 / 2) * ∑ g, m_g * (h'_g / h_g(t₀))`. -/
+theorem grouped_diag_neg_half_logDet_hasDerivAt {b G : ℕ}
+    (grp : Fin b → Fin G) (h : Fin G → ℝ → ℝ) (h' : Fin G → ℝ) (t₀ : ℝ)
+    (hpos : ∀ g : Fin G, 0 < h g t₀)
+    (hh : ∀ g : Fin G, HasDerivAt (h g) (h' g) t₀) :
+    HasDerivAt
+      (fun t => -(1 / 2 : ℝ) * Real.log (diagonal fun i : Fin b => h (grp i) t).det)
+      (-(1 / 2 : ℝ) * ∑ g : Fin G, (groupMult grp g : ℝ) * (h' g / h g t₀)) t₀ := by
+  have hev_all : ∀ᶠ t in nhds t₀, ∀ g : Fin G, 0 < h g t := by
+    rw [Filter.eventually_all]
+    intro g
+    exact (hh g).continuousAt.eventually (lt_mem_nhds (hpos g))
+  have heq : (fun t => -(1 / 2 : ℝ) * Real.log (diagonal fun i : Fin b => h (grp i) t).det)
+      =ᶠ[nhds t₀]
+      (fun t => -(1 / 2 : ℝ) * ∑ g : Fin G, (groupMult grp g : ℝ) * Real.log (h g t)) := by
+    filter_upwards [hev_all] with t ht
+    exact grouped_diag_logDet_eq grp (fun g => h g t) ht
+  have hsum : HasDerivAt
+      (fun t => ∑ g : Fin G, (groupMult grp g : ℝ) * Real.log (h g t))
+      (∑ g : Fin G, (groupMult grp g : ℝ) * (h' g / h g t₀)) t₀ :=
+    HasDerivAt.fun_sum (u := (Finset.univ : Finset (Fin G))) fun g _ =>
+      ((hh g).log (hpos g).ne').const_mul (groupMult grp g : ℝ)
+  exact (hsum.const_mul (-(1 / 2 : ℝ))).congr_of_eventuallyEq heq
+
+/-- Combined Schur marginal gradient for grouped equal-diagonal precision matching `schur.rs`
+(`eval_symbolic_diag_fast`):
+`d/dt [ℓ(t, w*(t)) + (b / 2) log(2π) - (1 / 2) log det H(t)] =
+   ∂_t ℓ(t, w)|_{w = w*(t₀)} - (1 / 2) ∑_g m_g (h'_g / h_g(t₀))`. -/
+theorem schur_grouped_diag_marginal_hasDerivAt {b G : ℕ}
+    (ℓ₀ : ℝ → ℝ) (g : ℝ → Fin b → ℝ) (grp : Fin b → Fin G)
+    (h : Fin G → ℝ → ℝ) (wStar : ℝ → Fin b → ℝ)
+    (ℓ₀' : ℝ) (g' : Fin b → ℝ) (h' : Fin G → ℝ) (wStar' : Fin b → ℝ) (t₀ : ℝ)
+    (hpos : ∀ grpIdx : Fin G, 0 < h grpIdx t₀)
+    (hstat : g t₀ - (diagonal fun i : Fin b => h (grp i) t₀) *ᵥ wStar t₀ = 0)
+    (hℓ₀ : HasDerivAt ℓ₀ ℓ₀' t₀)
+    (hg : ∀ i : Fin b, HasDerivAt (fun t => g t i) (g' i) t₀)
+    (hh : ∀ grpIdx : Fin G, HasDerivAt (h grpIdx) (h' grpIdx) t₀)
+    (hw : ∀ i : Fin b, HasDerivAt (fun t => wStar t i) (wStar' i) t₀) :
+    let H : ℝ → Matrix (Fin b) (Fin b) ℝ := fun t => diagonal fun i : Fin b => h (grp i) t
+    let H' : Matrix (Fin b) (Fin b) ℝ := diagonal fun i : Fin b => h' (grp i)
+    HasDerivAt
+      (fun t => quadCondAt ℓ₀ g H t (wStar t) + ((b : ℝ) / 2) * Real.log (2 * Real.pi) -
+        (1 / 2 : ℝ) * Real.log (H t).det)
+      ((ℓ₀' + dotProduct g' (wStar t₀) - (1 / 2 : ℝ) * dotProduct (wStar t₀) (H' *ᵥ wStar t₀)) -
+        (1 / 2 : ℝ) * ∑ grpIdx : Fin G, (groupMult grp grpIdx : ℝ) * (h' grpIdx / h grpIdx t₀))
+      t₀ := by
+  dsimp only
+  have hH_deriv : ∀ i j : Fin b,
+      HasDerivAt (fun t => diagonal (fun k : Fin b => h (grp k) t) i j)
+        (diagonal (fun k : Fin b => h' (grp k)) i j) t₀ := by
+    intro i j
+    by_cases hij : i = j
+    · subst hij
+      simpa [Matrix.diagonal_apply_eq] using hh (grp i)
+    · simpa [Matrix.diagonal_apply_ne _ hij] using hasDerivAt_const t₀ (0 : ℝ)
+  have henv := (schur_envelope_theorem ℓ₀ g
+    (fun t => diagonal fun k : Fin b => h (grp k) t) wStar
+    ℓ₀' g' (diagonal fun k : Fin b => h' (grp k)) wStar' t₀
+    (Matrix.diagonal_transpose _) hstat hℓ₀ hg hH_deriv hw).1
+  have hlog := grouped_diag_neg_half_logDet_hasDerivAt grp h h' t₀ hpos hh
+  have hcomb := (henv.add_const (((b : ℝ) / 2) * Real.log (2 * Real.pi))).fun_add hlog
+  refine (hcomb.congr_of_eventuallyEq (Filter.Eventually.of_forall fun t => ?_)).congr_deriv ?_
+  · ring
+  · ring
 
 end Cascade.Transforms.SchurCollapseV06
