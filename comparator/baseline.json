@@ -7,6 +7,12 @@
     "Classical.choice"
   ],
   "specs": {
+    "AdaptiveWalnutsV06.json": {
+      "module": "Cascade.Kernels.AdaptiveWalnutsV06",
+      "challenge_ref": "local",
+      "theorem_count": 33,
+      "theorem_names_sha256": "bda7ef58f713e7761151b957975c6aaf2fc395b0dff3b313e2160f2b3b7b6fd9"
+    },
     "AntitheticDefensiveV06.json": {
       "module": "Cascade.Bridges.AntitheticDefensiveV06",
       "theorem_count": 13,
@@ -37,6 +43,12 @@
       "theorem_count": 24,
       "theorem_names_sha256": "d3f1b70e4543c635ee828a9622b4d59675a57cca938ae479a736c1300f608f3c"
     },
+    "MultiParentFunnelAndBasinV06.json": {
+      "module": "Cascade.Transforms.MultiParentFunnelAndBasinV06",
+      "challenge_ref": "d2dbe939b7f36f8e7e70e4beca2e1d2178b37dc0",
+      "theorem_count": 21,
+      "theorem_names_sha256": "a91f484f9aa7a2480a92f9225ae54b03c39aedab60d8089a7a498c32e1ef60ef"
+    },
     "RefereeRisk.json": {
       "module": "Cascade.Certificates.RefereeRisk",
       "theorem_count": 11,
@@ -56,6 +68,12 @@
       "module": "Cascade.Kernels.SplitHarmonicWindow",
       "theorem_count": 29,
       "theorem_names_sha256": "e17be6711d3517123197d5516107eacf14be2cca8fa3533c327becd8afe5687f"
+    },
+    "StructuralPassAndContractV06.json": {
+      "module": "Cascade.Transforms.StructuralPassAndContractV06",
+      "challenge_ref": "d2dbe939b7f36f8e7e70e4beca2e1d2178b37dc0",
+      "theorem_count": 34,
+      "theorem_names_sha256": "a606dba6fc71144f7c743aa8129173b7a9def61330d4d3e6d914ae8aa31bf084"
     },
     "WalnutsNutsBridge.json": {
       "module": "Cascade.Kernels.WalnutsNutsBridge",

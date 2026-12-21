@@ -152,16 +152,24 @@ def validate_baseline_schema(baseline: dict[str, Any], source: str) -> None:
     ref = baseline.get("challenge_ref")
     if not isinstance(ref, str) or not ref:
         raise RuntimeError(f"{source}: missing or empty challenge_ref")
-    if not isinstance(baseline.get("specs"), dict) or not baseline["specs"]:
+    specs = baseline.get("specs")
+    if not isinstance(specs, dict) or not specs:
         raise RuntimeError(f"{source}: missing or empty specs map")
+    for spec_name, pin in specs.items():
+        if not isinstance(pin, dict):
+            raise RuntimeError(f"{source}: spec entry {spec_name!r} must be an object")
+        pin_ref = pin.get("challenge_ref")
+        if pin_ref is not None and (not isinstance(pin_ref, str) or not pin_ref):
+            raise RuntimeError(f"{source}: spec {spec_name!r} has invalid challenge_ref {pin_ref!r}")
 
 
-def load_trusted_baseline(base_ref: str | None) -> tuple[dict[str, Any], str]:
-    """Load the baseline to enforce.
+def load_trusted_baseline(base_ref: str | None) -> tuple[dict[str, Any], dict[str, Any], str]:
+    """Load the local and trusted baselines to enforce.
 
     When ``base_ref`` already contains ``comparator/baseline.json``, prefer
-    that version so a pull request cannot bypass drift checks by editing
-    ``baseline.json`` in the same commit as a theorem change.
+    that version as the trusted baseline so a pull request cannot bypass drift
+    checks by editing ``baseline.json`` in the same commit as a theorem change.
+    Returns ``(trusted_baseline, local_baseline, base_sha)``.
     """
     local_baseline = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
     validate_baseline_schema(local_baseline, "comparator/baseline.json")
@@ -171,25 +179,92 @@ def load_trusted_baseline(base_ref: str | None) -> tuple[dict[str, Any], str]:
         remote_baseline = git_show_json(base_sha, "comparator/baseline.json")
         if remote_baseline is not None:
             validate_baseline_schema(remote_baseline, f"{base_sha}:comparator/baseline.json")
-            return remote_baseline, base_sha
-        return local_baseline, base_sha
+            return remote_baseline, local_baseline, base_sha
+        return local_baseline, local_baseline, base_sha
 
     base_sha = resolve_commit(local_baseline["challenge_ref"])
-    return local_baseline, base_sha
+    return local_baseline, local_baseline, base_sha
+
+
+def effective_spec_challenge_ref(
+    name: str,
+    trusted_baseline: dict[str, Any],
+    local_baseline: dict[str, Any],
+    base_sha: str,
+    explicit_base_ref: bool,
+) -> str:
+    """Resolve the challenge source for ``name`` (a git commit SHA or ``"local"``).
+
+    - When ``--base-ref`` is given and ``name`` is already pinned in
+      ``trusted_baseline``, always export from ``base_sha`` so a PR cannot
+      weaken an already-pinned spec.
+    - Otherwise, use the per-spec ``challenge_ref`` if present (falling back
+      to ``local_baseline["challenge_ref"]``). The special value ``"local"``
+      selects ``lake comparator`` against ``ComparatorChallenges.<stem>`` for
+      a spec whose statement is being introduced or revised before its merge
+      commit SHA exists on ``main``.
+    """
+    if explicit_base_ref and name in trusted_baseline["specs"]:
+        pin = trusted_baseline["specs"][name]
+        if pin.get("challenge_ref") == "local":
+            return "local"
+        return base_sha
+
+    pin = local_baseline["specs"].get(name, {})
+    raw_ref = pin.get("challenge_ref") or local_baseline["challenge_ref"]
+    if raw_ref == "local":
+        return "local"
+    return resolve_commit(raw_ref)
 
 
 def validate_specs(
     specs: dict[str, dict[str, Any]],
-    baseline: dict[str, Any],
+    trusted_baseline: dict[str, Any],
+    local_baseline: dict[str, Any],
     base_sha: str,
     audited: set[str],
 ) -> None:
     errors: list[str] = []
 
-    baseline_specs: dict[str, dict[str, Any]] = baseline["specs"]
+    baseline_specs: dict[str, dict[str, Any]] = trusted_baseline["specs"]
+    local_baseline_specs: dict[str, dict[str, Any]] = local_baseline["specs"]
+
     for name in sorted(baseline_specs):
         if name not in specs:
-            errors.append(f"{name}: missing from comparator/ (pinned by baseline)")
+            errors.append(f"{name}: missing from comparator/ (pinned by trusted baseline)")
+        if name not in local_baseline_specs:
+            errors.append(f"{name}: missing from comparator/baseline.json (pinned by trusted baseline)")
+
+    # Bidirectional coverage across ComparatorChallenges/*.lean, comparator/*.json,
+    # and comparator/baseline.json.
+    challenge_stems = {p.stem for p in CHALLENGES_DIR.glob("*.lean")}
+    spec_stems = {pathlib.Path(name).stem for name in specs}
+    baseline_stems = {pathlib.Path(name).stem for name in local_baseline_specs}
+
+    for stem in sorted(challenge_stems - spec_stems):
+        errors.append(
+            f"ComparatorChallenges/{stem}.lean: missing comparator/{stem}.json spec"
+        )
+    for stem in sorted(challenge_stems - baseline_stems):
+        errors.append(
+            f"ComparatorChallenges/{stem}.lean: missing {stem}.json entry in comparator/baseline.json"
+        )
+    for stem in sorted(spec_stems - challenge_stems):
+        errors.append(
+            f"comparator/{stem}.json: missing lean/challenges/ComparatorChallenges/{stem}.lean"
+        )
+    for stem in sorted(spec_stems - baseline_stems):
+        errors.append(
+            f"comparator/{stem}.json: missing entry in comparator/baseline.json"
+        )
+    for stem in sorted(baseline_stems - spec_stems):
+        errors.append(
+            f"comparator/baseline.json: {stem}.json has no matching comparator/{stem}.json"
+        )
+    for stem in sorted(baseline_stems - challenge_stems):
+        errors.append(
+            f"comparator/baseline.json: {stem}.json has no matching ComparatorChallenges/{stem}.lean"
+        )
 
     for name, spec in sorted(specs.items()):
         chal = spec.get("challenge_module")
@@ -285,7 +360,29 @@ def validate_specs(
                 errors.append(
                     f"{name}: theorem_names hash changed from pinned {pin['theorem_names_sha256']} to {digest}"
                 )
+            # Prevent downgrading a pinned commit challenge_ref to "local".
+            local_pin = local_baseline_specs.get(name, {})
+            if pin.get("challenge_ref") != "local" and local_pin.get("challenge_ref") == "local":
+                errors.append(
+                    f"{name}: cannot downgrade pinned challenge_ref to 'local'"
+                )
         else:
+            # Verify newly added spec matches its local baseline.json pin as well.
+            if name in local_baseline_specs:
+                local_pin = local_baseline_specs[name]
+                if sol != local_pin["module"]:
+                    errors.append(
+                        f"{name}: solution_module {sol!r} does not match baseline.json {local_pin['module']!r}"
+                    )
+                if len(thms) != local_pin["theorem_count"]:
+                    errors.append(
+                        f"{name}: theorem count {len(thms)} does not match baseline.json {local_pin['theorem_count']}"
+                    )
+                digest = sha256_names(thms)
+                if digest != local_pin["theorem_names_sha256"]:
+                    errors.append(
+                        f"{name}: theorem_names hash {digest} does not match baseline.json {local_pin['theorem_names_sha256']}"
+                    )
             # Also guard legacy base revisions that predate baseline.json.
             legacy = git_show_json(base_sha, f"comparator/{name}")
             if legacy is not None:
@@ -486,8 +583,8 @@ def main() -> int:
     args = parse_args()
     specs = load_local_specs()
     audited = load_audited_theorems()
-    baseline, base_sha = load_trusted_baseline(args.base_ref)
-    validate_specs(specs, baseline, base_sha, audited)
+    trusted_baseline, local_baseline, base_sha = load_trusted_baseline(args.base_ref)
+    validate_specs(specs, trusted_baseline, local_baseline, base_sha, audited)
 
     total_theorems = sum(len(s["theorem_names"]) for s in specs.values())
     print(
@@ -533,31 +630,53 @@ def main() -> int:
             return 0
 
         if args.challenge_export_dir is not None:
-            exports = {}
+            exports: dict[str, pathlib.Path | None] = {}
+            spec_refs: dict[str, str] = {}
             for name, _ in selected:
                 p = args.challenge_export_dir / f"{pathlib.Path(name).stem}.ndjson"
                 if not p.is_file():
                     raise RuntimeError(f"Missing pre-built challenge export: {p}")
                 exports[name] = p
+                spec_refs[name] = base_sha
         else:
             if args.export_challenges_to is not None:
                 export_dir = args.export_challenges_to.resolve()
             else:
                 tmp_export_dir = tempfile.TemporaryDirectory(prefix="pudding-comparator-exports-")
                 export_dir = pathlib.Path(tmp_export_dir.name)
-            exports, kept_wt = build_and_export_challenges(
-                base_sha,
-                selected,
-                export_dir,
-                keep_worktree=args.keep_worktree,
-                timeout=args.timeout,
-            )
-            if kept_wt is not None:
-                print(f"Kept challenge worktree at: {kept_wt}")
+            exports = {}
+            spec_refs = {}
+            by_ref: dict[str, list[tuple[str, dict[str, Any]]]] = {}
+            for name, spec in selected:
+                ref = effective_spec_challenge_ref(
+                    name,
+                    trusted_baseline,
+                    local_baseline,
+                    base_sha,
+                    explicit_base_ref=(args.base_ref is not None),
+                )
+                spec_refs[name] = ref
+                if ref == "local":
+                    exports[name] = None
+                else:
+                    by_ref.setdefault(ref, []).append((name, spec))
+            for ref, group in by_ref.items():
+                group_exports, kept_wt = build_and_export_challenges(
+                    ref,
+                    group,
+                    export_dir,
+                    keep_worktree=args.keep_worktree,
+                    timeout=args.timeout,
+                )
+                exports.update(group_exports)
+                if kept_wt is not None:
+                    print(f"Kept challenge worktree at: {kept_wt}")
 
         failures = 0
         for name, spec in selected:
-            print(f"Comparing {name} ({len(spec['theorem_names'])} theorems) against {base_sha[:12]}...")
+            ref = spec_refs[name]
+            label = spec["challenge_module"] if ref == "local" else ref[:12]
+            print(f"Comparing {name} ({len(spec['theorem_names'])} theorems) against {label}...")
             ok, msg = run_comparator(name, exports[name], timeout=args.timeout)
             status = "PASS" if ok else "FAIL"
             print(f"  [{status}] {name}: {msg}")
@@ -567,7 +686,7 @@ def main() -> int:
         if failures:
             print(f"\nFAILED: {failures}/{len(selected)} comparator spec(s) rejected", file=sys.stderr)
             return 1
-        print(f"\nPASSED: all {len(selected)} comparator spec(s) accepted against {base_sha[:12]}")
+        print(f"\nPASSED: all {len(selected)} comparator spec(s) accepted")
         return 0
     finally:
         if tmp_export_dir is not None:

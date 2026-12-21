@@ -20,26 +20,36 @@ non-centering and entropy-adjusted basin escape:
      `θ_i = μ_i + locShift_i(prev) + exp(logScale_i(prev)) * z_i` and `|logScale_i| ≤ B`.
    - `forward_eq`, `inverse_forward`, and `forward_inverse`: exact global bijectivity on all
      of `Fin d → ℝ`.
-   - `forward_strict_lower_triangular` and `forward_diag_deriv`: exact lower-triangular Jacobian
-     structure and diagonal partial derivative `exp(logScale_i(forward z))`.
-   - `logDetJ_eq_sum_log_diag`, `scale_bounds`, and `abs_logDetJ_le`: exact log-determinant
-     formula `∑_i φ_i(forward z)` and overflow-proof bound `|logDetJ(z)| ≤ d * B`.
+   - `forward_strict_lower_triangular` and `forward_diag_deriv`: exact lower-triangular
+     coordinate structure and coordinatewise diagonal partial derivative
+     `exp(logScale_i(forward z))`.
+   - `logDetJ_eq_sum_log_diag`, `scale_bounds`, and `abs_logDetJ_le`: exact algebraic
+     log-product of diagonal entries `∑_i φ_i(forward z)` and overflow-proof bound
+     `|logDetJ(z)| ≤ d * B`. (Does not formalize a measure-theoretic change-of-variables
+     theorem for the pushforward measure on `ℝ^d`.)
 
 2. **Noise-canceling local log-scale and Newton location recovery**:
    - `local_log_scale_cancel`: `(1/4) * (log((θ - μ)²) - log(g²)) = log s` (and
      `local_log_scale_cancel_abs`: `(1/2) * (log |θ - μ| - log |g|) = log s`) with exact
-     cancellation of the noise factor `ξ ≠ 0`.
+     cancellation of the noise factor `ξ ≠ 0` (exact algebraic identity for a local isotropic
+     Gaussian score `g = -ξ / s`).
    - `local_newton_location_recovery`: `θ + s² * g = μ` identically.
 
-3. **Entropy-adjusted basin ELBO scale invariance**:
-   - `entropyAdjustedElbo_eq_log_Z`: exact cancellation of `σ` and Gaussian entropy constants.
-   - `equal_mass_basins_elbo_eq` and `equal_mass_basins_raw_gap`: equal-mass basins of different
-     widths have equal ELBO even though their raw expected log-density differs by `d * log(σ₂ / σ₁)`.
+3. **Entropy-adjusted basin ELBO scale invariance (exact isotropic Gaussian algebra)**:
+   - `entropyAdjustedElbo_eq_log_Z`: exact algebraic cancellation of `σ` and Gaussian entropy
+     constants given the exact isotropic Gaussian expected log-density `expectedLogDensity Z σ d`.
+     (Runtime basin-ELBO probes are finite-sample / approximate Gaussian estimates, not exact
+     closed-form expectations.)
+   - `equal_mass_basins_elbo_eq` and `equal_mass_basins_raw_gap`: equal-mass isotropic Gaussian
+     basins of different widths have equal ELBO even though their raw expected log-density differs
+     by `d * log(σ₂ / σ₁)`.
    - `higher_mass_basin_elbo_gap`: `elbo₁ - elbo₂ = log(Z₁ / Z₂) > 0` whenever `0 < Z₂ < Z₁`.
 
-4. **Warmup-only basin selection preserves production invariance vs post-selection bias**:
-   - `warmup_basin_preserves_pi` and `iter_preserves_mass`: any `π`-invariant kernel preserves
-     `π` across all production steps, and total mass is conserved from any warmup distribution `μ₀`.
+4. **Warmup-only basin selection (conditional invariance) vs post-selection bias**:
+   - `warmup_basin_preserves_pi` and `iter_preserves_mass`: conditional invariance of any
+     `π`-invariant kernel when initialized at `π`, and total mass conservation from any warmup
+     distribution `μ₀`. (Does not prove ergodicity, convergence from arbitrary warmup states, or
+     that the runtime warmup basin selector yields a `π`-invariant kernel.)
    - `post_selection_unbiased_of_prob_one`, `post_selection_unbiased_of_const`,
      `post_selection_bias_decomp`, and `post_selection_strict_bias_witness`: exact bias
      decomposition and concrete `Fin 2` witness proving post-selection reweighting by `1_A`
@@ -248,7 +258,9 @@ def expectedLogDensity (Z σ d : ℝ) : ℝ :=
 def entropyAdjustedElbo (E_lp σ d : ℝ) : ℝ :=
   E_lp + d * Real.log σ + (d / 2) * (Real.log (2 * Real.pi) + 1)
 
-/-- The entropy-adjusted ELBO recovers `log Z` independently of basin width `σ`. -/
+/-- The entropy-adjusted ELBO recovers `log Z` independently of basin width `σ`.
+This is an exact algebraic identity for an isotropic `d`-dimensional Gaussian basin given
+its exact expected log-density `expectedLogDensity Z σ d`; runtime probes approximate it. -/
 theorem entropyAdjustedElbo_eq_log_Z (Z σ d : ℝ) :
     entropyAdjustedElbo (expectedLogDensity Z σ d) σ d = Real.log Z := by
   unfold entropyAdjustedElbo expectedLogDensity
@@ -317,7 +329,9 @@ theorem iter_preserves_mass (K : Fin n → Fin n → ℝ) (μ₀ : Fin n → ℝ
         _ = ∑ i : Fin n, iter K t μ₀ i := by simp_rw [hrow, mul_one]
         _ = ∑ i : Fin n, μ₀ i := iter_preserves_mass K μ₀ hrow t
 
-/-- Any `π`-stationary production kernel keeps `π` invariant across every production step `t`. -/
+/-- Conditional invariance: any `π`-stationary production kernel keeps `π` invariant across
+every production step `t` when initialized at `π`. (Does not prove convergence from an
+arbitrary non-stationary warmup state.) -/
 theorem warmup_basin_preserves_pi (K : Fin n → Fin n → ℝ) (π : Fin n → ℝ)
     (hinv : step K π = π) :
     ∀ t : ℕ, iter K t π = π
