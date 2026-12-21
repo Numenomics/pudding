@@ -55,6 +55,7 @@ import Cascade.Bridges.FactorizedLiftAndFrozenIsV06
 import Cascade.Certificates.SharpTruncatedTvV06
 import Cascade.Kernels.AdaptiveWalnutsV06
 import Cascade.Transforms.MultiParentFunnelAndBasinV06
+import Cascade.Transforms.LaplaceEvidenceV06
 import Cascade.Transforms.StructuralPassAndContractV06
 
 /-!
@@ -907,10 +908,10 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Kernels.AdaptiveWalnutsV06.softLevel_integral_detailed_balance
 #print axioms Cascade.Kernels.AdaptiveWalnutsV06.softLevel_capped_sum_detailed_balance
 #print axioms Cascade.Kernels.AdaptiveWalnutsV06.softLevel_capped_boltzmann_invariance
-#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.gaussian_laplace_eq_log_Z
-#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.gaussian_laplace_eq_log_Z_of_mul_eq_one
-#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.gaussianModeLogDensity_isotropic
-#print axioms Cascade.Transforms.MultiParentFunnelAndBasinV06.laplace_not_lower_bound_counterexample
+#print axioms Cascade.Transforms.LaplaceEvidenceV06.gaussian_laplace_eq_log_Z
+#print axioms Cascade.Transforms.LaplaceEvidenceV06.gaussian_laplace_eq_log_Z_of_mul_eq_one
+#print axioms Cascade.Transforms.LaplaceEvidenceV06.gaussianModeLogDensity_isotropic
+#print axioms Cascade.Transforms.LaplaceEvidenceV06.laplace_not_lower_bound_counterexample
 #print axioms Cascade.Transforms.StructuralPassAndContractV06.pass1ThenUnpeel_bijective
 #print axioms Cascade.Transforms.StructuralPassAndContractV06.inv_peel_composite_det
 #print axioms Cascade.Transforms.StructuralPassAndContractV06.inv_peel_composite_logDet
