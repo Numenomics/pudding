@@ -77,6 +77,7 @@ import Cascade.Specs.Milestone5Spec
 import Cascade.Specs.PilotSanity
 import Cascade.Specs.PilotSpec
 import Cascade.Transforms.Affine
+import Cascade.Transforms.BasinEvidence
 import Cascade.Transforms.CascadeV070
 import Cascade.Transforms.ConditionalGaussianRisk
 import Cascade.Transforms.FunnelBasic
