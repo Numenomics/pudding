@@ -58,6 +58,7 @@ import Cascade.Transforms.MultiParentFunnelAndBasinV06
 import Cascade.Transforms.LaplaceEvidenceV06
 import Cascade.Transforms.StructuralPassAndContractV06
 import Cascade.Transforms.PrincipledFixesV063
+import Cascade.Transforms.BasinEvidence
 import Cascade.Transforms.CascadeV070
 
 /-!
@@ -998,3 +999,48 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.CascadeV070.woodbury_matrix_determinant
 #print axioms Cascade.Transforms.CascadeV070.v06_early_warmup_exit_iff
 #print axioms Cascade.Transforms.CascadeV070.v06_walnuts_smooth_disable_iff
+
+/-! ## Which basins may be dropped (`BasinEvidence`) -/
+
+#print axioms Cascade.Transforms.BasinEvidence.basinScore_eq
+#print axioms Cascade.Transforms.BasinEvidence.scoreBias_diagonal
+#print axioms Cascade.Transforms.BasinEvidence.scoreBias_two
+#print axioms Cascade.Transforms.BasinEvidence.ridge_det
+#print axioms Cascade.Transforms.BasinEvidence.scoreBias_ridge
+#print axioms Cascade.Transforms.BasinEvidence.scoreBias_unbounded
+#print axioms Cascade.Transforms.BasinEvidence.basinScore_misorders
+#print axioms Cascade.Transforms.BasinEvidence.referenceTerm_mem_Icc
+#print axioms Cascade.Transforms.BasinEvidence.basinTerm_mem_Icc
+#print axioms Cascade.Transforms.BasinEvidence.bridge_identity
+#print axioms Cascade.Transforms.BasinEvidence.log_mass_eq_bridge
+#print axioms Cascade.Transforms.BasinEvidence.bridgeEstimate_scale
+#print axioms Cascade.Transforms.BasinEvidence.reference_mean_eq
+#print axioms Cascade.Transforms.BasinEvidence.basin_bridge_le
+#print axioms Cascade.Transforms.BasinEvidence.EValue.average
+#print axioms Cascade.Transforms.BasinEvidence.EValue.reject
+#print axioms Cascade.Transforms.BasinEvidence.Ratios.product
+#print axioms Cascade.Transforms.BasinEvidence.Ratios.lowerBet_valid
+#print axioms Cascade.Transforms.BasinEvidence.Ratios.lowerBet_anti
+#print axioms Cascade.Transforms.BasinEvidence.geometric_bet_le
+#print axioms Cascade.Transforms.BasinEvidence.qFactor_bounds
+#print axioms Cascade.Transforms.BasinEvidence.pGain_nonneg
+#print axioms Cascade.Transforms.BasinEvidence.bridge_factors
+#print axioms Cascade.Transforms.BasinEvidence.repeat_mean_eq
+#print axioms Cascade.Transforms.BasinEvidence.upperBet_mono
+#print axioms Cascade.Transforms.BasinEvidence.BasinSample.qProduct
+#print axioms Cascade.Transforms.BasinEvidence.BasinSample.pProduct
+#print axioms Cascade.Transforms.BasinEvidence.bridge_product_le
+#print axioms Cascade.Transforms.BasinEvidence.upperBet_measurable
+#print axioms Cascade.Transforms.BasinEvidence.BasinSample.joint
+#print axioms Cascade.Transforms.BasinEvidence.upperBet_valid
+#print axioms Cascade.Transforms.BasinEvidence.dropped_mass_le
+#print axioms Cascade.Transforms.BasinEvidence.dropped_share_le
+#print axioms Cascade.Transforms.BasinEvidence.dropped_expectation_error
+#print axioms Cascade.Transforms.BasinEvidence.dropped_expectation_error_le
+#print axioms Cascade.Transforms.BasinEvidence.basinEvidenceExcludes_sound
+#print axioms Cascade.Transforms.BasinEvidence.GivenFit.reject
+#print axioms Cascade.Transforms.BasinEvidence.wrong_drop_measure_le
+#print axioms Cascade.Transforms.BasinEvidence.pooled_mean_unbounded
+#print axioms Cascade.Transforms.BasinEvidence.overlap_ge_affinity_sq
+#print axioms Cascade.Transforms.BasinEvidence.exp_neg_half_kl_le_affinity
+#print axioms Cascade.Transforms.BasinEvidence.exp_neg_kl_le_overlap

@@ -18,6 +18,12 @@
       "theorem_count": 13,
       "theorem_names_sha256": "f8bb3f05a829ad608ef5f1124f78fb0e84d067037eaf799da00d8d8810d6d466"
     },
+    "BasinEvidence.json": {
+      "module": "Cascade.Transforms.BasinEvidence",
+      "challenge_ref": "local",
+      "theorem_count": 42,
+      "theorem_names_sha256": "0dcdabebdf12533673df7fa873f78c9da2206a5ff7b90096d2510e5f0dbe3a23"
+    },
     "CascadeV070.json": {
       "module": "Cascade.Transforms.CascadeV070",
       "challenge_ref": "local",
