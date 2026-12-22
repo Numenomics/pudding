@@ -18,6 +18,12 @@
       "theorem_count": 13,
       "theorem_names_sha256": "f8bb3f05a829ad608ef5f1124f78fb0e84d067037eaf799da00d8d8810d6d466"
     },
+    "CascadeV070.json": {
+      "module": "Cascade.Transforms.CascadeV070",
+      "challenge_ref": "local",
+      "theorem_count": 27,
+      "theorem_names_sha256": "f694a68987656e5c5ce915e892e857b1a0453d01a82872290d55e38d02764daa"
+    },
     "DiscoveryScreen.json": {
       "module": "Cascade.Transforms.DiscoveryScreen",
       "theorem_count": 8,
@@ -48,6 +54,12 @@
       "challenge_ref": "d2dbe939b7f36f8e7e70e4beca2e1d2178b37dc0",
       "theorem_count": 21,
       "theorem_names_sha256": "a91f484f9aa7a2480a92f9225ae54b03c39aedab60d8089a7a498c32e1ef60ef"
+    },
+    "PrincipledFixesV063.json": {
+      "module": "Cascade.Transforms.PrincipledFixesV063",
+      "challenge_ref": "local",
+      "theorem_count": 38,
+      "theorem_names_sha256": "2934e2cb24204cdfad8a5b9e49ce8017de97ba97572fa6f6b412f7efd9dc1abe"
     },
     "RefereeRisk.json": {
       "module": "Cascade.Certificates.RefereeRisk",

@@ -77,6 +77,7 @@ import Cascade.Specs.Milestone5Spec
 import Cascade.Specs.PilotSanity
 import Cascade.Specs.PilotSpec
 import Cascade.Transforms.Affine
+import Cascade.Transforms.CascadeV070
 import Cascade.Transforms.ConditionalGaussianRisk
 import Cascade.Transforms.FunnelBasic
 import Cascade.Transforms.FunnelDeriv
@@ -90,6 +91,7 @@ import Cascade.Transforms.MultiParentFunnelAndBasinV06
 import Cascade.Transforms.DiscoveryScreen
 import Cascade.Transforms.Normalization
 import Cascade.Transforms.OrdinalAndWalls
+import Cascade.Transforms.PrincipledFixesV063
 import Cascade.Transforms.Pullback
 import Cascade.Transforms.SchurCollapseV06
 import Cascade.Transforms.SchurHoisting
