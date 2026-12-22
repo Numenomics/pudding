@@ -58,6 +58,7 @@ import Cascade.Transforms.MultiParentFunnelAndBasinV06
 import Cascade.Transforms.LaplaceEvidenceV06
 import Cascade.Transforms.StructuralPassAndContractV06
 import Cascade.Transforms.PrincipledFixesV063
+import Cascade.Transforms.CascadeV070
 
 /-!
 # Axiom audit
@@ -967,3 +968,33 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.PrincipledFixesV063.residual_eq_correlation
 #print axioms Cascade.Transforms.PrincipledFixesV063.blend_explains_both
 #print axioms Cascade.Transforms.PrincipledFixesV063.central_difference_exact
+
+/-! ## Cascade v0.7.0 (`CascadeV070`) -/
+
+#print axioms Cascade.Transforms.CascadeV070.scoreLine_secondDiff_mem_span
+#print axioms Cascade.Transforms.CascadeV070.projectorSum_top_eigenspace
+#print axioms Cascade.Transforms.CascadeV070.precisionSlice_ratio
+#print axioms Cascade.Transforms.CascadeV070.conditionalTransport_leftInverse
+#print axioms Cascade.Transforms.CascadeV070.conditionalTransport_rightInverse
+#print axioms Cascade.Transforms.CascadeV070.conditionalTransport_logAbsDet
+#print axioms Cascade.Transforms.CascadeV070.conditionalTransport_factorizes
+#print axioms Cascade.Transforms.CascadeV070.householder_involutive
+#print axioms Cascade.Transforms.CascadeV070.householder_orthogonal
+#print axioms Cascade.Transforms.CascadeV070.householder_absDet_one
+#print axioms Cascade.Transforms.CascadeV070.blockLogScale_eq_phi
+#print axioms Cascade.Transforms.CascadeV070.weightedVariance_gain_eq
+#print axioms Cascade.Transforms.CascadeV070.constantScale_cannot_pass
+#print axioms Cascade.Transforms.CascadeV070.ellipticalMixture_score_mem_radial_add_centers
+#print axioms Cascade.Transforms.CascadeV070.strictlyConcaveQuadratic_unique_max
+#print axioms Cascade.Transforms.CascadeV070.segment_logDensity_lower_bound
+#print axioms Cascade.Transforms.CascadeV070.chartJump_generalProposal_detailedBalance
+#print axioms Cascade.Transforms.CascadeV070.cachedResidual_transition_eq_uncached
+#print axioms Cascade.Transforms.CascadeV070.partialCenter_optimal
+#print axioms Cascade.Transforms.CascadeV070.partialCenter_mem_unitInterval
+#print axioms Cascade.Transforms.CascadeV070.partialCenter_logAbsDet
+#print axioms Cascade.Transforms.CascadeV070.plateSharedMetric_spd
+#print axioms Cascade.Transforms.CascadeV070.subspaceGeometricMean_riccati
+#print axioms Cascade.Transforms.CascadeV070.woodbury_conditional_covariance
+#print axioms Cascade.Transforms.CascadeV070.woodbury_matrix_determinant
+#print axioms Cascade.Transforms.CascadeV070.v06_early_warmup_exit_iff
+#print axioms Cascade.Transforms.CascadeV070.v06_walnuts_smooth_disable_iff

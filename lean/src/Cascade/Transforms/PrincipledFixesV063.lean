@@ -184,7 +184,8 @@ def shrinkInvMass (w m₀ vz vg : ℝ) : ℝ :=
   Real.exp (w * (1 / 2 * (Real.log vz - Real.log vg)) + (1 - w) * Real.log m₀)
 
 /-- Measuring a coordinate in units `c` times smaller multiplies positions by `c` and scores by
-`c⁻¹`, hence variances by `c²` and `(c²)⁻¹`. The fitted inverse mass follows exactly. -/
+`c⁻¹`, hence variances by `c²` and `(c²)⁻¹`. On the unclamped domain, the fitted inverse mass
+follows exactly. -/
 theorem shrinkInvMass_equivariant (w m₀ vz vg k : ℝ) (hk : 0 < k) (hm : 0 < m₀) (hz : 0 < vz)
     (hg : 0 < vg) :
     shrinkInvMass w (k * m₀) (k * vz) (vg / k) = k * shrinkInvMass w m₀ vz vg := by
@@ -243,8 +244,10 @@ theorem path_crosses {E : Type*} [TopologicalSpace E] (ℓ : E → ℝ) (hℓ : 
   obtain ⟨t, ht⟩ := mem_range_of_exists_le_of_exists_ge (hℓ.comp hγ) ⟨0, h₀⟩ ⟨1, h₁⟩
   exact ⟨t, ht⟩
 
-/-- If the log-density stays below `S` on a separating level set, then every path between the
-two modes drops to `S` or lower somewhere, i.e. the barrier is at least `min(modes) - S`. -/
+/-- If the log-density stays below `S` on a separating level set (a global upper bound over the
+entire hyperplane `{x | ℓ x = c}`), then every path between the two modes drops to `S` or lower
+somewhere, i.e. the barrier is at least `min(modes) - S`. Note that the finite-query ascent in
+`v06::scout` estimates this upper bound heuristically rather than certifying it globally. -/
 theorem barrier_lower_bound {E : Type*} [TopologicalSpace E] (ℓ : E → ℝ) (hℓ : Continuous ℓ)
     (c S : ℝ) (logp : E → ℝ) (hS : ∀ x, ℓ x = c → logp x ≤ S)
     (γ : unitInterval → E) (hγ : Continuous γ) (h₀ : ℓ (γ 0) ≤ c) (h₁ : c ≤ ℓ (γ 1)) :

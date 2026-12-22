@@ -1,0 +1,40 @@
+{
+  "challenge_module": "ComparatorChallenges.CascadeV070",
+  "solution_module": "Cascade.Transforms.CascadeV070",
+  "theorem_names": [
+    "Cascade.Transforms.CascadeV070.scoreLine_secondDiff_mem_span",
+    "Cascade.Transforms.CascadeV070.projectorSum_top_eigenspace",
+    "Cascade.Transforms.CascadeV070.precisionSlice_ratio",
+    "Cascade.Transforms.CascadeV070.conditionalTransport_leftInverse",
+    "Cascade.Transforms.CascadeV070.conditionalTransport_rightInverse",
+    "Cascade.Transforms.CascadeV070.conditionalTransport_logAbsDet",
+    "Cascade.Transforms.CascadeV070.conditionalTransport_factorizes",
+    "Cascade.Transforms.CascadeV070.householder_involutive",
+    "Cascade.Transforms.CascadeV070.householder_orthogonal",
+    "Cascade.Transforms.CascadeV070.householder_absDet_one",
+    "Cascade.Transforms.CascadeV070.blockLogScale_eq_phi",
+    "Cascade.Transforms.CascadeV070.weightedVariance_gain_eq",
+    "Cascade.Transforms.CascadeV070.constantScale_cannot_pass",
+    "Cascade.Transforms.CascadeV070.ellipticalMixture_score_mem_radial_add_centers",
+    "Cascade.Transforms.CascadeV070.strictlyConcaveQuadratic_unique_max",
+    "Cascade.Transforms.CascadeV070.segment_logDensity_lower_bound",
+    "Cascade.Transforms.CascadeV070.chartJump_generalProposal_detailedBalance",
+    "Cascade.Transforms.CascadeV070.cachedResidual_transition_eq_uncached",
+    "Cascade.Transforms.CascadeV070.partialCenter_optimal",
+    "Cascade.Transforms.CascadeV070.partialCenter_mem_unitInterval",
+    "Cascade.Transforms.CascadeV070.partialCenter_logAbsDet",
+    "Cascade.Transforms.CascadeV070.plateSharedMetric_spd",
+    "Cascade.Transforms.CascadeV070.subspaceGeometricMean_riccati",
+    "Cascade.Transforms.CascadeV070.woodbury_conditional_covariance",
+    "Cascade.Transforms.CascadeV070.woodbury_matrix_determinant",
+    "Cascade.Transforms.CascadeV070.v06_early_warmup_exit_iff",
+    "Cascade.Transforms.CascadeV070.v06_walnuts_smooth_disable_iff"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

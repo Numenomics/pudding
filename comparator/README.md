@@ -1,7 +1,8 @@
 # Comparator checks for Cascade and the referee
 
-The 15 JSON files list 300 proved theorem names (104 original Cascade and
-Referee v2 theorems plus 196 Cascade v0.6 theorems). Every spec pairs a separate
+The 16 JSON files list 327 proved theorem names (104 original Cascade and
+Referee v2 theorems, 196 Cascade v0.6/v0.6.3 theorems, plus 27 Cascade v0.7.0
+theorems). Every spec pairs a separate
 statement-only challenge module (`ComparatorChallenges.<Name>` under
 [`../lean/challenges/ComparatorChallenges/`](../lean/challenges/ComparatorChallenges/))
 with its proved `solution_module` under `lean/src/`:
@@ -146,6 +147,7 @@ from `"solution_module"`) and is pinned in [`baseline.json`](baseline.json).
 | [`IntraLogSumExpAndTreeV06.json`](IntraLogSumExpAndTreeV06.json) | `Cascade.Transforms.IntraLogSumExpAndTreeV06` ([source](../lean/src/Cascade/Transforms/IntraLogSumExpAndTreeV06.lean)) | 13 | Tempered log-sum-exp bounds, weight order preservation & ratio lifting, signed logistic/cosh identities, evidence & composite TV error bounds |
 | [`FactorizedLiftAndFrozenIsV06.json`](FactorizedLiftAndFrozenIsV06.json) | `Cascade.Bridges.FactorizedLiftAndFrozenIsV06` ([source](../lean/src/Cascade/Bridges/FactorizedLiftAndFrozenIsV06.lean)) | 17 | Lift TV/KL invariance, Gaussian diagonal marginalization, frozen-dependent unbiasedness, SNIS MSE/bias bounds, factorized lift product variance & log budget |
 | [`SharpTruncatedTvV06.json`](SharpTruncatedTvV06.json) | `Cascade.Certificates.SharpTruncatedTvV06` ([source](../lean/src/Cascade/Certificates/SharpTruncatedTvV06.json)) | 12 | Sharp truncated TV & log-evidence ratio bounds with 3-point attainment, leave-one-spare marginal TV bound, Rademacher probe miss bounds & tightness |
+| [`CascadeV070.json`](CascadeV070.json) | `Cascade.Transforms.CascadeV070` ([source](../lean/src/Cascade/Transforms/CascadeV070.lean)) | 27 | Score-subspace intersection & conditional-Gaussian transport, Householder frame & block-norm log-scale, elliptical-mixture score span & constant-Hessian uniqueness, partial non-centering, plate-shared SPD metric, matrix geometric mean Riccati, Woodbury inverse & determinant lemma, v0.6 schedule gates |
 
 The [Cascade audit](../lean/src/Cascade/Audit.lean) also covers the seven theorems in
 [Walnuts](../lean/src/Cascade/Kernels/Walnuts.lean), which the bridge imports. There is no separate
