@@ -6,6 +6,7 @@ import Cascade.Bridges.CoupledLag
 import Cascade.Bridges.CycleGraphHolonomy
 import Cascade.Bridges.DefensiveIS
 import Cascade.Bridges.FactorizedLiftAndFrozenIsV06
+import Cascade.Bridges.HeavyTailProposal
 import Cascade.Bridges.MultiChartTailBridge
 import Cascade.Bridges.PlanSampling
 import Cascade.Bridges.PoeBridge
