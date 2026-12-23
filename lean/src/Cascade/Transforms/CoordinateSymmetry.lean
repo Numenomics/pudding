@@ -3,6 +3,7 @@ import Mathlib.Analysis.Analytic.Order
 import Mathlib.Analysis.Calculus.FDeriv.Pi
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.GroupTheory.Complement
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -54,6 +55,12 @@ spreads the draws over all copies afterwards
 6. **Why chains should share a copy.** The spread of chains pooled over copies is the spread within
    a copy plus that of the copies (`pooled_spread`), so a metric fitted to them fits none. The
    largest overlap with a reference is the least distance to it (`align_minimises_distance`).
+7. **Symmetry-invariant metrics.** If a frozen inverse mass matrix `M` is `G`-invariant
+   (`Q M Qᵀ = M` for orthogonal `Q`), then the preconditioned Hessian across symmetry copies is
+   orthogonally similar (`invariant_metric_precond_similar`) and the quadratic form / kinetic
+   energy is exact across copies (`invariant_metric_quadForm`). Averaging any positive-definite
+   matrix over the group (`reynoldsAvg`) preserves strict positive definiteness
+   (`reynolds_average_posDef`) and yields a `G`-invariant metric (`reynolds_average_invariant`).
 
 Not covered: that the search finds every symmetry, that equality up to rounding is equality, and
 that the chains cover their part of the posterior.
@@ -549,5 +556,103 @@ theorem align_minimises_distance {d : ℕ} (σ τ : Equiv.Perm (Fin d)) (s t : F
     exact Finset.sum_congr rfl fun i _ => by ring
   rw [hexp, hexp]
   linarith
+
+/-! ## 7. Symmetry-invariant metrics -/
+
+/-- If a frozen inverse mass matrix `M` is invariant under an orthogonal symmetry `Q`
+(`Q M Qᵀ = M`), then the preconditioned Hessian `M (Q H Qᵀ)` at the transformed copy is
+orthogonally similar to `M H`. -/
+theorem invariant_metric_precond_similar {d : ℕ} (Q M H : Matrix (Fin d) (Fin d) ℝ)
+    (hQ : Q * Q.transpose = 1) (hM : Q * M * Q.transpose = M) :
+    M * (Q * H * Q.transpose) = Q * (M * H) * Q.transpose := by
+  have hQtQ : Q.transpose * Q = 1 := mul_eq_one_comm.mp hQ
+  calc M * (Q * H * Q.transpose)
+      = (Q * M * Q.transpose) * (Q * H * Q.transpose) := by rw [hM]
+    _ = Q * M * (Q.transpose * Q) * H * Q.transpose := by simp only [Matrix.mul_assoc]
+    _ = Q * M * 1 * H * Q.transpose := by rw [hQtQ]
+    _ = Q * (M * H) * Q.transpose := by simp only [Matrix.mul_one, Matrix.mul_assoc]
+
+/-- Under an orthogonal symmetry `Q` preserving `M` (`Q M Qᵀ = M`), the quadratic form
+`v ↦ vᵀ M v` (kinetic energy / preconditioned norm) is invariant across copies. -/
+theorem invariant_metric_quadForm {d : ℕ} (Q M : Matrix (Fin d) (Fin d) ℝ)
+    (hQ : Q * Q.transpose = 1) (hM : Q * M * Q.transpose = M) (v : Fin d → ℝ) :
+    dotProduct (Q.mulVec v) (M.mulVec (Q.mulVec v)) = dotProduct v (M.mulVec v) := by
+  have hQtQ : Q.transpose * Q = 1 := mul_eq_one_comm.mp hQ
+  have hM' : Q.transpose * M * Q = M := by
+    calc Q.transpose * M * Q
+        = Q.transpose * (Q * M * Q.transpose) * Q := by rw [hM]
+      _ = (Q.transpose * Q) * M * (Q.transpose * Q) := by simp only [Matrix.mul_assoc]
+      _ = M := by rw [hQtQ, Matrix.one_mul, Matrix.mul_one]
+  calc dotProduct (Q.mulVec v) (M.mulVec (Q.mulVec v))
+      = dotProduct (Matrix.vecMul v Q.transpose) (M.mulVec (Q.mulVec v)) := by
+          rw [Matrix.vecMul_transpose]
+    _ = dotProduct v (Q.transpose.mulVec (M.mulVec (Q.mulVec v))) := by
+          rw [← Matrix.dotProduct_mulVec]
+    _ = dotProduct v ((Q.transpose * M * Q).mulVec v) := by
+          simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
+    _ = dotProduct v (M.mulVec v) := by rw [hM']
+
+/-- Reynolds average `|ι|⁻¹ ∑ᵢ Qᵢ M Qᵢᵀ` of a matrix `M` over a finite family of matrices `Q`. -/
+def reynoldsAvg {d : ℕ} {ι : Type*} [Fintype ι] (Q : ι → Matrix (Fin d) (Fin d) ℝ)
+    (M : Matrix (Fin d) (Fin d) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
+  ((Fintype.card ι : ℝ)⁻¹) • ∑ i : ι, Q i * M * (Q i).transpose
+
+/-- The Reynolds average of a strictly positive-definite matrix `M` over any finite nonempty
+family of orthogonal matrices is strictly positive definite. -/
+theorem reynolds_average_posDef {d : ℕ} {ι : Type*} [Fintype ι] [Nonempty ι]
+    (Q : ι → Matrix (Fin d) (Fin d) ℝ) (M : Matrix (Fin d) (Fin d) ℝ)
+    (hQ : ∀ i, Q i * (Q i).transpose = 1)
+    (hM : ∀ v : Fin d → ℝ, v ≠ 0 → 0 < dotProduct v (M.mulVec v))
+    (v : Fin d → ℝ) (hv : v ≠ 0) :
+    0 < dotProduct v ((reynoldsAvg Q M).mulVec v) := by
+  have hcard : (0 : ℝ) < Fintype.card ι := Nat.cast_pos.mpr Fintype.card_pos
+  have hterm : ∀ i : ι, 0 < dotProduct v ((Q i * M * (Q i).transpose).mulVec v) := by
+    intro i
+    have hne : (Q i).transpose.mulVec v ≠ 0 := by
+      intro hzero
+      apply hv
+      calc v = (1 : Matrix (Fin d) (Fin d) ℝ).mulVec v := (Matrix.one_mulVec v).symm
+        _ = (Q i * (Q i).transpose).mulVec v := by rw [hQ i]
+        _ = (Q i).mulVec ((Q i).transpose.mulVec v) := by rw [Matrix.mulVec_mulVec]
+        _ = 0 := by rw [hzero, Matrix.mulVec_zero]
+    have hquad : dotProduct v ((Q i * M * (Q i).transpose).mulVec v) =
+        dotProduct ((Q i).transpose.mulVec v) (M.mulVec ((Q i).transpose.mulVec v)) := by
+      calc dotProduct v ((Q i * M * (Q i).transpose).mulVec v)
+          = dotProduct v ((Q i).mulVec (M.mulVec ((Q i).transpose.mulVec v))) := by
+              simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
+        _ = dotProduct (Matrix.vecMul v (Q i)) (M.mulVec ((Q i).transpose.mulVec v)) := by
+              rw [Matrix.dotProduct_mulVec]
+        _ = dotProduct ((Q i).transpose.mulVec v) (M.mulVec ((Q i).transpose.mulVec v)) := by
+              rw [Matrix.mulVec_transpose]
+    rw [hquad]
+    exact hM _ hne
+  have hsum : 0 < ∑ i : ι, dotProduct v ((Q i * M * (Q i).transpose).mulVec v) :=
+    Finset.sum_pos (fun i _ => hterm i) Finset.univ_nonempty
+  have hmul : dotProduct v ((reynoldsAvg Q M).mulVec v) =
+      (Fintype.card ι : ℝ)⁻¹ * ∑ i : ι, dotProduct v ((Q i * M * (Q i).transpose).mulVec v) := by
+    unfold reynoldsAvg
+    rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
+    congr 1
+    rw [Matrix.sum_mulVec, dotProduct_sum]
+  rw [hmul]
+  exact mul_pos (inv_pos.mpr hcard) hsum
+
+/-- The Reynolds average over a finite group representation `Q` is `G`-invariant:
+`Q g * reynoldsAvg Q M * (Q g)ᵀ = reynoldsAvg Q M`. -/
+theorem reynolds_average_invariant {d : ℕ} {G : Type*} [Group G] [Fintype G]
+    (Q : G → Matrix (Fin d) (Fin d) ℝ) (M : Matrix (Fin d) (Fin d) ℝ)
+    (hQmul : ∀ g h : G, Q (g * h) = Q g * Q h) (g : G) :
+    Q g * reynoldsAvg Q M * (Q g).transpose = reynoldsAvg Q M := by
+  unfold reynoldsAvg
+  rw [Matrix.mul_smul, Matrix.smul_mul]
+  congr 1
+  rw [Matrix.mul_sum, Matrix.sum_mul]
+  calc ∑ h : G, Q g * (Q h * M * (Q h).transpose) * (Q g).transpose
+      = ∑ h : G, Q (g * h) * M * (Q (g * h)).transpose := by
+          refine Finset.sum_congr rfl fun h _ => ?_
+          rw [hQmul g h, Matrix.transpose_mul]
+          simp only [Matrix.mul_assoc]
+    _ = ∑ h : G, Q h * M * (Q h).transpose :=
+          Equiv.sum_comp (Equiv.mulLeft g) (fun h => Q h * M * (Q h).transpose)
 
 end Cascade.Transforms.CoordinateSymmetry

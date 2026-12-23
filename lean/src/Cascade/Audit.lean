@@ -1099,6 +1099,10 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.CoordinateSymmetry.lower_shift_unsound
 #print axioms Cascade.Transforms.CoordinateSymmetry.pooled_spread
 #print axioms Cascade.Transforms.CoordinateSymmetry.align_minimises_distance
+#print axioms Cascade.Transforms.CoordinateSymmetry.invariant_metric_precond_similar
+#print axioms Cascade.Transforms.CoordinateSymmetry.invariant_metric_quadForm
+#print axioms Cascade.Transforms.CoordinateSymmetry.reynolds_average_posDef
+#print axioms Cascade.Transforms.CoordinateSymmetry.reynolds_average_invariant
 
 /-! ## Heavy-tail Student-$t$ proposal identification, frozen IMH, & ESS (`HeavyTailProposal`) -/
 
