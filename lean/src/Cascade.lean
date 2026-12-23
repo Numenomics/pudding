@@ -81,6 +81,7 @@ import Cascade.Transforms.Affine
 import Cascade.Transforms.BasinEvidence
 import Cascade.Transforms.CascadeV070
 import Cascade.Transforms.ConditionalGaussianRisk
+import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Transforms.FunnelBasic
 import Cascade.Transforms.FunnelDeriv
 import Cascade.Transforms.GirsanovWiener

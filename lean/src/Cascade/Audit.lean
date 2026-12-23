@@ -61,6 +61,7 @@ import Cascade.Transforms.PrincipledFixesV063
 import Cascade.Transforms.BasinEvidence
 import Cascade.Transforms.CascadeV070
 import Cascade.Certificates.CompiledDensityAuditV071
+import Cascade.Transforms.CoordinateSymmetry
 
 /-!
 # Axiom audit
@@ -1019,6 +1020,8 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.BasinEvidence.basin_bridge_le
 #print axioms Cascade.Transforms.BasinEvidence.EValue.average
 #print axioms Cascade.Transforms.BasinEvidence.EValue.reject
+#print axioms Cascade.Transforms.BasinEvidence.selected_window_evidence
+#print axioms Cascade.Transforms.BasinEvidence.geometric_levels_le
 #print axioms Cascade.Transforms.BasinEvidence.Ratios.product
 #print axioms Cascade.Transforms.BasinEvidence.Ratios.lowerBet_valid
 #print axioms Cascade.Transforms.BasinEvidence.Ratios.lowerBet_anti
@@ -1064,3 +1067,30 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Certificates.CompiledDensityAuditV071.richardson_half_step_bound_eq
 #print axioms Cascade.Certificates.CompiledDensityAuditV071.richardson_half_step_deriv_zero_iff
 #print axioms Cascade.Certificates.CompiledDensityAuditV071.richardson_half_step_opt_le
+
+/-! ## Symmetries of the coordinates (`CoordinateSymmetry`) -/
+
+#print axioms Cascade.Transforms.CoordinateSymmetry.sign_mul_self
+#print axioms Cascade.Transforms.CoordinateSymmetry.signedPerm_measurePreserving
+#print axioms Cascade.Transforms.CoordinateSymmetry.signedPerm_dot
+#print axioms Cascade.Transforms.CoordinateSymmetry.signedPermL_apply
+#print axioms Cascade.Transforms.CoordinateSymmetry.partial_signedPerm
+#print axioms Cascade.Transforms.CoordinateSymmetry.partial_fixed
+#print axioms Cascade.Transforms.CoordinateSymmetry.refine_equivariant
+#print axioms Cascade.Transforms.CoordinateSymmetry.refine_iterate_equivariant
+#print axioms Cascade.Transforms.CoordinateSymmetry.leaf_determines
+#print axioms Cascade.Transforms.CoordinateSymmetry.analytic_zeros_null
+#print axioms Cascade.Transforms.CoordinateSymmetry.false_candidate_exposed
+#print axioms Cascade.Transforms.CoordinateSymmetry.audit_damage_le
+#print axioms Cascade.Transforms.CoordinateSymmetry.posterior_invariant
+#print axioms Cascade.Transforms.CoordinateSymmetry.randomize_law
+#print axioms Cascade.Transforms.CoordinateSymmetry.spread_restores_iff
+#print axioms Cascade.Transforms.CoordinateSymmetry.nearly_uniform_choice
+#print axioms Cascade.Transforms.CoordinateSymmetry.closed_products_are_group
+#print axioms Cascade.Transforms.CoordinateSymmetry.sum_over_levels
+#print axioms Cascade.Transforms.CoordinateSymmetry.orbit_mass_le
+#print axioms Cascade.Transforms.CoordinateSymmetry.card_kept_eq
+#print axioms Cascade.Transforms.CoordinateSymmetry.drop_orbit
+#print axioms Cascade.Transforms.CoordinateSymmetry.lower_shift_unsound
+#print axioms Cascade.Transforms.CoordinateSymmetry.pooled_spread
+#print axioms Cascade.Transforms.CoordinateSymmetry.align_minimises_distance

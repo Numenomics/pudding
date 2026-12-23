@@ -21,14 +21,20 @@
     "BasinEvidence.json": {
       "module": "Cascade.Transforms.BasinEvidence",
       "challenge_ref": "local",
-      "theorem_count": 42,
-      "theorem_names_sha256": "0dcdabebdf12533673df7fa873f78c9da2206a5ff7b90096d2510e5f0dbe3a23"
+      "theorem_count": 44,
+      "theorem_names_sha256": "9f277576a6af2d32f83024a9785dcf3ee1a6d276b7013f2c0413cf764be8d32c"
     },
     "CascadeV070.json": {
       "module": "Cascade.Transforms.CascadeV070",
       "challenge_ref": "local",
       "theorem_count": 27,
       "theorem_names_sha256": "f694a68987656e5c5ce915e892e857b1a0453d01a82872290d55e38d02764daa"
+    },
+    "CoordinateSymmetry.json": {
+      "module": "Cascade.Transforms.CoordinateSymmetry",
+      "challenge_ref": "local",
+      "theorem_count": 24,
+      "theorem_names_sha256": "a86fde818df33774913737181e75948a7312d09dbd8e6d9723f5f78e01c4b207"
     },
     "DiscoveryScreen.json": {
       "module": "Cascade.Transforms.DiscoveryScreen",
