@@ -21,8 +21,8 @@
     "BasinEvidence.json": {
       "module": "Cascade.Transforms.BasinEvidence",
       "challenge_ref": "local",
-      "theorem_count": 44,
-      "theorem_names_sha256": "9f277576a6af2d32f83024a9785dcf3ee1a6d276b7013f2c0413cf764be8d32c"
+      "theorem_count": 42,
+      "theorem_names_sha256": "0dcdabebdf12533673df7fa873f78c9da2206a5ff7b90096d2510e5f0dbe3a23"
     },
     "CascadeV070.json": {
       "module": "Cascade.Transforms.CascadeV070",
@@ -82,6 +82,12 @@
       "module": "Cascade.Transforms.SchurCollapseV06",
       "theorem_count": 15,
       "theorem_names_sha256": "ad497d8cbed272d13d4f8f3697395be25bc01ac2593c6e5673e601536196ddf7"
+    },
+    "SelectedWindow.json": {
+      "module": "Cascade.Transforms.SelectedWindow",
+      "challenge_ref": "local",
+      "theorem_count": 2,
+      "theorem_names_sha256": "479857846a6339bdf9d1e2e3d034b0a119c4fac64b2904ed3aa56f0d659afc9a"
     },
     "SharpTruncatedTvV06.json": {
       "module": "Cascade.Certificates.SharpTruncatedTvV06",

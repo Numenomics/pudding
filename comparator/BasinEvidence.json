@@ -18,8 +18,6 @@
     "Cascade.Transforms.BasinEvidence.basin_bridge_le",
     "Cascade.Transforms.BasinEvidence.EValue.average",
     "Cascade.Transforms.BasinEvidence.EValue.reject",
-    "Cascade.Transforms.BasinEvidence.selected_window_evidence",
-    "Cascade.Transforms.BasinEvidence.geometric_levels_le",
     "Cascade.Transforms.BasinEvidence.Ratios.product",
     "Cascade.Transforms.BasinEvidence.Ratios.lowerBet_valid",
     "Cascade.Transforms.BasinEvidence.Ratios.lowerBet_anti",

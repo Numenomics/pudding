@@ -59,6 +59,7 @@ import Cascade.Transforms.LaplaceEvidenceV06
 import Cascade.Transforms.StructuralPassAndContractV06
 import Cascade.Transforms.PrincipledFixesV063
 import Cascade.Transforms.BasinEvidence
+import Cascade.Transforms.SelectedWindow
 import Cascade.Transforms.CascadeV070
 import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.CoordinateSymmetry
@@ -1002,6 +1003,11 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.CascadeV070.v06_early_warmup_exit_iff
 #print axioms Cascade.Transforms.CascadeV070.v06_walnuts_smooth_disable_iff
 
+/-! ## Evidence from a window that the draws chose (`SelectedWindow`) -/
+
+#print axioms Cascade.Transforms.SelectedWindow.selected_window_evidence
+#print axioms Cascade.Transforms.SelectedWindow.geometric_levels_le
+
 /-! ## Which basins may be dropped (`BasinEvidence`) -/
 
 #print axioms Cascade.Transforms.BasinEvidence.basinScore_eq
@@ -1020,8 +1026,6 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.BasinEvidence.basin_bridge_le
 #print axioms Cascade.Transforms.BasinEvidence.EValue.average
 #print axioms Cascade.Transforms.BasinEvidence.EValue.reject
-#print axioms Cascade.Transforms.BasinEvidence.selected_window_evidence
-#print axioms Cascade.Transforms.BasinEvidence.geometric_levels_le
 #print axioms Cascade.Transforms.BasinEvidence.Ratios.product
 #print axioms Cascade.Transforms.BasinEvidence.Ratios.lowerBet_valid
 #print axioms Cascade.Transforms.BasinEvidence.Ratios.lowerBet_anti

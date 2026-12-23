@@ -165,19 +165,6 @@ theorem EValue.reject [IsProbabilityMeasure μ] {E : Ω → ℝ} (h : EValue μ 
     μ.real {ω | 1 / α ≤ E ω} ≤ α := by
   sorry
 
-/-- Evidence from a window that the draws themselves chose. Each window that could be chosen is
-tested at a level of its own, and the levels add up. Nothing is said about how the choice was made. -/
-theorem selected_window_evidence [IsProbabilityMeasure μ] {ι : Type*} [Fintype ι]
-    {E : ι → Ω → ℝ} (h : ∀ k, EValue μ (E k)) {α : ι → ℝ} (hα : ∀ k, 0 < α k) (chosen : Ω → ι) :
-    μ.real {ω | 1 / α (chosen ω) ≤ E (chosen ω) ω} ≤ ∑ k, α k := by
-  sorry
-
-/-- Levels that fall by the factor `q` with every cut add up to at most `δ`, however many cuts there
-could be. -/
-theorem geometric_levels_le {q δ : ℝ} (hq : q ∈ Set.Ico (0 : ℝ) 1) (hδ : 0 ≤ δ) (n : ℕ) :
-    ∑ k : Fin n, δ * ((1 - q) * q ^ (k : ℕ)) ≤ δ := by
-  sorry
-
 /-- Ratios at the draws of one reference or chain. -/
 structure Ratios (Ω : Type*) [MeasurableSpace Ω] where
   n : ℕ

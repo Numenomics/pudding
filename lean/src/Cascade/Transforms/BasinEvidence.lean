@@ -37,9 +37,6 @@ other during warmup and drops those of negligible mass
    gets `δ / (4 N)` for the lower bound. The upper bound gets `δ / 2` because the worse half
    counts. Each test can condition on its own fit (`GivenFit.reject`). Only the tested basin
    needs representative chains. Pooling them can fail arbitrarily badly (`pooled_mean_unbounded`).
-   The early draws of a chain are cut off by rules that look at the draws. Every window that could
-   be left has a level of its own (`selected_window_evidence`), which falls by a factor with each
-   cut, so that they add up to the one asked for (`geometric_levels_le`).
 6. **How many draws to plan for.** The overlap of basin and reference is at least `exp(-KL)`
    (`exp_neg_kl_le_overlap`).
 
@@ -311,24 +308,6 @@ theorem EValue.reject [IsProbabilityMeasure μ] {E : Ω → ℝ} (h : EValue μ 
     (Filter.Eventually.of_forall h.nonneg) h.integrable (1 / α)).trans h.expectation
   rw [one_div]
   rwa [one_div, inv_mul_le_iff₀ hα, mul_one] at hle
-
-/-- Evidence from a window that the draws themselves chose. Each window that could be chosen is
-tested at a level of its own, and the levels add up. Nothing is said about how the choice was made. -/
-theorem selected_window_evidence [IsProbabilityMeasure μ] {ι : Type*} [Fintype ι]
-    {E : ι → Ω → ℝ} (h : ∀ k, EValue μ (E k)) {α : ι → ℝ} (hα : ∀ k, 0 < α k) (chosen : Ω → ι) :
-    μ.real {ω | 1 / α (chosen ω) ≤ E (chosen ω) ω} ≤ ∑ k, α k := by
-  have hsub : {ω | 1 / α (chosen ω) ≤ E (chosen ω) ω} ⊆ ⋃ k, {ω | 1 / α k ≤ E k ω} :=
-    fun ω hω => Set.mem_iUnion.2 ⟨chosen ω, hω⟩
-  exact (measureReal_mono hsub).trans ((measureReal_iUnion_fintype_le _).trans
-    (Finset.sum_le_sum fun k _ => (h k).reject (hα k)))
-
-/-- Levels that fall by the factor `q` with every cut add up to at most `δ`, however many cuts there
-could be. -/
-theorem geometric_levels_le {q δ : ℝ} (hq : q ∈ Set.Ico (0 : ℝ) 1) (hδ : 0 ≤ δ) (n : ℕ) :
-    ∑ k : Fin n, δ * ((1 - q) * q ^ (k : ℕ)) ≤ δ := by
-  rw [Fin.sum_univ_eq_sum_range (fun k => δ * ((1 - q) * q ^ k)), ← Finset.mul_sum,
-    ← Finset.mul_sum, mul_comm (1 - q), geom_sum_mul_neg]
-  exact mul_le_of_le_one_right hδ (sub_le_self _ (pow_nonneg hq.1 n))
 
 /-- Ratios at the draws of one reference or chain. -/
 structure Ratios (Ω : Type*) [MeasurableSpace Ω] where
