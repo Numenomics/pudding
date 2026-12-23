@@ -1,0 +1,15 @@
+{
+  "challenge_module": "ComparatorChallenges.SelectedWindow",
+  "solution_module": "Cascade.Transforms.SelectedWindow",
+  "theorem_names": [
+    "Cascade.Transforms.SelectedWindow.selected_window_evidence",
+    "Cascade.Transforms.SelectedWindow.geometric_levels_le"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

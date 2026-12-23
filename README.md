@@ -19,7 +19,7 @@ The three libraries use Lean and Mathlib `v4.37.0`.
   - [Finite posterior calculations](lean/src/Foundations/Posterior/README.md) include whole-batch selection, marked-path and paired-run comparisons, rejection envelopes, finite sweeps and the cost of reporting a finite distribution.
 - **`Sbi`** (`lean/src/Sbi/`): `Prism` simulation-based inference (`Sbi/Prism/`: support bijections, chart-mixture rational-quadratic flows, permutation-invariant summaries, EM stacking, and prior shift), split-conformal calibration (`Sbi/Calibration.lean`), and `DeFinettiEpistemicPFN` projective predictive laws and integer certificates (`Sbi/Pfn/`).
 
-[`comparator/`](comparator/README.md) holds the `lake comparator` specifications (369 theorems across 17 Cascade and Referee v2 modules), separate statement-only `ComparatorChallenges.*` modules under `lean/challenges/`, and [`comparator/verify.py`](comparator/verify.py), which also checks every theorem statement and referenced definition against an immutable base-ref export pinned in [`comparator/baseline.json`](comparator/baseline.json). You can also [replay every audited proof](comparator/README.md#replay-every-audited-proof) in the Lean kernel.
+[`comparator/`](comparator/README.md) holds the `lake comparator` specifications (395 theorems across 19 Cascade and Referee v2 modules), separate statement-only `ComparatorChallenges.*` modules under `lean/challenges/`, and [`comparator/verify.py`](comparator/verify.py), which also checks every theorem statement and referenced definition against an immutable base-ref export pinned in [`comparator/baseline.json`](comparator/baseline.json). You can also [replay every audited proof](comparator/README.md#replay-every-audited-proof) in the Lean kernel.
 
 ## Build and audit
 

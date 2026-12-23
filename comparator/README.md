@@ -1,9 +1,10 @@
 # Comparator checks for Cascade and the referee
 
-The 17 JSON files list 369 proved theorem names (104 original Cascade and
+The 19 JSON files list 395 proved theorem names (104 original Cascade and
 Referee v2 theorems, 196 Cascade v0.6/v0.6.3 theorems, 27 Cascade v0.7.0
-theorems, plus 42 on basin evidence). Every spec pairs a separate
-statement-only challenge module (`ComparatorChallenges.<Name>` under
+theorems, 42 on basin evidence, 24 on coordinate symmetries, plus 2 on windows
+that the draws chose). Every spec pairs a separate statement-only challenge
+module (`ComparatorChallenges.<Name>` under
 [`../lean/challenges/ComparatorChallenges/`](../lean/challenges/ComparatorChallenges/))
 with its proved `solution_module` under `lean/src/`:
 
@@ -149,6 +150,8 @@ from `"solution_module"`) and is pinned in [`baseline.json`](baseline.json).
 | [`SharpTruncatedTvV06.json`](SharpTruncatedTvV06.json) | `Cascade.Certificates.SharpTruncatedTvV06` ([source](../lean/src/Cascade/Certificates/SharpTruncatedTvV06.json)) | 12 | Sharp truncated TV & log-evidence ratio bounds with 3-point attainment, leave-one-spare marginal TV bound, Rademacher probe miss bounds & tightness |
 | [`CascadeV070.json`](CascadeV070.json) | `Cascade.Transforms.CascadeV070` ([source](../lean/src/Cascade/Transforms/CascadeV070.lean)) | 27 | Score-subspace intersection & conditional-Gaussian transport, Householder frame & block-norm log-scale, elliptical-mixture score span & constant-Hessian uniqueness, partial non-centering, plate-shared SPD metric, matrix geometric mean Riccati, Woodbury inverse & determinant lemma, v0.6 schedule gates |
 | [`BasinEvidence.json`](BasinEvidence.json) | `Cascade.Transforms.BasinEvidence` ([source](../lean/src/Cascade/Transforms/BasinEvidence.lean)) | 42 | Shape bias of the per-coordinate basin score (zero in the plane, unbounded in three dimensions), bridge identity for the log mass, two e-value tests for the total mass and for the mass of one basin at any sample size, no bound from pooled draws of chains that did not mix, probability of a wrong drop, mass and expectation error from dropped basins, overlap at least `exp(-KL)` |
+| [`CoordinateSymmetry.json`](CoordinateSymmetry.json) | `Cascade.Transforms.CoordinateSymmetry` ([source](../lean/src/Cascade/Transforms/CoordinateSymmetry.lean)) | 24 | Signed permutations that preserve a density: gradients move with them, the search commutes with them and determines them, false candidates are exposed at almost every point of a line, moving draws by a random symmetry keeps the posterior, and gives it exactly if the draws agree with it on all sets that no symmetry changes, products of symmetries that form a group, count of the symmetries that keep a basin, mass of the copies of a basin and the rule that drops it, spread of chains pooled over copies |
+| [`SelectedWindow.json`](SelectedWindow.json) | `Cascade.Transforms.SelectedWindow` ([source](../lean/src/Cascade/Transforms/SelectedWindow.lean)) | 2 | Evidence from a window of draws that the draws themselves chose, levels that fall geometrically with every cut |
 
 The [Cascade audit](../lean/src/Cascade/Audit.lean) also covers the seven theorems in
 [Walnuts](../lean/src/Cascade/Kernels/Walnuts.lean), which the bridge imports. There is no separate

@@ -1,0 +1,37 @@
+{
+  "challenge_module": "ComparatorChallenges.CoordinateSymmetry",
+  "solution_module": "Cascade.Transforms.CoordinateSymmetry",
+  "theorem_names": [
+    "Cascade.Transforms.CoordinateSymmetry.sign_mul_self",
+    "Cascade.Transforms.CoordinateSymmetry.signedPerm_measurePreserving",
+    "Cascade.Transforms.CoordinateSymmetry.signedPerm_dot",
+    "Cascade.Transforms.CoordinateSymmetry.signedPermL_apply",
+    "Cascade.Transforms.CoordinateSymmetry.partial_signedPerm",
+    "Cascade.Transforms.CoordinateSymmetry.partial_fixed",
+    "Cascade.Transforms.CoordinateSymmetry.refine_equivariant",
+    "Cascade.Transforms.CoordinateSymmetry.refine_iterate_equivariant",
+    "Cascade.Transforms.CoordinateSymmetry.leaf_determines",
+    "Cascade.Transforms.CoordinateSymmetry.analytic_zeros_null",
+    "Cascade.Transforms.CoordinateSymmetry.false_candidate_exposed",
+    "Cascade.Transforms.CoordinateSymmetry.audit_damage_le",
+    "Cascade.Transforms.CoordinateSymmetry.posterior_invariant",
+    "Cascade.Transforms.CoordinateSymmetry.randomize_law",
+    "Cascade.Transforms.CoordinateSymmetry.spread_restores_iff",
+    "Cascade.Transforms.CoordinateSymmetry.nearly_uniform_choice",
+    "Cascade.Transforms.CoordinateSymmetry.closed_products_are_group",
+    "Cascade.Transforms.CoordinateSymmetry.sum_over_levels",
+    "Cascade.Transforms.CoordinateSymmetry.orbit_mass_le",
+    "Cascade.Transforms.CoordinateSymmetry.card_kept_eq",
+    "Cascade.Transforms.CoordinateSymmetry.drop_orbit",
+    "Cascade.Transforms.CoordinateSymmetry.lower_shift_unsound",
+    "Cascade.Transforms.CoordinateSymmetry.pooled_spread",
+    "Cascade.Transforms.CoordinateSymmetry.align_minimises_distance"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

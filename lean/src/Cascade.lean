@@ -79,8 +79,10 @@ import Cascade.Specs.PilotSanity
 import Cascade.Specs.PilotSpec
 import Cascade.Transforms.Affine
 import Cascade.Transforms.BasinEvidence
+import Cascade.Transforms.SelectedWindow
 import Cascade.Transforms.CascadeV070
 import Cascade.Transforms.ConditionalGaussianRisk
+import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Transforms.FunnelBasic
 import Cascade.Transforms.FunnelDeriv
 import Cascade.Transforms.GirsanovWiener
