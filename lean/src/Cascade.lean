@@ -19,6 +19,7 @@ import Cascade.Certificates.CertAllocation
 import Cascade.Certificates.CertFloatingPoint
 import Cascade.Certificates.CertTv
 import Cascade.Certificates.CertifiedCore
+import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Certificates.CrownCert
 import Cascade.Certificates.DekkerDoubleFloat
 import Cascade.Certificates.PsisFiniteSample
