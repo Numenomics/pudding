@@ -60,6 +60,7 @@ import Cascade.Transforms.StructuralPassAndContractV06
 import Cascade.Transforms.PrincipledFixesV063
 import Cascade.Transforms.BasinEvidence
 import Cascade.Transforms.CascadeV070
+import Cascade.Certificates.CompiledDensityAuditV071
 
 /-!
 # Axiom audit
@@ -1044,3 +1045,22 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.BasinEvidence.overlap_ge_affinity_sq
 #print axioms Cascade.Transforms.BasinEvidence.exp_neg_half_kl_le_affinity
 #print axioms Cascade.Transforms.BasinEvidence.exp_neg_kl_le_overlap
+
+/-! ## Cascade v0.7.1: Compiled-density audit (`CompiledDensityAuditV071`) -/
+
+#print axioms Cascade.Certificates.CompiledDensityAuditV071.compiled_tv
+#print axioms Cascade.Certificates.CompiledDensityAuditV071.compiled_kl
+#print axioms Cascade.Certificates.CompiledDensityAuditV071.compiled_hellinger
+#print axioms Cascade.Certificates.CompiledDensityAuditV071.local_discrepancy
+#print axioms Cascade.Certificates.CompiledDensityAuditV071.conditional_shift
+#print axioms Cascade.Certificates.CompiledDensityAuditV071.conditional_shift_bound
+#print axioms Cascade.Certificates.CompiledDensityAuditV071.central_diff_taylor_error
+#print axioms Cascade.Certificates.CompiledDensityAuditV071.central_diff_perturbed_error
+#print axioms Cascade.Certificates.CompiledDensityAuditV071.richardson_error
+#print axioms Cascade.Certificates.CompiledDensityAuditV071.richardson_central_diff_error
+#print axioms Cascade.Certificates.CompiledDensityAuditV071.arbitration_sound
+#print axioms Cascade.Certificates.CompiledDensityAuditV071.richardson_opt_step_le
+#print axioms Cascade.Certificates.CompiledDensityAuditV071.richardson_opt_step_hasDerivAt_zero
+#print axioms Cascade.Certificates.CompiledDensityAuditV071.richardson_half_step_bound_eq
+#print axioms Cascade.Certificates.CompiledDensityAuditV071.richardson_half_step_deriv_zero_iff
+#print axioms Cascade.Certificates.CompiledDensityAuditV071.richardson_half_step_opt_le
