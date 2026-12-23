@@ -63,6 +63,7 @@ import Cascade.Transforms.SelectedWindow
 import Cascade.Transforms.CascadeV070
 import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.CoordinateSymmetry
+import Cascade.Bridges.HeavyTailProposal
 
 /-!
 # Axiom audit
@@ -1098,3 +1099,27 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.CoordinateSymmetry.lower_shift_unsound
 #print axioms Cascade.Transforms.CoordinateSymmetry.pooled_spread
 #print axioms Cascade.Transforms.CoordinateSymmetry.align_minimises_distance
+
+/-! ## Heavy-tail Student-$t$ proposal identification, frozen IMH, & ESS (`HeavyTailProposal`) -/
+
+#print axioms Cascade.Bridges.HeavyTailProposal.studentT_laplace_scale
+#print axioms Cascade.Bridges.HeavyTailProposal.one_add_div_rpow_mono
+#print axioms Cascade.Bridges.HeavyTailProposal.peakKernel_antitone
+#print axioms Cascade.Bridges.HeavyTailProposal.student_minorization
+#print axioms Cascade.Bridges.HeavyTailProposal.fixedRadii_rejects
+#print axioms Cascade.Bridges.HeavyTailProposal.scaledRadii_detects
+#print axioms Cascade.Bridges.HeavyTailProposal.hyperbolic_not_detected
+#print axioms Cascade.Bridges.HeavyTailProposal.radialScore_recovers
+#print axioms Cascade.Bridges.HeavyTailProposal.radialScore_doubling_bounds
+#print axioms Cascade.Bridges.HeavyTailProposal.tiltedEss_antitone
+#print axioms Cascade.Bridges.HeavyTailProposal.imh_acceptance_ge_ess
+#print axioms Cascade.Bridges.HeavyTailProposal.lifted_imh_flux
+#print axioms Cascade.Bridges.HeavyTailProposal.imh_minorize
+#print axioms Cascade.Bridges.HeavyTailProposal.matched_imh_accept
+#print axioms Cascade.Bridges.HeavyTailProposal.mixture_minorization
+#print axioms Cascade.Bridges.HeavyTailProposal.ess_blind_counterexample
+#print axioms Cascade.Bridges.HeavyTailProposal.geometric_schedule_terminal
+#print axioms Cascade.Bridges.HeavyTailProposal.geometric_schedule_initial
+#print axioms Cascade.Bridges.HeavyTailProposal.geometric_schedule_mono
+#print axioms Cascade.Bridges.HeavyTailProposal.rescue_cycle_invariant
+#print axioms Cascade.Bridges.HeavyTailProposal.pilot_blind
