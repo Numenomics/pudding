@@ -1104,6 +1104,18 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.CoordinateSymmetry.invariant_metric_quadForm
 #print axioms Cascade.Transforms.CoordinateSymmetry.reynolds_average_posDef
 #print axioms Cascade.Transforms.CoordinateSymmetry.reynolds_average_invariant
+#print axioms Cascade.Transforms.CoordinateSymmetry.signedPermMatrix_mulVec
+#print axioms Cascade.Transforms.CoordinateSymmetry.signedPermMatrix_orthogonal
+#print axioms Cascade.Transforms.CoordinateSymmetry.signedPermMatrix_conj_apply
+#print axioms Cascade.Transforms.CoordinateSymmetry.genStep_reflTransGen_iff_orbit
+#print axioms Cascade.Transforms.CoordinateSymmetry.group_avg_eq_orbit_avg
+#print axioms Cascade.Transforms.CoordinateSymmetry.reynolds_signed_pair_zero_of_flip
+#print axioms Cascade.Transforms.CoordinateSymmetry.reynolds_signed_pair_orbit_avg
+#print axioms Cascade.Transforms.CoordinateSymmetry.trivial_spread_eq_id
+#print axioms Cascade.Transforms.CoordinateSymmetry.subgroup_spread_preserves_posterior
+#print axioms Cascade.Transforms.CoordinateSymmetry.signedPerm_fixes_zero
+#print axioms Cascade.Transforms.CoordinateSymmetry.signedPerm_displacement_sq_le
+#print axioms Cascade.Transforms.CoordinateSymmetry.imh_skip_symmetry_invariant
 
 /-! ## Heavy-tail Student-$t$ proposal identification, frozen IMH, & ESS (`HeavyTailProposal`) -/
 
