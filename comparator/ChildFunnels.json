@@ -1,0 +1,36 @@
+{
+  "challenge_module": "ComparatorChallenges.ChildFunnels",
+  "solution_module": "Cascade.Transforms.ChildFunnels",
+  "theorem_names": [
+    "Cascade.Transforms.ChildFunnels.inv_fwd",
+    "Cascade.Transforms.ChildFunnels.fwd_inv",
+    "Cascade.Transforms.ChildFunnels.fwd_bijective",
+    "Cascade.Transforms.ChildFunnels.lintegral_scale_shift",
+    "Cascade.Transforms.ChildFunnels.lintegral_rescale_children",
+    "Cascade.Transforms.ChildFunnels.child_score_first_diff",
+    "Cascade.Transforms.ChildFunnels.child_score_second_diff_zero",
+    "Cascade.Transforms.ChildFunnels.logDensity_second_diff",
+    "Cascade.Transforms.ChildFunnels.driver_score_second_diff",
+    "Cascade.Transforms.ChildFunnels.joint_eigenvector_unique",
+    "Cascade.Transforms.ChildFunnels.equal_children_interchangeable",
+    "Cascade.Transforms.ChildFunnels.pair_leak_expansion",
+    "Cascade.Transforms.ChildFunnels.pair_leak_identified",
+    "Cascade.Transforms.ChildFunnels.center_drift",
+    "Cascade.Transforms.ChildFunnels.deep_probe_error",
+    "Cascade.Transforms.ChildFunnels.deep_probe_tendsto",
+    "Cascade.Transforms.ChildFunnels.neck_move_isolated",
+    "Cascade.Transforms.ChildFunnels.exp_logScale_sq",
+    "Cascade.Transforms.ChildFunnels.share_mem",
+    "Cascade.Transforms.ChildFunnels.hasDerivAt_logScale",
+    "Cascade.Transforms.ChildFunnels.scale_le_floor",
+    "Cascade.Transforms.ChildFunnels.logScale_lipschitz",
+    "Cascade.Transforms.ChildFunnels.hasDerivAt_pullback"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

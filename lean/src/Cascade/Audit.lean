@@ -62,6 +62,7 @@ import Cascade.Transforms.BasinEvidence
 import Cascade.Transforms.SelectedWindow
 import Cascade.Transforms.CascadeV070
 import Cascade.Certificates.CompiledDensityAuditV071
+import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Bridges.HeavyTailProposal
 
@@ -1127,3 +1128,29 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Bridges.HeavyTailProposal.geometric_schedule_mono
 #print axioms Cascade.Bridges.HeavyTailProposal.rescue_cycle_invariant
 #print axioms Cascade.Bridges.HeavyTailProposal.pilot_blind
+
+/-! ## Many children, each with a scale of its own (`ChildFunnels`) -/
+
+#print axioms Cascade.Transforms.ChildFunnels.inv_fwd
+#print axioms Cascade.Transforms.ChildFunnels.fwd_inv
+#print axioms Cascade.Transforms.ChildFunnels.fwd_bijective
+#print axioms Cascade.Transforms.ChildFunnels.lintegral_scale_shift
+#print axioms Cascade.Transforms.ChildFunnels.lintegral_rescale_children
+#print axioms Cascade.Transforms.ChildFunnels.child_score_first_diff
+#print axioms Cascade.Transforms.ChildFunnels.child_score_second_diff_zero
+#print axioms Cascade.Transforms.ChildFunnels.logDensity_second_diff
+#print axioms Cascade.Transforms.ChildFunnels.driver_score_second_diff
+#print axioms Cascade.Transforms.ChildFunnels.joint_eigenvector_unique
+#print axioms Cascade.Transforms.ChildFunnels.equal_children_interchangeable
+#print axioms Cascade.Transforms.ChildFunnels.pair_leak_expansion
+#print axioms Cascade.Transforms.ChildFunnels.pair_leak_identified
+#print axioms Cascade.Transforms.ChildFunnels.center_drift
+#print axioms Cascade.Transforms.ChildFunnels.deep_probe_error
+#print axioms Cascade.Transforms.ChildFunnels.deep_probe_tendsto
+#print axioms Cascade.Transforms.ChildFunnels.neck_move_isolated
+#print axioms Cascade.Transforms.ChildFunnels.exp_logScale_sq
+#print axioms Cascade.Transforms.ChildFunnels.share_mem
+#print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_logScale
+#print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
+#print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
+#print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
