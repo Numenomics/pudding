@@ -65,6 +65,7 @@ import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Bridges.HeavyTailProposal
+import Cascade.Kernels.EngineSoaAndProposalDiag
 
 /-!
 # Axiom audit
@@ -1154,3 +1155,29 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## Win #31: Persistent ChEES-HMC state-cache, diagonal Cholesky proposals, & hoisted harmonic trig (`EngineSoaAndProposalDiag`) -/
+
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.cheesCachedStep_preserves_cache
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.cheesCachedStep_eq_uncached
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.cheesPersistent_eq_singleStep_loop
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.cheesPersistent_trajectory_eq_singleStep_loop
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.cheesPersistent_eval_savings
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.counterRng_chunk_schedule_invariant
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.counterRng_perm_invariant
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.counterRng_trajectory_schedule_invariant
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.diagChol_mulVec
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.diagChol_solveLower_unique
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.diagChol_quadForm_eq
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.diagChol_solveUpperT_unique
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.diagChol_logDet_eq
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.diagGaussian_logProb_eq
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.diagGaussian_logProbGrad_eq
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.diagStudentT_logProb_eq
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.diagStudentT_logProbGrad_eq
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.defensiveMix_cachedLogWeights_eq
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.hoistedTrig_eq_harmonicStep
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.hoistedTrig_iter_eq_harmonicStep_iter
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.hoistedTrig_symplectic_det
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.hoistedTrig_energy_invariant
+#print axioms Cascade.Kernels.EngineSoaAndProposalDiag.hoistedTrig_dplr_modes_eq
