@@ -67,6 +67,7 @@ import Cascade.Transforms.StraightLine
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Transforms.FisherCongruence
 import Cascade.Transforms.StepSizeRefreshGuard
+import Cascade.Transforms.IrAdjointsAndGp
 import Cascade.Bridges.HeavyTailProposal
 import Cascade.Bridges.BoxMullerBounds
 import Cascade.Transforms.WarmupPreconditioningInvariants
@@ -1322,3 +1323,20 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Certificates.WarmupSplitBudget.real_sequential_non_starvation
 #print axioms Cascade.Certificates.WarmupSplitBudget.real_production_non_starvation_when_floor_binds
 #print axioms Cascade.Certificates.WarmupSplitBudget.discrete_floor_real_gap
+
+/-! ## IR Reverse-Mode Adjoints and GP Conditional Posterior Identities (`IrAdjointsAndGp`) -/
+
+#print axioms Cascade.Transforms.IrAdjointsAndGp.gp_cond_mean_eq
+#print axioms Cascade.Transforms.IrAdjointsAndGp.gp_cond_mean_with_prior_eq
+#print axioms Cascade.Transforms.IrAdjointsAndGp.gp_cond_cov_eq
+#print axioms Cascade.Transforms.IrAdjointsAndGp.gp_cond_cov_chol_eq
+#print axioms Cascade.Transforms.IrAdjointsAndGp.gp_cond_cov_chol_symm
+#print axioms Cascade.Transforms.IrAdjointsAndGp.gp_cond_cov_psd
+#print axioms Cascade.Transforms.IrAdjointsAndGp.softmax_shift_invariant
+#print axioms Cascade.Transforms.IrAdjointsAndGp.hasDerivAt_multinomialLogit_coord
+#print axioms Cascade.Transforms.IrAdjointsAndGp.hasDerivAt_categoricalLogit_coord
+#print axioms Cascade.Transforms.IrAdjointsAndGp.hasDerivAt_hoistedQuad_coord
+#print axioms Cascade.Transforms.IrAdjointsAndGp.hasDerivAt_hoistedQuad_dir
+#print axioms Cascade.Transforms.IrAdjointsAndGp.hasDerivAt_mvnPrec_x_coord
+#print axioms Cascade.Transforms.IrAdjointsAndGp.hasDerivAt_mvnPrec_mu_coord
+#print axioms Cascade.Transforms.IrAdjointsAndGp.hasDerivAt_mvnPrec_scale
