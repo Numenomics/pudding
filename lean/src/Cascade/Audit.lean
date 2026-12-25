@@ -65,6 +65,7 @@ import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Bridges.HeavyTailProposal
+import Cascade.Certificates.DiagnosticsIdentities
 
 /-!
 # Axiom audit
@@ -1154,3 +1155,20 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## Exact Diagnostic Identities (10WH Win #6) (`DiagnosticsIdentities`) -/
+
+#print axioms Cascade.Certificates.DiagnosticsIdentities.stein_cv_fold_mean_weighted
+#print axioms Cascade.Certificates.DiagnosticsIdentities.stein_cv_fold_mean_normalized
+#print axioms Cascade.Certificates.DiagnosticsIdentities.stein_cv_fold_mean_unweighted
+#print axioms Cascade.Certificates.DiagnosticsIdentities.weighted_central_sq_expansion
+#print axioms Cascade.Certificates.DiagnosticsIdentities.straggler_suffix_sum_card
+#print axioms Cascade.Certificates.DiagnosticsIdentities.straggler_suffix_base
+#print axioms Cascade.Certificates.DiagnosticsIdentities.straggler_suffix_step
+#print axioms Cascade.Certificates.DiagnosticsIdentities.straggler_clamp_exact
+#print axioms Cascade.Certificates.DiagnosticsIdentities.straggler_sum_alive_eq_sum_steps
+#print axioms Cascade.Certificates.DiagnosticsIdentities.folded_left_antitone
+#print axioms Cascade.Certificates.DiagnosticsIdentities.folded_right_monotone
+#print axioms Cascade.Certificates.DiagnosticsIdentities.folded_split_two_monotone_halves
+#print axioms Cascade.Certificates.DiagnosticsIdentities.folded_half_scale_le_iff
+#print axioms Cascade.Certificates.DiagnosticsIdentities.folded_half_scale_eq_iff
