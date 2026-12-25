@@ -65,6 +65,7 @@ import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Bridges.HeavyTailProposal
+import Cascade.Kernels.SoaParallelInvariance
 
 /-!
 # Axiom audit
@@ -1154,3 +1155,24 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## CPU SoA Parallel Schedule Invariance & Waste-Free Carry-Over (`SoaParallelInvariance`) -/
+
+#print axioms Cascade.Kernels.SoaParallelInvariance.soaIndex_mod
+#print axioms Cascade.Kernels.SoaParallelInvariance.soaIndex_div
+#print axioms Cascade.Kernels.SoaParallelInvariance.soaIndex_injective
+#print axioms Cascade.Kernels.SoaParallelInvariance.soaIndex_disjoint_chains
+#print axioms Cascade.Kernels.SoaParallelInvariance.soaIndex_lt_backing
+#print axioms Cascade.Kernels.SoaParallelInvariance.writeLane_self
+#print axioms Cascade.Kernels.SoaParallelInvariance.writeLane_other_chain
+#print axioms Cascade.Kernels.SoaParallelInvariance.writeLane_comm
+#print axioms Cascade.Kernels.SoaParallelInvariance.chainStep_comm
+#print axioms Cascade.Kernels.SoaParallelInvariance.runSchedule_perm_eq
+#print axioms Cascade.Kernels.SoaParallelInvariance.parallel_perm_schedule_eq_sequential
+#print axioms Cascade.Kernels.SoaParallelInvariance.chunked_parallel_eq_sequential
+#print axioms Cascade.Kernels.SoaParallelInvariance.coord_outer_eq_chain_outer
+#print axioms Cascade.Kernels.SoaParallelInvariance.multi_step_schedule_invariant
+#print axioms Cascade.Kernels.SoaParallelInvariance.lockstep_batch_eval_calls
+#print axioms Cascade.Kernels.SoaParallelInvariance.hmcTransition_preserves_cache
+#print axioms Cascade.Kernels.SoaParallelInvariance.wasteFree_carryOver_eq_naive
+#print axioms Cascade.Kernels.SoaParallelInvariance.wasteFree_carryOver_eval_savings
