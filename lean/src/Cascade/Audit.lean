@@ -65,6 +65,7 @@ import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Bridges.HeavyTailProposal
+import Cascade.Bridges.DiagonalChartAndRqmc
 
 /-!
 # Axiom audit
@@ -1154,3 +1155,26 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## Diagonal Chart Equivalence, Zero-Weight Pruning & RQMC Replicate Invariance (`DiagonalChartAndRqmc`) -/
+
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.diagonal_det_pos
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.diagonal_inv_eq
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.diagonal_log_det_eq
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.diagonal_forward_eq
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.diagonal_transpose_mulVec_eq
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.diagonal_inv_transpose_mulVec_eq
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.diagonal_whitened_eq
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.diagonal_quadForm_eq
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.diagonal_chart_equivalence
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.diagonal_cholesky_sqrt
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.responsibility_nonneg
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.score_sub_prunedScore
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.responsibility_pruning_norm_bound
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.responsibility_pruning_exact_of_zero
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.exp_sub_logSumExp_eq_responsibility
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.responsibility_pruning_log_threshold_bound
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.pooledMean_perm_invariant
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.sampleVar_perm_invariant
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.pooledLogEvidence_perm_invariant
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.relVar_perm_invariant
