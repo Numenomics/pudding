@@ -28,18 +28,59 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Restore elan cache
+        id: cache-elan
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain') }}
+
       - name: Install elan
         run: |
           set -euo pipefail
-          curl -fsSL \
-            -o "${RUNNER_TEMP}/elan-init.sh" \
-            "https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh"
-          sh "${RUNNER_TEMP}/elan-init.sh" -y --default-toolchain none
+          if [ ! -x "${HOME}/.elan/bin/lake" ]; then
+            curl -fsSL \
+              -o "${RUNNER_TEMP}/elan-init.sh" \
+              "https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh"
+            sh "${RUNNER_TEMP}/elan-init.sh" -y --default-toolchain none
+          fi
           echo "${HOME}/.elan/bin" >> "${GITHUB_PATH}"
+          (cd lean && "${HOME}/.elan/bin/lake" --version)
+
+      - name: Save elan cache
+        if: steps.cache-elan.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain') }}
+
+      - name: Restore Lake packages cache
+        id: cache-lake-packages
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lean/.lake/packages
+          key: lake-packages-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
 
       - name: Fetch Mathlib cache
+        if: steps.cache-lake-packages.outputs.cache-hit != 'true'
         working-directory: lean
         run: lake exe cache get
+
+      - name: Save Lake packages cache
+        if: steps.cache-lake-packages.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lean/.lake/packages
+          key: lake-packages-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+
+      - name: Restore Lean build cache
+        id: cache-lean-build
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lean/.lake/build
+          key: lean-build-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            lean-build-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-
 
       - name: Check pinned overlap source hashes and replay inventory
         run: python3 -B overlap/audit_receipt.py
@@ -275,10 +316,123 @@ jobs:
           PY
           done
 
-  comparator:
-    name: Comparator (Pinned Base Ref)
+      - name: Save Lean build cache
+        if: github.ref == 'refs/heads/main' && steps.cache-lean-build.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lean/.lake/build
+          key: lean-build-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-${{ github.sha }}
+
+  comparator-prepare:
+    name: "Comparator: Prepare Base Exports"
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    outputs:
+      cache-key: ${{ steps.export-key.outputs.key }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Compute base export cache key
+        id: export-key
+        env:
+          RUNNER_OS_NAME: ${{ runner.os }}
+          PR_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+          MANIFEST_HASH: ${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'comparator/*.json', 'comparator/verify.py') }}
+        run: |
+          set -euo pipefail
+          if [ -n "${PR_BASE_SHA}" ]; then
+            BASE_ID="${PR_BASE_SHA}"
+          else
+            BASE_ID="baseline"
+          fi
+          echo "key=comparator-exports-v1-${RUNNER_OS_NAME}-${BASE_ID}-${MANIFEST_HASH}" >> "${GITHUB_OUTPUT}"
+
+      - name: Restore base challenge exports cache
+        id: cache-exports
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/comparator-exports
+          key: ${{ steps.export-key.outputs.key }}
+
+      - name: Restore elan cache
+        if: steps.cache-exports.outputs.cache-hit != 'true'
+        id: cache-elan
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain') }}
+
+      - name: Install elan
+        if: steps.cache-exports.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          if [ ! -x "${HOME}/.elan/bin/lake" ]; then
+            curl -fsSL \
+              -o "${RUNNER_TEMP}/elan-init.sh" \
+              "https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh"
+            sh "${RUNNER_TEMP}/elan-init.sh" -y --default-toolchain none
+          fi
+          echo "${HOME}/.elan/bin" >> "${GITHUB_PATH}"
+          (cd lean && "${HOME}/.elan/bin/lake" --version)
+
+      - name: Save elan cache
+        if: steps.cache-exports.outputs.cache-hit != 'true' && steps.cache-elan.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain') }}
+
+      - name: Restore Lake packages cache
+        if: steps.cache-exports.outputs.cache-hit != 'true'
+        id: cache-lake-packages
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lean/.lake/packages
+          key: lake-packages-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+
+      - name: Fetch Mathlib cache
+        if: steps.cache-exports.outputs.cache-hit != 'true' && steps.cache-lake-packages.outputs.cache-hit != 'true'
+        working-directory: lean
+        run: lake exe cache get
+
+      - name: Save Lake packages cache
+        if: steps.cache-exports.outputs.cache-hit != 'true' && steps.cache-lake-packages.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lean/.lake/packages
+          key: lake-packages-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+
+      - name: Export pinned base-ref challenges
+        if: steps.cache-exports.outputs.cache-hit != 'true'
+        env:
+          PR_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+        run: |
+          set -euo pipefail
+          if [ -n "${PR_BASE_SHA}" ]; then
+            python3 -B comparator/verify.py --base-ref "${PR_BASE_SHA}" --export-challenges-only --export-challenges-to /tmp/comparator-exports
+          else
+            python3 -B comparator/verify.py --export-challenges-only --export-challenges-to /tmp/comparator-exports
+          fi
+
+      - name: Save base challenge exports cache
+        if: steps.cache-exports.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/comparator-exports
+          key: ${{ steps.export-key.outputs.key }}
+
+  comparator-shard:
+    name: Comparator (Shard ${{ matrix.shard }}/4)
+    needs: [comparator-prepare]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -289,28 +443,84 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y bubblewrap
+          sudo apt-get install -y --no-install-recommends bubblewrap
+
+      - name: Restore elan cache
+        id: cache-elan
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain') }}
 
       - name: Install elan
         run: |
           set -euo pipefail
-          curl -fsSL \
-            -o "${RUNNER_TEMP}/elan-init.sh" \
-            "https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh"
-          sh "${RUNNER_TEMP}/elan-init.sh" -y --default-toolchain none
+          if [ ! -x "${HOME}/.elan/bin/lake" ]; then
+            curl -fsSL \
+              -o "${RUNNER_TEMP}/elan-init.sh" \
+              "https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh"
+            sh "${RUNNER_TEMP}/elan-init.sh" -y --default-toolchain none
+          fi
           echo "${HOME}/.elan/bin" >> "${GITHUB_PATH}"
+          (cd lean && "${HOME}/.elan/bin/lake" --version)
+
+      - name: Restore Lake packages cache
+        id: cache-lake-packages
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lean/.lake/packages
+          key: lake-packages-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
 
       - name: Fetch Mathlib cache
+        if: steps.cache-lake-packages.outputs.cache-hit != 'true'
         working-directory: lean
         run: lake exe cache get
+
+      - name: Restore Lean build cache
+        id: cache-lean-build
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lean/.lake/build
+          key: lean-build-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            lean-build-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-
+
+      - name: Restore base challenge exports cache
+        id: cache-exports
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/comparator-exports
+          key: ${{ needs.comparator-prepare.outputs.cache-key }}
 
       - name: Verify comparator specs against pinned base revision
         env:
           PR_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+          SHARD: ${{ matrix.shard }}
+          EXPORTS_CACHE_HIT: ${{ steps.cache-exports.outputs.cache-hit }}
         run: |
           set -euo pipefail
+          args=(--shard "${SHARD}/4")
           if [ -n "${PR_BASE_SHA}" ]; then
-            python3 -B comparator/verify.py --base-ref "${PR_BASE_SHA}"
-          else
-            python3 -B comparator/verify.py
+            args+=(--base-ref "${PR_BASE_SHA}")
           fi
+          if [ "${EXPORTS_CACHE_HIT}" = "true" ]; then
+            args+=(--challenge-export-dir /tmp/comparator-exports)
+          else
+            echo "::warning::Base challenge exports cache missed in shard ${SHARD}/4; falling back to local worktree export"
+          fi
+          python3 -B comparator/verify.py "${args[@]}"
+
+  comparator:
+    name: Comparator (Pinned Base Ref)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: ${{ always() }}
+    needs: [comparator-prepare, comparator-shard]
+    steps:
+      - name: Check comparator stages
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "${NEEDS_JSON}" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          printf '%s\n' "${NEEDS_JSON}" | jq -e 'all(.[]; .result == "success")' > /dev/null

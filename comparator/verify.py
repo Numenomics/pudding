@@ -30,9 +30,11 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -409,6 +411,136 @@ def module_rel_path(module: str) -> pathlib.Path:
     return pathlib.Path("lean") / "src" / pathlib.Path(*module.split(".")).with_suffix(".lean")
 
 
+# File suffixes under .lake/packages/*/.lake/build/ and .git/objects/pack/ that
+# are immutable build/pack artifacts and safe to hardlink into temporary
+# challenge worktrees when on the same filesystem.
+HARDLINK_BUILD_SUFFIXES = frozenset(
+    {
+        ".olean",
+        ".ilean",
+        ".ir",
+        ".c",
+        ".o",
+        ".a",
+        ".so",
+        ".dylib",
+        ".private",
+        ".server",
+    }
+)
+HARDLINK_PACK_SUFFIXES = frozenset({".pack", ".idx", ".rev"})
+
+
+def parse_shard(raw: str) -> tuple[int, int]:
+    parts = raw.split("/")
+    if len(parts) != 2:
+        raise argparse.ArgumentTypeError(
+            f"Invalid --shard value {raw!r}: expected INDEX/TOTAL (e.g. 1/4)"
+        )
+    try:
+        index = int(parts[0])
+        total = int(parts[1])
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(
+            f"Invalid --shard value {raw!r}: INDEX and TOTAL must be integers"
+        ) from exc
+    if total < 1 or index < 1 or index > total:
+        raise argparse.ArgumentTypeError(
+            f"Invalid --shard value {raw!r}: require 1 <= INDEX <= TOTAL"
+        )
+    return index, total
+
+
+def select_shard(
+    selected: list[tuple[str, dict[str, Any]]],
+    shard_index: int,
+    shard_total: int,
+) -> list[tuple[str, dict[str, Any]]]:
+    """Deterministically partition specs into balanced shards via greedy LPT."""
+    if shard_total < 1 or shard_index < 1 or shard_index > shard_total:
+        raise ValueError(
+            f"Invalid shard {shard_index}/{shard_total}: require 1 <= INDEX <= TOTAL"
+        )
+    ordered = sorted(selected, key=lambda item: (-len(item[1]["theorem_names"]), item[0]))
+    loads = [0] * shard_total
+    buckets: list[list[tuple[str, dict[str, Any]]]] = [[] for _ in range(shard_total)]
+    for name, spec in ordered:
+        idx = min(range(shard_total), key=lambda i: (loads[i], len(buckets[i]), i))
+        buckets[idx].append((name, spec))
+        loads[idx] += len(spec["theorem_names"])
+    return sorted(buckets[shard_index - 1], key=lambda item: item[0])
+
+
+def _copy_packages_tree(src_root: pathlib.Path, dst_root: pathlib.Path) -> None:
+    """Copy .lake/packages, hardlinking immutable build/pack files when possible."""
+    dst_root.parent.mkdir(parents=True, exist_ok=True)
+    same_dev = os.stat(src_root).st_dev == os.stat(dst_root.parent).st_dev
+    if not same_dev:
+        if shutil.which("cp") is not None:
+            proc = run(["cp", "-a", "--reflink=auto", str(src_root), str(dst_root)])
+            if proc.returncode == 0:
+                return
+            if dst_root.exists():
+                shutil.rmtree(dst_root)
+        shutil.copytree(src_root, dst_root, symlinks=True)
+        return
+
+    stack: list[tuple[pathlib.Path, pathlib.Path, str]] = [(src_root, dst_root, "")]
+    while stack:
+        src_dir, dst_dir, rel_dir = stack.pop()
+        dst_dir.mkdir(parents=True, exist_ok=True)
+        with os.scandir(src_dir) as it:
+            for entry in it:
+                src_path = pathlib.Path(entry.path)
+                dst_path = dst_dir / entry.name
+                rel_path = f"{rel_dir}/{entry.name}" if rel_dir else entry.name
+                if entry.is_symlink():
+                    os.symlink(os.readlink(src_path), dst_path)
+                elif entry.is_dir(follow_symlinks=False):
+                    stack.append((src_path, dst_path, rel_path))
+                else:
+                    suffix = src_path.suffix
+                    in_build = "/.lake/build/" in f"/{rel_path}"
+                    in_pack = "/.git/objects/pack/" in f"/{rel_path}"
+                    should_hardlink = (in_build and suffix in HARDLINK_BUILD_SUFFIXES) or (
+                        in_pack and suffix in HARDLINK_PACK_SUFFIXES
+                    )
+                    if should_hardlink:
+                        try:
+                            os.link(src_path, dst_path)
+                            continue
+                        except OSError:
+                            pass
+                    shutil.copy2(src_path, dst_path, follow_symlinks=False)
+
+
+def seed_worktree_packages(lean_wt: pathlib.Path) -> bool:
+    """Reuse LEAN_DIR/.lake/packages in ``lean_wt`` when toolchain & manifest match.
+
+    Returns True iff Mathlib's ``.lake/build/lib`` already contains compiled
+    ``.olean`` files in the seeded worktree (so ``lake exe cache get`` can be
+    skipped).
+    """
+    src_packages = LEAN_DIR / ".lake" / "packages"
+    if not src_packages.is_dir():
+        return False
+    for rel in ("lean-toolchain", "lake-manifest.json"):
+        src_file = LEAN_DIR / rel
+        wt_file = lean_wt / rel
+        if not src_file.is_file() or not wt_file.is_file():
+            return False
+        if src_file.read_bytes() != wt_file.read_bytes():
+            return False
+
+    dst_packages = lean_wt / ".lake" / "packages"
+    if dst_packages.exists():
+        shutil.rmtree(dst_packages)
+    _copy_packages_tree(src_packages, dst_packages)
+
+    mathlib_lib = dst_packages / "mathlib" / ".lake" / "build" / "lib"
+    return mathlib_lib.is_dir() and next(mathlib_lib.rglob("*.olean"), None) is not None
+
+
 def build_and_export_challenges(
     base_sha: str,
     selected: list[tuple[str, dict[str, Any]]],
@@ -433,15 +565,29 @@ def build_and_export_challenges(
                 )
 
         lean_wt = wt_dir / "lean"
-        print(f"Fetching Mathlib cache in challenge worktree...")
-        cache_proc = run(["lake", "exe", "cache", "get"], cwd=lean_wt, timeout=timeout, capture=False)
-        if cache_proc.returncode != 0:
-            raise RuntimeError(f"lake exe cache get failed in challenge worktree (rc={cache_proc.returncode})")
+        t_seed = time.monotonic()
+        seeded_mathlib = seed_worktree_packages(lean_wt)
+        if seeded_mathlib:
+            print(
+                f"Reused local .lake/packages with populated Mathlib build in "
+                f"{time.monotonic() - t_seed:.1f}s (skipping `lake exe cache get`)"
+            )
+        else:
+            print("Fetching Mathlib cache in challenge worktree...")
+            t_cache = time.monotonic()
+            cache_proc = run(["lake", "exe", "cache", "get"], cwd=lean_wt, timeout=timeout, capture=False)
+            if cache_proc.returncode != 0:
+                raise RuntimeError(
+                    f"lake exe cache get failed in challenge worktree (rc={cache_proc.returncode})"
+                )
+            print(f"Fetched Mathlib cache in {time.monotonic() - t_cache:.1f}s")
 
         print(f"Building {len(modules)} challenge module(s) in challenge worktree...")
+        t_build = time.monotonic()
         build_proc = run(["lake", "build", *modules], cwd=lean_wt, timeout=timeout, capture=False)
         if build_proc.returncode != 0:
             raise RuntimeError(f"lake build failed in challenge worktree (rc={build_proc.returncode})")
+        print(f"Built {len(modules)} challenge module(s) in {time.monotonic() - t_build:.1f}s")
 
         exports: dict[str, pathlib.Path] = {}
         for name, spec in selected:
@@ -449,6 +595,7 @@ def build_and_export_challenges(
             out_path = export_dir / f"{pathlib.Path(name).stem}.ndjson"
             targets = export_targets(spec)
             print(f"Exporting challenge {name} ({mod}, {len(spec['theorem_names'])} theorems)...")
+            t_exp = time.monotonic()
             with out_path.open("w", encoding="utf-8") as fh:
                 exp_proc = subprocess.run(
                     ["lake", "env", "leanexport", mod, "--", *targets],
@@ -462,6 +609,7 @@ def build_and_export_challenges(
                 raise RuntimeError(
                     f"leanexport failed for {name} (rc={exp_proc.returncode}): {exp_proc.stderr.strip()}"
                 )
+            print(f"  Exported {out_path.name} ({out_path.stat().st_size} bytes, {time.monotonic() - t_exp:.1f}s)")
             exports[name] = out_path
         return exports, (wt_dir if keep_worktree else None)
     finally:
@@ -566,6 +714,18 @@ def parse_args() -> argparse.Namespace:
         help="Persist exported challenge NDJSON files in this directory",
     )
     parser.add_argument(
+        "--export-challenges-only",
+        action="store_true",
+        help="Validate specs/baseline/Audit.lean, export commit-pinned challenges to --export-challenges-to, and exit without running lake comparator",
+    )
+    parser.add_argument(
+        "--shard",
+        type=parse_shard,
+        default=None,
+        metavar="INDEX/TOTAL",
+        help="Run only shard INDEX of TOTAL (1-indexed, e.g. 1/4), deterministically balanced by theorem count",
+    )
+    parser.add_argument(
         "--keep-worktree",
         action="store_true",
         help="Do not delete the temporary challenge git worktree (for debugging)",
@@ -576,10 +736,25 @@ def parse_args() -> argparse.Namespace:
         default=600,
         help="Per-step timeout in seconds (default: 600)",
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.export_challenges_only:
+        if args.export_challenges_to is None:
+            parser.error("--export-challenges-only requires --export-challenges-to")
+        if args.challenge_export_dir is not None:
+            parser.error("--export-challenges-only cannot be combined with --challenge-export-dir")
+        if args.check_local_challenges:
+            parser.error("--export-challenges-only cannot be combined with --check-local-challenges")
+        if args.check_manifest_only:
+            parser.error("--export-challenges-only cannot be combined with --check-manifest-only")
+    return args
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(line_buffering=True)
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(line_buffering=True)
+
     args = parse_args()
     specs = load_local_specs()
     audited = load_audited_theorems()
@@ -604,6 +779,17 @@ def main() -> int:
     else:
         selected = sorted(specs.items())
 
+    if args.shard is not None:
+        shard_index, shard_total = args.shard
+        all_count = len(selected)
+        selected = select_shard(selected, shard_index, shard_total)
+        shard_theorems = sum(len(s["theorem_names"]) for _, s in selected)
+        spec_names = ", ".join(pathlib.Path(n).stem for n, _ in selected) or "(none)"
+        print(
+            f"Shard {shard_index}/{shard_total}: selected {len(selected)}/{all_count} spec(s) "
+            f"({shard_theorems} theorems): {spec_names}"
+        )
+
     tmp_export_dir: tempfile.TemporaryDirectory[str] | None = None
     try:
         if args.check_local_challenges:
@@ -613,9 +799,11 @@ def main() -> int:
                     f"Comparing {name} ({len(spec['theorem_names'])} theorems) "
                     f"against {spec['challenge_module']}..."
                 )
+                t0 = time.monotonic()
                 ok, msg = run_comparator(name, None, timeout=args.timeout)
+                elapsed = time.monotonic() - t0
                 status = "PASS" if ok else "FAIL"
-                print(f"  [{status}] {name}: {msg}")
+                print(f"  [{status}] {name} ({elapsed:.1f}s): {msg}")
                 if not ok:
                     failures += 1
             if failures:
@@ -633,14 +821,25 @@ def main() -> int:
             exports: dict[str, pathlib.Path | None] = {}
             spec_refs: dict[str, str] = {}
             for name, _ in selected:
-                p = args.challenge_export_dir / f"{pathlib.Path(name).stem}.ndjson"
-                if not p.is_file():
-                    raise RuntimeError(f"Missing pre-built challenge export: {p}")
-                exports[name] = p
-                spec_refs[name] = base_sha
+                ref = effective_spec_challenge_ref(
+                    name,
+                    trusted_baseline,
+                    local_baseline,
+                    base_sha,
+                    explicit_base_ref=(args.base_ref is not None),
+                )
+                spec_refs[name] = ref
+                if ref == "local":
+                    exports[name] = None
+                else:
+                    p = args.challenge_export_dir / f"{pathlib.Path(name).stem}.ndjson"
+                    if not p.is_file():
+                        raise RuntimeError(f"Missing pre-built challenge export: {p}")
+                    exports[name] = p
         else:
             if args.export_challenges_to is not None:
                 export_dir = args.export_challenges_to.resolve()
+                export_dir.mkdir(parents=True, exist_ok=True)
             else:
                 tmp_export_dir = tempfile.TemporaryDirectory(prefix="pudding-comparator-exports-")
                 export_dir = pathlib.Path(tmp_export_dir.name)
@@ -672,14 +871,39 @@ def main() -> int:
                 if kept_wt is not None:
                     print(f"Kept challenge worktree at: {kept_wt}")
 
+            if args.export_challenges_only:
+                exported_names = sorted(n for n, p in exports.items() if p is not None)
+                local_names = sorted(n for n, p in exports.items() if p is None)
+                manifest_path = export_dir / "_export_manifest.json"
+                manifest_path.write_text(
+                    json.dumps(
+                        {
+                            "base_sha": base_sha,
+                            "exported_specs": {n: spec_refs[n] for n in exported_names},
+                            "local_specs": local_names,
+                        },
+                        indent=2,
+                        sort_keys=True,
+                    )
+                    + "\n",
+                    encoding="utf-8",
+                )
+                print(
+                    f"OK: exported {len(exported_names)} commit-pinned challenge(s) to {export_dir} "
+                    f"({len(local_names)} local spec(s) deferred to comparator)"
+                )
+                return 0
+
         failures = 0
         for name, spec in selected:
             ref = spec_refs[name]
             label = spec["challenge_module"] if ref == "local" else ref[:12]
             print(f"Comparing {name} ({len(spec['theorem_names'])} theorems) against {label}...")
+            t0 = time.monotonic()
             ok, msg = run_comparator(name, exports[name], timeout=args.timeout)
+            elapsed = time.monotonic() - t0
             status = "PASS" if ok else "FAIL"
-            print(f"  [{status}] {name}: {msg}")
+            print(f"  [{status}] {name} ({elapsed:.1f}s): {msg}")
             if not ok:
                 failures += 1
 
