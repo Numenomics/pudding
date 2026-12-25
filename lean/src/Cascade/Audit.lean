@@ -64,6 +64,7 @@ import Cascade.Transforms.CascadeV070
 import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
+import Cascade.Transforms.DispatcherAndSymmetryIdentities
 import Cascade.Bridges.HeavyTailProposal
 
 /-!
@@ -1154,3 +1155,28 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## Dispatcher and symmetry performance identities (`DispatcherAndSymmetryIdentities`) -/
+
+#print axioms Cascade.Transforms.DispatcherAndSymmetryIdentities.parIndexedMap_eq_seqIndexedMap
+#print axioms Cascade.Transforms.DispatcherAndSymmetryIdentities.parIndexedMap_length
+#print axioms Cascade.Transforms.DispatcherAndSymmetryIdentities.parMap_perm_order_independent
+#print axioms Cascade.Transforms.DispatcherAndSymmetryIdentities.parIndexedMapOption_eq_seqIndexedMapOption
+#print axioms Cascade.Transforms.DispatcherAndSymmetryIdentities.slab_sum_eq_product_sum
+#print axioms Cascade.Transforms.DispatcherAndSymmetryIdentities.slab_list_flatten_eq_flatMap
+#print axioms Cascade.Transforms.DispatcherAndSymmetryIdentities.hoist_exp_add_sum
+#print axioms Cascade.Transforms.DispatcherAndSymmetryIdentities.hoist_slab_2d_exp_sum
+#print axioms Cascade.Transforms.DispatcherAndSymmetryIdentities.exterior_tail_2d_enclosure_sound
+#print axioms Cascade.Transforms.DispatcherAndSymmetryIdentities.halfKick_halfKick_eq_fullKick
+#print axioms Cascade.Transforms.DispatcherAndSymmetryIdentities.linear_reflection_commutes_halfKick
+#print axioms Cascade.Transforms.DispatcherAndSymmetryIdentities.halfKick_reflect_halfKick_eq_fullKick
+#print axioms Cascade.Transforms.DispatcherAndSymmetryIdentities.fusedReflectedRollout_eq_unfused_iterate
+#print axioms Cascade.Transforms.DispatcherAndSymmetryIdentities.fusedTrajectoryEvals_savings
+#print axioms Cascade.Transforms.DispatcherAndSymmetryIdentities.reflectedStep_reversible
+#print axioms Cascade.Transforms.DispatcherAndSymmetryIdentities.fusedReflectedRollout_reversible
+#print axioms Cascade.Transforms.DispatcherAndSymmetryIdentities.firstNonzeroSign_signGaugeBlock
+#print axioms Cascade.Transforms.DispatcherAndSymmetryIdentities.signGaugeBlock_idempotent
+#print axioms Cascade.Transforms.DispatcherAndSymmetryIdentities.lexLe_total
+#print axioms Cascade.Transforms.DispatcherAndSymmetryIdentities.lexLe_trans
+#print axioms Cascade.Transforms.DispatcherAndSymmetryIdentities.canonicalizeBlocks_idempotent
+#print axioms Cascade.Transforms.DispatcherAndSymmetryIdentities.canonicalizeBlocks_of_canonical
