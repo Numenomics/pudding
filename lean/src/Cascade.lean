@@ -81,6 +81,7 @@ import Cascade.Specs.Milestone5Spec
 import Cascade.Specs.PilotSanity
 import Cascade.Specs.PilotSpec
 import Cascade.Transforms.Affine
+import Cascade.Transforms.AffinePeelInverse
 import Cascade.Transforms.BasinEvidence
 import Cascade.Transforms.SelectedWindow
 import Cascade.Transforms.CascadeV070
