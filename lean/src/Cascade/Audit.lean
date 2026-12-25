@@ -65,6 +65,7 @@ import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Bridges.HeavyTailProposal
+import Cascade.Bridges.TceMbarIdentities
 
 /-!
 # Axiom audit
@@ -1154,3 +1155,24 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## BLAS-3 TCE & MBAR identities (`TceMbarIdentities`) -/
+
+#print axioms Cascade.Bridges.TceMbarIdentities.kfold_totalGram_eq_sum
+#print axioms Cascade.Bridges.TceMbarIdentities.kfold_totalRhs_eq_sum
+#print axioms Cascade.Bridges.TceMbarIdentities.kfold_gram_sub_eq
+#print axioms Cascade.Bridges.TceMbarIdentities.kfold_rhs_sub_eq
+#print axioms Cascade.Bridges.TceMbarIdentities.kfold_colSq_eq_diag_sub
+#print axioms Cascade.Bridges.TceMbarIdentities.kfold_centered_rhs_sub_eq
+#print axioms Cascade.Bridges.TceMbarIdentities.kfold_gram_sub_isSymm
+#print axioms Cascade.Bridges.TceMbarIdentities.kfold_gram_sub_psd
+#print axioms Cascade.Bridges.TceMbarIdentities.mbar_cov_matrix_identity
+#print axioms Cascade.Bridges.TceMbarIdentities.mbar_cov_naive_eq_factored
+#print axioms Cascade.Bridges.TceMbarIdentities.mbar_cov_factored_isSymm
+#print axioms Cascade.Bridges.TceMbarIdentities.mbar_cov_factored_psd
+#print axioms Cascade.Bridges.TceMbarIdentities.mbar_gauge_fix_preserves_var_diff
+#print axioms Cascade.Bridges.TceMbarIdentities.orthonormal_col_ne_zero
+#print axioms Cascade.Bridges.TceMbarIdentities.orthonormal_quadForm_pos
+#print axioms Cascade.Bridges.TceMbarIdentities.whitened_geom_mean_eigval_pos
+#print axioms Cascade.Bridges.TceMbarIdentities.log_space_geom_mean_eq_sqrt
+#print axioms Cascade.Bridges.TceMbarIdentities.low_rank_whitened_metric_posDef
