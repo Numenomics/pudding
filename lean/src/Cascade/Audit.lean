@@ -64,6 +64,7 @@ import Cascade.Transforms.CascadeV070
 import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
+import Cascade.Transforms.CascadeNextIdentities
 import Cascade.Bridges.HeavyTailProposal
 
 /-!
@@ -1154,3 +1155,31 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## Cascade-Next Performance Identities (`CascadeNextIdentities`, 10WH Win #27) -/
+
+#print axioms Cascade.Transforms.CascadeNextIdentities.householderUnnorm_symm
+#print axioms Cascade.Transforms.CascadeNextIdentities.householderUnnorm_involutive
+#print axioms Cascade.Transforms.CascadeNextIdentities.householderUnnorm_orthogonal
+#print axioms Cascade.Transforms.CascadeNextIdentities.trailingCols_orthonormal
+#print axioms Cascade.Transforms.CascadeNextIdentities.firstCol_orthog_trailingCols
+#print axioms Cascade.Transforms.CascadeNextIdentities.householderVec_norm_sq
+#print axioms Cascade.Transforms.CascadeNextIdentities.householderVec_norm_sq_ge_two
+#print axioms Cascade.Transforms.CascadeNextIdentities.householderVec_firstCol
+#print axioms Cascade.Transforms.CascadeNextIdentities.trailingCols_orthog_axis
+#print axioms Cascade.Transforms.CascadeNextIdentities.trailingCols_mulVec_eq
+#print axioms Cascade.Transforms.CascadeNextIdentities.trailingCols_transpose_mulVec_eq
+#print axioms Cascade.Transforms.CascadeNextIdentities.frame_point_eq
+#print axioms Cascade.Transforms.CascadeNextIdentities.polarization_sq_dist
+#print axioms Cascade.Transforms.CascadeNextIdentities.lse_kept_sum_ge_one
+#print axioms Cascade.Transforms.CascadeNextIdentities.lse_tail_cutoff_nonneg
+#print axioms Cascade.Transforms.CascadeNextIdentities.lse_tail_cutoff_le
+#print axioms Cascade.Transforms.CascadeNextIdentities.lse_adaptive_cutoff_bound
+#print axioms Cascade.Transforms.CascadeNextIdentities.kickStep_add
+#print axioms Cascade.Transforms.CascadeNextIdentities.half_kick_fuse
+#print axioms Cascade.Transforms.CascadeNextIdentities.fusedKdkRollout_eq_kdkRollout
+#print axioms Cascade.Transforms.CascadeNextIdentities.kdkStep_reversible
+#print axioms Cascade.Transforms.CascadeNextIdentities.kdkRollout_reversible
+#print axioms Cascade.Transforms.CascadeNextIdentities.fusedKdkRollout_reversible
+#print axioms Cascade.Transforms.CascadeNextIdentities.lower_transpose_mulVec_eq_upperTriMatvec
+#print axioms Cascade.Transforms.CascadeNextIdentities.lower_transpose_norm_sq_eq_upperTriMatvecNormSq
