@@ -71,6 +71,7 @@ import Cascade.Bridges.HeavyTailProposal
 import Cascade.Bridges.BoxMullerBounds
 import Cascade.Transforms.WarmupPreconditioningInvariants
 import Cascade.Transforms.CascadeV08EnvelopeAndSymBlock
+import Cascade.Certificates.WarmupSplitBudget
 
 /-!
 # Axiom audit
@@ -1301,3 +1302,23 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.StepSizeRefreshGuard.hmc_leapfrog_cost_ratio
 #print axioms Cascade.Transforms.StepSizeRefreshGuard.hmc_leapfrog_cost_strict_improvement
 #print axioms Cascade.Transforms.StepSizeRefreshGuard.bnn_cancer_leapfrog_ratio_witness
+
+/-! ## Warmup split budget between basin search and kernel adaptation (`WarmupSplitBudget`) -/
+
+#print axioms Cascade.Certificates.WarmupSplitBudget.floorOf_bounds
+#print axioms Cascade.Certificates.WarmupSplitBudget.floorOf_pos
+#print axioms Cascade.Certificates.WarmupSplitBudget.searchShare_le_window
+#print axioms Cascade.Certificates.WarmupSplitBudget.searchShare_preserves_floor
+#print axioms Cascade.Certificates.WarmupSplitBudget.kernelWarmupShare_ge_floor
+#print axioms Cascade.Certificates.WarmupSplitBudget.kernelWarmupShare_le_left
+#print axioms Cascade.Certificates.WarmupSplitBudget.kernelWarmupShare_ge_window
+#print axioms Cascade.Certificates.WarmupSplitBudget.kernelWarmupShare_eq_min_max
+#print axioms Cascade.Certificates.WarmupSplitBudget.sequential_non_starvation
+#print axioms Cascade.Certificates.WarmupSplitBudget.kernel_warmup_pos_after_search
+#print axioms Cascade.Certificates.WarmupSplitBudget.production_non_starvation_when_floor_binds
+#print axioms Cascade.Certificates.WarmupSplitBudget.empty_budgets
+#print axioms Cascade.Certificates.WarmupSplitBudget.real_kernel_ge_two_fifths
+#print axioms Cascade.Certificates.WarmupSplitBudget.real_kernel_le_left
+#print axioms Cascade.Certificates.WarmupSplitBudget.real_sequential_non_starvation
+#print axioms Cascade.Certificates.WarmupSplitBudget.real_production_non_starvation_when_floor_binds
+#print axioms Cascade.Certificates.WarmupSplitBudget.discrete_floor_real_gap
