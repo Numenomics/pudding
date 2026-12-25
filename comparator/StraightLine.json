@@ -1,0 +1,25 @@
+{
+  "challenge_module": "ComparatorChallenges.StraightLine",
+  "solution_module": "Cascade.Transforms.StraightLine",
+  "theorem_names": [
+    "Cascade.Transforms.StraightLine.IsSchedule.done",
+    "Cascade.Transforms.StraightLine.run_eq_of_solves",
+    "Cascade.Transforms.StraightLine.run_solves",
+    "Cascade.Transforms.StraightLine.run_eq_run",
+    "Cascade.Transforms.StraightLine.singletons_isSchedule",
+    "Cascade.Transforms.StraightLine.levels_isSchedule",
+    "Cascade.Transforms.StraightLine.sweep_solves",
+    "Cascade.Transforms.StraightLine.sweep_dot",
+    "Cascade.Transforms.StraightLine.sweep_eq_sweep",
+    "Cascade.Transforms.StraightLine.hasDerivAt_run",
+    "Cascade.Transforms.StraightLine.det_eq_prod_diag",
+    "Cascade.Transforms.StraightLine.logDet_eq_weighted_sum"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

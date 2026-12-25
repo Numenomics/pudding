@@ -63,6 +63,7 @@ import Cascade.Transforms.SelectedWindow
 import Cascade.Transforms.CascadeV070
 import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
+import Cascade.Transforms.StraightLine
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Transforms.FisherCongruence
 import Cascade.Bridges.HeavyTailProposal
@@ -1203,3 +1204,18 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Bridges.BoxMullerBounds.nthWord_chunked_of_empty
 #print axioms Cascade.Bridges.BoxMullerBounds.batch8_counter_advance
 #print axioms Cascade.Bridges.BoxMullerBounds.batch8_word_eq
+
+/-! ## Straight-line programs in batches (`StraightLine`) -/
+
+#print axioms Cascade.Transforms.StraightLine.IsSchedule.done
+#print axioms Cascade.Transforms.StraightLine.run_eq_of_solves
+#print axioms Cascade.Transforms.StraightLine.run_solves
+#print axioms Cascade.Transforms.StraightLine.run_eq_run
+#print axioms Cascade.Transforms.StraightLine.singletons_isSchedule
+#print axioms Cascade.Transforms.StraightLine.levels_isSchedule
+#print axioms Cascade.Transforms.StraightLine.sweep_solves
+#print axioms Cascade.Transforms.StraightLine.sweep_dot
+#print axioms Cascade.Transforms.StraightLine.sweep_eq_sweep
+#print axioms Cascade.Transforms.StraightLine.hasDerivAt_run
+#print axioms Cascade.Transforms.StraightLine.det_eq_prod_diag
+#print axioms Cascade.Transforms.StraightLine.logDet_eq_weighted_sum
