@@ -95,6 +95,7 @@ import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Transforms.FisherCongruence
 import Cascade.Transforms.FunnelBasic
 import Cascade.Transforms.FunnelDeriv
+import Cascade.Transforms.FusedDenseAdjoints
 import Cascade.Transforms.GirsanovWiener
 import Cascade.Transforms.GraphCompiledEquiv
 import Cascade.Transforms.GroupWhitening
