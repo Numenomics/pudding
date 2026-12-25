@@ -36,6 +36,7 @@ import Cascade.Kernels.Leapfrog
 import Cascade.Kernels.MamsGeometry
 import Cascade.Kernels.MamsInvariance
 import Cascade.Kernels.NutsOrbit
+import Cascade.Kernels.PdmpColumnFactorization
 import Cascade.Kernels.RandomizedWalnuts
 import Cascade.Kernels.RankOne
 import Cascade.Kernels.Refresh
