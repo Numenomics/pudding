@@ -64,6 +64,7 @@ import Cascade.Transforms.CascadeV070
 import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
+import Cascade.Transforms.TakahashiSelectedInverse
 import Cascade.Bridges.HeavyTailProposal
 
 /-!
@@ -1154,3 +1155,22 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## Takahashi selected inverse, support-restricted trace, and Woodbury diagonal (`TakahashiSelectedInverse`) -/
+
+#print axioms Cascade.Transforms.TakahashiSelectedInverse.lowerTriangular_inv_zero_above
+#print axioms Cascade.Transforms.TakahashiSelectedInverse.lowerTriangular_inv_diag
+#print axioms Cascade.Transforms.TakahashiSelectedInverse.cholesky_inv_symm_and_lt_mul
+#print axioms Cascade.Transforms.TakahashiSelectedInverse.takahashi_row_equation
+#print axioms Cascade.Transforms.TakahashiSelectedInverse.takahashi_offdiag
+#print axioms Cascade.Transforms.TakahashiSelectedInverse.takahashi_offdiag_sparse_symm
+#print axioms Cascade.Transforms.TakahashiSelectedInverse.takahashi_diag_sparse_symm
+#print axioms Cascade.Transforms.TakahashiSelectedInverse.perm_congruence_det_and_inv
+#print axioms Cascade.Transforms.TakahashiSelectedInverse.trace_mul_eq_sum_support
+#print axioms Cascade.Transforms.TakahashiSelectedInverse.trace_mul_symm_lower_triangle
+#print axioms Cascade.Transforms.TakahashiSelectedInverse.hasDerivAt_det_eq_trace_adjugate
+#print axioms Cascade.Transforms.TakahashiSelectedInverse.neg_half_logDet_hasDerivAt_support
+#print axioms Cascade.Transforms.TakahashiSelectedInverse.woodbury_inv_eq_lt_inv_mul_l_inv
+#print axioms Cascade.Transforms.TakahashiSelectedInverse.woodbury_diag_inv_eq_col_norm_sq
+#print axioms Cascade.Transforms.TakahashiSelectedInverse.woodbury_quadform_inv_eq_norm_sq
+#print axioms Cascade.Transforms.TakahashiSelectedInverse.woodbury_trace_diag_eq_sum_col_norm_sq

@@ -102,4 +102,5 @@ import Cascade.Transforms.Pullback
 import Cascade.Transforms.SchurCollapseV06
 import Cascade.Transforms.SchurHoisting
 import Cascade.Transforms.Shear
+import Cascade.Transforms.TakahashiSelectedInverse
 import Cascade.Transforms.Transform
