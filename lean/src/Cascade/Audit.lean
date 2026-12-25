@@ -65,6 +65,7 @@ import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Bridges.HeavyTailProposal
+import Cascade.Kernels.LogisticHessianCv
 
 /-!
 # Axiom audit
@@ -1154,3 +1155,23 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## Logistic Hessian Control Variate & Godambe/Lyddon Trace Identities (`LogisticHessianCv`) -/
+
+#print axioms Cascade.Kernels.LogisticHessianCv.sigmoid_pos
+#print axioms Cascade.Kernels.LogisticHessianCv.sigmoid_lt_one
+#print axioms Cascade.Kernels.LogisticHessianCv.hasDerivAt_sigmoid
+#print axioms Cascade.Kernels.LogisticHessianCv.hasDerivAt_sigmoid_deriv
+#print axioms Cascade.Kernels.LogisticHessianCv.logistic_cubic_sq_bound
+#print axioms Cascade.Kernels.LogisticHessianCv.logistic_cubic_abs_le
+#print axioms Cascade.Kernels.LogisticHessianCv.abs_sigmoid_second_deriv_le
+#print axioms Cascade.Kernels.LogisticHessianCv.sigmoid_taylor2_remainder_le
+#print axioms Cascade.Kernels.LogisticHessianCv.sigmoid_taylor2_remainder_linear_le
+#print axioms Cascade.Kernels.LogisticHessianCv.importance_sample_unbiased
+#print axioms Cascade.Kernels.LogisticHessianCv.hessian_cv_one_row_unbiased
+#print axioms Cascade.Kernels.LogisticHessianCv.hessian_cv_envelope_dominates
+#print axioms Cascade.Kernels.LogisticHessianCv.cholesky_inv_right
+#print axioms Cascade.Kernels.LogisticHessianCv.cholesky_inv_left
+#print axioms Cascade.Kernels.LogisticHessianCv.trace_transpose_mul_self
+#print axioms Cascade.Kernels.LogisticHessianCv.godambe_trace_factorization
+#print axioms Cascade.Kernels.LogisticHessianCv.lyddon_trace_factorization

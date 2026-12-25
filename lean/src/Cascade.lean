@@ -33,6 +33,7 @@ import Cascade.Kernels.BlockCsir
 import Cascade.Kernels.CdoKinetic
 import Cascade.Kernels.DelayedAcceptance
 import Cascade.Kernels.Leapfrog
+import Cascade.Kernels.LogisticHessianCv
 import Cascade.Kernels.MamsGeometry
 import Cascade.Kernels.MamsInvariance
 import Cascade.Kernels.NutsOrbit
