@@ -68,6 +68,7 @@ import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Transforms.FisherCongruence
 import Cascade.Bridges.HeavyTailProposal
 import Cascade.Bridges.BoxMullerBounds
+import Cascade.Transforms.WarmupPreconditioningInvariants
 
 /-!
 # Axiom audit
@@ -1219,3 +1220,23 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.StraightLine.hasDerivAt_run
 #print axioms Cascade.Transforms.StraightLine.det_eq_prod_diag
 #print axioms Cascade.Transforms.StraightLine.logDet_eq_weighted_sum
+
+/-! ## Warmup preconditioning, relative funnel guard, dual averaging & `lp_hist` (`WarmupPreconditioningInvariants`) -/
+
+#print axioms Cascade.Transforms.WarmupPreconditioningInvariants.gradNorm_smul
+#print axioms Cascade.Transforms.WarmupPreconditioningInvariants.relative_grad_growth_scale_invariant
+#print axioms Cascade.Transforms.WarmupPreconditioningInvariants.absolute_grad_threshold_not_scale_invariant
+#print axioms Cascade.Transforms.WarmupPreconditioningInvariants.daStep_pos
+#print axioms Cascade.Transforms.WarmupPreconditioningInvariants.soft_recenter_da_no_jump
+#print axioms Cascade.Transforms.WarmupPreconditioningInvariants.naive_reset_da_tenfold_jump
+#print axioms Cascade.Transforms.WarmupPreconditioningInvariants.diagMetric_isSymm
+#print axioms Cascade.Transforms.WarmupPreconditioningInvariants.diagMetric_posDef
+#print axioms Cascade.Transforms.WarmupPreconditioningInvariants.diagMetric_quadForm_bounds
+#print axioms Cascade.Transforms.WarmupPreconditioningInvariants.diagMetric_condition_le
+#print axioms Cascade.Transforms.WarmupPreconditioningInvariants.kinetic_energy_whitening_exact
+#print axioms Cascade.Transforms.WarmupPreconditioningInvariants.kinetic_energy_expected_half_dim
+#print axioms Cascade.Transforms.WarmupPreconditioningInvariants.lpHist_empty
+#print axioms Cascade.Transforms.WarmupPreconditioningInvariants.lpHist_append
+#print axioms Cascade.Transforms.WarmupPreconditioningInvariants.lpHist_overwrite
+#print axioms Cascade.Transforms.WarmupPreconditioningInvariants.lpHist_map_invariant
+#print axioms Cascade.Transforms.WarmupPreconditioningInvariants.lpHist_zero_eval_error

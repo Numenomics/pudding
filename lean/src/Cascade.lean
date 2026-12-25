@@ -106,3 +106,4 @@ import Cascade.Transforms.SchurHoisting
 import Cascade.Transforms.Shear
 import Cascade.Transforms.StraightLine
 import Cascade.Transforms.Transform
+import Cascade.Transforms.WarmupPreconditioningInvariants
