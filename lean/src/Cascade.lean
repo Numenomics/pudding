@@ -111,6 +111,7 @@ import Cascade.Transforms.DiscoveryScreen
 import Cascade.Transforms.Normalization
 import Cascade.Transforms.OrdinalAndWalls
 import Cascade.Transforms.PrincipledFixesV063
+import Cascade.Transforms.ProgramFastReverse
 import Cascade.Transforms.Pullback
 import Cascade.Transforms.SchurCollapseV06
 import Cascade.Transforms.SchurHoisting
