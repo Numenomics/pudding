@@ -64,6 +64,7 @@ import Cascade.Transforms.CascadeV070
 import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
+import Cascade.Transforms.FusedBasisPullback
 import Cascade.Bridges.HeavyTailProposal
 
 /-!
@@ -1154,3 +1155,27 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## Fused orthogonal-basis pullback & Cholesky-Gram equivalence (`FusedBasisPullback`) -/
+
+#print axioms Cascade.Transforms.FusedBasisPullback.fusedBasis_forward_eq
+#print axioms Cascade.Transforms.FusedBasisPullback.fusedBasis_affine_forward_eq
+#print axioms Cascade.Transforms.FusedBasisPullback.fusedBasis_vjp_eq
+#print axioms Cascade.Transforms.FusedBasisPullback.fusedBasis_vjp_dot_eq
+#print axioms Cascade.Transforms.FusedBasisPullback.fusedBasis_hasFDerivAt
+#print axioms Cascade.Transforms.FusedBasisPullback.fusedBasis_gram_eq
+#print axioms Cascade.Transforms.FusedBasisPullback.fusedBasis_gram_det_eq
+#print axioms Cascade.Transforms.FusedBasisPullback.fusedBasis_orthonormal
+#print axioms Cascade.Transforms.FusedBasisPullback.fusedBasis_orthonormal_det
+#print axioms Cascade.Transforms.FusedBasisPullback.cholGram_gram_isUnit
+#print axioms Cascade.Transforms.FusedBasisPullback.cholGram_gram_inv_eq
+#print axioms Cascade.Transforms.FusedBasisPullback.cholGram_orthonormal
+#print axioms Cascade.Transforms.FusedBasisPullback.cholGram_reconstruct
+#print axioms Cascade.Transforms.FusedBasisPullback.cholGram_range_eq
+#print axioms Cascade.Transforms.FusedBasisPullback.cholGram_projector_eq
+#print axioms Cascade.Transforms.FusedBasisPullback.cholGram_projector_symm
+#print axioms Cascade.Transforms.FusedBasisPullback.cholGram_projector_idempotent
+#print axioms Cascade.Transforms.FusedBasisPullback.cholGram_equiv_qr_projector
+#print axioms Cascade.Transforms.FusedBasisPullback.sqrt_p_eq_inv_sqrt_p_inv
+#print axioms Cascade.Transforms.FusedBasisPullback.inv_p_eq_inv_sqrt_p_sq
+#print axioms Cascade.Transforms.FusedBasisPullback.exp_s_over_p_eq_mul

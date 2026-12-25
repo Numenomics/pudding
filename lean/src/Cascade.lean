@@ -87,6 +87,7 @@ import Cascade.Transforms.ConditionalGaussianRisk
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Transforms.FunnelBasic
 import Cascade.Transforms.FunnelDeriv
+import Cascade.Transforms.FusedBasisPullback
 import Cascade.Transforms.GirsanovWiener
 import Cascade.Transforms.IltTransport
 import Cascade.Transforms.IntraLogSumExpAndTreeV06
