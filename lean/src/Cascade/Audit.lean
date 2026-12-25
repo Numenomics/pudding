@@ -84,6 +84,7 @@ import Cascade.Transforms.SparsePredictor
 import Cascade.Bridges.StanLiftCertification
 import Cascade.Bridges.CompiledParallelAffinity
 import Cascade.Transforms.GraphCompiledEquiv
+import Cascade.Transforms.WoodburyExpressionCollapse
 
 /-!
 # Axiom audit
@@ -1593,3 +1594,26 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.MultiColorSchurAdmission.arrowhead_two_probe_recovery
 #print axioms Cascade.Transforms.MultiColorSchurAdmission.arrowhead_schur_joint_log_density_exact
 #print axioms Cascade.Transforms.MultiColorSchurAdmission.schur_lift_preserves_joint_and_divergences
+
+/-! ## Woodbury expression collapse & batched TRSM marginal gradients (`WoodburyExpressionCollapse`) -/
+
+#print axioms Cascade.Transforms.WoodburyExpressionCollapse.dotSelf_linear_likelihood_eq_sum_normalLpdf
+#print axioms Cascade.Transforms.WoodburyExpressionCollapse.dotSelf_linear_likelihood_div_sigma_eq
+#print axioms Cascade.Transforms.WoodburyExpressionCollapse.dotSelf_residual_sign_invariant
+#print axioms Cascade.Transforms.WoodburyExpressionCollapse.dotSelf_diag_prior_eq_sum_normalLpdf
+#print axioms Cascade.Transforms.WoodburyExpressionCollapse.dotSelf_diag_prior_shifted_eq_sum_normalLpdf
+#print axioms Cascade.Transforms.WoodburyExpressionCollapse.woodbury_joint_quadratic_expansion
+#print axioms Cascade.Transforms.WoodburyExpressionCollapse.woodbury_det_lemma
+#print axioms Cascade.Transforms.WoodburyExpressionCollapse.woodbury_log_det_cholesky
+#print axioms Cascade.Transforms.WoodburyExpressionCollapse.woodbury_precision_inverse
+#print axioms Cascade.Transforms.WoodburyExpressionCollapse.woodbury_mode_solves_normal_eq
+#print axioms Cascade.Transforms.WoodburyExpressionCollapse.woodbury_mode_cancellation_free
+#print axioms Cascade.Transforms.WoodburyExpressionCollapse.trsm_col_norm_sq_eq_quad
+#print axioms Cascade.Transforms.WoodburyExpressionCollapse.trsm_inv_col_norm_sq_eq_diag
+#print axioms Cascade.Transforms.WoodburyExpressionCollapse.trsm_trace_dD
+#print axioms Cascade.Transforms.WoodburyExpressionCollapse.trsm_trace_dSigma
+#print axioms Cascade.Transforms.WoodburyExpressionCollapse.rank_one_det_lemma
+#print axioms Cascade.Transforms.WoodburyExpressionCollapse.hasDerivAt_woodbury_log_det_d
+#print axioms Cascade.Transforms.WoodburyExpressionCollapse.hasDerivAt_woodbury_log_det_sigma
+#print axioms Cascade.Transforms.WoodburyExpressionCollapse.matheron_lift_covariance
+#print axioms Cascade.Transforms.WoodburyExpressionCollapse.woodbury_joint_posterior_exact
