@@ -76,6 +76,7 @@ import Cascade.Transforms.WarmupPreconditioningInvariants
 import Cascade.Transforms.CascadeV08EnvelopeAndSymBlock
 import Cascade.Certificates.WarmupSplitBudget
 import Cascade.Transforms.StanMirBlas3Ops
+import Cascade.Transforms.SparsePredictor
 
 /-!
 # Axiom audit
@@ -1406,3 +1407,17 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.StanMirBlas3Ops.hypot_scale
 #print axioms Cascade.Transforms.StanMirBlas3Ops.hypot_hasDerivAt_left
 #print axioms Cascade.Transforms.StanMirBlas3Ops.hypot_hasDerivAt_right
+
+/-! ## Linear predictors with crossed group effects (`SparsePredictor`) -/
+
+#print axioms Cascade.Transforms.SparsePredictor.scatter_eq_vjp
+#print axioms Cascade.Transforms.SparsePredictor.vjp_adjoint
+#print axioms Cascade.Transforms.SparsePredictor.vjp_eq_zero
+#print axioms Cascade.Transforms.SparsePredictor.predictor_eq_table
+#print axioms Cascade.Transforms.SparsePredictor.vjp_eq_table
+#print axioms Cascade.Transforms.SparsePredictor.predictor_blocks
+#print axioms Cascade.Transforms.SparsePredictor.vjp_blocks
+#print axioms Cascade.Transforms.SparsePredictor.predictor_reindex
+#print axioms Cascade.Transforms.SparsePredictor.vjp_reindex
+#print axioms Cascade.Transforms.SparsePredictor.density_reindex
+#print axioms Cascade.Transforms.SparsePredictor.hasFDerivAt_density
