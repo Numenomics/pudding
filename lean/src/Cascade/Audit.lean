@@ -75,6 +75,7 @@ import Cascade.Bridges.BoxMullerBounds
 import Cascade.Transforms.WarmupPreconditioningInvariants
 import Cascade.Transforms.CascadeV08EnvelopeAndSymBlock
 import Cascade.Certificates.WarmupSplitBudget
+import Cascade.Transforms.StanMirBlas3Ops
 
 /-!
 # Axiom audit
@@ -1380,3 +1381,28 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.AffinePeelInverse.residual_row_sum_certifies_invertible
 #print axioms Cascade.Transforms.AffinePeelInverse.is_inverse_entrywise_certifies_invertible
 #print axioms Cascade.Transforms.AffinePeelInverse.residual_inverse_error_bound
+
+/-! ## `stan_mir` BLAS-3, blocked Cholesky, and math op identities (`StanMirBlas3Ops`) -/
+
+#print axioms Cascade.Transforms.StanMirBlas3Ops.constMatMul_glm_eta_eq
+#print axioms Cascade.Transforms.StanMirBlas3Ops.constMatMul_adjoint
+#print axioms Cascade.Transforms.StanMirBlas3Ops.solveLowerMulti_col_equiv
+#print axioms Cascade.Transforms.StanMirBlas3Ops.trace_transpose_mul_tril
+#print axioms Cascade.Transforms.StanMirBlas3Ops.solveLowerMulti_vjp_identity
+#print axioms Cascade.Transforms.StanMirBlas3Ops.solveLowerMulti_vjp_tril
+#print axioms Cascade.Transforms.StanMirBlas3Ops.phi_add_transpose_of_isLowerTri
+#print axioms Cascade.Transforms.StanMirBlas3Ops.trace_phi_symm
+#print axioms Cascade.Transforms.StanMirBlas3Ops.isLowerTri_mul
+#print axioms Cascade.Transforms.StanMirBlas3Ops.blocked_cholesky_vjp_identity
+#print axioms Cascade.Transforms.StanMirBlas3Ops.blocked_cholesky_vjp_symm_form
+#print axioms Cascade.Transforms.StanMirBlas3Ops.sum_exp_pos
+#print axioms Cascade.Transforms.StanMirBlas3Ops.logSoftmax_shift_invariant
+#print axioms Cascade.Transforms.StanMirBlas3Ops.softmax_shift_invariant
+#print axioms Cascade.Transforms.StanMirBlas3Ops.exp_logSoftmax_eq_softmax
+#print axioms Cascade.Transforms.StanMirBlas3Ops.softmax_sum_one
+#print axioms Cascade.Transforms.StanMirBlas3Ops.softmaxJacobian_symm
+#print axioms Cascade.Transforms.StanMirBlas3Ops.hypot_nonneg
+#print axioms Cascade.Transforms.StanMirBlas3Ops.hypot_comm
+#print axioms Cascade.Transforms.StanMirBlas3Ops.hypot_scale
+#print axioms Cascade.Transforms.StanMirBlas3Ops.hypot_hasDerivAt_left
+#print axioms Cascade.Transforms.StanMirBlas3Ops.hypot_hasDerivAt_right
