@@ -65,6 +65,7 @@ import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Bridges.HeavyTailProposal
+import Cascade.Transforms.StationaryAndMomentsIdentities
 
 /-!
 # Axiom audit
@@ -1154,3 +1155,35 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## Win #21: SYRK, Diagnostics, Rayleigh-Ritz, Involution & Hoisting (`StationaryAndMomentsIdentities`) -/
+
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.weightedGram_eq_syrk
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.syrk_transpose
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.syrk_quadForm_eq_sum_sq
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.syrk_quadForm_nonneg
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.syrk_posSemidef
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.syrk_block_add
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.foldl_max_perm
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.foldl_min_perm
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.coord_sup_perm_invariant
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.coord_inf_perm_invariant
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.sorted_order_stats_unique
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.sortedMedian_unique
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.quarter_scaled_fold_eq
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.quarter_scaled_fold_order_iff
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.rayleigh_ritz_gram_eq
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.rayleigh_ritz_symm
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.rayleigh_ritz_posSemidef
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.ritz_lifted_orthonormal
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.ritz_lifted_diagonalizes
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.ritz_value_bounds
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.sqGram_apply
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.sum_sq_centered_eq
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.cross_product_sse_eq_sqGram
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.cross_product_sqGram_nonneg
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.affine_teleport_reverse_whiten
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.affine_teleport_involution
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.affine_teleport_candidates_invariant
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.gaussian_diag_logDensity_hoist
+#print axioms Cascade.Transforms.StationaryAndMomentsIdentities.basin_label_score_hoist
