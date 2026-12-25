@@ -407,4 +407,136 @@ theorem mid_request_crash_witness :
   refine ⟨c3, ?_, rfl, rfl, rfl, rfl⟩
   exact Steps.tail (Steps.tail (Steps.tail (Steps.refl initConfig) s1) s2) s3
 
+/-! ## Memory Layout Disjointness, Alignment, and Bounds (`ShmLayout::compute`) -/
+
+/-- Exact byte geometry constants matching `numenomics-stan/src/shm.rs`. -/
+def headerSize : Nat := 128
+def errBufLen : Nat := 512
+def f64Size : Nat := 8
+def maxF64Cap : Nat := 4096
+def minTotalBytes : Nat := 4096
+def maxTotalBytes : Nat := 66560
+
+/-- Round `n` up to the next 64-byte cache-line boundary (`(n + 63) & !63`). -/
+def alignUp64 (n : Nat) : Nat := ((n + 63) / 64) * 64
+
+/-- Byte layout produced by `ShmLayout::compute`. -/
+structure SlotLayout : Type where
+  inputCap : Nat
+  outputCap : Nat
+  errOffset : Nat
+  inOffset : Nat
+  outOffset : Nat
+  totalBytes : Nat
+  deriving DecidableEq, Repr
+
+/-- Pure specification of `ShmLayout::compute(input_cap, output_cap)`. -/
+def computeLayout (inputCap outputCap : Nat) : Option SlotLayout :=
+  if inputCap = 0 ∨ outputCap = 0 ∨ inputCap > maxF64Cap ∨ outputCap > maxF64Cap then
+    none
+  else
+    let errOffset := headerSize
+    let inOffset := headerSize + errBufLen
+    let outOffset := alignUp64 (inOffset + inputCap * f64Size)
+    let alignedEnd := alignUp64 (outOffset + outputCap * f64Size)
+    let totalBytes := max minTotalBytes alignedEnd
+    some { inputCap, outputCap, errOffset, inOffset, outOffset, totalBytes }
+
+theorem alignUp64_ge (n : Nat) : n ≤ alignUp64 n := by
+  unfold alignUp64
+  omega
+
+theorem alignUp64_dvd (n : Nat) : 64 ∣ alignUp64 n := by
+  unfold alignUp64
+  exact Nat.dvd_mul_left 64 _
+
+theorem alignUp64_le_add_63 (n : Nat) : alignUp64 n ≤ n + 63 := by
+  unfold alignUp64
+  omega
+
+/-- Every region offset and total mapping size computed by `ShmLayout::compute` is
+    64-byte cache-line aligned (and hence 8-byte aligned for `f64` payloads). -/
+theorem layout_regions_aligned {inCap outCap : Nat} {L : SlotLayout}
+    (h : computeLayout inCap outCap = some L) :
+    64 ∣ L.errOffset ∧ 64 ∣ L.inOffset ∧ 64 ∣ L.outOffset ∧ 64 ∣ L.totalBytes ∧
+    8 ∣ L.inOffset ∧ 8 ∣ L.outOffset := by
+  unfold computeLayout at h
+  split at h
+  · cases h
+  · injection h with hL
+    subst hL
+    have hErr : 64 ∣ headerSize := by decide
+    have hIn : 64 ∣ (headerSize + errBufLen) := by decide
+    have hOut : 64 ∣ alignUp64 (headerSize + errBufLen + inCap * f64Size) := alignUp64_dvd _
+    have hEnd : 64 ∣ alignUp64 (alignUp64 (headerSize + errBufLen + inCap * f64Size) + outCap * f64Size) :=
+      alignUp64_dvd _
+    have hMin : 64 ∣ minTotalBytes := by decide
+    have hTot : 64 ∣ max minTotalBytes (alignUp64 (alignUp64 (headerSize + errBufLen + inCap * f64Size) + outCap * f64Size)) := by
+      rcases Nat.le_total minTotalBytes (alignUp64 (alignUp64 (headerSize + errBufLen + inCap * f64Size) + outCap * f64Size)) with hle | hle
+      · rw [Nat.max_eq_right hle]; exact hEnd
+      · rw [Nat.max_eq_left hle]; exact hMin
+    have h8_64 : 8 ∣ 64 := by decide
+    exact ⟨hErr, hIn, hOut, hTot, Nat.dvd_trans h8_64 hIn, Nat.dvd_trans h8_64 hOut⟩
+
+/-- **Region Disjointness & Strict Bounds**: the header `[0, 128)`, error buffer
+    `[errOffset, errOffset + 512)`, input `f64` buffer `[inOffset, inOffset + inCap * 8)`,
+    and output `f64` buffer `[outOffset, outOffset + outCap * 8)` are pairwise non-overlapping
+    and strictly contained inside `[0, totalBytes)` with `4096 ≤ totalBytes ≤ 66560`. -/
+theorem layout_regions_disjoint_and_in_bounds {inCap outCap : Nat} {L : SlotLayout}
+    (h : computeLayout inCap outCap = some L) :
+    headerSize ≤ L.errOffset ∧
+    L.errOffset + errBufLen ≤ L.inOffset ∧
+    L.inOffset + L.inputCap * f64Size ≤ L.outOffset ∧
+    L.outOffset + L.outputCap * f64Size ≤ L.totalBytes ∧
+    minTotalBytes ≤ L.totalBytes ∧
+    L.totalBytes ≤ maxTotalBytes := by
+  unfold computeLayout at h
+  split at h
+  · cases h
+  · rename_i hok
+    injection h with hL
+    subst hL
+    have hInLe : inCap ≤ maxF64Cap := by omega
+    have hOutLe : outCap ≤ maxF64Cap := by omega
+    have hAlign1 := alignUp64_ge (headerSize + errBufLen + inCap * f64Size)
+    have hAlign1Ub := alignUp64_le_add_63 (headerSize + errBufLen + inCap * f64Size)
+    have hAlign2 := alignUp64_ge (alignUp64 (headerSize + errBufLen + inCap * f64Size) + outCap * f64Size)
+    have hAlign2Ub := alignUp64_le_add_63 (alignUp64 (headerSize + errBufLen + inCap * f64Size) + outCap * f64Size)
+    unfold headerSize errBufLen f64Size maxF64Cap minTotalBytes maxTotalBytes at *
+    dsimp at *
+    refine ⟨by omega, by omega, hAlign1, ?_, ?_, ?_⟩
+    · exact Nat.le_trans hAlign2 (Nat.le_max_right _ _)
+    · exact Nat.le_max_left _ _
+    · exact Nat.max_le.mpr ⟨by omega, by omega⟩
+
+/-! ## Defensive Raw State Decoding (Corrupted Shared-Memory Protection) -/
+
+/-- Wire encoding of `SlotState` matching `numenomics-stan/src/shm.rs::slot_state`. -/
+def encodeState : SlotState → Nat
+  | .idle => 0
+  | .reqReady => 1
+  | .processing => 2
+  | .respReady => 3
+  | .closed => 4
+
+/-- Defensive decoding of a raw atomic `u32` state word. -/
+def decodeState : Nat → Option SlotState
+  | 0 => some .idle
+  | 1 => some .reqReady
+  | 2 => some .processing
+  | 3 => some .respReady
+  | 4 => some .closed
+  | _ => none
+
+theorem decodeState_encodeState (s : SlotState) :
+    decodeState (encodeState s) = some s := by
+  cases s <;> rfl
+
+/-- Any corrupted raw state word `≥ 5` decodes to `none` (never aliases a valid
+    ownership state) and forces fatal error + slot closure. -/
+theorem decodeState_corrupt_none {raw : Nat} (h : raw ≥ 5) :
+    decodeState raw = none := by
+  match raw, h with
+  | n + 5, _ => rfl
+
 end Cascade.Certificates.ShmSlotProtocol

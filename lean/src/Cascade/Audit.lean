@@ -1176,3 +1176,10 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Certificates.ShmSlotProtocol.closed_termination_safe
 #print axioms Cascade.Certificates.ShmSlotProtocol.roundtrip_witness
 #print axioms Cascade.Certificates.ShmSlotProtocol.mid_request_crash_witness
+#print axioms Cascade.Certificates.ShmSlotProtocol.alignUp64_ge
+#print axioms Cascade.Certificates.ShmSlotProtocol.alignUp64_dvd
+#print axioms Cascade.Certificates.ShmSlotProtocol.alignUp64_le_add_63
+#print axioms Cascade.Certificates.ShmSlotProtocol.layout_regions_aligned
+#print axioms Cascade.Certificates.ShmSlotProtocol.layout_regions_disjoint_and_in_bounds
+#print axioms Cascade.Certificates.ShmSlotProtocol.decodeState_encodeState
+#print axioms Cascade.Certificates.ShmSlotProtocol.decodeState_corrupt_none
