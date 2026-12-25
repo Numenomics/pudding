@@ -69,6 +69,7 @@ import Cascade.Transforms.FisherCongruence
 import Cascade.Transforms.StepSizeRefreshGuard
 import Cascade.Transforms.IrAdjointsAndGp
 import Cascade.Transforms.IrGraphPlannerIdentities
+import Cascade.Transforms.AffinePeelInverse
 import Cascade.Bridges.HeavyTailProposal
 import Cascade.Bridges.BoxMullerBounds
 import Cascade.Transforms.WarmupPreconditioningInvariants
@@ -1357,3 +1358,25 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.IrGraphPlannerIdentities.exists_other_same_color_iff_countP_ge_two
 #print axioms Cascade.Transforms.IrGraphPlannerIdentities.star_coloring_interior_multiplicity_iff
 #print axioms Cascade.Transforms.IrGraphPlannerIdentities.star_coloring_endpoint_multiplicity_iff
+
+/-! ## `AffinePeel` inverse uniqueness, LU equivalence, direct `(A, b)` reuse, & residual certificate (`AffinePeelInverse`) -/
+
+#print axioms Cascade.Transforms.AffinePeelInverse.matrix_inv_unique
+#print axioms Cascade.Transforms.AffinePeelInverse.matrix_right_inv_unique
+#print axioms Cascade.Transforms.AffinePeelInverse.matrix_right_inv_eq_nonsing_inv
+#print axioms Cascade.Transforms.AffinePeelInverse.lu_partial_piv_inv_eq
+#print axioms Cascade.Transforms.AffinePeelInverse.lu_partial_piv_log_abs_det
+#print axioms Cascade.Transforms.AffinePeelInverse.transpose_inv_and_log_abs_det
+#print axioms Cascade.Transforms.AffinePeelInverse.affine_peel_cert_eq_of_Ab
+#print axioms Cascade.Transforms.AffinePeelInverse.affine_peel_compose
+#print axioms Cascade.Transforms.AffinePeelInverse.affine_peel_left_inv
+#print axioms Cascade.Transforms.AffinePeelInverse.affine_peel_right_inv
+#print axioms Cascade.Transforms.AffinePeelInverse.affine_peel_roundtrip_iff
+#print axioms Cascade.Transforms.AffinePeelInverse.affine_peel_bijective
+#print axioms Cascade.Transforms.AffinePeelInverse.affine_peel_hasFDerivAt
+#print axioms Cascade.Transforms.AffinePeelInverse.affine_peel_jacobian_log_abs_det
+#print axioms Cascade.Transforms.AffinePeelInverse.affine_peel_pullback_density
+#print axioms Cascade.Transforms.AffinePeelInverse.residual_row_sum_ker_trivial
+#print axioms Cascade.Transforms.AffinePeelInverse.residual_row_sum_certifies_invertible
+#print axioms Cascade.Transforms.AffinePeelInverse.is_inverse_entrywise_certifies_invertible
+#print axioms Cascade.Transforms.AffinePeelInverse.residual_inverse_error_bound
