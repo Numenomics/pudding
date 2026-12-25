@@ -83,6 +83,7 @@ import Cascade.Transforms.Affine
 import Cascade.Transforms.BasinEvidence
 import Cascade.Transforms.SelectedWindow
 import Cascade.Transforms.CascadeV070
+import Cascade.Transforms.CascadeV08EnvelopeAndSymBlock
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.ConditionalGaussianRisk
 import Cascade.Transforms.CoordinateSymmetry
