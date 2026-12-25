@@ -39,6 +39,7 @@ import Cascade.Kernels.NutsOrbit
 import Cascade.Kernels.RandomizedWalnuts
 import Cascade.Kernels.RankOne
 import Cascade.Kernels.Refresh
+import Cascade.Kernels.SoaParallelInvariance
 import Cascade.Kernels.Spdmp
 import Cascade.Kernels.SpdmpCarryover
 import Cascade.Kernels.SplitHarmonicWindow
