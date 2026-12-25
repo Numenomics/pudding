@@ -74,6 +74,7 @@ import Cascade.Transforms.IrGraphPlannerIdentities
 import Cascade.Transforms.AffinePeelInverse
 import Cascade.Transforms.UncollapsedGpCollapse
 import Cascade.Transforms.MultiColorSchurAdmission
+import Cascade.Transforms.ProgramFastReverse
 import Cascade.Bridges.HeavyTailProposal
 import Cascade.Bridges.BoxMullerBounds
 import Cascade.Transforms.WarmupPreconditioningInvariants
@@ -1617,3 +1618,27 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.WoodburyExpressionCollapse.hasDerivAt_woodbury_log_det_sigma
 #print axioms Cascade.Transforms.WoodburyExpressionCollapse.matheron_lift_covariance
 #print axioms Cascade.Transforms.WoodburyExpressionCollapse.woodbury_joint_posterior_exact
+
+/-! ## Fast batched evaluation and reverse-mode differentiation (`ProgramFastReverse`) -/
+
+#print axioms Cascade.Transforms.ProgramFastReverse.gather_append
+#print axioms Cascade.Transforms.ProgramFastReverse.scatterAdd_append
+#print axioms Cascade.Transforms.ProgramFastReverse.scatterAdd_comm
+#print axioms Cascade.Transforms.ProgramFastReverse.scatterAdd_aliased_self
+#print axioms Cascade.Transforms.ProgramFastReverse.runIdx_injective
+#print axioms Cascade.Transforms.ProgramFastReverse.scatterAdd_run
+#print axioms Cascade.Transforms.ProgramFastReverse.scatterAdd_disjoint_runs
+#print axioms Cascade.Transforms.ProgramFastReverse.hasDerivAt_square
+#print axioms Cascade.Transforms.ProgramFastReverse.vjp_square
+#print axioms Cascade.Transforms.ProgramFastReverse.hasDerivAt_ln
+#print axioms Cascade.Transforms.ProgramFastReverse.vjp_ln
+#print axioms Cascade.Transforms.ProgramFastReverse.hasDerivAt_recip
+#print axioms Cascade.Transforms.ProgramFastReverse.hasDerivAt_sqrt
+#print axioms Cascade.Transforms.ProgramFastReverse.vjp_sqrt
+#print axioms Cascade.Transforms.ProgramFastReverse.hasDerivAt_sigmoid
+#print axioms Cascade.Transforms.ProgramFastReverse.sigmoid_deriv_stable_form
+#print axioms Cascade.Transforms.ProgramFastReverse.tanh_neg
+#print axioms Cascade.Transforms.ProgramFastReverse.tanh_eq_exp_neg_two
+#print axioms Cascade.Transforms.ProgramFastReverse.tanh_eq_expm1_form
+#print axioms Cascade.Transforms.ProgramFastReverse.tanh_abs_lt_one
+#print axioms Cascade.Transforms.ProgramFastReverse.hasDerivAt_tanh
