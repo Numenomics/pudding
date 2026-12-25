@@ -79,6 +79,7 @@ import Cascade.Certificates.WarmupSplitBudget
 import Cascade.Transforms.StanMirBlas3Ops
 import Cascade.Transforms.SparsePredictor
 import Cascade.Bridges.StanLiftCertification
+import Cascade.Bridges.CompiledParallelAffinity
 
 /-!
 # Axiom audit
@@ -1462,3 +1463,23 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Bridges.StanLiftCertification.strict_certify_fail_fallback
 #print axioms Cascade.Bridges.StanLiftCertification.strict_audit_fail_never_releases_compiled
 #print axioms Cascade.Bridges.StanLiftCertification.strict_released_tv_bound
+
+/-! ## Compiled-density parallel chain affinity & determinism (`CompiledParallelAffinity`) -/
+
+#print axioms Cascade.Bridges.CompiledParallelAffinity.effectiveParallel_false_of_not_userAllows
+#print axioms Cascade.Bridges.CompiledParallelAffinity.effectiveParallel_false_of_serialized_uncompiled
+#print axioms Cascade.Bridges.CompiledParallelAffinity.effectiveParallel_iff
+#print axioms Cascade.Bridges.CompiledParallelAffinity.effectiveParallel_compiled_unlocks
+#print axioms Cascade.Bridges.CompiledParallelAffinity.worker_v06_composition_exact
+#print axioms Cascade.Bridges.CompiledParallelAffinity.worker_v06_kill_switch_exact
+#print axioms Cascade.Bridges.CompiledParallelAffinity.v06_backward_compat_default
+#print axioms Cascade.Bridges.CompiledParallelAffinity.audit_fallback_restores_serial
+#print axioms Cascade.Bridges.CompiledParallelAffinity.worker_threadpool_sufficient
+#print axioms Cascade.Bridges.CompiledParallelAffinity.compiled_sampling_zero_oracle_calls
+#print axioms Cascade.Bridges.CompiledParallelAffinity.nonthreaded_phase_concurrent_oracle_le_one
+#print axioms Cascade.Bridges.CompiledParallelAffinity.maxConcurrentOracle_le_one_of_safe
+#print axioms Cascade.Bridges.CompiledParallelAffinity.certified_run_max_concurrent_oracle_le_one
+#print axioms Cascade.Bridges.CompiledParallelAffinity.parallel_at_eq_serial
+#print axioms Cascade.Bridges.CompiledParallelAffinity.parallel_list_eq_serial_list
+#print axioms Cascade.Bridges.CompiledParallelAffinity.dispatchRun_bit_identical
+#print axioms Cascade.Bridges.CompiledParallelAffinity.chain_substreams_disjoint
