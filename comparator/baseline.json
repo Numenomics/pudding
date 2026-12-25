@@ -105,6 +105,12 @@
       "theorem_count": 29,
       "theorem_names_sha256": "e17be6711d3517123197d5516107eacf14be2cca8fa3533c327becd8afe5687f"
     },
+    "StraightLine.json": {
+      "module": "Cascade.Transforms.StraightLine",
+      "challenge_ref": "local",
+      "theorem_count": 12,
+      "theorem_names_sha256": "dc1b77b6568c66ee1eaa7c4b1a5748b456d7a8d483e0be53e49ebd3bd930d362"
+    },
     "StructuralPassAndContractV06.json": {
       "module": "Cascade.Transforms.StructuralPassAndContractV06",
       "challenge_ref": "d2dbe939b7f36f8e7e70e4beca2e1d2178b37dc0",
