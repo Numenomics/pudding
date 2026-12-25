@@ -64,6 +64,7 @@ import Cascade.Transforms.CascadeV070
 import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
+import Cascade.Transforms.IrDiscreteAndJetIdentities
 import Cascade.Bridges.HeavyTailProposal
 
 /-!
@@ -1154,3 +1155,18 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## `numenomics-ir` discrete forward-backward, elementwise 2-jet locality & ODE decoupling (`IrDiscreteAndJetIdentities`) -/
+
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.chainMarginal_eq_alpha_mul_beta
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.chainPartition_eq_sum_alpha_mul_beta
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.chainPartition_invariant
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.chainNormalizedMarginal_eq
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.chainNormalizedMarginal_sum_one
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.chainPartition_pos
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.elemMap_ray_off_diag
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.elemMap_ray_diag
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.elemLogJac_ray_jet
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.coupled_ode_projects_to_state
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.coupled_ode_state_eq_decoupled
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.rk_step_state_decoupled
