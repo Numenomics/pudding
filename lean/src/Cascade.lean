@@ -95,6 +95,7 @@ import Cascade.Transforms.GirsanovWiener
 import Cascade.Transforms.IltTransport
 import Cascade.Transforms.IntraLogSumExpAndTreeV06
 import Cascade.Transforms.IrAdjointsAndGp
+import Cascade.Transforms.IrGraphPlannerIdentities
 import Cascade.Transforms.LaplaceEvidenceV06
 import Cascade.Transforms.LatentGeometry
 import Cascade.Transforms.MultiDriverCgtt
