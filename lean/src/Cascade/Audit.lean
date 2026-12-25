@@ -65,6 +65,7 @@ import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Bridges.HeavyTailProposal
+import Cascade.Transforms.IrQuadratureAndIntervalIdentities
 
 /-!
 # Axiom audit
@@ -1154,3 +1155,30 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## IR Quadrature, IEEE-754 ULP Enclosure, and Structural Cell-Aggregation (`IrQuadratureAndIntervalIdentities`) -/
+
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.single_panel_terminates
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.single_panel_sum_eq_val
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.single_panel_sorted_sum_eq_val
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.const_shift_cancel
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.exp_const_shift_cancel
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.quadrature_const_shift_invariant
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.wiener_log_drift_hoist_eq
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.stepUpN_eq_iterate
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.stepDownN_eq_iterate
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.stepUpN_mono
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.stepDownN_mono
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.toRank_fromRankUp
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.toRank_fromRankDown
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.nextUpN_eq_iterate
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.nextDownN_eq_iterate
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.toRank_nextUpN
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.toRank_nextDownN
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.ulp_interval_enclosure
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.same_key_iff_same_rendered
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.groupOf_render_eq_groupOf_key
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.groupList_render_eq_groupList_key
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.partition_image_eq
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.aggregated_cell_sum_eq
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.total_sum_eq_sum_over_cells

@@ -90,6 +90,7 @@ import Cascade.Transforms.FunnelDeriv
 import Cascade.Transforms.GirsanovWiener
 import Cascade.Transforms.IltTransport
 import Cascade.Transforms.IntraLogSumExpAndTreeV06
+import Cascade.Transforms.IrQuadratureAndIntervalIdentities
 import Cascade.Transforms.LaplaceEvidenceV06
 import Cascade.Transforms.LatentGeometry
 import Cascade.Transforms.MultiDriverCgtt
