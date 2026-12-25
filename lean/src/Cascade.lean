@@ -27,6 +27,7 @@ import Cascade.Certificates.PsisFiniteSample
 import Cascade.Certificates.RefereeRisk
 import Cascade.Certificates.RefereeWeightedRisk
 import Cascade.Certificates.SharpTruncatedTvV06
+import Cascade.Certificates.ShmSlotProtocol
 import Cascade.Certificates.SteinSosCert
 import Cascade.Kernels.AdaptiveWalnutsV06
 import Cascade.Kernels.BlockCsir
