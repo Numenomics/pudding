@@ -1,5 +1,6 @@
 import Cascade.Audit
 import Cascade.Bridges.AntitheticDefensiveV06
+import Cascade.Bridges.BoxMullerBounds
 import Cascade.Bridges.Chi2
 import Cascade.Bridges.CoupledCensoring
 import Cascade.Bridges.CoupledLag

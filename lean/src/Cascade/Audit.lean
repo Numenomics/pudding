@@ -66,6 +66,7 @@ import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Transforms.FisherCongruence
 import Cascade.Bridges.HeavyTailProposal
+import Cascade.Bridges.BoxMullerBounds
 
 /-!
 # Axiom audit
@@ -1167,3 +1168,26 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.FisherCongruence.riccati_posDef_unique
 #print axioms Cascade.Transforms.FisherCongruence.cholesky_congruence_eq_symmetric_geom_mean
 #print axioms Cascade.Transforms.FisherCongruence.cholesky_congruence_det_sq
+
+/-! ## Box–Muller domain bounds, quadrant reduction, & chunked Philox continuity (`BoxMullerBounds`) -/
+
+#print axioms Cascade.Bridges.BoxMullerBounds.bits52Of_lt
+#print axioms Cascade.Bridges.BoxMullerBounds.uniform52_eq_bit_or_sub
+#print axioms Cascade.Bridges.BoxMullerBounds.uniform52_lower_bound
+#print axioms Cascade.Bridges.BoxMullerBounds.uniform52_upper_bound
+#print axioms Cascade.Bridges.BoxMullerBounds.uniform52_mem_Ioo
+#print axioms Cascade.Bridges.BoxMullerBounds.uniform52_log_neg
+#print axioms Cascade.Bridges.BoxMullerBounds.boxMuller_radicand_pos
+#print axioms Cascade.Bridges.BoxMullerBounds.boxMuller_radius_pos
+#print axioms Cascade.Bridges.BoxMullerBounds.boxMuller_radius_sq
+#print axioms Cascade.Bridges.BoxMullerBounds.quadrant_sin_eq
+#print axioms Cascade.Bridges.BoxMullerBounds.quadrant_cos_eq
+#print axioms Cascade.Bridges.BoxMullerBounds.quadrant_pythagorean
+#print axioms Cascade.Bridges.BoxMullerBounds.quadrant_trig_pythagorean
+#print axioms Cascade.Bridges.BoxMullerBounds.reduced_angle_abs_le
+#print axioms Cascade.Bridges.BoxMullerBounds.boxMuller_energy_eq
+#print axioms Cascade.Bridges.BoxMullerBounds.stepN_four_of_empty
+#print axioms Cascade.Bridges.BoxMullerBounds.stepN_four_mul_of_empty
+#print axioms Cascade.Bridges.BoxMullerBounds.nthWord_chunked_of_empty
+#print axioms Cascade.Bridges.BoxMullerBounds.batch8_counter_advance
+#print axioms Cascade.Bridges.BoxMullerBounds.batch8_word_eq
