@@ -63,6 +63,7 @@ import Cascade.Transforms.SelectedWindow
 import Cascade.Transforms.CascadeV070
 import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
+import Cascade.Transforms.DiscoverAndPoeIdentities
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Bridges.HeavyTailProposal
 
@@ -1154,3 +1155,22 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## Algebraic identities for discovery, PoE score matching, and joint diagonalization (`DiscoverAndPoeIdentities`) -/
+
+#print axioms Cascade.Transforms.DiscoverAndPoeIdentities.scatterA_transpose
+#print axioms Cascade.Transforms.DiscoverAndPoeIdentities.crossB_eq_uncentered
+#print axioms Cascade.Transforms.DiscoverAndPoeIdentities.scoreLoss_intercept_decomp
+#print axioms Cascade.Transforms.DiscoverAndPoeIdentities.scoreLoss_reduced_trace
+#print axioms Cascade.Transforms.DiscoverAndPoeIdentities.scoreLoss_symm_perturbation
+#print axioms Cascade.Transforms.DiscoverAndPoeIdentities.scoreLoss_lyapunov_iff_global_min
+#print axioms Cascade.Transforms.DiscoverAndPoeIdentities.lyapunov_eigenbasis_solution
+#print axioms Cascade.Transforms.DiscoverAndPoeIdentities.schur_block_system_iff
+#print axioms Cascade.Transforms.DiscoverAndPoeIdentities.schur_diagonal_block_system_iff
+#print axioms Cascade.Transforms.DiscoverAndPoeIdentities.schur_diagonal_transpose
+#print axioms Cascade.Transforms.DiscoverAndPoeIdentities.schur_diagonal_quadForm_eq
+#print axioms Cascade.Transforms.DiscoverAndPoeIdentities.frobSq_eq_trace_transpose_mul
+#print axioms Cascade.Transforms.DiscoverAndPoeIdentities.frobSq_eq_diagSq_add_offDiagSq
+#print axioms Cascade.Transforms.DiscoverAndPoeIdentities.frobSq_orth_conj
+#print axioms Cascade.Transforms.DiscoverAndPoeIdentities.family_offDiagSq_orth_conj
+#print axioms Cascade.Transforms.DiscoverAndPoeIdentities.family_offDiagSq_le_iff_diagSq_ge

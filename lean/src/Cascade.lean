@@ -95,6 +95,7 @@ import Cascade.Transforms.LatentGeometry
 import Cascade.Transforms.MultiDriverCgtt
 import Cascade.Transforms.MultiParentFunnelAndBasinV06
 import Cascade.Transforms.DiscoveryScreen
+import Cascade.Transforms.DiscoverAndPoeIdentities
 import Cascade.Transforms.Normalization
 import Cascade.Transforms.OrdinalAndWalls
 import Cascade.Transforms.PrincipledFixesV063
