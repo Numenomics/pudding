@@ -12,6 +12,7 @@ import Cascade.Bridges.MultiChartTailBridge
 import Cascade.Bridges.PlanSampling
 import Cascade.Bridges.PoeBridge
 import Cascade.Bridges.Rng
+import Cascade.Bridges.StanLiftCertification
 import Cascade.Bridges.StateGraphGls
 import Cascade.Bridges.StateGraphMbar
 import Cascade.Bridges.TceEvidence

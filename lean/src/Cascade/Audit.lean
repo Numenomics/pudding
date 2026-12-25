@@ -78,6 +78,7 @@ import Cascade.Transforms.CascadeV08EnvelopeAndSymBlock
 import Cascade.Certificates.WarmupSplitBudget
 import Cascade.Transforms.StanMirBlas3Ops
 import Cascade.Transforms.SparsePredictor
+import Cascade.Bridges.StanLiftCertification
 
 /-!
 # Axiom audit
@@ -1439,3 +1440,25 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.HiddenMarkov.scaled_le
 #print axioms Cascade.Transforms.HiddenMarkov.threshold_emission
 #print axioms Cascade.Transforms.HiddenMarkov.threshold_transition
+
+/-! ## Stan White-Box Lifted-Density Certification & Strict Fallback (`StanLiftCertification`) -/
+
+#print axioms Cascade.Bridges.StanLiftCertification.softmaxProb_shift
+#print axioms Cascade.Bridges.StanLiftCertification.mhRatio_shift
+#print axioms Cascade.Bridges.StanLiftCertification.hasFDerivAt_add_const_iff
+#print axioms Cascade.Bridges.StanLiftCertification.peeled_offset_invariant
+#print axioms Cascade.Bridges.StanLiftCertification.probe_offset_exact
+#print axioms Cascade.Bridges.StanLiftCertification.sorted_median_breakdown_robust
+#print axioms Cascade.Bridges.StanLiftCertification.shifted_residual_le_two_delta
+#print axioms Cascade.Bridges.StanLiftCertification.lifted_logDensity_tv_le
+#print axioms Cascade.Bridges.StanLiftCertification.lifted_logDensity_kl_le
+#print axioms Cascade.Bridges.StanLiftCertification.lifted_logDensity_hellinger_le
+#print axioms Cascade.Bridges.StanLiftCertification.lifted_logDensity_exact_eq
+#print axioms Cascade.Bridges.StanLiftCertification.strict_never_trusts_uncertified_graph
+#print axioms Cascade.Bridges.StanLiftCertification.strict_compiled_iff
+#print axioms Cascade.Bridges.StanLiftCertification.strict_missing_source_fallback
+#print axioms Cascade.Bridges.StanLiftCertification.strict_malformed_lift_fallback
+#print axioms Cascade.Bridges.StanLiftCertification.strict_dim_mismatch_fallback
+#print axioms Cascade.Bridges.StanLiftCertification.strict_certify_fail_fallback
+#print axioms Cascade.Bridges.StanLiftCertification.strict_audit_fail_never_releases_compiled
+#print axioms Cascade.Bridges.StanLiftCertification.strict_released_tv_bound
