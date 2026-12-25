@@ -66,6 +66,7 @@ import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.StraightLine
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Transforms.FisherCongruence
+import Cascade.Transforms.StepSizeRefreshGuard
 import Cascade.Bridges.HeavyTailProposal
 import Cascade.Bridges.BoxMullerBounds
 import Cascade.Transforms.WarmupPreconditioningInvariants
@@ -1276,3 +1277,27 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.condGaussAffordable_zero_or_one
 #print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.condGaussAffordable_overflow_free
 #print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.condGaussAffordable_budget_quarter
+
+/-! ## Exhaustion-safe step-size refresh guard (`StepSizeRefreshGuard`) -/
+
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.finalStepSize_pos
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.metricScaleRatio_pos
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.softRecenter_eps_pos
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.softRecenter_finalStepSize_eq_eps
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.shiftScale_eps_pos
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.shiftScale_preserves_momentum
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.shiftScale_eps_exact
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.shiftScale_da_consistent
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.shiftScale_eps_avoids_floor
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.shiftScale_finalStepSize_avoids_floor
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.unguardedRefresh_poison_collapses
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.guardedRefresh_eq_unguarded_of_not_exhausted
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.guardedRefresh_exhaustedBefore_eq_shiftScale
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.guardedRefresh_exhaustedAfter_eq_shiftScale
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.guardedRefresh_avoids_poison_floor
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.guardedRefresh_preserves_pos
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.applyBarriersGuarded_preserves_pos
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.applyBarriersGuarded_eq_unguarded
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.hmc_leapfrog_cost_ratio
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.hmc_leapfrog_cost_strict_improvement
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.bnn_cancer_leapfrog_ratio_witness
