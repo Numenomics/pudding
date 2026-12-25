@@ -62,6 +62,7 @@ import Cascade.Transforms.BasinEvidence
 import Cascade.Transforms.SelectedWindow
 import Cascade.Transforms.CascadeV070
 import Cascade.Certificates.CompiledDensityAuditV071
+import Cascade.Transforms.CascadeSbiFastIdentities
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Bridges.HeavyTailProposal
@@ -1154,3 +1155,21 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## Fast SBI acceleration identities (`CascadeSbiFastIdentities`) -/
+
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.matmul_forward_duality
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.matmul_forward_duality_symm
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.matmul_backward_dx_duality
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.matmul_backward_dw_duality
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.batched_rot_row_eq
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.rqs_softmax_pullback_dot
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.rqs_softmax_pullback_sum_zero
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.rqs_active_bin_locality
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.sigmoid_pos
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.sigmoid_lt_one
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.hasDerivAt_sigmoid
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.hasDerivAt_silu
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.deriv_silu
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.mdn_affine_precision_fusion
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.mdn_affine_precision_fusion_batch

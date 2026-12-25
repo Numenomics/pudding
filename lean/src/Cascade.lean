@@ -81,6 +81,7 @@ import Cascade.Specs.PilotSpec
 import Cascade.Transforms.Affine
 import Cascade.Transforms.BasinEvidence
 import Cascade.Transforms.SelectedWindow
+import Cascade.Transforms.CascadeSbiFastIdentities
 import Cascade.Transforms.CascadeV070
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.ConditionalGaussianRisk
