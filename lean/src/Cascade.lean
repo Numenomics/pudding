@@ -85,6 +85,7 @@ import Cascade.Transforms.CascadeV070
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.ConditionalGaussianRisk
 import Cascade.Transforms.CoordinateSymmetry
+import Cascade.Transforms.FisherCongruence
 import Cascade.Transforms.FunnelBasic
 import Cascade.Transforms.FunnelDeriv
 import Cascade.Transforms.GirsanovWiener
