@@ -73,6 +73,7 @@ import Cascade.Transforms.IrAdjointsAndGp
 import Cascade.Transforms.IrGraphPlannerIdentities
 import Cascade.Transforms.AffinePeelInverse
 import Cascade.Transforms.UncollapsedGpCollapse
+import Cascade.Transforms.MultiColorSchurAdmission
 import Cascade.Bridges.HeavyTailProposal
 import Cascade.Bridges.BoxMullerBounds
 import Cascade.Transforms.WarmupPreconditioningInvariants
@@ -1569,3 +1570,26 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.GroupWhitening.lintegral_run
 #print axioms Cascade.Transforms.GroupWhitening.map_run
 #print axioms Cascade.Transforms.GroupWhitening.map_run_commit_or_rollback
+
+/-! ## Multi-color & sub-block Schur collapse admission (`MultiColorSchurAdmission`) -/
+
+#print axioms Cascade.Transforms.MultiColorSchurAdmission.selectBlock_isSome_of_mem_feasible
+#print axioms Cascade.Transforms.MultiColorSchurAdmission.subblock_admission_non_shadowing
+#print axioms Cascade.Transforms.MultiColorSchurAdmission.selectBlock_prefers_larger_when_both_feasible
+#print axioms Cascade.Transforms.MultiColorSchurAdmission.selectBlock_prefers_symbolic_over_hvp
+#print axioms Cascade.Transforms.MultiColorSchurAdmission.feasible_mono_maxColors
+#print axioms Cascade.Transforms.MultiColorSchurAdmission.selectBlock_mono_maxColors
+#print axioms Cascade.Transforms.MultiColorSchurAdmission.arrowhead_ldu_factor
+#print axioms Cascade.Transforms.MultiColorSchurAdmission.arrowhead_det_eq
+#print axioms Cascade.Transforms.MultiColorSchurAdmission.arrowhead_log_det_eq
+#print axioms Cascade.Transforms.MultiColorSchurAdmission.arrowhead_mul_inv
+#print axioms Cascade.Transforms.MultiColorSchurAdmission.arrowhead_inv_eq
+#print axioms Cascade.Transforms.MultiColorSchurAdmission.arrowhead_solve_exact
+#print axioms Cascade.Transforms.MultiColorSchurAdmission.arrowhead_cov_sqrt_factor
+#print axioms Cascade.Transforms.MultiColorSchurAdmission.arrowhead_spd_of_spd_schur
+#print axioms Cascade.Transforms.MultiColorSchurAdmission.grounded_reach_vanishes
+#print axioms Cascade.Transforms.MultiColorSchurAdmission.grounded_quadratic_spd
+#print axioms Cascade.Transforms.MultiColorSchurAdmission.dist2_coloring_recovers_all_support_entries
+#print axioms Cascade.Transforms.MultiColorSchurAdmission.arrowhead_two_probe_recovery
+#print axioms Cascade.Transforms.MultiColorSchurAdmission.arrowhead_schur_joint_log_density_exact
+#print axioms Cascade.Transforms.MultiColorSchurAdmission.schur_lift_preserves_joint_and_divergences
