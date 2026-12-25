@@ -14,6 +14,7 @@ import Cascade.Kernels.NutsOrbit
 import Cascade.Specs.Milestone3Sanity
 import Cascade.Kernels.StickyZigZag
 import Cascade.Certificates.CrownCert
+import Cascade.Certificates.CrownOsSweepLineBsp
 import Cascade.Certificates.SteinSosCert
 import Cascade.Specs.Milestone4Sanity
 import Cascade.Kernels.WalnutsNutsBridge
@@ -1154,3 +1155,21 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## CROWN-OS* Sweep-Line Balanced BSP & Blockwise CertifiedCore Invariance (`CrownOsSweepLineBsp`) -/
+
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.sweep_active_eq_straddling_card
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.sweep_active_eq_zero_iff_guillotine
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.sweep_closed_open_partition_card
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.guillotine_partition_disjoint
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.guillotine_cross_disjoint
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.leaf_duplicate_implies_overlap
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.clamped_cut_overlap_iff
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.clamped_cut_cover_iff
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.clamped_cut_exact_partition_iff
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.guillotine_exact_partition_iff
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.blockwise_prod_perm_invariant
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.blockwise_log_sum_perm_invariant
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.blockwise_log_prod_eq_sum_log
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.blockwise_tv_survival_perm_invariant
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.blockwise_ordered_collection_invariant
