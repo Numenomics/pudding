@@ -1,0 +1,27 @@
+{
+  "challenge_module": "ComparatorChallenges.HiddenMarkov",
+  "solution_module": "Cascade.Transforms.HiddenMarkov",
+  "theorem_names": [
+    "Cascade.Transforms.HiddenMarkov.exp_logForward",
+    "Cascade.Transforms.HiddenMarkov.lse_eq_bot_iff",
+    "Cascade.Transforms.HiddenMarkov.impossible_observation",
+    "Cascade.Transforms.HiddenMarkov.forward_eq_scaled",
+    "Cascade.Transforms.HiddenMarkov.log_forward_eq_scaled",
+    "Cascade.Transforms.HiddenMarkov.logLikelihood_eq_scaled",
+    "Cascade.Transforms.HiddenMarkov.likelihood_split",
+    "Cascade.Transforms.HiddenMarkov.scaled_state",
+    "Cascade.Transforms.HiddenMarkov.scaled_transition",
+    "Cascade.Transforms.HiddenMarkov.hasDerivAt_logLikelihood",
+    "Cascade.Transforms.HiddenMarkov.scaled_step_range",
+    "Cascade.Transforms.HiddenMarkov.scaled_le",
+    "Cascade.Transforms.HiddenMarkov.threshold_emission",
+    "Cascade.Transforms.HiddenMarkov.threshold_transition"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

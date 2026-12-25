@@ -64,6 +64,7 @@ import Cascade.Transforms.CascadeV070
 import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.StraightLine
+import Cascade.Transforms.HiddenMarkov
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Transforms.FisherCongruence
 import Cascade.Transforms.StepSizeRefreshGuard
@@ -1421,3 +1422,20 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.SparsePredictor.vjp_reindex
 #print axioms Cascade.Transforms.SparsePredictor.density_reindex
 #print axioms Cascade.Transforms.SparsePredictor.hasFDerivAt_density
+
+/-! ## Sweeps over hidden Markov chains (`HiddenMarkov`) -/
+
+#print axioms Cascade.Transforms.HiddenMarkov.exp_logForward
+#print axioms Cascade.Transforms.HiddenMarkov.lse_eq_bot_iff
+#print axioms Cascade.Transforms.HiddenMarkov.impossible_observation
+#print axioms Cascade.Transforms.HiddenMarkov.forward_eq_scaled
+#print axioms Cascade.Transforms.HiddenMarkov.log_forward_eq_scaled
+#print axioms Cascade.Transforms.HiddenMarkov.logLikelihood_eq_scaled
+#print axioms Cascade.Transforms.HiddenMarkov.likelihood_split
+#print axioms Cascade.Transforms.HiddenMarkov.scaled_state
+#print axioms Cascade.Transforms.HiddenMarkov.scaled_transition
+#print axioms Cascade.Transforms.HiddenMarkov.hasDerivAt_logLikelihood
+#print axioms Cascade.Transforms.HiddenMarkov.scaled_step_range
+#print axioms Cascade.Transforms.HiddenMarkov.scaled_le
+#print axioms Cascade.Transforms.HiddenMarkov.threshold_emission
+#print axioms Cascade.Transforms.HiddenMarkov.threshold_transition

@@ -1,10 +1,11 @@
 # Comparator checks for Cascade and the referee
 
-The 21 JSON files list 430 proved theorem names (104 original Cascade and
+The 22 JSON files list 444 proved theorem names (104 original Cascade and
 Referee v2 theorems, 196 Cascade v0.6/v0.6.3 theorems, 27 Cascade v0.7.0
 theorems, 42 on basin evidence, 24 on coordinate symmetries, 2 on windows
-that the draws chose, 23 on children with a scale each, plus 12 on
-straight-line programs in batches). Every spec pairs a separate statement-only challenge
+that the draws chose, 23 on children with a scale each, 12 on
+straight-line programs in batches, plus 14 on hidden Markov chains). Every
+spec pairs a separate statement-only challenge
 module (`ComparatorChallenges.<Name>` under
 [`../lean/challenges/ComparatorChallenges/`](../lean/challenges/ComparatorChallenges/))
 with its proved `solution_module` under `lean/src/`:
@@ -155,6 +156,7 @@ from `"solution_module"`) and is pinned in [`baseline.json`](baseline.json).
 | [`SelectedWindow.json`](SelectedWindow.json) | `Cascade.Transforms.SelectedWindow` ([source](../lean/src/Cascade/Transforms/SelectedWindow.lean)) | 2 | Evidence from a window of draws that the draws themselves chose, levels that fall geometrically with every cut |
 | [`ChildFunnels.json`](ChildFunnels.json) | `Cascade.Transforms.ChildFunnels` ([source](../lean/src/Cascade/Transforms/ChildFunnels.lean)) | 23 | Transport for many children with a scale each: bijection and change of variables in any frame for any fitted scales, exactness of finite-difference probes of the precisions and of their derivatives in the drivers, children identified by Hessians at several points, leaks between estimated children, drift of centers, probes deep in one neck at a time and their error, bounds on a floor plus an exponential, pulled-back gradient |
 | [`StraightLine.json`](StraightLine.json) | `Cascade.Transforms.StraightLine` ([source](../lean/src/Cascade/Transforms/StraightLine.lean)) | 12 | Straight-line programs run in batches: every schedule in which no operation reads its own or a later batch gives the same values, among them one operation at a time and level by level; the reverse sweep over the batches solves the adjoint equations, does not depend on the schedule and is the derivative; log-Jacobian of a nested non-centering as a weighted sum over the different log-scales |
+| [`HiddenMarkov.json`](HiddenMarkov.json) | `Cascade.Transforms.HiddenMarkov` ([source](../lean/src/Cascade/Transforms/HiddenMarkov.lean)) | 14 | Likelihood of a hidden Markov chain: the recursion on logarithms, with weights that may be `-∞`, equals the rescaled recursion on probabilities; the backward sweep gives the posterior of states and transitions, which is the gradient in the log weights; range checks under which no product of a step underflows or overflows |
 
 The [Cascade audit](../lean/src/Cascade/Audit.lean) also covers the seven theorems in
 [Walnuts](../lean/src/Cascade/Kernels/Walnuts.lean), which the bridge imports. There is no separate

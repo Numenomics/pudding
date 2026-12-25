@@ -93,6 +93,7 @@ import Cascade.Transforms.FisherCongruence
 import Cascade.Transforms.FunnelBasic
 import Cascade.Transforms.FunnelDeriv
 import Cascade.Transforms.GirsanovWiener
+import Cascade.Transforms.HiddenMarkov
 import Cascade.Transforms.IltTransport
 import Cascade.Transforms.IntraLogSumExpAndTreeV06
 import Cascade.Transforms.IrAdjointsAndGp
