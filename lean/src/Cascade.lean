@@ -22,6 +22,7 @@ import Cascade.Certificates.CertTv
 import Cascade.Certificates.CertifiedCore
 import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Certificates.CrownCert
+import Cascade.Certificates.CrownOsSweepLineBsp
 import Cascade.Certificates.DekkerDoubleFloat
 import Cascade.Certificates.PsisFiniteSample
 import Cascade.Certificates.RefereeRisk
