@@ -65,6 +65,7 @@ import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Bridges.HeavyTailProposal
+import Cascade.Certificates.ShmSlotProtocol
 
 /-!
 # Axiom audit
@@ -1154,3 +1155,24 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## SPSC Shared-Memory Request/Response Slot Protocol (`ShmSlotProtocol`) -/
+
+#print axioms Cascade.Certificates.ShmSlotProtocol.valid_init
+#print axioms Cascade.Certificates.ShmSlotProtocol.step_preserves_valid
+#print axioms Cascade.Certificates.ShmSlotProtocol.reachable_valid
+#print axioms Cascade.Certificates.ShmSlotProtocol.exclusive_parentWrite_workerAccess
+#print axioms Cascade.Certificates.ShmSlotProtocol.exclusive_parentRead_workerAccess
+#print axioms Cascade.Certificates.ShmSlotProtocol.exclusive_parentWrite_parentRead
+#print axioms Cascade.Certificates.ShmSlotProtocol.exclusive_ownership_partition
+#print axioms Cascade.Certificates.ShmSlotProtocol.step_reqSeq_monotone
+#print axioms Cascade.Certificates.ShmSlotProtocol.step_respSeq_monotone
+#print axioms Cascade.Certificates.ShmSlotProtocol.steps_epoch_monotone
+#print axioms Cascade.Certificates.ShmSlotProtocol.submit_strictly_advances_reqSeq
+#print axioms Cascade.Certificates.ShmSlotProtocol.inflight_before_complete_stale
+#print axioms Cascade.Certificates.ShmSlotProtocol.no_stale_response
+#print axioms Cascade.Certificates.ShmSlotProtocol.closed_no_step
+#print axioms Cascade.Certificates.ShmSlotProtocol.closed_absorbing
+#print axioms Cascade.Certificates.ShmSlotProtocol.closed_termination_safe
+#print axioms Cascade.Certificates.ShmSlotProtocol.roundtrip_witness
+#print axioms Cascade.Certificates.ShmSlotProtocol.mid_request_crash_witness
