@@ -32,6 +32,7 @@ import Cascade.Kernels.AdaptiveWalnutsV06
 import Cascade.Kernels.BlockCsir
 import Cascade.Kernels.CdoKinetic
 import Cascade.Kernels.DelayedAcceptance
+import Cascade.Kernels.EngineSoaAndProposalDiag
 import Cascade.Kernels.Leapfrog
 import Cascade.Kernels.MamsGeometry
 import Cascade.Kernels.MamsInvariance
