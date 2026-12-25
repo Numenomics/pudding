@@ -64,6 +64,7 @@ import Cascade.Transforms.CascadeV070
 import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
+import Cascade.Transforms.FisherCongruence
 import Cascade.Bridges.HeavyTailProposal
 
 /-!
@@ -1154,3 +1155,15 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## Cholesky congruence identity for the SPD Fisher geometric mean (`FisherCongruence`) -/
+
+#print axioms Cascade.Transforms.FisherCongruence.congruence_posDef
+#print axioms Cascade.Transforms.FisherCongruence.congruence_transpose_posDef
+#print axioms Cascade.Transforms.FisherCongruence.cholesky_congruence_riccati
+#print axioms Cascade.Transforms.FisherCongruence.cholesky_congruence_factorized
+#print axioms Cascade.Transforms.FisherCongruence.exists_posDef_sqrt
+#print axioms Cascade.Transforms.FisherCongruence.posDef_sqrt_unique
+#print axioms Cascade.Transforms.FisherCongruence.riccati_posDef_unique
+#print axioms Cascade.Transforms.FisherCongruence.cholesky_congruence_eq_symmetric_geom_mean
+#print axioms Cascade.Transforms.FisherCongruence.cholesky_congruence_det_sq
