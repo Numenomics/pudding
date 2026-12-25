@@ -65,6 +65,7 @@ import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Bridges.HeavyTailProposal
+import Cascade.Transforms.OdeScalarAndImqKsd
 
 /-!
 # Axiom audit
@@ -1154,3 +1155,25 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## Win #29: Flat scalar ODE RHS, row-wise LogSumExp shift invariance, & BLAS-3 IMQ-KSD (`OdeScalarAndImqKsd`) -/
+
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.dot_comm
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.sqDist_nonneg
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.sqDist_self
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.sqDist_symm
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.sqDist_eq_gram
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.scoreDiff_dot_stateDiff_eq_gram
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.imqKsdKernelGram_eq_imqKsdKernel
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.imqKsdKernel_symm
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.imqKsd_quadForm_eq
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.rowMax_ge
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.shiftedRowLse_eq_rowLse
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.shiftedRowLse_rowMax_eq
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.exp_shifted_mem_Ioc
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.exp_sub_rowMax_mem_Ioc
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.rowSoftmax_shift_invariant
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.rowSoftmax_sum_one
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.execFlat_flattenBatch_eq
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.execFlat_program_eq
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.ode_coupled_rhs_outputs_eq
