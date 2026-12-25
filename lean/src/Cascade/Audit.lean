@@ -65,6 +65,7 @@ import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Bridges.HeavyTailProposal
+import Cascade.Transforms.AlgoBlas3Identities
 
 /-!
 # Axiom audit
@@ -1154,3 +1155,19 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## Win #20 (`10WH`): BLAS-3 algebraic identities (`AlgoBlas3Identities`) -/
+
+#print axioms Cascade.Transforms.AlgoBlas3Identities.frobInner_eq_trace_transpose_mul
+#print axioms Cascade.Transforms.AlgoBlas3Identities.frobSq_eq_trace_transpose_mul
+#print axioms Cascade.Transforms.AlgoBlas3Identities.gram_quadForm_eq_sum_sq
+#print axioms Cascade.Transforms.AlgoBlas3Identities.genbayes_cyclic_trace
+#print axioms Cascade.Transforms.AlgoBlas3Identities.genbayes_weighted_gram
+#print axioms Cascade.Transforms.AlgoBlas3Identities.genbayes_mbar_fixed_point
+#print axioms Cascade.Transforms.AlgoBlas3Identities.genbayes_mbar_hessian_symm
+#print axioms Cascade.Transforms.AlgoBlas3Identities.inla_schur_cholesky
+#print axioms Cascade.Transforms.AlgoBlas3Identities.inla_batched_trsm_col
+#print axioms Cascade.Transforms.AlgoBlas3Identities.spectral_reconstruction
+#print axioms Cascade.Transforms.AlgoBlas3Identities.fep_residual_gram
+#print axioms Cascade.Transforms.AlgoBlas3Identities.cascade_opt_trace_frob_duality
+#print axioms Cascade.Transforms.AlgoBlas3Identities.cascade_opt_rank_mu_update
