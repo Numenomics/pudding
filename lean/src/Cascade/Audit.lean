@@ -64,6 +64,7 @@ import Cascade.Transforms.CascadeV070
 import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
+import Cascade.Transforms.Stage0GaussianFastPaths
 import Cascade.Bridges.HeavyTailProposal
 
 /-!
@@ -1154,3 +1155,24 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## Stage-0 exact `GaussianMarginal` pre-hoisted fast paths (`Stage0GaussianFastPaths`) -/
+
+#print axioms Cascade.Transforms.Stage0GaussianFastPaths.spectral_conjugate_diag
+#print axioms Cascade.Transforms.Stage0GaussianFastPaths.spectral_precision_eq
+#print axioms Cascade.Transforms.Stage0GaussianFastPaths.spectral_det
+#print axioms Cascade.Transforms.Stage0GaussianFastPaths.spectral_log_det
+#print axioms Cascade.Transforms.Stage0GaussianFastPaths.spectral_inv
+#print axioms Cascade.Transforms.Stage0GaussianFastPaths.spectral_quad_form
+#print axioms Cascade.Transforms.Stage0GaussianFastPaths.spectral_deriv_tau_y
+#print axioms Cascade.Transforms.Stage0GaussianFastPaths.spectral_scaled_deriv_tau_y
+#print axioms Cascade.Transforms.Stage0GaussianFastPaths.spectral_deriv_tau_w
+#print axioms Cascade.Transforms.Stage0GaussianFastPaths.spectral_backsample_moments
+#print axioms Cascade.Transforms.Stage0GaussianFastPaths.arrowhead_det
+#print axioms Cascade.Transforms.Stage0GaussianFastPaths.arrowhead_inv
+#print axioms Cascade.Transforms.Stage0GaussianFastPaths.arrowhead_quad_form
+#print axioms Cascade.Transforms.Stage0GaussianFastPaths.arrowhead_backsample_moments
+#print axioms Cascade.Transforms.Stage0GaussianFastPaths.multigroup_trace_identity
+#print axioms Cascade.Transforms.Stage0GaussianFastPaths.multigroup_diag_trace_identity
+#print axioms Cascade.Transforms.Stage0GaussianFastPaths.multigroup_general_trace_identity
+#print axioms Cascade.Transforms.Stage0GaussianFastPaths.multigroup_quad_deriv_tau_y
