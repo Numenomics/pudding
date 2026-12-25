@@ -109,6 +109,7 @@ import Cascade.Transforms.Pullback
 import Cascade.Transforms.SchurCollapseV06
 import Cascade.Transforms.SchurHoisting
 import Cascade.Transforms.Shear
+import Cascade.Transforms.StanMirBlas3Ops
 import Cascade.Transforms.StepSizeRefreshGuard
 import Cascade.Transforms.StraightLine
 import Cascade.Transforms.Transform
