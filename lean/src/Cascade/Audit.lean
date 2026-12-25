@@ -63,6 +63,7 @@ import Cascade.Transforms.SelectedWindow
 import Cascade.Transforms.CascadeV070
 import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
+import Cascade.Transforms.AlgoCurlCrownSteinIdentities
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Bridges.HeavyTailProposal
 
@@ -1154,3 +1155,26 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## Algorithmic identities for `levy_curl`, `crown_os`, and `stein_sos` (`AlgoCurlCrownSteinIdentities`) -/
+
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.J_checker_diag
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.J_checker_skew
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.J_checker_transpose
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.J_checker_trace_zero
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.J_checker_quadForm_zero
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.J_checker_mulVec_prefix_suffix
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.scanRange_of_ge
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.scanRange_add
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.foldBatch_map_range_eq_scanRange
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.runBatches_eq_scanRange
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.batched_rejection_prefix_exact
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.tilted_inv_cdf_precomp_eq
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.tilted_inv_cdf_pos_precomp_eq
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.tilted_inv_cdf_branches_agree
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.woodbury_admm_right_inv
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.woodbury_admm_solve
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.psd_proj_factor_eq
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.psd_proj_factor_symm
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.psd_proj_quadForm_eq_sq_norm
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.psd_proj_quadForm_nonneg
