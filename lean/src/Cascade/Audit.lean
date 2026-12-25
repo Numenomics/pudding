@@ -80,6 +80,7 @@ import Cascade.Transforms.StanMirBlas3Ops
 import Cascade.Transforms.SparsePredictor
 import Cascade.Bridges.StanLiftCertification
 import Cascade.Bridges.CompiledParallelAffinity
+import Cascade.Transforms.GraphCompiledEquiv
 
 /-!
 # Axiom audit
@@ -1483,3 +1484,26 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Bridges.CompiledParallelAffinity.parallel_list_eq_serial_list
 #print axioms Cascade.Bridges.CompiledParallelAffinity.dispatchRun_bit_identical
 #print axioms Cascade.Bridges.CompiledParallelAffinity.chain_substreams_disjoint
+
+/-! ## Compiled-density equivalence for `GraphTarget` and `GraphOracle` (`GraphCompiledEquiv`) -/
+
+#print axioms Cascade.Transforms.GraphCompiledEquiv.calibratedOffset_eq_neg_const
+#print axioms Cascade.Transforms.GraphCompiledEquiv.calibratedDensity_eq
+#print axioms Cascade.Transforms.GraphCompiledEquiv.calibratedDensity_exp_eq
+#print axioms Cascade.Transforms.GraphCompiledEquiv.calibratedOffset_zero_of_exact
+#print axioms Cascade.Transforms.GraphCompiledEquiv.hasFDerivAt_add_const_iff
+#print axioms Cascade.Transforms.GraphCompiledEquiv.calibrated_hasFDerivAt
+#print axioms Cascade.Transforms.GraphCompiledEquiv.calibrated_directional_hasDerivAt
+#print axioms Cascade.Transforms.GraphCompiledEquiv.orthogonal_mulVec_norm_sq
+#print axioms Cascade.Transforms.GraphCompiledEquiv.split_sum_sq
+#print axioms Cascade.Transforms.GraphCompiledEquiv.graphDispatch_eq_compiled_iff
+#print axioms Cascade.Transforms.GraphCompiledEquiv.graphDispatch_discrete_fallback
+#print axioms Cascade.Transforms.GraphCompiledEquiv.graphDispatch_none_fallback
+#print axioms Cascade.Transforms.GraphCompiledEquiv.graphDispatch_uncalibrated_fallback
+#print axioms Cascade.Transforms.GraphCompiledEquiv.evalWithFallback_sound
+#print axioms Cascade.Transforms.GraphCompiledEquiv.graphProvenance_exact_preserved
+#print axioms Cascade.Transforms.GraphCompiledEquiv.evalSequential_scratch_independent
+#print axioms Cascade.Transforms.GraphCompiledEquiv.evalWithScratches_eq_evalSequential
+#print axioms Cascade.Transforms.GraphCompiledEquiv.parallel_threadLocal_scratch_eq_sequential
+#print axioms Cascade.Transforms.GraphCompiledEquiv.reentrant_local_scratch_eq
+#print axioms Cascade.Transforms.GraphCompiledEquiv.alternating_density_scratch_reuse
