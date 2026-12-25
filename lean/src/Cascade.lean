@@ -118,4 +118,5 @@ import Cascade.Transforms.StanMirBlas3Ops
 import Cascade.Transforms.StepSizeRefreshGuard
 import Cascade.Transforms.StraightLine
 import Cascade.Transforms.Transform
+import Cascade.Transforms.UncollapsedGpCollapse
 import Cascade.Transforms.WarmupPreconditioningInvariants

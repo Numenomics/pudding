@@ -71,6 +71,7 @@ import Cascade.Transforms.StepSizeRefreshGuard
 import Cascade.Transforms.IrAdjointsAndGp
 import Cascade.Transforms.IrGraphPlannerIdentities
 import Cascade.Transforms.AffinePeelInverse
+import Cascade.Transforms.UncollapsedGpCollapse
 import Cascade.Bridges.HeavyTailProposal
 import Cascade.Bridges.BoxMullerBounds
 import Cascade.Transforms.WarmupPreconditioningInvariants
@@ -1507,3 +1508,28 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.GraphCompiledEquiv.parallel_threadLocal_scratch_eq_sequential
 #print axioms Cascade.Transforms.GraphCompiledEquiv.reentrant_local_scratch_eq
 #print axioms Cascade.Transforms.GraphCompiledEquiv.alternating_density_scratch_reuse
+
+/-! ## Exact uncollapsed-GP marginal collapse (`UncollapsedGpCollapse`) -/
+
+#print axioms Cascade.Transforms.UncollapsedGpCollapse.cholesky_factor_cov_invariant
+#print axioms Cascade.Transforms.UncollapsedGpCollapse.marginalCov_symm
+#print axioms Cascade.Transforms.UncollapsedGpCollapse.condPrec_symm
+#print axioms Cascade.Transforms.UncollapsedGpCollapse.marginalCov_posDef
+#print axioms Cascade.Transforms.UncollapsedGpCollapse.condPrec_ge_id
+#print axioms Cascade.Transforms.UncollapsedGpCollapse.condPrec_posDef
+#print axioms Cascade.Transforms.UncollapsedGpCollapse.marginalCov_det_pos
+#print axioms Cascade.Transforms.UncollapsedGpCollapse.condPrec_det_pos
+#print axioms Cascade.Transforms.UncollapsedGpCollapse.sylvester_det_marginal_cond
+#print axioms Cascade.Transforms.UncollapsedGpCollapse.sylvester_log_det
+#print axioms Cascade.Transforms.UncollapsedGpCollapse.push_through_identity
+#print axioms Cascade.Transforms.UncollapsedGpCollapse.woodbury_mean_matrix
+#print axioms Cascade.Transforms.UncollapsedGpCollapse.woodbury_cond_mean
+#print axioms Cascade.Transforms.UncollapsedGpCollapse.woodbury_marginal_inv
+#print axioms Cascade.Transforms.UncollapsedGpCollapse.woodbury_cond_cov
+#print axioms Cascade.Transforms.UncollapsedGpCollapse.woodbury_quad_identity
+#print axioms Cascade.Transforms.UncollapsedGpCollapse.uncollapsed_gp_joint_factorization
+#print axioms Cascade.Transforms.UncollapsedGpCollapse.uncollapsed_gp_quad_only_factorization
+#print axioms Cascade.Transforms.UncollapsedGpCollapse.condLogDensity_at_mode
+#print axioms Cascade.Transforms.UncollapsedGpCollapse.back_sample_quadratic_exact
+#print axioms Cascade.Transforms.UncollapsedGpCollapse.condLogDensity_normalized
+#print axioms Cascade.Transforms.UncollapsedGpCollapse.probe_cert_exact_joint_posterior
