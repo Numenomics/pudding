@@ -87,6 +87,7 @@ import Cascade.Bridges.CompiledParallelAffinity
 import Cascade.Transforms.GraphCompiledEquiv
 import Cascade.Transforms.WoodburyExpressionCollapse
 import Cascade.Certificates.ProgressiveBasinScreen
+import Cascade.Transforms.CondGaussianFlatTop
 
 /-!
 # Axiom audit
@@ -1671,3 +1672,31 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Certificates.ProgressiveBasinScreen.warmupSteps3_unimodal_decided
 #print axioms Cascade.Certificates.ProgressiveBasinScreen.warmupSteps3_multimodal
 #print axioms Cascade.Certificates.ProgressiveBasinScreen.warmupSteps3_cold
+
+/-! ## `CondGaussianTransport` `C^2` flat-top saturation map (`CondGaussianFlatTop`) -/
+
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTop_eq_id_of_abs_le
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTop_zero
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTop_neg
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTopDeriv_neg
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTopDeriv2_neg
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTop_at_junctions
+#print axioms Cascade.Transforms.CondGaussianFlatTop.abs_flatTop_lt
+#print axioms Cascade.Transforms.CondGaussianFlatTop.abs_two_k_flatTop_lt
+#print axioms Cascade.Transforms.CondGaussianFlatTop.exp_neg_two_k_flatTop_bounds
+#print axioms Cascade.Transforms.CondGaussianFlatTop.hasDerivAt_posWing
+#print axioms Cascade.Transforms.CondGaussianFlatTop.hasDerivAt_posWingDeriv
+#print axioms Cascade.Transforms.CondGaussianFlatTop.hasDerivAt_flatTop
+#print axioms Cascade.Transforms.CondGaussianFlatTop.hasDerivAt_flatTopDeriv
+#print axioms Cascade.Transforms.CondGaussianFlatTop.continuous_flatTopDeriv2
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTopDeriv_mem_Ioc
+#print axioms Cascade.Transforms.CondGaussianFlatTop.strictMono_flatTop
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTop_injective
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTop_lipschitz
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTopInv_flatTop
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTop_flatTopInv
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTop_distortion_zero_on_core
+#print axioms Cascade.Transforms.CondGaussianFlatTop.tanh_lt_self_of_pos
+#print axioms Cascade.Transforms.CondGaussianFlatTop.bareTanh_strictly_distorts_pos
+#print axioms Cascade.Transforms.CondGaussianFlatTop.hasDerivAt_logPrecision_flatTop
+#print axioms Cascade.Transforms.CondGaussianFlatTop.logPrecision_flatTop_on_core
