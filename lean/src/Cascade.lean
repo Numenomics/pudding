@@ -122,3 +122,4 @@ import Cascade.Transforms.StraightLine
 import Cascade.Transforms.Transform
 import Cascade.Transforms.UncollapsedGpCollapse
 import Cascade.Transforms.WarmupPreconditioningInvariants
+import Cascade.Transforms.WoodburyExpressionCollapse
