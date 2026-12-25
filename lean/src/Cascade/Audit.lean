@@ -65,6 +65,7 @@ import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Bridges.HeavyTailProposal
+import Cascade.Kernels.PdmpColumnFactorization
 
 /-!
 # Axiom audit
@@ -1154,3 +1155,25 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## PDMP Column Factorization, Incremental Updates, Lazy BPS Sync & Stuck-Clock Invariance (`PdmpColumnFactorization`) -/
+
+#print axioms Cascade.Kernels.PdmpColumnFactorization.trace_scatter_cholesky_eq_col_sum
+#print axioms Cascade.Kernels.PdmpColumnFactorization.trace_scatter_cholesky_lowerTri
+#print axioms Cascade.Kernels.PdmpColumnFactorization.cholesky_logDet_eq_two_sum_diag
+#print axioms Cascade.Kernels.PdmpColumnFactorization.cholesky_potential_col_decomp
+#print axioms Cascade.Kernels.PdmpColumnFactorization.colPotential_hasDerivAt
+#print axioms Cascade.Kernels.PdmpColumnFactorization.cholesky_partial_deriv_exact
+#print axioms Cascade.Kernels.PdmpColumnFactorization.cholesky_partial_deriv_col_independent
+#print axioms Cascade.Kernels.PdmpColumnFactorization.affine_trajectory_mulVec
+#print axioms Cascade.Kernels.PdmpColumnFactorization.affine_trajectory_mulVec_entry
+#print axioms Cascade.Kernels.PdmpColumnFactorization.coord_vel_update_mulVec
+#print axioms Cascade.Kernels.PdmpColumnFactorization.affine_rate_from_cached_mulVec
+#print axioms Cascade.Kernels.PdmpColumnFactorization.lazy_bps_pos_sync_identity
+#print axioms Cascade.Kernels.PdmpColumnFactorization.lazy_bps_first_moment_split
+#print axioms Cascade.Kernels.PdmpColumnFactorization.lazy_bps_second_moment_split
+#print axioms Cascade.Kernels.PdmpColumnFactorization.lazy_bps_single_coord_event_equiv
+#print axioms Cascade.Kernels.PdmpColumnFactorization.bps_diag_quad_ray_bound_update
+#print axioms Cascade.Kernels.PdmpColumnFactorization.exp_survival_memoryless
+#print axioms Cascade.Kernels.PdmpColumnFactorization.constant_sticky_clock_independent_of_neighbors
+#print axioms Cascade.Kernels.PdmpColumnFactorization.state_dependent_sticky_clock_not_invariant
