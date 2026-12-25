@@ -68,6 +68,7 @@ import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Transforms.FisherCongruence
 import Cascade.Transforms.StepSizeRefreshGuard
 import Cascade.Transforms.IrAdjointsAndGp
+import Cascade.Transforms.IrGraphPlannerIdentities
 import Cascade.Bridges.HeavyTailProposal
 import Cascade.Bridges.BoxMullerBounds
 import Cascade.Transforms.WarmupPreconditioningInvariants
@@ -1340,3 +1341,19 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.IrAdjointsAndGp.hasDerivAt_mvnPrec_x_coord
 #print axioms Cascade.Transforms.IrAdjointsAndGp.hasDerivAt_mvnPrec_mu_coord
 #print axioms Cascade.Transforms.IrAdjointsAndGp.hasDerivAt_mvnPrec_scale
+
+/-! ## IR lifting, Stage-0 planner, and star-coloring identities (`IrGraphPlannerIdentities`) -/
+
+#print axioms Cascade.Transforms.IrGraphPlannerIdentities.cpr_dist2_iff_closed_nbhd_pairwise
+#print axioms Cascade.Transforms.IrGraphPlannerIdentities.cpr_dist2_iff_closed_nbhd_nodup
+#print axioms Cascade.Transforms.IrGraphPlannerIdentities.affine_restriction_split
+#print axioms Cascade.Transforms.IrGraphPlannerIdentities.affine_restriction_offset_w_free
+#print axioms Cascade.Transforms.IrGraphPlannerIdentities.affine_restriction_diff
+#print axioms Cascade.Transforms.IrGraphPlannerIdentities.comp_factors_eq_biUnion
+#print axioms Cascade.Transforms.IrGraphPlannerIdentities.comp_factors_finset_eq_biUnion
+#print axioms Cascade.Transforms.IrGraphPlannerIdentities.full_sweep_reaches_fixpoint
+#print axioms Cascade.Transforms.IrGraphPlannerIdentities.worklist_fixpoint_eq_full_sweep
+#print axioms Cascade.Transforms.IrGraphPlannerIdentities.worklist_dirty_invariant
+#print axioms Cascade.Transforms.IrGraphPlannerIdentities.exists_other_same_color_iff_countP_ge_two
+#print axioms Cascade.Transforms.IrGraphPlannerIdentities.star_coloring_interior_multiplicity_iff
+#print axioms Cascade.Transforms.IrGraphPlannerIdentities.star_coloring_endpoint_multiplicity_iff
