@@ -64,6 +64,7 @@ import Cascade.Transforms.CascadeV070
 import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.CoordinateSymmetry
+import Cascade.Transforms.IltCsirIdentities
 import Cascade.Bridges.HeavyTailProposal
 
 /-!
@@ -1154,3 +1155,24 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ChildFunnels.scale_le_floor
 #print axioms Cascade.Transforms.ChildFunnels.logScale_lipschitz
 #print axioms Cascade.Transforms.ChildFunnels.hasDerivAt_pullback
+
+/-! ## ILT-CSIR algebraic & structural identities (`IltCsirIdentities`) -/
+
+#print axioms Cascade.Transforms.IltCsirIdentities.dist2_closedNbr_disjoint
+#print axioms Cascade.Transforms.IltCsirIdentities.dist2_color_recovers_hessian
+#print axioms Cascade.Transforms.IltCsirIdentities.dist2_color_recovers_diag
+#print axioms Cascade.Transforms.IltCsirIdentities.dist2_color_central_diff_exact
+#print axioms Cascade.Transforms.IltCsirIdentities.softAbsVal_pos
+#print axioms Cascade.Transforms.IltCsirIdentities.specMat_symm
+#print axioms Cascade.Transforms.IltCsirIdentities.specMat_mul_inv
+#print axioms Cascade.Transforms.IltCsirIdentities.specMat_inv_mul
+#print axioms Cascade.Transforms.IltCsirIdentities.specMat_inv_eq
+#print axioms Cascade.Transforms.IltCsirIdentities.specMat_solve_eq
+#print axioms Cascade.Transforms.IltCsirIdentities.specMat_diag
+#print axioms Cascade.Transforms.IltCsirIdentities.specMat_cov_factor
+#print axioms Cascade.Transforms.IltCsirIdentities.diagonal_softabs_fast_path
+#print axioms Cascade.Transforms.IltCsirIdentities.compact_primal_eq
+#print axioms Cascade.Transforms.IltCsirIdentities.compact_partial_deriv_eq
+#print axioms Cascade.Transforms.IltCsirIdentities.compact_nonsep_block_preserved
+#print axioms Cascade.Transforms.IltCsirIdentities.zero_csir_pm_asis_degenerate
+#print axioms Cascade.Transforms.IltCsirIdentities.pm_mh_cached_log_g_exact

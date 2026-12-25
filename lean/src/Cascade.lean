@@ -88,6 +88,7 @@ import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Transforms.FunnelBasic
 import Cascade.Transforms.FunnelDeriv
 import Cascade.Transforms.GirsanovWiener
+import Cascade.Transforms.IltCsirIdentities
 import Cascade.Transforms.IltTransport
 import Cascade.Transforms.IntraLogSumExpAndTreeV06
 import Cascade.Transforms.LaplaceEvidenceV06
