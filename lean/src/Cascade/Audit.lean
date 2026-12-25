@@ -69,6 +69,7 @@ import Cascade.Transforms.FisherCongruence
 import Cascade.Bridges.HeavyTailProposal
 import Cascade.Bridges.BoxMullerBounds
 import Cascade.Transforms.WarmupPreconditioningInvariants
+import Cascade.Transforms.CascadeV08EnvelopeAndSymBlock
 
 /-!
 # Axiom audit
@@ -1240,3 +1241,38 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.WarmupPreconditioningInvariants.lpHist_overwrite
 #print axioms Cascade.Transforms.WarmupPreconditioningInvariants.lpHist_map_invariant
 #print axioms Cascade.Transforms.WarmupPreconditioningInvariants.lpHist_zero_eval_error
+
+/-! ## Cascade v0.8 Envelope & Symmetry-Derived Plate-Shared Block Metric (`CascadeV08EnvelopeAndSymBlock`) -/
+
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.signVal_mul_self
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.signVal_not
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.signVal_xor
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.signFlipMat_transpose
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.signFlipMat_orthogonal
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.signFlipMat_conj_entry
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.signFlipAvg_offDiag_zero
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.signFlipAvg_diag_eq
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.blockPermMat_mulVec_entry
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.blockPermMat_conj_entry
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.blockPermMat_orthogonal
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.signedBlockMat_orthogonal
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.blockPermAvg_signFlipAvg_eq_plateBlockDiag
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.signedBlockAvg_eq_plateBlockDiag
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.avgDiagBlock_isSymm
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.avgDiagBlock_posDef
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.plateBlockDiag_isSymm
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.plateBlockDiag_posDef
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.plateBlockDiag_signedBlock_invariant
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.cholesky_precision_inv_mul_eq_one
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.cholesky_precision_inv_symm_posDef
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.cholesky_whitening_exact
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.cholesky_whitening_quadForm
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.newton_step_exact_gaussian_mode
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.rowExactHessianAffordable_iff
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.rowExactHessianAffordable_zero_or_one
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.rowExactHessianAffordable_overflow_free
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.rowExactHessianAffordable_mono_warm
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.condGaussAffordable_iff
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.condGaussAffordable_zero_or_one
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.condGaussAffordable_overflow_free
+#print axioms Cascade.Transforms.CascadeV08EnvelopeAndSymBlock.condGaussAffordable_budget_quarter
