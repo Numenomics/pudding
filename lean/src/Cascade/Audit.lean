@@ -86,6 +86,7 @@ import Cascade.Bridges.StanLiftCertification
 import Cascade.Bridges.CompiledParallelAffinity
 import Cascade.Transforms.GraphCompiledEquiv
 import Cascade.Transforms.WoodburyExpressionCollapse
+import Cascade.Certificates.ProgressiveBasinScreen
 
 /-!
 # Axiom audit
@@ -1642,3 +1643,31 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.ProgramFastReverse.tanh_eq_expm1_form
 #print axioms Cascade.Transforms.ProgramFastReverse.tanh_abs_lt_one
 #print axioms Cascade.Transforms.ProgramFastReverse.hasDerivAt_tanh
+
+/-! ## Progressive basin screening and unimodal warmup allocation (`ProgressiveBasinScreen`) -/
+
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.missProb_nonneg
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.missProb_le_one
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.missProb_antitone
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.missProb_strict_overclaim
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.missProb_cert_honest
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.goodTuringBound_mem_Ioc
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.goodTuringBound_antitone
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.goodTuringBound_strict_overclaim
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.bernoulli_screen_term_le
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.stageA_unanimous_miss_le_goodTuring
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.escalatesToFull_eq_true_iff
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.realizedDispersed_eq_full_of_scout
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.realizedDispersed_eq_full_of_stageA
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.earlyStop_iff
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.realizedDispersed_mono
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.realizedDispersed_bounds
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.twoStage_missProb_bounds
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.warmupSteps_mono
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.warmupSteps_unimodal_decided
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.warmupSteps_multimodal
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.earlyExitEligible_iff_unimodal
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.warmupSteps3_mono
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.warmupSteps3_unimodal_decided
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.warmupSteps3_multimodal
+#print axioms Cascade.Certificates.ProgressiveBasinScreen.warmupSteps3_cold
