@@ -65,6 +65,7 @@ import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
 import Cascade.Transforms.StraightLine
 import Cascade.Transforms.HiddenMarkov
+import Cascade.Transforms.GroupWhitening
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Transforms.FisherCongruence
 import Cascade.Transforms.StepSizeRefreshGuard
@@ -1533,3 +1534,38 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.UncollapsedGpCollapse.back_sample_quadratic_exact
 #print axioms Cascade.Transforms.UncollapsedGpCollapse.condLogDensity_normalized
 #print axioms Cascade.Transforms.UncollapsedGpCollapse.probe_cert_exact_joint_posterior
+
+/-! ## White-box group-effect whitening / smooth partial centering (`GroupWhitening`) -/
+
+#print axioms Cascade.Transforms.GroupWhitening.one_add_pos
+#print axioms Cascade.Transforms.GroupWhitening.center_eq
+#print axioms Cascade.Transforms.GroupWhitening.exp_logScale
+#print axioms Cascade.Transforms.GroupWhitening.weight_eq_sigmoid
+#print axioms Cascade.Transforms.GroupWhitening.logScale_eq_softplus
+#print axioms Cascade.Transforms.GroupWhitening.logScale_pos_branch
+#print axioms Cascade.Transforms.GroupWhitening.weight_mul_inv_var
+#print axioms Cascade.Transforms.GroupWhitening.bestCenter_normal_eq
+#print axioms Cascade.Transforms.GroupWhitening.logScale_eq_childFunnels
+#print axioms Cascade.Transforms.GroupWhitening.hasDerivAt_logScale
+#print axioms Cascade.Transforms.GroupWhitening.hasDerivAt_weight
+#print axioms Cascade.Transforms.GroupWhitening.hasDerivAt_center
+#print axioms Cascade.Transforms.GroupWhitening.hasDerivAt_fwd_scale
+#print axioms Cascade.Transforms.GroupWhitening.weight_zero
+#print axioms Cascade.Transforms.GroupWhitening.noncentered
+#print axioms Cascade.Transforms.GroupWhitening.weight_mem
+#print axioms Cascade.Transforms.GroupWhitening.logScale_le
+#print axioms Cascade.Transforms.GroupWhitening.centered_limit
+#print axioms Cascade.Transforms.GroupWhitening.wide_prior_limit
+#print axioms Cascade.Transforms.GroupWhitening.whitens
+#print axioms Cascade.Transforms.GroupWhitening.Edge.zeroEvidence_noncentered
+#print axioms Cascade.Transforms.GroupWhitening.Edge.gate_false_noncentered
+#print axioms Cascade.Transforms.GroupWhitening.Edge.inv_fwd
+#print axioms Cascade.Transforms.GroupWhitening.Edge.fwd_inv
+#print axioms Cascade.Transforms.GroupWhitening.Edge.lintegral_fwd
+#print axioms Cascade.Transforms.GroupWhitening.runInv_run
+#print axioms Cascade.Transforms.GroupWhitening.run_runInv
+#print axioms Cascade.Transforms.GroupWhitening.remap_and_rollback_exact
+#print axioms Cascade.Transforms.GroupWhitening.run_bijective
+#print axioms Cascade.Transforms.GroupWhitening.lintegral_run
+#print axioms Cascade.Transforms.GroupWhitening.map_run
+#print axioms Cascade.Transforms.GroupWhitening.map_run_commit_or_rollback
