@@ -52,6 +52,12 @@
       "theorem_count": 17,
       "theorem_names_sha256": "ccf247a29030acda42535df0bc4b3f6a6c689c8a8c7143398da6f13e1fb42a00"
     },
+    "HiddenMarkov.json": {
+      "module": "Cascade.Transforms.HiddenMarkov",
+      "challenge_ref": "local",
+      "theorem_count": 14,
+      "theorem_names_sha256": "d5ae137cc5955fa4f7baaca8b3ed09a77ae07ddd05582e4010c49761f6a1186f"
+    },
     "IntraLogSumExpAndTreeV06.json": {
       "module": "Cascade.Transforms.IntraLogSumExpAndTreeV06",
       "theorem_count": 13,
