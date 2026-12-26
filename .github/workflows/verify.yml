@@ -425,14 +425,14 @@ jobs:
           key: ${{ steps.export-key.outputs.key }}
 
   comparator-shard:
-    name: Comparator (Shard ${{ matrix.shard }}/4)
+    name: Comparator (Shard ${{ matrix.shard }}/8)
     needs: [comparator-prepare]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -499,14 +499,14 @@ jobs:
           EXPORTS_CACHE_HIT: ${{ steps.cache-exports.outputs.cache-hit }}
         run: |
           set -euo pipefail
-          args=(--shard "${SHARD}/4")
+          args=(--shard "${SHARD}/8")
           if [ -n "${PR_BASE_SHA}" ]; then
             args+=(--base-ref "${PR_BASE_SHA}")
           fi
           if [ "${EXPORTS_CACHE_HIT}" = "true" ]; then
             args+=(--challenge-export-dir /tmp/comparator-exports)
           else
-            echo "::warning::Base challenge exports cache missed in shard ${SHARD}/4; falling back to local worktree export"
+            echo "::warning::Base challenge exports cache missed in shard ${SHARD}/8; falling back to local worktree export"
           fi
           python3 -B comparator/verify.py "${args[@]}"
 
