@@ -329,36 +329,67 @@ jobs:
     timeout-minutes: 30
     outputs:
       cache-key: ${{ steps.export-key.outputs.key }}
+      run-comparator: ${{ steps.scope.outputs.run_comparator }}
+      changed-count: ${{ steps.scope.outputs.changed_count }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Detect affected comparator specs
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+        run: |
+          set -euo pipefail
+          if [ "${EVENT_NAME}" = "pull_request" ] && [ -n "${PR_BASE_SHA}" ]; then
+            out=$(python3 -B comparator/verify.py --base-ref "${PR_BASE_SHA}" --print-changed-specs)
+            echo "${out}"
+            csv=$(printf '%s\n' "${out}" | awk -F= '/^CHANGED_SPECS=/{print $2}')
+            if [ -z "${csv}" ]; then
+              echo "run_comparator=false" >> "${GITHUB_OUTPUT}"
+              echo "changed_count=0" >> "${GITHUB_OUTPUT}"
+            else
+              count=$(printf '%s' "${csv}" | awk -F, '{print NF}')
+              echo "run_comparator=true" >> "${GITHUB_OUTPUT}"
+              echo "changed_count=${count}" >> "${GITHUB_OUTPUT}"
+            fi
+          else
+            python3 -B comparator/verify.py --check-manifest-only
+            echo "run_comparator=true" >> "${GITHUB_OUTPUT}"
+            echo "changed_count=all" >> "${GITHUB_OUTPUT}"
+          fi
+
       - name: Compute base export cache key
         id: export-key
+        if: steps.scope.outputs.run_comparator == 'true'
         env:
           RUNNER_OS_NAME: ${{ runner.os }}
           PR_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+          CHANGED_COUNT: ${{ steps.scope.outputs.changed_count }}
           MANIFEST_HASH: ${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'comparator/*.json', 'comparator/verify.py') }}
         run: |
           set -euo pipefail
           if [ -n "${PR_BASE_SHA}" ]; then
-            BASE_ID="${PR_BASE_SHA}"
+            SCOPE_HASH=$(python3 -B comparator/verify.py --base-ref "${PR_BASE_SHA}" --print-changed-specs | awk -F= '/^CHANGED_SPECS=/{print $2}' | sha256sum | awk '{print $1}')
+            BASE_ID="${PR_BASE_SHA}-${SCOPE_HASH:0:12}"
           else
             BASE_ID="baseline"
           fi
-          echo "key=comparator-exports-v1-${RUNNER_OS_NAME}-${BASE_ID}-${MANIFEST_HASH}" >> "${GITHUB_OUTPUT}"
+          echo "key=comparator-exports-scoped-v1-${RUNNER_OS_NAME}-${BASE_ID}-${MANIFEST_HASH}" >> "${GITHUB_OUTPUT}"
 
       - name: Restore base challenge exports cache
         id: cache-exports
+        if: steps.scope.outputs.run_comparator == 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: /tmp/comparator-exports
           key: ${{ steps.export-key.outputs.key }}
 
       - name: Restore elan cache
-        if: steps.cache-exports.outputs.cache-hit != 'true'
+        if: steps.scope.outputs.run_comparator == 'true' && steps.cache-exports.outputs.cache-hit != 'true'
         id: cache-elan
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -366,7 +397,7 @@ jobs:
           key: elan-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain') }}
 
       - name: Install elan
-        if: steps.cache-exports.outputs.cache-hit != 'true'
+        if: steps.scope.outputs.run_comparator == 'true' && steps.cache-exports.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           if [ ! -x "${HOME}/.elan/bin/lake" ]; then
@@ -379,14 +410,14 @@ jobs:
           (cd lean && "${HOME}/.elan/bin/lake" --version)
 
       - name: Save elan cache
-        if: steps.cache-exports.outputs.cache-hit != 'true' && steps.cache-elan.outputs.cache-hit != 'true'
+        if: steps.scope.outputs.run_comparator == 'true' && steps.cache-exports.outputs.cache-hit != 'true' && steps.cache-elan.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.elan
           key: elan-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain') }}
 
       - name: Restore Lake packages cache
-        if: steps.cache-exports.outputs.cache-hit != 'true'
+        if: steps.scope.outputs.run_comparator == 'true' && steps.cache-exports.outputs.cache-hit != 'true'
         id: cache-lake-packages
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -394,31 +425,31 @@ jobs:
           key: lake-packages-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
 
       - name: Fetch Mathlib cache
-        if: steps.cache-exports.outputs.cache-hit != 'true' && steps.cache-lake-packages.outputs.cache-hit != 'true'
+        if: steps.scope.outputs.run_comparator == 'true' && steps.cache-exports.outputs.cache-hit != 'true' && steps.cache-lake-packages.outputs.cache-hit != 'true'
         working-directory: lean
         run: lake exe cache get
 
       - name: Save Lake packages cache
-        if: steps.cache-exports.outputs.cache-hit != 'true' && steps.cache-lake-packages.outputs.cache-hit != 'true'
+        if: steps.scope.outputs.run_comparator == 'true' && steps.cache-exports.outputs.cache-hit != 'true' && steps.cache-lake-packages.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: lean/.lake/packages
           key: lake-packages-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
 
       - name: Export pinned base-ref challenges
-        if: steps.cache-exports.outputs.cache-hit != 'true'
+        if: steps.scope.outputs.run_comparator == 'true' && steps.cache-exports.outputs.cache-hit != 'true'
         env:
           PR_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
         run: |
           set -euo pipefail
           if [ -n "${PR_BASE_SHA}" ]; then
-            python3 -B comparator/verify.py --base-ref "${PR_BASE_SHA}" --export-challenges-only --export-challenges-to /tmp/comparator-exports
+            python3 -B comparator/verify.py --base-ref "${PR_BASE_SHA}" --changed-only --export-challenges-only --export-challenges-to /tmp/comparator-exports
           else
             python3 -B comparator/verify.py --export-challenges-only --export-challenges-to /tmp/comparator-exports
           fi
 
       - name: Save base challenge exports cache
-        if: steps.cache-exports.outputs.cache-hit != 'true'
+        if: steps.scope.outputs.run_comparator == 'true' && steps.cache-exports.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: /tmp/comparator-exports
@@ -427,6 +458,7 @@ jobs:
   comparator-shard:
     name: Comparator (Shard ${{ matrix.shard }}/4)
     needs: [comparator-prepare]
+    if: needs.comparator-prepare.outputs.run-comparator == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -501,7 +533,7 @@ jobs:
           set -euo pipefail
           args=(--shard "${SHARD}/4")
           if [ -n "${PR_BASE_SHA}" ]; then
-            args+=(--base-ref "${PR_BASE_SHA}")
+            args+=(--base-ref "${PR_BASE_SHA}" --changed-only)
           fi
           if [ "${EXPORTS_CACHE_HIT}" = "true" ]; then
             args+=(--challenge-export-dir /tmp/comparator-exports)
@@ -520,7 +552,13 @@ jobs:
       - name: Check comparator stages
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
+          RUN_COMPARATOR: ${{ needs.comparator-prepare.outputs.run-comparator }}
         run: |
           set -euo pipefail
           printf '%s\n' "${NEEDS_JSON}" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
-          printf '%s\n' "${NEEDS_JSON}" | jq -e 'all(.[]; .result == "success")' > /dev/null
+          if [ "${RUN_COMPARATOR}" = "false" ]; then
+            printf '%s\n' "${NEEDS_JSON}" | jq -e '."comparator-prepare".result == "success" and ."comparator-shard".result == "skipped"' > /dev/null
+            echo "OK: no comparator specs affected by PR; full suite runs on push to main"
+          else
+            printf '%s\n' "${NEEDS_JSON}" | jq -e 'all(.[]; .result == "success")' > /dev/null
+          fi
