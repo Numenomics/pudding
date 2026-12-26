@@ -25,6 +25,7 @@ This script prevents theorem-statement and definition co-modification drift:
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import json
 import os
@@ -34,6 +35,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from typing import Any
 
@@ -456,19 +458,160 @@ def select_shard(
     shard_index: int,
     shard_total: int,
 ) -> list[tuple[str, dict[str, Any]]]:
-    """Deterministically partition specs into balanced shards via greedy LPT."""
+    """Deterministically partition specs into balanced shards via greedy LPT.
+
+    Uses measured CI replay weights (in seconds) when known so heavy specs like
+    CoordinateSymmetry, FactorizedLiftAndFrozenIsV06, ChildFunnels, and
+    BasinEvidence are spread evenly across shards; unknown specs fall back to a
+    theorem-count heuristic.
+    """
     if shard_total < 1 or shard_index < 1 or shard_index > shard_total:
         raise ValueError(
             f"Invalid shard {shard_index}/{shard_total}: require 1 <= INDEX <= TOTAL"
         )
-    ordered = sorted(selected, key=lambda item: (-len(item[1]["theorem_names"]), item[0]))
+
+    def spec_weight(item: tuple[str, dict[str, Any]]) -> int:
+        name, spec = item
+        return SPEC_RUNTIME_WEIGHTS.get(name, max(20, 2 * len(spec["theorem_names"])))
+
+    ordered = sorted(selected, key=lambda item: (-spec_weight(item), item[0]))
     loads = [0] * shard_total
     buckets: list[list[tuple[str, dict[str, Any]]]] = [[] for _ in range(shard_total)]
     for name, spec in ordered:
         idx = min(range(shard_total), key=lambda i: (loads[i], len(buckets[i]), i))
         buckets[idx].append((name, spec))
-        loads[idx] += len(spec["theorem_names"])
+        loads[idx] += spec_weight((name, spec))
     return sorted(buckets[shard_index - 1], key=lambda item: item[0])
+
+
+# Empirical CI replay durations (seconds on ubuntu-latest) used to balance shards.
+SPEC_RUNTIME_WEIGHTS: dict[str, int] = {
+    "CoordinateSymmetry.json": 77,
+    "FactorizedLiftAndFrozenIsV06.json": 77,
+    "ChildFunnels.json": 74,
+    "BasinEvidence.json": 67,
+    "MultiChartTailBridge.json": 55,
+    "HiddenMarkov.json": 51,
+    "RefereeRisk.json": 50,
+    "WalnutsNutsBridge.json": 46,
+    "PrincipledFixesV063.json": 40,
+    "AdaptiveWalnutsV06.json": 35,
+    "StraightLine.json": 34,
+    "SplitHarmonicWindow.json": 33,
+    "MultiDriverCgtt.json": 30,
+    "SelectedWindow.json": 29,
+    "MultiParentFunnelAndBasinV06.json": 29,
+    "CascadeV070.json": 27,
+    "AntitheticDefensiveV06.json": 27,
+    "DiscoveryScreen.json": 26,
+    "SharpTruncatedTvV06.json": 24,
+    "SchurCollapseV06.json": 20,
+    "StructuralPassAndContractV06.json": 18,
+    "IntraLogSumExpAndTreeV06.json": 17,
+}
+
+LEAN_IMPORT_RE = re.compile(r"^\s*(?:public\s+)?import\s+([A-Za-z0-9_.]+)")
+
+
+def _git_ls_tree_blobs(ref: str, tree_path: str) -> dict[str, str]:
+    """Return {rel_path: blob_sha} for all files under ``tree_path`` at ``ref``."""
+    proc = run(["git", "-C", str(ROOT), "ls-tree", "-r", ref, "--", tree_path])
+    if proc.returncode != 0:
+        raise RuntimeError(f"git ls-tree failed for {ref}:{tree_path}: {proc.stderr.strip()}")
+    blobs: dict[str, str] = {}
+    for line in proc.stdout.splitlines():
+        if "\t" not in line:
+            continue
+        meta, path = line.split("\t", 1)
+        parts = meta.split()
+        if len(parts) >= 3 and parts[1] == "blob":
+            blobs[path] = parts[2]
+    return blobs
+
+
+def _git_show_text(ref: str, rel_path: str) -> str | None:
+    proc = run(["git", "-C", str(ROOT), "show", f"{ref}:{rel_path}"])
+    if proc.returncode != 0:
+        return None
+    return proc.stdout
+
+
+def compute_base_export_key(
+    specs: dict[str, dict[str, Any]],
+    trusted_baseline: dict[str, Any],
+    local_baseline: dict[str, Any],
+    base_sha: str,
+    explicit_base_ref: bool,
+) -> str:
+    """Compute a content-addressed SHA-256 key for commit-pinned challenge exports.
+
+    Hashes the Lean toolchain/manifest/lakefile, comparator specs/script, and the
+    exact git blob SHAs of every commit-pinned challenge module plus its full
+    transitive local Lean import closure at its resolved challenge ref. Adding an
+    unrelated proof file on ``main`` leaves the key unchanged (enabling cache hits),
+    while editing any pinned module or any of its transitive imports busts the key.
+    """
+    h = hashlib.sha256()
+    h.update(b"comparator-exports-content-v2\n")
+    h.update(f"primitives:{','.join(PRIMITIVE_TARGETS)}\n".encode("utf-8"))
+    h.update(f"quot:{','.join(QUOT_BUILTINS)}\n".encode("utf-8"))
+
+    # Group commit-pinned specs by their resolved challenge ref. Only commit-pinned
+    # specs produce .ndjson files in /tmp/comparator-exports; local specs are
+    # deferred to `lake comparator` and do not affect exported base files.
+    by_ref: dict[str, list[tuple[str, dict[str, Any]]]] = {}
+    for name, spec in sorted(specs.items()):
+        ref = effective_spec_challenge_ref(
+            name, trusted_baseline, local_baseline, base_sha, explicit_base_ref
+        )
+        if ref != "local":
+            by_ref.setdefault(ref, []).append((name, spec))
+            targets = export_targets(spec)
+            h.update(f"pinned-spec:{name}:{spec['solution_module']}:{sha256_names(targets)}\n".encode("utf-8"))
+
+    for ref, group in sorted(by_ref.items()):
+        # Include Lean build configuration files at `ref`.
+        for cfg_path in ("lean/lean-toolchain", "lean/lake-manifest.json", "lean/lakefile.toml", "lean/lakefile.lean"):
+            blobs = _git_ls_tree_blobs(ref, cfg_path)
+            if cfg_path in blobs:
+                h.update(f"cfg:{cfg_path}:{blobs[cfg_path]}\n".encode("utf-8"))
+
+        src_blobs = _git_ls_tree_blobs(ref, "lean/src")
+        # Map Lean module name -> repo-relative path under lean/src.
+        mod_to_path: dict[str, str] = {}
+        for rel_path in src_blobs:
+            if rel_path.startswith("lean/src/") and rel_path.endswith(".lean"):
+                mod_name = rel_path[len("lean/src/") : -len(".lean")].replace("/", ".")
+                mod_to_path[mod_name] = rel_path
+
+        visited: set[str] = set()
+        stack: list[str] = [spec["solution_module"] for _, spec in group]
+        while stack:
+            mod = stack.pop()
+            if mod in visited:
+                continue
+            rel_path = mod_to_path.get(mod)
+            if rel_path is None:
+                # Fail open to raw commit SHA if a root module cannot be resolved.
+                h.update(f"fallback-ref:{ref}:{mod}\n".encode("utf-8"))
+                continue
+            visited.add(mod)
+            text = _git_show_text(ref, rel_path)
+            if text is None:
+                h.update(f"fallback-ref:{ref}:{mod}\n".encode("utf-8"))
+                continue
+            for line in text.splitlines():
+                m = LEAN_IMPORT_RE.match(line)
+                if m:
+                    imp = m.group(1)
+                    if imp in mod_to_path and imp not in visited:
+                        stack.append(imp)
+
+        for mod in sorted(visited):
+            rel_path = mod_to_path[mod]
+            h.update(f"mod:{mod}:{src_blobs[rel_path]}\n".encode("utf-8"))
+
+    return h.hexdigest()
 
 
 def _copy_packages_tree(src_root: pathlib.Path, dst_root: pathlib.Path) -> None:
@@ -590,11 +733,15 @@ def build_and_export_challenges(
         print(f"Built {len(modules)} challenge module(s) in {time.monotonic() - t_build:.1f}s")
 
         exports: dict[str, pathlib.Path] = {}
-        for name, spec in selected:
+        print_lock = threading.Lock()
+        export_workers = max(1, min(len(selected), os.cpu_count() or 4))
+        print(f"Exporting {len(selected)} challenge(s) with {export_workers} worker(s)...")
+
+        def _export_one(item: tuple[str, dict[str, Any]]) -> tuple[str, pathlib.Path]:
+            name, spec = item
             mod = spec["solution_module"]
             out_path = export_dir / f"{pathlib.Path(name).stem}.ndjson"
             targets = export_targets(spec)
-            print(f"Exporting challenge {name} ({mod}, {len(spec['theorem_names'])} theorems)...")
             t_exp = time.monotonic()
             with out_path.open("w", encoding="utf-8") as fh:
                 exp_proc = subprocess.run(
@@ -609,8 +756,20 @@ def build_and_export_challenges(
                 raise RuntimeError(
                     f"leanexport failed for {name} (rc={exp_proc.returncode}): {exp_proc.stderr.strip()}"
                 )
-            print(f"  Exported {out_path.name} ({out_path.stat().st_size} bytes, {time.monotonic() - t_exp:.1f}s)")
-            exports[name] = out_path
+            with print_lock:
+                print(
+                    f"  Exported {out_path.name} ({mod}, {len(spec['theorem_names'])} theorems, "
+                    f"{out_path.stat().st_size} bytes, {time.monotonic() - t_exp:.1f}s)"
+                )
+            return name, out_path
+
+        t_exp_all = time.monotonic()
+        with ThreadPoolExecutor(max_workers=export_workers) as pool:
+            futures = [pool.submit(_export_one, item) for item in selected]
+            for fut in as_completed(futures):
+                name, out_path = fut.result()
+                exports[name] = out_path
+        print(f"Exported {len(exports)} challenge(s) in {time.monotonic() - t_exp_all:.1f}s")
         return exports, (wt_dir if keep_worktree else None)
     finally:
         if not keep_worktree:
@@ -691,6 +850,11 @@ def parse_args() -> argparse.Namespace:
         help="Validate baseline.json, comparator/*.json, and Audit.lean without running Lean",
     )
     parser.add_argument(
+        "--print-base-export-key",
+        action="store_true",
+        help="Print a content-addressed SHA-256 cache key for commit-pinned base challenge exports and exit",
+    )
+    parser.add_argument(
         "--spec",
         action="append",
         default=None,
@@ -760,6 +924,18 @@ def main() -> int:
     audited = load_audited_theorems()
     trusted_baseline, local_baseline, base_sha = load_trusted_baseline(args.base_ref)
     validate_specs(specs, trusted_baseline, local_baseline, base_sha, audited)
+
+    if args.print_base_export_key:
+        print(
+            compute_base_export_key(
+                specs,
+                trusted_baseline,
+                local_baseline,
+                base_sha,
+                explicit_base_ref=(args.base_ref is not None),
+            )
+        )
+        return 0
 
     total_theorems = sum(len(s["theorem_names"]) for s in specs.values())
     print(
