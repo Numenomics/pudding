@@ -294,4 +294,41 @@ theorem v06_walnuts_smooth_disable_iff (stage2Rough stage3Rough lateDivs unevenD
         unevenDepth = 0 ∧ maxEnergyTailOk = 1 := by
   sorry
 
+/-- Exact high-dimensional adaptive production tree-depth policy matching
+`numenomics_kernels::v06_schedule::v06_production_max_tree_depth`. -/
+def v06ProductionMaxTreeDepth (dim s2Sat s2Clean s3Rhat s3Ess s3Rough uneven : ℕ) : ℕ :=
+  if decide (200 < dim) && decide (s2Sat = 1) && decide (s2Clean = 1) &&
+      decide (s3Rhat = 1) && decide (s3Rough = 0) then
+    if decide (s3Ess = 1) && decide (uneven = 0) then 7 else 8
+  else 10
+
+/-- `v06_production_max_tree_depth` always returns a valid frozen NUTS depth in `{7, 8, 10}`. -/
+theorem v06_production_max_tree_depth_mem
+    (dim s2Sat s2Clean s3Rhat s3Ess s3Rough uneven : ℕ) :
+    v06ProductionMaxTreeDepth dim s2Sat s2Clean s3Rhat s3Ess s3Rough uneven = 7 ∨
+    v06ProductionMaxTreeDepth dim s2Sat s2Clean s3Rhat s3Ess s3Rough uneven = 8 ∨
+    v06ProductionMaxTreeDepth dim s2Sat s2Clean s3Rhat s3Ess s3Rough uneven = 10 := by
+  sorry
+
+/-- Low- and medium-dimensional targets (`dim ≤ 200`) always retain full depth `10`. -/
+theorem v06_production_max_tree_depth_low_dim
+    (dim s2Sat s2Clean s3Rhat s3Ess s3Rough uneven : ℕ) (hdim : dim ≤ 200) :
+    v06ProductionMaxTreeDepth dim s2Sat s2Clean s3Rhat s3Ess s3Rough uneven = 10 := by
+  sorry
+
+/-- Any unsaturated, poorly-mixed, or rough high-dimensional target retains full depth `10`. -/
+theorem v06_production_max_tree_depth_unclean_or_rough
+    (dim s2Sat s2Clean s3Rhat s3Ess s3Rough uneven : ℕ)
+    (hbad : s2Sat ≠ 1 ∨ s2Clean ≠ 1 ∨ s3Rhat ≠ 1 ∨ s3Rough ≠ 0) :
+    v06ProductionMaxTreeDepth dim s2Sat s2Clean s3Rhat s3Ess s3Rough uneven = 10 := by
+  sorry
+
+/-- Exact biconditional characterization of the aggressive depth-7 cap. -/
+theorem v06_production_max_tree_depth_eq_seven_iff
+    (dim s2Sat s2Clean s3Rhat s3Ess s3Rough uneven : ℕ) :
+    v06ProductionMaxTreeDepth dim s2Sat s2Clean s3Rhat s3Ess s3Rough uneven = 7 ↔
+      200 < dim ∧ s2Sat = 1 ∧ s2Clean = 1 ∧ s3Rhat = 1 ∧
+        s3Ess = 1 ∧ s3Rough = 0 ∧ uneven = 0 := by
+  sorry
+
 end Cascade.Transforms.CascadeV070
