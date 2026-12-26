@@ -26,12 +26,14 @@ import Cascade.Certificates.CertifiedCore
 import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Certificates.CrownCert
 import Cascade.Certificates.DekkerDoubleFloat
+import Cascade.Certificates.PairSearch
 import Cascade.Certificates.ProgressiveBasinScreen
 import Cascade.Certificates.PsisFiniteSample
 import Cascade.Certificates.RefereeRisk
 import Cascade.Certificates.RefereeWeightedRisk
 import Cascade.Certificates.SharpTruncatedTvV06
 import Cascade.Certificates.SteinSosCert
+import Cascade.Certificates.UndiscoveredBasins
 import Cascade.Certificates.WarmupSplitBudget
 import Cascade.Kernels.AdaptiveWalnutsV06
 import Cascade.Kernels.BlockCsir

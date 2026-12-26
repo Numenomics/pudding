@@ -89,6 +89,8 @@ import Cascade.Bridges.CompiledParallelAffinity
 import Cascade.Transforms.GraphCompiledEquiv
 import Cascade.Transforms.WoodburyExpressionCollapse
 import Cascade.Certificates.ProgressiveBasinScreen
+import Cascade.Certificates.UndiscoveredBasins
+import Cascade.Certificates.PairSearch
 import Cascade.Transforms.MaskedBranchBatch
 
 /-!
@@ -1736,3 +1738,72 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.NeckPencil.orthogonal_preserves_norm_sq
 #print axioms Cascade.Transforms.NeckPencil.orthogonal_abs_det_one
 #print axioms Cascade.Transforms.NeckPencil.orthogonal_commutes_group_scale
+
+/-! ## Start mass that leads to basins no search has found (`UndiscoveredBasins`) -/
+
+#print axioms Cascade.Certificates.UndiscoveredBasins.singletonCount_le_of_refines
+#print axioms Cascade.Certificates.UndiscoveredBasins.singletonCount_update_fresh
+#print axioms Cascade.Certificates.UndiscoveredBasins.singletonCount_le_update_fresh
+#print axioms Cascade.Certificates.UndiscoveredBasins.expect_prod
+#print axioms Cascade.Certificates.UndiscoveredBasins.expect_sum
+#print axioms Cascade.Certificates.UndiscoveredBasins.expect_const_mul
+#print axioms Cascade.Certificates.UndiscoveredBasins.expect_const
+#print axioms Cascade.Certificates.UndiscoveredBasins.expect_mono
+#print axioms Cascade.Certificates.UndiscoveredBasins.sum_mul_ne_ite
+#print axioms Cascade.Certificates.UndiscoveredBasins.expect_unseen
+#print axioms Cascade.Certificates.UndiscoveredBasins.expect_singletonCount
+#print axioms Cascade.Certificates.UndiscoveredBasins.singletonMass_sub_unseenMass
+#print axioms Cascade.Certificates.UndiscoveredBasins.mul_unseenMass_le_singletonMass
+#print axioms Cascade.Certificates.UndiscoveredBasins.unseenMass_le_pooled
+#print axioms Cascade.Certificates.UndiscoveredBasins.unseenMass_le_one
+#print axioms Cascade.Certificates.UndiscoveredBasins.unseenMass_le_expect_goodTuring_of_refines
+#print axioms Cascade.Certificates.UndiscoveredBasins.unseenMass_le_expect_goodTuring
+#print axioms Cascade.Certificates.UndiscoveredBasins.laneLaw_nonneg
+#print axioms Cascade.Certificates.UndiscoveredBasins.laneLaw_sum
+#print axioms Cascade.Certificates.UndiscoveredBasins.integral_eq_expect
+#print axioms Cascade.Certificates.UndiscoveredBasins.laneEnds_iIndepFun
+#print axioms Cascade.Certificates.UndiscoveredBasins.laneEnds_unseenMass_le
+#print axioms Cascade.Certificates.UndiscoveredBasins.lanes_all_miss_le
+#print axioms Cascade.Certificates.UndiscoveredBasins.bestLaw_false
+#print axioms Cascade.Certificates.UndiscoveredBasins.bestLaw_true
+#print axioms Cascade.Certificates.UndiscoveredBasins.best_of_four_breaks_goodTuring
+
+/-! ## Search over a pair of points (`PairSearch`) -/
+
+#print axioms Cascade.Certificates.PairSearch.funnel_not_bddBelow
+#print axioms Cascade.Certificates.PairSearch.le_pair_funnel
+#print axioms Cascade.Certificates.PairSearch.funnelFloor_le_pair
+#print axioms Cascade.Certificates.PairSearch.pair_funnel_attained
+#print axioms Cascade.Certificates.PairSearch.pair_funnel_bddBelow_iff
+#print axioms Cascade.Certificates.PairSearch.affine_add
+#print axioms Cascade.Certificates.PairSearch.affine_sub
+#print axioms Cascade.Certificates.PairSearch.pair_funnels_ge
+#print axioms Cascade.Certificates.PairSearch.pair_quadratic
+#print axioms Cascade.Certificates.PairSearch.pair_quadratic_isMinOn_iff
+#print axioms Cascade.Certificates.PairSearch.pair_affine
+#print axioms Cascade.Certificates.PairSearch.pair_affine_equiv
+#print axioms Cascade.Certificates.PairSearch.stdDensity_pos
+#print axioms Cascade.Certificates.PairSearch.measurable_stdDensity
+#print axioms Cascade.Certificates.PairSearch.stdNormal_eq_withDensity
+#print axioms Cascade.Certificates.PairSearch.log_stdDensity
+#print axioms Cascade.Certificates.PairSearch.integrable_sq_gaussian
+#print axioms Cascade.Certificates.PairSearch.integral_sq_gaussian
+#print axioms Cascade.Certificates.PairSearch.integrable_log_stdDensity
+#print axioms Cascade.Certificates.PairSearch.integral_log_stdDensity
+#print axioms Cascade.Certificates.PairSearch.gibbs_stdNormal
+#print axioms Cascade.Certificates.PairSearch.stdNormal_neg
+#print axioms Cascade.Certificates.PairSearch.pair_evidence_bound_matrix
+#print axioms Cascade.Certificates.PairSearch.measurePreserving_sqrt_mulVec
+#print axioms Cascade.Certificates.PairSearch.multivariateGaussian_neg
+#print axioms Cascade.Certificates.PairSearch.integrable_pairObjective
+#print axioms Cascade.Certificates.PairSearch.log_abs_det_sqrt
+#print axioms Cascade.Certificates.PairSearch.integral_comp_sqrt
+#print axioms Cascade.Certificates.PairSearch.integral_comp_toLp
+#print axioms Cascade.Certificates.PairSearch.pair_evidence_bound
+#print axioms Cascade.Certificates.PairSearch.hop_value
+#print axioms Cascade.Certificates.PairSearch.lane_antitone
+#print axioms Cascade.Certificates.PairSearch.lane_le_candidate
+#print axioms Cascade.Certificates.PairSearch.lane_pair_antitone
+#print axioms Cascade.Certificates.PairSearch.pair_quadratic_sub
+#print axioms Cascade.Certificates.PairSearch.redrawn_offset_keeps_worse_point
+#print axioms Cascade.Certificates.PairSearch.redrawn_offset_can_cycle
