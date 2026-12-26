@@ -1028,6 +1028,10 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.CascadeV070.woodbury_matrix_determinant
 #print axioms Cascade.Transforms.CascadeV070.v06_early_warmup_exit_iff
 #print axioms Cascade.Transforms.CascadeV070.v06_walnuts_smooth_disable_iff
+#print axioms Cascade.Transforms.CascadeV070.v06_production_max_tree_depth_mem
+#print axioms Cascade.Transforms.CascadeV070.v06_production_max_tree_depth_low_dim
+#print axioms Cascade.Transforms.CascadeV070.v06_production_max_tree_depth_unclean_or_rough
+#print axioms Cascade.Transforms.CascadeV070.v06_production_max_tree_depth_eq_seven_iff
 
 /-! ## Evidence from a window that the draws chose (`SelectedWindow`) -/
 
