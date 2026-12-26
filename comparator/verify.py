@@ -25,6 +25,7 @@ This script prevents theorem-statement and definition co-modification drift:
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -514,23 +515,46 @@ def _copy_packages_tree(src_root: pathlib.Path, dst_root: pathlib.Path) -> None:
                     shutil.copy2(src_path, dst_path, follow_symlinks=False)
 
 
+def _find_local_packages_source(lean_wt: pathlib.Path) -> pathlib.Path | None:
+    """Locate a matching `.lake/packages` tree in this checkout or the primary git worktree."""
+    candidates: list[pathlib.Path] = [LEAN_DIR]
+    common = run(["git", "-C", str(ROOT), "rev-parse", "--git-common-dir"])
+    if common.returncode == 0 and common.stdout.strip():
+        common_dir = pathlib.Path(common.stdout.strip())
+        if not common_dir.is_absolute():
+            common_dir = (ROOT / common_dir).resolve()
+        primary_lean = common_dir.parent / "lean"
+        if primary_lean != LEAN_DIR:
+            candidates.append(primary_lean)
+
+    wt_toolchain = lean_wt / "lean-toolchain"
+    wt_manifest = lean_wt / "lake-manifest.json"
+    if not wt_toolchain.is_file() or not wt_manifest.is_file():
+        return None
+    wt_tc_bytes = wt_toolchain.read_bytes()
+    wt_mf_bytes = wt_manifest.read_bytes()
+
+    for cand_lean in candidates:
+        src_packages = cand_lean / ".lake" / "packages"
+        if not src_packages.is_dir():
+            continue
+        tc = cand_lean / "lean-toolchain"
+        mf = cand_lean / "lake-manifest.json"
+        if tc.is_file() and mf.is_file() and tc.read_bytes() == wt_tc_bytes and mf.read_bytes() == wt_mf_bytes:
+            return src_packages
+    return None
+
+
 def seed_worktree_packages(lean_wt: pathlib.Path) -> bool:
-    """Reuse LEAN_DIR/.lake/packages in ``lean_wt`` when toolchain & manifest match.
+    """Reuse `.lake/packages` from this checkout or primary worktree when toolchain & manifest match.
 
     Returns True iff Mathlib's ``.lake/build/lib`` already contains compiled
     ``.olean`` files in the seeded worktree (so ``lake exe cache get`` can be
     skipped).
     """
-    src_packages = LEAN_DIR / ".lake" / "packages"
-    if not src_packages.is_dir():
+    src_packages = _find_local_packages_source(lean_wt)
+    if src_packages is None:
         return False
-    for rel in ("lean-toolchain", "lake-manifest.json"):
-        src_file = LEAN_DIR / rel
-        wt_file = lean_wt / rel
-        if not src_file.is_file() or not wt_file.is_file():
-            return False
-        if src_file.read_bytes() != wt_file.read_bytes():
-            return False
 
     dst_packages = lean_wt / ".lake" / "packages"
     if dst_packages.exists():
@@ -541,6 +565,56 @@ def seed_worktree_packages(lean_wt: pathlib.Path) -> bool:
     return mathlib_lib.is_dir() and next(mathlib_lib.rglob("*.olean"), None) is not None
 
 
+def _default_jobs() -> int:
+    return max(1, min(os.cpu_count() or 1, 8))
+
+
+def _local_export_cache_dir() -> pathlib.Path:
+    xdg = (os.environ.get("XDG_CACHE_HOME") or "").strip()
+    base = pathlib.Path(xdg).expanduser() if xdg else (pathlib.Path.home() / ".cache")
+    return (base / "pudding" / "comparator-exports").resolve()
+
+
+def _challenge_cache_key(base_sha: str, name: str, spec: dict[str, Any]) -> str:
+    h = hashlib.sha256()
+    h.update(f"schema=1\nbase_sha={base_sha}\nname={name}\nsol={spec['solution_module']}\n".encode("utf-8"))
+    for rel in ("lean-toolchain", "lake-manifest.json"):
+        p = LEAN_DIR / rel
+        if p.is_file():
+            h.update(f"{rel}\n".encode("utf-8"))
+            h.update(p.read_bytes())
+            h.update(b"\n")
+    h.update("\n".join(export_targets(spec)).encode("utf-8"))
+    return h.hexdigest()[:24]
+
+
+def _export_one_challenge(
+    lean_wt: pathlib.Path,
+    export_dir: pathlib.Path,
+    name: str,
+    spec: dict[str, Any],
+    timeout: int,
+) -> tuple[str, pathlib.Path, int, float]:
+    mod = spec["solution_module"]
+    out_path = export_dir / f"{pathlib.Path(name).stem}.ndjson"
+    targets = export_targets(spec)
+    t_exp = time.monotonic()
+    with out_path.open("w", encoding="utf-8") as fh:
+        exp_proc = subprocess.run(
+            ["lake", "env", "leanexport", mod, "--", *targets],
+            cwd=str(lean_wt),
+            stdout=fh,
+            stderr=subprocess.PIPE,
+            text=True,
+            timeout=timeout,
+        )
+    if exp_proc.returncode != 0 or out_path.stat().st_size == 0:
+        raise RuntimeError(
+            f"leanexport failed for {name} (rc={exp_proc.returncode}): {exp_proc.stderr.strip()}"
+        )
+    return name, out_path, out_path.stat().st_size, time.monotonic() - t_exp
+
+
 def build_and_export_challenges(
     base_sha: str,
     selected: list[tuple[str, dict[str, Any]]],
@@ -548,6 +622,7 @@ def build_and_export_challenges(
     *,
     keep_worktree: bool,
     timeout: int,
+    jobs: int = 1,
 ) -> tuple[dict[str, pathlib.Path], pathlib.Path | None]:
     export_dir.mkdir(parents=True, exist_ok=True)
     wt_dir = pathlib.Path(tempfile.mkdtemp(prefix="pudding-comparator-wt-"))
@@ -590,27 +665,23 @@ def build_and_export_challenges(
         print(f"Built {len(modules)} challenge module(s) in {time.monotonic() - t_build:.1f}s")
 
         exports: dict[str, pathlib.Path] = {}
-        for name, spec in selected:
-            mod = spec["solution_module"]
-            out_path = export_dir / f"{pathlib.Path(name).stem}.ndjson"
-            targets = export_targets(spec)
-            print(f"Exporting challenge {name} ({mod}, {len(spec['theorem_names'])} theorems)...")
-            t_exp = time.monotonic()
-            with out_path.open("w", encoding="utf-8") as fh:
-                exp_proc = subprocess.run(
-                    ["lake", "env", "leanexport", mod, "--", *targets],
-                    cwd=str(lean_wt),
-                    stdout=fh,
-                    stderr=subprocess.PIPE,
-                    text=True,
-                    timeout=timeout,
-                )
-            if exp_proc.returncode != 0 or out_path.stat().st_size == 0:
-                raise RuntimeError(
-                    f"leanexport failed for {name} (rc={exp_proc.returncode}): {exp_proc.stderr.strip()}"
-                )
-            print(f"  Exported {out_path.name} ({out_path.stat().st_size} bytes, {time.monotonic() - t_exp:.1f}s)")
-            exports[name] = out_path
+        eff_jobs = max(1, min(jobs, len(selected)))
+        print(f"Exporting {len(selected)} challenge(s) with jobs={eff_jobs}...")
+        if eff_jobs <= 1:
+            for name, spec in selected:
+                _, out_path, nbytes, dt = _export_one_challenge(lean_wt, export_dir, name, spec, timeout)
+                print(f"  Exported {out_path.name} ({nbytes} bytes, {dt:.1f}s)")
+                exports[name] = out_path
+        else:
+            with ThreadPoolExecutor(max_workers=eff_jobs) as pool:
+                futs = [
+                    pool.submit(_export_one_challenge, lean_wt, export_dir, name, spec, timeout)
+                    for name, spec in selected
+                ]
+                for fut in futs:
+                    name, out_path, nbytes, dt = fut.result()
+                    print(f"  Exported {out_path.name} ({nbytes} bytes, {dt:.1f}s)")
+                    exports[name] = out_path
         return exports, (wt_dir if keep_worktree else None)
     finally:
         if not keep_worktree:
@@ -731,12 +802,25 @@ def parse_args() -> argparse.Namespace:
         help="Do not delete the temporary challenge git worktree (for debugging)",
     )
     parser.add_argument(
+        "--jobs",
+        type=int,
+        default=_default_jobs(),
+        help="Concurrent workers for challenge export and lake comparator (default: min(nproc, 8))",
+    )
+    parser.add_argument(
+        "--no-cache",
+        action="store_true",
+        help="Disable persistent local caching of base-ref challenge exports",
+    )
+    parser.add_argument(
         "--timeout",
         type=int,
         default=600,
         help="Per-step timeout in seconds (default: 600)",
     )
     args = parser.parse_args()
+    if args.jobs < 1:
+        parser.error("--jobs must be >= 1")
     if args.export_challenges_only:
         if args.export_challenges_to is None:
             parser.error("--export-challenges-only requires --export-challenges-to")
@@ -747,6 +831,51 @@ def parse_args() -> argparse.Namespace:
         if args.check_manifest_only:
             parser.error("--export-challenges-only cannot be combined with --check-manifest-only")
     return args
+
+
+def _run_comparators(
+    selected: list[tuple[str, dict[str, Any]]],
+    exports: dict[str, pathlib.Path | None],
+    labels: dict[str, str],
+    *,
+    timeout: int,
+    jobs: int,
+    prebuild_modules: list[str],
+) -> int:
+    if len(selected) > 1 and jobs > 1 and prebuild_modules:
+        t_pre = time.monotonic()
+        print(f"Pre-building {len(prebuild_modules)} Lean module(s) before parallel comparison...")
+        pre_proc = run(["lake", "build", *prebuild_modules], cwd=LEAN_DIR, timeout=timeout, capture=False)
+        if pre_proc.returncode != 0:
+            raise RuntimeError(f"Pre-build `lake build` failed (rc={pre_proc.returncode})")
+        print(f"Pre-built {len(prebuild_modules)} module(s) in {time.monotonic() - t_pre:.1f}s")
+
+    def _run_one(item: tuple[str, dict[str, Any]]) -> tuple[str, bool, str, float]:
+        name, _ = item
+        t0 = time.monotonic()
+        ok, msg = run_comparator(name, exports[name], timeout=timeout)
+        return name, ok, msg, time.monotonic() - t0
+
+    eff_jobs = max(1, min(jobs, len(selected)))
+    failures = 0
+    if eff_jobs <= 1:
+        for name, spec in selected:
+            print(f"Comparing {name} ({len(spec['theorem_names'])} theorems) against {labels[name]}...")
+            _, ok, msg, elapsed = _run_one((name, spec))
+            status = "PASS" if ok else "FAIL"
+            print(f"  [{status}] {name} ({elapsed:.1f}s): {msg}")
+            if not ok:
+                failures += 1
+    else:
+        print(f"Running {len(selected)} comparator spec(s) in parallel (jobs={eff_jobs})...")
+        with ThreadPoolExecutor(max_workers=eff_jobs) as pool:
+            results = list(pool.map(_run_one, selected))
+        for name, ok, msg, elapsed in results:
+            status = "PASS" if ok else "FAIL"
+            print(f"  [{status}] {name} vs {labels[name]} ({elapsed:.1f}s): {msg}")
+            if not ok:
+                failures += 1
+    return failures
 
 
 def main() -> int:
@@ -793,19 +922,23 @@ def main() -> int:
     tmp_export_dir: tempfile.TemporaryDirectory[str] | None = None
     try:
         if args.check_local_challenges:
-            failures = 0
-            for name, spec in selected:
-                print(
-                    f"Comparing {name} ({len(spec['theorem_names'])} theorems) "
-                    f"against {spec['challenge_module']}..."
+            local_exports = {name: None for name, _ in selected}
+            local_labels = {name: spec["challenge_module"] for name, spec in selected}
+            prebuild = list(
+                dict.fromkeys(
+                    m
+                    for _, spec in selected
+                    for m in (spec["solution_module"], spec["challenge_module"])
                 )
-                t0 = time.monotonic()
-                ok, msg = run_comparator(name, None, timeout=args.timeout)
-                elapsed = time.monotonic() - t0
-                status = "PASS" if ok else "FAIL"
-                print(f"  [{status}] {name} ({elapsed:.1f}s): {msg}")
-                if not ok:
-                    failures += 1
+            )
+            failures = _run_comparators(
+                selected,
+                local_exports,
+                local_labels,
+                timeout=args.timeout,
+                jobs=args.jobs,
+                prebuild_modules=prebuild,
+            )
             if failures:
                 print(
                     f"\nFAILED: {failures}/{len(selected)} local comparator spec(s) rejected",
@@ -837,6 +970,14 @@ def main() -> int:
                         raise RuntimeError(f"Missing pre-built challenge export: {p}")
                     exports[name] = p
         else:
+            use_local_cache = (
+                not args.no_cache
+                and args.export_challenges_to is None
+                and os.environ.get("CI", "").lower() not in ("true", "1")
+            )
+            cache_dir = _local_export_cache_dir() if use_local_cache else None
+            if cache_dir is not None:
+                cache_dir.mkdir(parents=True, exist_ok=True)
             if args.export_challenges_to is not None:
                 export_dir = args.export_challenges_to.resolve()
                 export_dir.mkdir(parents=True, exist_ok=True)
@@ -846,6 +987,7 @@ def main() -> int:
             exports = {}
             spec_refs = {}
             by_ref: dict[str, list[tuple[str, dict[str, Any]]]] = {}
+            cached_hits = 0
             for name, spec in selected:
                 ref = effective_spec_challenge_ref(
                     name,
@@ -858,7 +1000,15 @@ def main() -> int:
                 if ref == "local":
                     exports[name] = None
                 else:
+                    if cache_dir is not None:
+                        cache_path = cache_dir / f"{pathlib.Path(name).stem}-{_challenge_cache_key(ref, name, spec)}.ndjson"
+                        if cache_path.is_file() and cache_path.stat().st_size > 0:
+                            exports[name] = cache_path
+                            cached_hits += 1
+                            continue
                     by_ref.setdefault(ref, []).append((name, spec))
+            if cached_hits:
+                print(f"Reused {cached_hits} cached base-ref challenge export(s) from {cache_dir}")
             for ref, group in by_ref.items():
                 group_exports, kept_wt = build_and_export_challenges(
                     ref,
@@ -866,8 +1016,17 @@ def main() -> int:
                     export_dir,
                     keep_worktree=args.keep_worktree,
                     timeout=args.timeout,
+                    jobs=args.jobs,
                 )
-                exports.update(group_exports)
+                for name, out_path in group_exports.items():
+                    if cache_dir is not None:
+                        cache_path = cache_dir / f"{pathlib.Path(name).stem}-{_challenge_cache_key(ref, name, specs[name])}.ndjson"
+                        tmp_cache = cache_path.with_suffix(f".tmp.{os.getpid()}")
+                        shutil.copy2(out_path, tmp_cache)
+                        os.replace(tmp_cache, cache_path)
+                        exports[name] = cache_path
+                    else:
+                        exports[name] = out_path
                 if kept_wt is not None:
                     print(f"Kept challenge worktree at: {kept_wt}")
 
@@ -894,18 +1053,29 @@ def main() -> int:
                 )
                 return 0
 
-        failures = 0
-        for name, spec in selected:
-            ref = spec_refs[name]
-            label = spec["challenge_module"] if ref == "local" else ref[:12]
-            print(f"Comparing {name} ({len(spec['theorem_names'])} theorems) against {label}...")
-            t0 = time.monotonic()
-            ok, msg = run_comparator(name, exports[name], timeout=args.timeout)
-            elapsed = time.monotonic() - t0
-            status = "PASS" if ok else "FAIL"
-            print(f"  [{status}] {name} ({elapsed:.1f}s): {msg}")
-            if not ok:
-                failures += 1
+        labels = {
+            name: (spec["challenge_module"] if spec_refs[name] == "local" else spec_refs[name][:12])
+            for name, spec in selected
+        }
+        prebuild = list(
+            dict.fromkeys(
+                m
+                for name, spec in selected
+                for m in (
+                    (spec["solution_module"], spec["challenge_module"])
+                    if spec_refs[name] == "local"
+                    else (spec["solution_module"],)
+                )
+            )
+        )
+        failures = _run_comparators(
+            selected,
+            exports,
+            labels,
+            timeout=args.timeout,
+            jobs=args.jobs,
+            prebuild_modules=prebuild,
+        )
 
         if failures:
             print(f"\nFAILED: {failures}/{len(selected)} comparator spec(s) rejected", file=sys.stderr)
