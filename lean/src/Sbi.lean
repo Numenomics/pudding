@@ -1,5 +1,6 @@
 import Sbi.Calibration
 import Sbi.Pfn.Core
+import Sbi.Pfn.FastRuntimeIdentities
 import Sbi.Pfn.Spec
 import Sbi.Pfn.V2
 import Sbi.PfnAudit
