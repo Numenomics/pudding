@@ -75,6 +75,7 @@ import Cascade.Transforms.AffinePeelInverse
 import Cascade.Transforms.UncollapsedGpCollapse
 import Cascade.Transforms.MultiColorSchurAdmission
 import Cascade.Transforms.ProgramFastReverse
+import Cascade.Transforms.FusedDenseAdjoints
 import Cascade.Bridges.HeavyTailProposal
 import Cascade.Bridges.BoxMullerBounds
 import Cascade.Transforms.WarmupPreconditioningInvariants
@@ -1687,3 +1688,20 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.MaskedBranchBatch.threeWay_partition_disjoint_union
 #print axioms Cascade.Transforms.MaskedBranchBatch.partitionedAdjoint3_eq_perLaneAdjoint3
 #print axioms Cascade.Transforms.MaskedBranchBatch.lane_permutation_adjoint_invariant
+
+/-! ## LogSumExpRows, BinomialLogit, and tiled fused tanh MLP adjoints (`FusedDenseAdjoints`) -/
+
+#print axioms Cascade.Transforms.FusedDenseAdjoints.lse_shift_invariance
+#print axioms Cascade.Transforms.FusedDenseAdjoints.softmax_shift_invariance
+#print axioms Cascade.Transforms.FusedDenseAdjoints.softmax_pos
+#print axioms Cascade.Transforms.FusedDenseAdjoints.softmax_sum_one
+#print axioms Cascade.Transforms.FusedDenseAdjoints.lse_hasDerivAt_coord
+#print axioms Cascade.Transforms.FusedDenseAdjoints.softmaxCrossEntropy_hasDerivAt_coord
+#print axioms Cascade.Transforms.FusedDenseAdjoints.softplus_hasDerivAt
+#print axioms Cascade.Transforms.FusedDenseAdjoints.binomialLogit_hasDerivAt
+#print axioms Cascade.Transforms.FusedDenseAdjoints.tanh_hasDerivAt_one_sub_sq
+#print axioms Cascade.Transforms.FusedDenseAdjoints.fusedMlp_hasDerivAt_b2
+#print axioms Cascade.Transforms.FusedDenseAdjoints.fusedMlp_hasDerivAt_w2
+#print axioms Cascade.Transforms.FusedDenseAdjoints.fusedMlp_hasDerivAt_b1
+#print axioms Cascade.Transforms.FusedDenseAdjoints.fusedMlp_hasDerivAt_w1
+#print axioms Cascade.Transforms.FusedDenseAdjoints.tiled_sum_eq
