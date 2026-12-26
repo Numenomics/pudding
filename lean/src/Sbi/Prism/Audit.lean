@@ -2,6 +2,7 @@ module
 
 public import Sbi.Prism.SupportBijection
 public import Sbi.Prism.ChartMixtureFlow
+public import Sbi.Prism.ExactRuntimeIdentities
 public import Sbi.Prism.StructuredSummary
 public import Sbi.Prism.StackingAndPriorShift
 
@@ -171,6 +172,29 @@ end Prism.Audit
 #print axioms Prism.Stacking.mixture_energyScore_expansion
 #print axioms Prism.Stacking.tempered_telescope
 #print axioms Prism.Stacking.mh_detailed_balance
+
+-- ExactRuntimeIdentities
+#print axioms Prism.ExactRuntime.sigmoid_pos
+#print axioms Prism.ExactRuntime.sigmoid_zero
+#print axioms Prism.ExactRuntime.one_sub_sigmoid
+#print axioms Prism.ExactRuntime.hasDerivAt_sigmoid
+#print axioms Prism.ExactRuntime.hasDerivAt_silu
+#print axioms Prism.ExactRuntime.hasDerivAt_resMlp_entry
+#print axioms Prism.ExactRuntime.resMlp_divergence_eq_trace
+#print axioms Prism.ExactRuntime.resMlp_trace_bilinear
+#print axioms Prism.ExactRuntime.tailflow_silu_divergence_bilinear
+#print axioms Prism.ExactRuntime.smul_inv_eq
+#print axioms Prism.ExactRuntime.kde_bandwidth_whiten
+#print axioms Prism.ExactRuntime.kde_bandwidth_mahalanobis_sq
+#print axioms Prism.ExactRuntime.kde_bandwidth_log_abs_det
+#print axioms Prism.ExactRuntime.kde_bandwidth_component_log_density
+#print axioms Prism.ExactRuntime.irls_iter0_fisher_weight
+#print axioms Prism.ExactRuntime.irls_iter0_hessian_eq
+#print axioms Prism.ExactRuntime.irls_iter0_permutation_invariant
+#print axioms Prism.ExactRuntime.irls_iter0_hessian_posDef
+#print axioms Prism.ExactRuntime.linear_forward_transpose
+#print axioms Prism.ExactRuntime.linear_backward_gw_transpose
+#print axioms Prism.ExactRuntime.linear_backward_dx_transpose
 
 -- Audit
 #print axioms Prism.Audit.truncation_witness
