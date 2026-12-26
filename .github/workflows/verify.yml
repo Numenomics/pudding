@@ -275,10 +275,21 @@ jobs:
         working-directory: lean
         run: |
           set -euo pipefail
-          for audit_file in src/Cascade/Audit.lean src/Foundations/Audit.lean src/Sbi/Prism/Audit.lean src/Sbi/PfnAudit.lean; do
+          audit_files=(src/Cascade/Audit.lean src/Foundations/Audit.lean src/Sbi/Prism/Audit.lean src/Sbi/PfnAudit.lean)
+          pids=()
+          for i in "${!audit_files[@]}"; do
+            lake env lean "${audit_files[$i]}" >"${RUNNER_TEMP}/audit_output_${i}.txt" 2>&1 &
+            pids+=("$!")
+          done
+          for i in "${!audit_files[@]}"; do
+            audit_file="${audit_files[$i]}"
             echo "=== Auditing ${audit_file} ==="
-            lake env lean "${audit_file}" | tee "${RUNNER_TEMP}/audit_output.txt"
-            python3 - "${audit_file}" "${RUNNER_TEMP}/audit_output.txt" <<'PY'
+            if ! wait "${pids[$i]}"; then
+              cat "${RUNNER_TEMP}/audit_output_${i}.txt"
+              exit 1
+            fi
+            cat "${RUNNER_TEMP}/audit_output_${i}.txt"
+            python3 - "${audit_file}" "${RUNNER_TEMP}/audit_output_${i}.txt" <<'PY'
           import pathlib, re, sys
 
           audit_src = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
@@ -340,15 +351,14 @@ jobs:
         env:
           RUNNER_OS_NAME: ${{ runner.os }}
           PR_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
-          MANIFEST_HASH: ${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'comparator/*.json', 'comparator/verify.py') }}
         run: |
           set -euo pipefail
+          args=(--print-base-export-key)
           if [ -n "${PR_BASE_SHA}" ]; then
-            BASE_ID="${PR_BASE_SHA}"
-          else
-            BASE_ID="baseline"
+            args+=(--base-ref "${PR_BASE_SHA}")
           fi
-          echo "key=comparator-exports-v1-${RUNNER_OS_NAME}-${BASE_ID}-${MANIFEST_HASH}" >> "${GITHUB_OUTPUT}"
+          CONTENT_HASH=$(python3 -B comparator/verify.py "${args[@]}")
+          echo "key=comparator-exports-v2-${RUNNER_OS_NAME}-${CONTENT_HASH}" >> "${GITHUB_OUTPUT}"
 
       - name: Restore base challenge exports cache
         id: cache-exports
@@ -425,14 +435,14 @@ jobs:
           key: ${{ steps.export-key.outputs.key }}
 
   comparator-shard:
-    name: Comparator (Shard ${{ matrix.shard }}/4)
+    name: Comparator (Shard ${{ matrix.shard }}/8)
     needs: [comparator-prepare]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -442,7 +452,10 @@ jobs:
       - name: Install bubblewrap
         run: |
           set -euo pipefail
-          sudo apt-get update
+          sudo apt-get update \
+            -o Acquire::Languages=none \
+            -o Acquire::IndexTargets::deb::DEP-11::DefaultEnabled=false \
+            -o Acquire::IndexTargets::deb::CNF::DefaultEnabled=false
           sudo apt-get install -y --no-install-recommends bubblewrap
 
       - name: Restore elan cache
@@ -499,14 +512,14 @@ jobs:
           EXPORTS_CACHE_HIT: ${{ steps.cache-exports.outputs.cache-hit }}
         run: |
           set -euo pipefail
-          args=(--shard "${SHARD}/4")
+          args=(--shard "${SHARD}/8")
           if [ -n "${PR_BASE_SHA}" ]; then
             args+=(--base-ref "${PR_BASE_SHA}")
           fi
           if [ "${EXPORTS_CACHE_HIT}" = "true" ]; then
             args+=(--challenge-export-dir /tmp/comparator-exports)
           else
-            echo "::warning::Base challenge exports cache missed in shard ${SHARD}/4; falling back to local worktree export"
+            echo "::warning::Base challenge exports cache missed in shard ${SHARD}/8; falling back to local worktree export"
           fi
           python3 -B comparator/verify.py "${args[@]}"
 
