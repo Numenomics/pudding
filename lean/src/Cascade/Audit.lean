@@ -63,6 +63,7 @@ import Cascade.Transforms.SelectedWindow
 import Cascade.Transforms.CascadeV070
 import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Transforms.ChildFunnels
+import Cascade.Transforms.NeckPencil
 import Cascade.Transforms.StraightLine
 import Cascade.Transforms.HiddenMarkov
 import Cascade.Transforms.GroupWhitening
@@ -1709,3 +1710,29 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.FusedDenseAdjoints.fusedMlp_hasDerivAt_b1
 #print axioms Cascade.Transforms.FusedDenseAdjoints.fusedMlp_hasDerivAt_w1
 #print axioms Cascade.Transforms.FusedDenseAdjoints.tiled_sum_eq
+
+/-! ## Neck-pencil multi-driver funnel recovery & complement shear (`NeckPencil`) -/
+
+#print axioms Cascade.Transforms.NeckPencil.pencil_affine_similar
+#print axioms Cascade.Transforms.NeckPencil.pencil_affine_generalized_eigen
+#print axioms Cascade.Transforms.NeckPencil.neck_pencil_subspace_eigen
+#print axioms Cascade.Transforms.NeckPencil.neck_pencil_multiplicity_ge
+#print axioms Cascade.Transforms.NeckPencil.neck_pencil_affine_multiplicity_ge
+#print axioms Cascade.Transforms.NeckPencil.driver_scale_from_pencil_eig
+#print axioms Cascade.Transforms.NeckPencil.complementShear_det_one
+#print axioms Cascade.Transforms.NeckPencil.complementShear_inv
+#print axioms Cascade.Transforms.NeckPencil.complementShear_mul_det
+#print axioms Cascade.Transforms.NeckPencil.complementShear_bijective
+#print axioms Cascade.Transforms.NeckPencil.multiDriverCore_inv_fwd
+#print axioms Cascade.Transforms.NeckPencil.multiDriverCore_fwd_inv
+#print axioms Cascade.Transforms.NeckPencil.multiDriverCore_bijective
+#print axioms Cascade.Transforms.NeckPencil.multiDriverCore_lintegral
+#print axioms Cascade.Transforms.NeckPencil.neckPencil_bijective
+#print axioms Cascade.Transforms.NeckPencil.flatTopSat_eq_id
+#print axioms Cascade.Transforms.NeckPencil.abs_tanh_lt_one
+#print axioms Cascade.Transforms.NeckPencil.flatTopSat_abs_lt
+#print axioms Cascade.Transforms.NeckPencil.hasDerivAt_flatTopSat_core
+#print axioms Cascade.Transforms.NeckPencil.hasDerivAt_flatTopSat_pos_wing
+#print axioms Cascade.Transforms.NeckPencil.orthogonal_preserves_norm_sq
+#print axioms Cascade.Transforms.NeckPencil.orthogonal_abs_det_one
+#print axioms Cascade.Transforms.NeckPencil.orthogonal_commutes_group_scale
