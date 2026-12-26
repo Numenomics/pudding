@@ -45,7 +45,8 @@ mkdir "$work/deps"
 cp "$upstream"/{lean-toolchain,lakefile.toml,lake-manifest.json} "$work/deps/"
 cd "$work/deps"
 export MATHLIB_NO_CACHE_ON_UPDATE=1
-export PROOF_WORKERS="${PROOF_WORKERS:-2}"
+default_workers=$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)
+export PROOF_WORKERS="${PROOF_WORKERS:-$default_workers}"
 lean_exe="$(lean --print-prefix)/bin/lean"
 "$lean_exe" --version | grep -F 'version 4.24.0,'
 lake update
