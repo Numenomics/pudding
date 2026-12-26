@@ -87,6 +87,7 @@ import Cascade.Bridges.CompiledParallelAffinity
 import Cascade.Transforms.GraphCompiledEquiv
 import Cascade.Transforms.WoodburyExpressionCollapse
 import Cascade.Certificates.ProgressiveBasinScreen
+import Cascade.Transforms.MaskedBranchBatch
 
 /-!
 # Axiom audit
@@ -1671,3 +1672,18 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Certificates.ProgressiveBasinScreen.warmupSteps3_unimodal_decided
 #print axioms Cascade.Certificates.ProgressiveBasinScreen.warmupSteps3_multimodal
 #print axioms Cascade.Certificates.ProgressiveBasinScreen.warmupSteps3_cold
+
+/-! ## Masked partition equivalence for plate-batched `CondBranch` (`MaskedBranchBatch`) -/
+
+#print axioms Cascade.Transforms.MaskedBranchBatch.thenSet_disjoint_elseSet
+#print axioms Cascade.Transforms.MaskedBranchBatch.thenSet_union_elseSet
+#print axioms Cascade.Transforms.MaskedBranchBatch.partitionedForward_eq_perLaneForward
+#print axioms Cascade.Transforms.MaskedBranchBatch.partitionedForward_untaken_else_irrelevant
+#print axioms Cascade.Transforms.MaskedBranchBatch.partitionedForward_untaken_then_irrelevant
+#print axioms Cascade.Transforms.MaskedBranchBatch.partitionedAdjoint_eq_perLaneAdjoint
+#print axioms Cascade.Transforms.MaskedBranchBatch.partitionedAdjoint_untaken_irrelevant
+#print axioms Cascade.Transforms.MaskedBranchBatch.allTrue_fast_path_adjoint
+#print axioms Cascade.Transforms.MaskedBranchBatch.allFalse_fast_path_adjoint
+#print axioms Cascade.Transforms.MaskedBranchBatch.threeWay_partition_disjoint_union
+#print axioms Cascade.Transforms.MaskedBranchBatch.partitionedAdjoint3_eq_perLaneAdjoint3
+#print axioms Cascade.Transforms.MaskedBranchBatch.lane_permutation_adjoint_invariant
