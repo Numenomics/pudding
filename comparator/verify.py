@@ -25,6 +25,7 @@ This script prevents theorem-statement and definition co-modification drift:
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -548,6 +549,7 @@ def build_and_export_challenges(
     *,
     keep_worktree: bool,
     timeout: int,
+    jobs: int = 1,
 ) -> tuple[dict[str, pathlib.Path], pathlib.Path | None]:
     export_dir.mkdir(parents=True, exist_ok=True)
     wt_dir = pathlib.Path(tempfile.mkdtemp(prefix="pudding-comparator-wt-"))
@@ -589,12 +591,11 @@ def build_and_export_challenges(
             raise RuntimeError(f"lake build failed in challenge worktree (rc={build_proc.returncode})")
         print(f"Built {len(modules)} challenge module(s) in {time.monotonic() - t_build:.1f}s")
 
-        exports: dict[str, pathlib.Path] = {}
-        for name, spec in selected:
+        def _export_one(item: tuple[str, dict[str, Any]]) -> tuple[str, pathlib.Path, int, float]:
+            name, spec = item
             mod = spec["solution_module"]
             out_path = export_dir / f"{pathlib.Path(name).stem}.ndjson"
             targets = export_targets(spec)
-            print(f"Exporting challenge {name} ({mod}, {len(spec['theorem_names'])} theorems)...")
             t_exp = time.monotonic()
             with out_path.open("w", encoding="utf-8") as fh:
                 exp_proc = subprocess.run(
@@ -609,7 +610,18 @@ def build_and_export_challenges(
                 raise RuntimeError(
                     f"leanexport failed for {name} (rc={exp_proc.returncode}): {exp_proc.stderr.strip()}"
                 )
-            print(f"  Exported {out_path.name} ({out_path.stat().st_size} bytes, {time.monotonic() - t_exp:.1f}s)")
+            return name, out_path, out_path.stat().st_size, time.monotonic() - t_exp
+
+        exports: dict[str, pathlib.Path] = {}
+        worker_count = max(1, min(jobs, len(selected)))
+        if worker_count == 1:
+            export_results = [_export_one(item) for item in selected]
+        else:
+            print(f"Exporting {len(selected)} challenge(s) with {worker_count} parallel workers...")
+            with ThreadPoolExecutor(max_workers=worker_count) as pool:
+                export_results = list(pool.map(_export_one, selected))
+        for name, out_path, size_bytes, elapsed in export_results:
+            print(f"  Exported {out_path.name} ({size_bytes} bytes, {elapsed:.1f}s)")
             exports[name] = out_path
         return exports, (wt_dir if keep_worktree else None)
     finally:
@@ -736,7 +748,16 @@ def parse_args() -> argparse.Namespace:
         default=600,
         help="Per-step timeout in seconds (default: 600)",
     )
+    parser.add_argument(
+        "--jobs",
+        "-j",
+        type=int,
+        default=1,
+        help="Number of parallel comparator/export workers (default: 1; pre-builds solution modules first when > 1)",
+    )
     args = parser.parse_args()
+    if args.jobs < 1:
+        parser.error("--jobs must be >= 1")
     if args.export_challenges_only:
         if args.export_challenges_to is None:
             parser.error("--export-challenges-only requires --export-challenges-to")
@@ -793,15 +814,35 @@ def main() -> int:
     tmp_export_dir: tempfile.TemporaryDirectory[str] | None = None
     try:
         if args.check_local_challenges:
-            failures = 0
-            for name, spec in selected:
-                print(
-                    f"Comparing {name} ({len(spec['theorem_names'])} theorems) "
-                    f"against {spec['challenge_module']}..."
+            if args.jobs > 1 and len(selected) > 1:
+                prebuild_mods = list(
+                    dict.fromkeys(
+                        m
+                        for _, spec in selected
+                        for m in (spec["solution_module"], spec["challenge_module"])
+                    )
                 )
+                print(f"Pre-building {len(prebuild_mods)} local module(s) before parallel comparator run...")
+                t_pre = time.monotonic()
+                pre_proc = run(["lake", "build", *prebuild_mods], cwd=LEAN_DIR, timeout=args.timeout, capture=False)
+                if pre_proc.returncode != 0:
+                    raise RuntimeError(f"lake build pre-build failed (rc={pre_proc.returncode})")
+                print(f"Pre-built {len(prebuild_mods)} module(s) in {time.monotonic() - t_pre:.1f}s")
+
+            def _run_local(item: tuple[str, dict[str, Any]]) -> tuple[str, bool, str, float]:
+                name, spec = item
                 t0 = time.monotonic()
                 ok, msg = run_comparator(name, None, timeout=args.timeout)
-                elapsed = time.monotonic() - t0
+                return name, ok, msg, time.monotonic() - t0
+
+            failures = 0
+            worker_count = max(1, min(args.jobs, len(selected)))
+            if worker_count == 1:
+                local_results = [_run_local(item) for item in selected]
+            else:
+                with ThreadPoolExecutor(max_workers=worker_count) as pool:
+                    local_results = list(pool.map(_run_local, selected))
+            for name, ok, msg, elapsed in local_results:
                 status = "PASS" if ok else "FAIL"
                 print(f"  [{status}] {name} ({elapsed:.1f}s): {msg}")
                 if not ok:
@@ -866,6 +907,7 @@ def main() -> int:
                     export_dir,
                     keep_worktree=args.keep_worktree,
                     timeout=args.timeout,
+                    jobs=args.jobs,
                 )
                 exports.update(group_exports)
                 if kept_wt is not None:
@@ -894,16 +936,44 @@ def main() -> int:
                 )
                 return 0
 
-        failures = 0
-        for name, spec in selected:
+        if args.jobs > 1 and len(selected) > 1:
+            prebuild_mods = list(
+                dict.fromkeys(
+                    m
+                    for name, spec in selected
+                    for m in (
+                        [spec["solution_module"], spec["challenge_module"]]
+                        if spec_refs[name] == "local"
+                        else [spec["solution_module"]]
+                    )
+                )
+            )
+            print(f"Pre-building {len(prebuild_mods)} solution module(s) before parallel comparator run...")
+            t_pre = time.monotonic()
+            pre_proc = run(["lake", "build", *prebuild_mods], cwd=LEAN_DIR, timeout=args.timeout, capture=False)
+            if pre_proc.returncode != 0:
+                raise RuntimeError(f"lake build pre-build failed (rc={pre_proc.returncode})")
+            print(f"Pre-built {len(prebuild_mods)} module(s) in {time.monotonic() - t_pre:.1f}s")
+
+        def _run_spec(item: tuple[str, dict[str, Any]]) -> tuple[str, str, int, bool, str, float]:
+            name, spec = item
             ref = spec_refs[name]
             label = spec["challenge_module"] if ref == "local" else ref[:12]
-            print(f"Comparing {name} ({len(spec['theorem_names'])} theorems) against {label}...")
             t0 = time.monotonic()
             ok, msg = run_comparator(name, exports[name], timeout=args.timeout)
-            elapsed = time.monotonic() - t0
+            return name, label, len(spec["theorem_names"]), ok, msg, time.monotonic() - t0
+
+        failures = 0
+        worker_count = max(1, min(args.jobs, len(selected)))
+        if worker_count == 1:
+            spec_results = [_run_spec(item) for item in selected]
+        else:
+            print(f"Running {len(selected)} comparator spec(s) with {worker_count} parallel workers...")
+            with ThreadPoolExecutor(max_workers=worker_count) as pool:
+                spec_results = list(pool.map(_run_spec, selected))
+        for name, label, n_thms, ok, msg, elapsed in spec_results:
             status = "PASS" if ok else "FAIL"
-            print(f"  [{status}] {name} ({elapsed:.1f}s): {msg}")
+            print(f"  [{status}] {name} ({n_thms} theorems vs {label}, {elapsed:.1f}s): {msg}")
             if not ok:
                 failures += 1
 
