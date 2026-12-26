@@ -1,5 +1,6 @@
 import NumenomicsPPL.SoundRewrite
 import NumenomicsPPL.IR
+import NumenomicsPPL.LogQuad
 
 /-!
 # NumenomicsPPL
