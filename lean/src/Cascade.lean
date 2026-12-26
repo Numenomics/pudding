@@ -105,6 +105,7 @@ import Cascade.Transforms.IrAdjointsAndGp
 import Cascade.Transforms.IrGraphPlannerIdentities
 import Cascade.Transforms.LaplaceEvidenceV06
 import Cascade.Transforms.LatentGeometry
+import Cascade.Transforms.MaskedBranchBatch
 import Cascade.Transforms.MultiColorSchurAdmission
 import Cascade.Transforms.MultiDriverCgtt
 import Cascade.Transforms.MultiParentFunnelAndBasinV06
