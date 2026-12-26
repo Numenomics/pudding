@@ -89,6 +89,7 @@ import Cascade.Bridges.CompiledParallelAffinity
 import Cascade.Transforms.GraphCompiledEquiv
 import Cascade.Transforms.WoodburyExpressionCollapse
 import Cascade.Certificates.ProgressiveBasinScreen
+import Cascade.Certificates.ExplorerSettled
 import Cascade.Transforms.MaskedBranchBatch
 
 /-!
@@ -1736,3 +1737,58 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Transforms.NeckPencil.orthogonal_preserves_norm_sq
 #print axioms Cascade.Transforms.NeckPencil.orthogonal_abs_det_one
 #print axioms Cascade.Transforms.NeckPencil.orthogonal_commutes_group_scale
+
+/-! ## Settled explorers and the unseen mass (`ExplorerSettled`) -/
+
+#print axioms Cascade.Certificates.ExplorerSettled.sum_sub_mean
+#print axioms Cascade.Certificates.ExplorerSettled.sum_sub_mean_dotProduct
+#print axioms Cascade.Certificates.ExplorerSettled.virial_add_const
+#print axioms Cascade.Certificates.ExplorerSettled.mean_affine
+#print axioms Cascade.Certificates.ExplorerSettled.virial_affine
+#print axioms Cascade.Certificates.ExplorerSettled.virial_const
+#print axioms Cascade.Certificates.ExplorerSettled.dim_mul_virial
+#print axioms Cascade.Certificates.ExplorerSettled.virial_shift
+#print axioms Cascade.Certificates.ExplorerSettled.dim_mul_virial_gaussian
+#print axioms Cascade.Certificates.ExplorerSettled.dim_mul_virial_gaussian_trace
+#print axioms Cascade.Certificates.ExplorerSettled.mean_gaussian_gradient
+#print axioms Cascade.Certificates.ExplorerSettled.gaussian_energy_eq
+#print axioms Cascade.Certificates.ExplorerSettled.virial_gaussian_nonneg
+#print axioms Cascade.Certificates.ExplorerSettled.virial_gaussian_nonneg_of_posSemidef
+#print axioms Cascade.Certificates.ExplorerSettled.expect_one_sub_virial
+#print axioms Cascade.Certificates.ExplorerSettled.expect_one_sub_virial_gaussian
+#print axioms Cascade.Certificates.ExplorerSettled.expect_one_sub_virial_gaussian_nonneg
+#print axioms Cascade.Certificates.ExplorerSettled.expect_one_sub_virial_gaussian_of_ess
+#print axioms Cascade.Certificates.ExplorerSettled.stein_of_second_moments
+#print axioms Cascade.Certificates.ExplorerSettled.stein_multivariateGaussian
+#print axioms Cascade.Certificates.ExplorerSettled.sqrt_one_add_inv_le_iff
+#print axioms Cascade.Certificates.ExplorerSettled.sqrt_one_add_inv_le_21_20_iff
+#print axioms Cascade.Certificates.ExplorerSettled.doubling_stop
+#print axioms Cascade.Certificates.ExplorerSettled.nextDraws_iterate
+#print axioms Cascade.Certificates.ExplorerSettled.nextDraws_iterate_le
+#print axioms Cascade.Certificates.ExplorerSettled.nextDraws_iterate_succ_le
+#print axioms Cascade.Certificates.ExplorerSettled.capped_doubling_stop
+#print axioms Cascade.Certificates.ExplorerSettled.singletonCount_le_of_refines
+#print axioms Cascade.Certificates.ExplorerSettled.singletonCount_update_fresh
+#print axioms Cascade.Certificates.ExplorerSettled.singletonCount_le_update_fresh
+#print axioms Cascade.Certificates.ExplorerSettled.expect_prod
+#print axioms Cascade.Certificates.ExplorerSettled.expect_sum
+#print axioms Cascade.Certificates.ExplorerSettled.expect_const_mul
+#print axioms Cascade.Certificates.ExplorerSettled.expect_const
+#print axioms Cascade.Certificates.ExplorerSettled.expect_mono
+#print axioms Cascade.Certificates.ExplorerSettled.sum_mul_ne_ite
+#print axioms Cascade.Certificates.ExplorerSettled.expect_unseen
+#print axioms Cascade.Certificates.ExplorerSettled.expect_singletonCount
+#print axioms Cascade.Certificates.ExplorerSettled.singletonMass_sub_unseenMass
+#print axioms Cascade.Certificates.ExplorerSettled.mul_unseenMass_le_singletonMass
+#print axioms Cascade.Certificates.ExplorerSettled.unseenMass_le_pooled
+#print axioms Cascade.Certificates.ExplorerSettled.unseenMass_le_one
+#print axioms Cascade.Certificates.ExplorerSettled.unseenMass_le_expect_goodTuring_of_refines
+#print axioms Cascade.Certificates.ExplorerSettled.unseenMass_le_expect_goodTuring
+#print axioms Cascade.Certificates.ExplorerSettled.explorerSettled_eq_one_iff
+#print axioms Cascade.Certificates.ExplorerSettled.explorerSettled_eq_zero_or_one
+#print axioms Cascade.Certificates.ExplorerSettled.explorerSettled_sound
+#print axioms Cascade.Certificates.ExplorerSettled.explorerSettled_sound_102
+#print axioms Cascade.Certificates.ExplorerSettled.nextExplorerDraws_toNat
+#print axioms Cascade.Certificates.ExplorerSettled.nextExplorerDraws_le_cap
+#print axioms Cascade.Certificates.ExplorerSettled.min_le_nextExplorerDraws
+#print axioms Cascade.Certificates.ExplorerSettled.lt_nextExplorerDraws_iff
