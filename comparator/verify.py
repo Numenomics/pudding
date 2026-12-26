@@ -678,6 +678,87 @@ def run_comparator(
     return False, format_failure_reason(report)
 
 
+LEAN_IMPORT_RE = re.compile(r"^\s*(?:public\s+)?import\s+([A-Za-z0-9_.]+)")
+
+CORE_COMPARATOR_PATHS = frozenset(
+    {
+        "lean/lean-toolchain",
+        "lean/lake-manifest.json",
+        "lean/lakefile.toml",
+        "lean/lakefile.lean",
+        "comparator/verify.py",
+        "comparator/baseline.json",
+        ".github/workflows/verify.yml",
+    }
+)
+
+
+def _spec_affected_files(name: str, spec: dict[str, Any], local_mods: dict[str, tuple[str, list[str]]]) -> set[str]:
+    """Return all repo-relative files in a spec's transitive Lean import closure."""
+    stem = pathlib.Path(name).stem
+    files = {
+        f"comparator/{name}",
+        f"lean/challenges/ComparatorChallenges/{stem}.lean",
+    }
+    visited: set[str] = set()
+    stack: list[str] = [spec["solution_module"]]
+    # Also scan imports from the local challenge file if present.
+    chal_file = CHALLENGES_DIR / f"{stem}.lean"
+    if chal_file.is_file():
+        for line in chal_file.read_text(encoding="utf-8").splitlines():
+            m = LEAN_IMPORT_RE.match(line)
+            if m and m.group(1) in local_mods:
+                stack.append(m.group(1))
+    while stack:
+        mod = stack.pop()
+        if mod in visited or mod not in local_mods:
+            continue
+        visited.add(mod)
+        rel_path, imps = local_mods[mod]
+        files.add(rel_path)
+        for imp in imps:
+            if imp in local_mods and imp not in visited:
+                stack.append(imp)
+    return files
+
+
+def detect_changed_specs(
+    specs: dict[str, dict[str, Any]],
+    base_sha: str,
+) -> list[str]:
+    """Return spec names whose transitive closure changed relative to ``base_sha``.
+
+    Fails open (returns all specs) if ``git diff`` cannot be resolved or if any
+    core Lean/comparator/workflow configuration file changed.
+    """
+    proc = run(["git", "-C", str(ROOT), "diff", "--name-only", f"{base_sha}...HEAD"])
+    if proc.returncode != 0:
+        return sorted(specs)
+    changed = {line.strip() for line in proc.stdout.splitlines() if line.strip()}
+    if not changed:
+        return []
+    if changed & CORE_COMPARATOR_PATHS:
+        return sorted(specs)
+
+    lean_src = LEAN_DIR / "src"
+    local_mods: dict[str, tuple[str, list[str]]] = {}
+    for p in lean_src.rglob("*.lean"):
+        mod = ".".join(p.relative_to(lean_src).with_suffix("").parts)
+        imps = [
+            m.group(1)
+            for line in p.read_text(encoding="utf-8").splitlines()
+            if (m := LEAN_IMPORT_RE.match(line))
+        ]
+        local_mods[mod] = (p.relative_to(ROOT).as_posix(), imps)
+
+    affected: list[str] = []
+    for name, spec in sorted(specs.items()):
+        closure = _spec_affected_files(name, spec, local_mods)
+        if changed & closure:
+            affected.append(name)
+    return affected
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -689,6 +770,16 @@ def parse_args() -> argparse.Namespace:
         "--check-manifest-only",
         action="store_true",
         help="Validate baseline.json, comparator/*.json, and Audit.lean without running Lean",
+    )
+    parser.add_argument(
+        "--changed-only",
+        action="store_true",
+        help="Restrict selected specs to those whose transitive Lean import closure changed vs --base-ref (fails open to all specs on core config edits)",
+    )
+    parser.add_argument(
+        "--print-changed-specs",
+        action="store_true",
+        help="Print the comma-separated list of specs affected vs --base-ref (empty if none) and exit",
     )
     parser.add_argument(
         "--spec",
@@ -766,6 +857,10 @@ def main() -> int:
         f"OK: validated {len(specs)} comparator specs ({total_theorems} theorems) "
         f"against pinned base {base_sha[:12]} and Audit.lean"
     )
+    if args.print_changed_specs:
+        affected = detect_changed_specs(specs, base_sha) if args.base_ref else sorted(specs)
+        print("CHANGED_SPECS=" + ",".join(affected))
+        return 0
     if args.check_manifest_only:
         return 0
 
@@ -776,6 +871,15 @@ def main() -> int:
             print(f"ERROR: unknown spec(s): {unknown}", file=sys.stderr)
             return 2
         selected = [(name, specs[name]) for name in sorted(wanted)]
+    elif args.changed_only and args.base_ref:
+        affected_names = detect_changed_specs(specs, base_sha)
+        selected = [(name, specs[name]) for name in affected_names]
+        print(
+            f"PR change filter vs {base_sha[:12]}: {len(selected)}/{len(specs)} spec(s) affected"
+        )
+        if not selected:
+            print("PASSED: no comparator specs affected by this PR")
+            return 0
     else:
         selected = sorted(specs.items())
 
