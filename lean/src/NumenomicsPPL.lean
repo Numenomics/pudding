@@ -1,6 +1,7 @@
 import NumenomicsPPL.SoundRewrite
 import NumenomicsPPL.IR
 import NumenomicsPPL.LogQuad
+import NumenomicsPPL.LogQuadMv
 import NumenomicsPPL.NonCenter
 import NumenomicsPPL.HmmMarginal
 
