@@ -256,4 +256,158 @@ theorem logQuadMv_centered_marginal (hP₀ : P₀ᵀ = P₀) (c : ℝ)
 
 end Regression
 
+section QrAugmentedResidual
+
+variable {K N : ℕ}
+variable (Q₁₁ : Matrix (Fin K) (Fin K) ℝ) (Q₁₂ : Matrix (Fin K) (Fin N) ℝ)
+  (Q₂₁ : Matrix (Fin N) (Fin K) ℝ) (Q₂₂ : Matrix (Fin N) (Fin N) ℝ)
+  (B : Matrix (Fin N) (Fin K) ℝ) (U : Matrix (Fin K) (Fin K) ℝ)
+  (r : Fin N → ℝ) (c : Fin K → ℝ) (ρ : Fin N → ℝ)
+
+private lemma fromBlocks_mul_transpose_eq_one_blocks
+    (hQ : Matrix.fromBlocks Q₁₁ Q₁₂ Q₂₁ Q₂₂ * (Matrix.fromBlocks Q₁₁ Q₁₂ Q₂₁ Q₂₂)ᵀ = 1) :
+    (Q₁₁ * Q₁₁ᵀ + Q₁₂ * Q₁₂ᵀ = 1) ∧
+    (Q₁₁ * Q₂₁ᵀ + Q₁₂ * Q₂₂ᵀ = 0) ∧
+    (Q₂₁ * Q₁₁ᵀ + Q₂₂ * Q₁₂ᵀ = 0) ∧
+    (Q₂₁ * Q₂₁ᵀ + Q₂₂ * Q₂₂ᵀ = 1) := by
+  rw [Matrix.fromBlocks_transpose, Matrix.fromBlocks_multiply, ← Matrix.fromBlocks_one] at hQ
+  exact Matrix.fromBlocks_inj.mp hQ
+
+private lemma fromBlocks_transpose_mul_eq_one_block22
+    (hQt : (Matrix.fromBlocks Q₁₁ Q₁₂ Q₂₁ Q₂₂)ᵀ * Matrix.fromBlocks Q₁₁ Q₁₂ Q₂₁ Q₂₂ = 1) :
+    Q₁₂ᵀ * Q₁₂ + Q₂₂ᵀ * Q₂₂ = 1 := by
+  rw [Matrix.fromBlocks_transpose, Matrix.fromBlocks_multiply, ← Matrix.fromBlocks_one] at hQt
+  exact (Matrix.fromBlocks_inj.mp hQt).2.2.2
+
+/-- In the orthogonal QR factorization `Qᵀ [I; B] = [U; 0]` and `Qᵀ [0; r] = [c; ρ]`,
+the unique solution `z` to `U z = c` equals `-Q₁₂ ρ` without back-substitution. -/
+theorem qr_augmented_solution_eq
+    (hQ : Matrix.fromBlocks Q₁₁ Q₁₂ Q₂₁ Q₂₂ * (Matrix.fromBlocks Q₁₁ Q₁₂ Q₂₁ Q₂₂)ᵀ = 1)
+    (hU : Q₁₁ᵀ + Q₂₁ᵀ * B = U)
+    (h0B : Q₁₂ᵀ + Q₂₂ᵀ * B = 0)
+    (hc : Q₂₁ᵀ *ᵥ r = c)
+    (hρ : Q₂₂ᵀ *ᵥ r = ρ)
+    (z : Fin K → ℝ) (hz : U *ᵥ z = c) :
+    z = -(Q₁₂ *ᵥ ρ) := by
+  obtain ⟨h11, h12, _, _⟩ := fromBlocks_mul_transpose_eq_one_blocks Q₁₁ Q₁₂ Q₂₁ Q₂₂ hQ
+  have hQ11U : Q₁₁ * U = 1 := by
+    calc Q₁₁ * U
+        = Q₁₁ * (Q₁₁ᵀ + Q₂₁ᵀ * B) + Q₁₂ * (Q₁₂ᵀ + Q₂₂ᵀ * B) := by
+            rw [hU, h0B, Matrix.mul_zero, add_zero]
+      _ = (Q₁₁ * Q₁₁ᵀ + Q₁₂ * Q₁₂ᵀ) + (Q₁₁ * Q₂₁ᵀ + Q₁₂ * Q₂₂ᵀ) * B := by
+            simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_assoc]
+            abel
+      _ = 1 := by rw [h11, h12, Matrix.zero_mul, add_zero]
+  have hsum : Q₁₁ *ᵥ c + Q₁₂ *ᵥ ρ = 0 := by
+    calc Q₁₁ *ᵥ c + Q₁₂ *ᵥ ρ
+        = (Q₁₁ * Q₂₁ᵀ + Q₁₂ * Q₂₂ᵀ) *ᵥ r := by
+            rw [← hc, ← hρ, Matrix.add_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+      _ = 0 := by rw [h12, Matrix.zero_mulVec]
+  have hzc : z = Q₁₁ *ᵥ c := by
+    calc z = (1 : Matrix (Fin K) (Fin K) ℝ) *ᵥ z := (Matrix.one_mulVec z).symm
+      _ = (Q₁₁ * U) *ᵥ z := by rw [hQ11U]
+      _ = Q₁₁ *ᵥ c := by rw [← Matrix.mulVec_mulVec, hz]
+  rw [hzc]
+  exact eq_neg_of_add_eq_zero_left hsum
+
+/-- Cancellation-free residual identity: for the augmented QR factorization
+`Qᵀ [I; B] = [U; 0]` and `Qᵀ [0; r] = [c; ρ]`, the fitted residual `r - B z`
+equals `Q₂₂ ρ` directly, avoiding catastrophic cancellation when `‖B‖ ≫ 1`. -/
+theorem qr_augmented_residual_eq
+    (hQ : Matrix.fromBlocks Q₁₁ Q₁₂ Q₂₁ Q₂₂ * (Matrix.fromBlocks Q₁₁ Q₁₂ Q₂₁ Q₂₂)ᵀ = 1)
+    (hU : Q₁₁ᵀ + Q₂₁ᵀ * B = U)
+    (h0B : Q₁₂ᵀ + Q₂₂ᵀ * B = 0)
+    (hc : Q₂₁ᵀ *ᵥ r = c)
+    (hρ : Q₂₂ᵀ *ᵥ r = ρ)
+    (z : Fin K → ℝ) (hz : U *ᵥ z = c) :
+    r - B *ᵥ z = Q₂₂ *ᵥ ρ := by
+  obtain ⟨_, _, h21, h22⟩ := fromBlocks_mul_transpose_eq_one_blocks Q₁₁ Q₁₂ Q₂₁ Q₂₂ hQ
+  have hQ21U : Q₂₁ * U = B := by
+    calc Q₂₁ * U
+        = Q₂₁ * (Q₁₁ᵀ + Q₂₁ᵀ * B) + Q₂₂ * (Q₁₂ᵀ + Q₂₂ᵀ * B) := by
+            rw [hU, h0B, Matrix.mul_zero, add_zero]
+      _ = (Q₂₁ * Q₁₁ᵀ + Q₂₂ * Q₁₂ᵀ) + (Q₂₁ * Q₂₁ᵀ + Q₂₂ * Q₂₂ᵀ) * B := by
+            simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_assoc]
+            abel
+      _ = B := by rw [h21, h22, zero_add, Matrix.one_mul]
+  have hr_decomp : Q₂₁ *ᵥ c + Q₂₂ *ᵥ ρ = r := by
+    calc Q₂₁ *ᵥ c + Q₂₂ *ᵥ ρ
+        = (Q₂₁ * Q₂₁ᵀ + Q₂₂ * Q₂₂ᵀ) *ᵥ r := by
+            rw [← hc, ← hρ, Matrix.add_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+      _ = r := by rw [h22, Matrix.one_mulVec]
+  calc r - B *ᵥ z
+      = (Q₂₁ *ᵥ c + Q₂₂ *ᵥ ρ) - (Q₂₁ * U) *ᵥ z := by rw [hr_decomp, hQ21U]
+    _ = (Q₂₁ *ᵥ c + Q₂₂ *ᵥ ρ) - Q₂₁ *ᵥ c := by rw [← Matrix.mulVec_mulVec, hz]
+    _ = Q₂₂ *ᵥ ρ := by abel
+
+/-- Orthogonal energy identity: the combined squared norm of the fitted residual
+`r - B z` and standardized displacement `z` equals `‖ρ‖²`. -/
+theorem qr_augmented_residual_norm_sq
+    (hQ : Matrix.fromBlocks Q₁₁ Q₁₂ Q₂₁ Q₂₂ * (Matrix.fromBlocks Q₁₁ Q₁₂ Q₂₁ Q₂₂)ᵀ = 1)
+    (hQt : (Matrix.fromBlocks Q₁₁ Q₁₂ Q₂₁ Q₂₂)ᵀ * Matrix.fromBlocks Q₁₁ Q₁₂ Q₂₁ Q₂₂ = 1)
+    (hU : Q₁₁ᵀ + Q₂₁ᵀ * B = U)
+    (h0B : Q₁₂ᵀ + Q₂₂ᵀ * B = 0)
+    (hc : Q₂₁ᵀ *ᵥ r = c)
+    (hρ : Q₂₂ᵀ *ᵥ r = ρ)
+    (z : Fin K → ℝ) (hz : U *ᵥ z = c) :
+    (r - B *ᵥ z) ⬝ᵥ (r - B *ᵥ z) + z ⬝ᵥ z = ρ ⬝ᵥ ρ := by
+  have hz_eq := qr_augmented_solution_eq Q₁₁ Q₁₂ Q₂₁ Q₂₂ B U r c ρ hQ hU h0B hc hρ z hz
+  have he_eq := qr_augmented_residual_eq Q₁₁ Q₁₂ Q₂₁ Q₂₂ B U r c ρ hQ hU h0B hc hρ z hz
+  have h22t := fromBlocks_transpose_mul_eq_one_block22 Q₁₁ Q₁₂ Q₂₁ Q₂₂ hQt
+  rw [he_eq, hz_eq, neg_dotProduct, dotProduct_neg, neg_neg]
+  have hdot : ∀ {M : ℕ} (A : Matrix (Fin M) (Fin N) ℝ),
+      (A *ᵥ ρ) ⬝ᵥ (A *ᵥ ρ) = ρ ⬝ᵥ (Aᵀ * A) *ᵥ ρ := fun A => by
+    rw [dotProduct_mulVec, ← mulVec_transpose, Matrix.mulVec_mulVec, dotProduct_comm]
+  calc (Q₂₂ *ᵥ ρ) ⬝ᵥ (Q₂₂ *ᵥ ρ) + (Q₁₂ *ᵥ ρ) ⬝ᵥ (Q₁₂ *ᵥ ρ)
+      = ρ ⬝ᵥ ((Q₂₂ᵀ * Q₂₂) *ᵥ ρ) + ρ ⬝ᵥ ((Q₁₂ᵀ * Q₁₂) *ᵥ ρ) := by
+          rw [hdot Q₂₂, hdot Q₁₂]
+    _ = ρ ⬝ᵥ ((Q₁₂ᵀ * Q₁₂ + Q₂₂ᵀ * Q₂₂) *ᵥ ρ) := by
+          rw [Matrix.add_mulVec, dotProduct_add, add_comm]
+    _ = ρ ⬝ᵥ ρ := by rw [h22t, Matrix.one_mulVec]
+
+/-- Normal-equation equivalence: `Uᵀ U = Bᵀ B + I` and `z` solves `(Bᵀ B + I) z = Bᵀ r`. -/
+theorem qr_augmented_normal_eq
+    (hQ : Matrix.fromBlocks Q₁₁ Q₁₂ Q₂₁ Q₂₂ * (Matrix.fromBlocks Q₁₁ Q₁₂ Q₂₁ Q₂₂)ᵀ = 1)
+    (hU : Q₁₁ᵀ + Q₂₁ᵀ * B = U)
+    (h0B : Q₁₂ᵀ + Q₂₂ᵀ * B = 0)
+    (hc : Q₂₁ᵀ *ᵥ r = c)
+    (hρ : Q₂₂ᵀ *ᵥ r = ρ)
+    (z : Fin K → ℝ) (hz : U *ᵥ z = c) :
+    Uᵀ * U = Bᵀ * B + 1 ∧ (Bᵀ * B + 1) *ᵥ z = Bᵀ *ᵥ r := by
+  obtain ⟨h11, h12, h21, h22⟩ := fromBlocks_mul_transpose_eq_one_blocks Q₁₁ Q₁₂ Q₂₁ Q₂₂ hQ
+  have hUtU : Uᵀ * U = Bᵀ * B + 1 := by
+    calc Uᵀ * U
+        = (Q₁₁ᵀ + Q₂₁ᵀ * B)ᵀ * (Q₁₁ᵀ + Q₂₁ᵀ * B) +
+            (Q₁₂ᵀ + Q₂₂ᵀ * B)ᵀ * (Q₁₂ᵀ + Q₂₂ᵀ * B) := by
+            rw [hU, h0B, Matrix.mul_zero, add_zero]
+      _ = (Q₁₁ + Bᵀ * Q₂₁) * (Q₁₁ᵀ + Q₂₁ᵀ * B) +
+            (Q₁₂ + Bᵀ * Q₂₂) * (Q₁₂ᵀ + Q₂₂ᵀ * B) := by
+            simp only [Matrix.transpose_add, Matrix.transpose_mul, Matrix.transpose_transpose]
+      _ = (Q₁₁ * Q₁₁ᵀ + Q₁₂ * Q₁₂ᵀ) +
+            (Q₁₁ * Q₂₁ᵀ + Q₁₂ * Q₂₂ᵀ) * B +
+            Bᵀ * (Q₂₁ * Q₁₁ᵀ + Q₂₂ * Q₁₂ᵀ) +
+            Bᵀ * ((Q₂₁ * Q₂₁ᵀ + Q₂₂ * Q₂₂ᵀ) * B) := by
+            simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_assoc]
+            abel
+      _ = Bᵀ * B + 1 := by
+            rw [h11, h12, h21, h22, Matrix.zero_mul, Matrix.mul_zero, Matrix.one_mul,
+              add_zero, add_zero, add_comm]
+  have hUtc : Uᵀ *ᵥ c = Bᵀ *ᵥ r := by
+    calc Uᵀ *ᵥ c
+        = (Q₁₁ᵀ + Q₂₁ᵀ * B)ᵀ *ᵥ c + (Q₁₂ᵀ + Q₂₂ᵀ * B)ᵀ *ᵥ ρ := by
+            rw [hU, h0B, Matrix.transpose_zero, Matrix.zero_mulVec, add_zero]
+      _ = (Q₁₁ + Bᵀ * Q₂₁) *ᵥ (Q₂₁ᵀ *ᵥ r) + (Q₁₂ + Bᵀ * Q₂₂) *ᵥ (Q₂₂ᵀ *ᵥ r) := by
+            simp only [Matrix.transpose_add, Matrix.transpose_mul, Matrix.transpose_transpose,
+              ← hc, ← hρ]
+      _ = (Q₁₁ * Q₂₁ᵀ + Q₁₂ * Q₂₂ᵀ) *ᵥ r +
+            Bᵀ *ᵥ ((Q₂₁ * Q₂₁ᵀ + Q₂₂ * Q₂₂ᵀ) *ᵥ r) := by
+            simp only [Matrix.add_mulVec, Matrix.mulVec_add, Matrix.mulVec_mulVec,
+              Matrix.add_mul, Matrix.mul_assoc]
+            abel
+      _ = Bᵀ *ᵥ r := by rw [h12, h22, Matrix.zero_mulVec, zero_add, Matrix.one_mulVec]
+  refine ⟨hUtU, ?_⟩
+  rw [← hUtU, ← Matrix.mulVec_mulVec, hz, hUtc]
+
+end QrAugmentedResidual
+
 end NumenomicsPPL
