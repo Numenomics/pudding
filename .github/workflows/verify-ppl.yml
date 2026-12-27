@@ -1,0 +1,170 @@
+name: Verify PPL
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lean/src/NumenomicsPPL/**"
+      - "lean/src/NumenomicsPPL.lean"
+      - "lean/lean-toolchain"
+      - "lean/lakefile.toml"
+      - "lean/lake-manifest.json"
+      - ".github/workflows/verify-ppl.yml"
+  pull_request:
+    paths:
+      - "lean/src/NumenomicsPPL/**"
+      - "lean/src/NumenomicsPPL.lean"
+      - "lean/lean-toolchain"
+      - "lean/lakefile.toml"
+      - "lean/lake-manifest.json"
+      - ".github/workflows/verify-ppl.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: verify-ppl-${{ github.event_name == 'push' && 'main' || github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  lean-ppl:
+    name: Build & Verify NumenomicsPPL
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Restore elan cache
+        id: cache-elan
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain') }}
+
+      - name: Install elan
+        run: |
+          set -euo pipefail
+          if [ ! -x "${HOME}/.elan/bin/lake" ]; then
+            curl -fsSL \
+              -o "${RUNNER_TEMP}/elan-init.sh" \
+              "https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh"
+            sh "${RUNNER_TEMP}/elan-init.sh" -y --default-toolchain none
+          fi
+          echo "${HOME}/.elan/bin" >> "${GITHUB_PATH}"
+          (cd lean && "${HOME}/.elan/bin/lake" --version)
+
+      - name: Save elan cache
+        if: steps.cache-elan.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain') }}
+
+      - name: Restore Lake packages cache
+        id: cache-lake-packages
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lean/.lake/packages
+          key: lake-packages-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+
+      - name: Fetch Mathlib cache
+        if: steps.cache-lake-packages.outputs.cache-hit != 'true'
+        working-directory: lean
+        run: lake exe cache get
+
+      - name: Save Lake packages cache
+        if: steps.cache-lake-packages.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lean/.lake/packages
+          key: lake-packages-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+
+      - name: Restore Lean build cache
+        id: cache-lean-build
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lean/.lake/build
+          key: lean-build-ppl-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            lean-build-ppl-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-
+            lean-build-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-
+
+      - name: Build NumenomicsPPL Lean library
+        working-directory: lean
+        run: lake build NumenomicsPPL
+
+      - name: Assert zero sorry across NumenomicsPPL
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, re, sys
+
+          def strip_lean_comments_and_strings(text: str) -> str:
+              out = []
+              i, n, depth = 0, len(text), 0
+              while i < n:
+                  if depth == 0 and text[i] == '"':
+                      out.append(" ")
+                      i += 1
+                      while i < n:
+                          if text[i] == "\\" and i + 1 < n:
+                              out.append(" ")
+                              i += 2
+                          elif text[i] == '"':
+                              out.append(" ")
+                              i += 1
+                              break
+                          else:
+                              out.append(text[i])
+                              i += 1
+                  elif depth == 0 and text[i : i + 2] == "--":
+                      out.append(" ")
+                      while i < n and text[i] != "\n":
+                          i += 1
+                  elif text[i : i + 2] == "/-":
+                      if depth == 0:
+                          out.append(" ")
+                      depth += 1
+                      i += 2
+                  elif depth > 0 and text[i : i + 2] == "-/":
+                      depth -= 1
+                      i += 2
+                  else:
+                      if depth == 0:
+                          out.append(text[i])
+                      i += 1
+              return "".join(out)
+
+          files = sorted(pathlib.Path("lean/src/NumenomicsPPL").rglob("*.lean"))
+          root_mod = pathlib.Path("lean/src/NumenomicsPPL.lean")
+          if root_mod.exists():
+              files.append(root_mod)
+          assert files, "No Lean files found under lean/src/NumenomicsPPL"
+
+          pattern = re.compile(r"\b(sorry|admit)\b")
+          failures = []
+          for path in files:
+              stripped = strip_lean_comments_and_strings(path.read_text(encoding="utf-8"))
+              for match in pattern.finditer(stripped):
+                  failures.append(f"{path}: forbidden token `{match.group(1)}`")
+
+          if failures:
+              for line in failures:
+                  print(line, file=sys.stderr)
+              sys.exit(1)
+          print(f"Verified 0 sorry/admit across {len(files)} NumenomicsPPL Lean files.")
+          PY
+
+      - name: Save Lean build cache
+        if: github.ref == 'refs/heads/main' && steps.cache-lean-build.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lean/.lake/build
+          key: lean-build-ppl-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-${{ github.sha }}
