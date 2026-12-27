@@ -91,6 +91,7 @@ import Cascade.Transforms.GraphCompiledEquiv
 import Cascade.Transforms.WoodburyExpressionCollapse
 import Cascade.Certificates.ProgressiveBasinScreen
 import Cascade.Certificates.UndiscoveredBasins
+import Cascade.Certificates.TwoSampleLevel
 import Cascade.Certificates.PairSearch
 import Cascade.Transforms.MaskedBranchBatch
 import Cascade.Bridges.DiagonalChartAndRqmc
@@ -2188,3 +2189,21 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.Transforms.TakahashiSelectedInverse.woodbury_diag_inv_eq_col_norm_sq
 #print axioms Cascade.Transforms.TakahashiSelectedInverse.woodbury_quadform_inv_eq_norm_sq
 #print axioms Cascade.Transforms.TakahashiSelectedInverse.woodbury_trace_diag_eq_sum_col_norm_sq
+
+
+/-! ## Two-sample Mann–Whitney level screening algebraic & refinement invariants (`TwoSampleLevel`) -/
+
+#print axioms Cascade.Certificates.TwoSampleLevel.mwKernel_nonneg
+#print axioms Cascade.Certificates.TwoSampleLevel.mwKernel_le_one
+#print axioms Cascade.Certificates.TwoSampleLevel.mwKernel_antisymm
+#print axioms Cascade.Certificates.TwoSampleLevel.mwKernel_abs_sub_le_one
+#print axioms Cascade.Certificates.TwoSampleLevel.mwStat_range
+#print axioms Cascade.Certificates.TwoSampleLevel.mwStat_antisymm
+#print axioms Cascade.Certificates.TwoSampleLevel.mwStat_abs_sub_half_symm
+#print axioms Cascade.Certificates.TwoSampleLevel.mwStat_bounded_diff_left
+#print axioms Cascade.Certificates.TwoSampleLevel.mwStat_bounded_diff_right
+#print axioms Cascade.Certificates.TwoSampleLevel.effectiveTwoSample_symm
+#print axioms Cascade.Certificates.TwoSampleLevel.effectiveTwoSample_le_min
+#print axioms Cascade.Certificates.TwoSampleLevel.sum_sq_bounded_diffs
+#print axioms Cascade.Certificates.TwoSampleLevel.mcdiarmid_exponent_eq
+#print axioms Cascade.Certificates.TwoSampleLevel.singletonCount_le_of_barrier_guarded
