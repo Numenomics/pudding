@@ -13,9 +13,9 @@ import NumenomicsPPL.SoundRewrite
 /-!
 # LogQuad Gaussian marginalization and BlockDiag plate elimination
 
-Gate 2 formal proofs for Numenomics PPL v2:
-
 * `sufficient_stats_normal_sum` — collapsing `n` iid Normal observations into a single `LogQuad`.
+* `sufficient_stats_normal_weighted_centered` — marginal density with unequal scales.
+* `west_weighted_stats_exact` — equivalence of online and batch weighted statistics.
 * `LogQuad.marginalLogZ` — closed-form marginal log-normalizer of a 1D `LogQuad`.
 * `logQuad_add` — additive closure of `LogQuad` natural parameters.
 * `logQuad_complete_square` — completing the square for `P > 0`.
@@ -77,6 +77,208 @@ theorem logQuad_complete_square (q : LogQuad) (hP : 0 < q.P) (x : ℝ) :
   have hP0 : q.P ≠ 0 := hP.ne'
   field_simp
   ring
+
+/-! ## Weighted Gaussian observations -/
+
+/-- The Gaussian prior in the natural parameters of `normal_logQuad_eq`. -/
+def normal_logQuad (μ τ : ℝ) : LogQuad :=
+  ⟨1 / τ ^ 2, μ / τ ^ 2, -(μ ^ 2) / (2 * τ ^ 2) - Real.log τ -
+    (1 / 2) * Real.log (2 * Real.pi)⟩
+
+/-- Likelihood for a common location with observation-specific standard deviations. -/
+def weightedNormalLogQuad {n : ℕ} (y s : Fin n → ℝ) : LogQuad :=
+  ⟨∑ i, 1 / (s i) ^ 2, ∑ i, 1 / (s i) ^ 2 * y i,
+    -(∑ i, 1 / (s i) ^ 2 * (y i) ^ 2) / 2 - ∑ i, Real.log (s i) -
+      (n : ℝ) / 2 * Real.log (2 * Real.pi)⟩
+
+/-- Combine natural parameters as in `logQuad_add`. -/
+def LogQuad.combine (p q : LogQuad) : LogQuad :=
+  ⟨p.P + q.P, p.b + q.b, p.c + q.c⟩
+
+/-- The weighted first and second moments suffice for the heteroscedastic likelihood. -/
+theorem sufficient_stats_normal_weighted (n : ℕ) (y s : Fin n → ℝ) (α : ℝ)
+    (hs : ∀ i, 0 < s i) :
+    ∑ i, (-(y i - α) ^ 2 / (2 * (s i) ^ 2) - Real.log (s i) -
+      (1 / 2) * Real.log (2 * Real.pi)) = (weightedNormalLogQuad y s).eval α := by
+  have term (i : Fin n) :
+      -(y i - α) ^ 2 / (2 * (s i) ^ 2) =
+        -(1 / 2) * (1 / (s i) ^ 2) * α ^ 2 + (1 / (s i) ^ 2 * y i) * α -
+          (1 / (s i) ^ 2 * (y i) ^ 2) / 2 := by
+    have := hs i
+    field_simp
+    ring
+  simp only [term, Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_const,
+    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← Finset.sum_mul, ← Finset.mul_sum,
+    ← Finset.sum_div, LogQuad.eval, weightedNormalLogQuad]
+  ring
+
+/-- Moving the center from the weighted mean to `a` adds a squared displacement.
+The moment equation also covers the empty prefix of an online calculation. -/
+theorem weighted_scatter_shift {n : ℕ} (w y : Fin n → ℝ) (m a : ℝ)
+    (hm : ∑ i, w i * y i = (∑ i, w i) * m) :
+    ∑ i, w i * (y i - a) ^ 2 =
+      (∑ i, w i * (y i - m) ^ 2) + (∑ i, w i) * (m - a) ^ 2 := by
+  have term (i : Fin n) :
+      w i * (y i - a) ^ 2 = w i * (y i - m) ^ 2 + w i * (m - a) ^ 2 +
+        (w i * y i - w i * m) * (2 * (m - a)) := by ring
+  simp only [term, Finset.sum_add_distrib, ← Finset.sum_mul, Finset.sum_sub_distrib,
+    hm, sub_self, zero_mul, add_zero]
+
+/-- With positive weights the batch mean satisfies the moment equation even for `n = 0`. -/
+lemma weighted_mean_moment {n : ℕ} (w y : Fin n → ℝ) (hw : ∀ i, 0 < w i) :
+    ∑ i, w i * y i = (∑ i, w i) * ((∑ i, w i * y i) / ∑ i, w i) := by
+  cases n with
+  | zero => simp
+  | succ n =>
+    have hW : 0 < ∑ i, w i := Finset.sum_pos (fun i _ => hw i) Finset.univ_nonempty
+    rw [mul_div_cancel₀ _ hW.ne']
+
+/-- Centering isolates the within-group scatter from the prior-to-mean displacement.
+For an empty group, Lean's total division sets the unused mean to zero. -/
+theorem sufficient_stats_normal_weighted_centered (n : ℕ) (y s : Fin n → ℝ)
+    (μ τ : ℝ) (hs : ∀ i, 0 < s i) (hτ : 0 < τ) :
+    let w := fun i => 1 / (s i) ^ 2
+    let W := ∑ i, w i
+    let ybar := (∑ i, w i * y i) / W
+    let S := ∑ i, w i * (y i - ybar) ^ 2
+    let D := ∑ i, Real.log (s i)
+    ((normal_logQuad μ τ).combine (weightedNormalLogQuad y s)).marginalLogZ =
+      -(n : ℝ) / 2 * Real.log (2 * Real.pi) - D - (1 / 2) * Real.log (1 + τ ^ 2 * W) -
+        (1 / 2) * (S + W * (ybar - μ) ^ 2 / (1 + τ ^ 2 * W)) := by
+  intro w W ybar S D
+  have hw (i) : 0 < w i := one_div_pos.mpr (pow_pos (hs i) _)
+  have hW : 0 ≤ W := Finset.sum_nonneg fun i _ => (hw i).le
+  have hm : ∑ i, w i * y i = W * ybar := weighted_mean_moment w y hw
+  have hS : ∑ i, w i * (y i) ^ 2 = S + W * ybar ^ 2 := by
+    simpa only [sub_zero] using weighted_scatter_shift w y ybar 0 hm
+  have hlog : Real.log (1 / τ ^ 2 + W) = Real.log (1 + τ ^ 2 * W) - 2 * Real.log τ := by
+    rw [show 1 / τ ^ 2 + W = (1 + τ ^ 2 * W) / τ ^ 2 by field_simp,
+      Real.log_div (by positivity) (by positivity), Real.log_pow, Nat.cast_ofNat]
+  have hquad : (μ / τ ^ 2 + W * ybar) ^ 2 / (2 * (1 / τ ^ 2 + W)) =
+      μ ^ 2 / (2 * τ ^ 2) + W * ybar ^ 2 / 2 -
+        (1 / 2) * (W * (ybar - μ) ^ 2 / (1 + τ ^ 2 * W)) := by
+    field_simp
+    ring
+  unfold LogQuad.marginalLogZ LogQuad.combine normal_logQuad weightedNormalLogQuad
+  dsimp only
+  rw [hm, hS, hlog, hquad]
+  ring
+
+/-- With no observations the normalized prior integrates to one. -/
+theorem sufficient_stats_normal_weighted_empty (y s : Fin 0 → ℝ) (μ τ : ℝ) (hτ : 0 < τ) :
+    ((normal_logQuad μ τ).combine (weightedNormalLogQuad y s)).marginalLogZ = 0 := by
+  simpa using sufficient_stats_normal_weighted_centered 0 y s μ τ (fun i => Fin.elim0 i) hτ
+
+/-! ## Online weighted scatter -/
+
+/-- West's increment combines the cost of shifting the old center with the new residual. -/
+theorem west_weighted_scatter_step (W₀ w ybar₀ y : ℝ) (hW₀ : 0 ≤ W₀) (hw : 0 < w) :
+    let W := W₀ + w
+    let ybar' := ybar₀ + (w / W) * (y - ybar₀)
+    W₀ * (ybar₀ - ybar') ^ 2 + w * (y - ybar') ^ 2 =
+      W₀ * (w / W) * (y - ybar₀) ^ 2 := by
+  dsimp only
+  field_simp
+  ring
+
+/-- Running weight, weighted mean and unnormalized centered sum of squares. -/
+@[ext] structure CenteredStats where
+  weight : ℝ
+  mean : ℝ
+  scatter : ℝ
+
+/-- Update all three statistics using the old mean for both increments. -/
+def CenteredStats.push (z : CenteredStats) (w y : ℝ) : CenteredStats :=
+  let W := z.weight + w
+  let r := w / W
+  let δ := y - z.mean
+  ⟨W, z.mean + r * δ, z.scatter + z.weight * r * δ ^ 2⟩
+
+/-- Process the observations in index order, starting with the empty group. -/
+def westWeightedStats : (n : ℕ) → (Fin n → ℝ) → (Fin n → ℝ) → CenteredStats
+  | 0, _, _ => ⟨0, 0, 0⟩
+  | n + 1, w, y =>
+    (westWeightedStats n (fun i => w i.castSucc) (fun i => y i.castSucc)).push
+      (w (Fin.last n)) (y (Fin.last n))
+
+/-- After every prefix, West's recurrence agrees with the batch statistics.
+Thus the result depends only on the weighted observations, irrespective of their order. -/
+theorem west_weighted_stats_exact (n : ℕ) (w y : Fin n → ℝ) (hw : ∀ i, 0 < w i) :
+    let z := westWeightedStats n w y
+    z.weight = ∑ i, w i ∧
+    z.mean = (∑ i, w i * y i) / (∑ i, w i) ∧
+    z.scatter = ∑ i, w i * (y i - z.mean) ^ 2 := by
+  induction n with
+  | zero => simp [westWeightedStats]
+  | succ n ih =>
+    let w₀ (i : Fin n) := w i.castSucc
+    let y₀ (i : Fin n) := y i.castSucc
+    let z := westWeightedStats n w₀ y₀
+    let k := Fin.last n
+    have hw₀ (i) : 0 < w₀ i := hw i.castSucc
+    obtain ⟨hW, hm, hS⟩ := ih w₀ y₀ hw₀
+    have hW₀ : 0 ≤ z.weight := hW.symm ▸ Finset.sum_nonneg fun i _ => (hw₀ i).le
+    have hmoment : ∑ i, w₀ i * y₀ i = (∑ i, w₀ i) * z.mean := by
+      rw [show z.mean = _ from hm]
+      exact weighted_mean_moment w₀ y₀ hw₀
+    let z' := z.push (w k) (y k)
+    change z'.weight = _ ∧ z'.mean = _ ∧ z'.scatter = ∑ i, w i * (y i - z'.mean) ^ 2
+    rw [Fin.sum_univ_castSucc w, Fin.sum_univ_castSucc (fun i => w i * y i),
+      Fin.sum_univ_castSucc (fun i => w i * (y i - z'.mean) ^ 2)]
+    rw [hmoment, weighted_scatter_shift w₀ y₀ z.mean z'.mean hmoment, ← hW, ← hS]
+    refine ⟨rfl, ?_, ?_⟩
+    · change z'.mean = (z.weight * z.mean + w k * y k) / (z.weight + w k)
+      have hk := hw k
+      dsimp only [z', CenteredStats.push]
+      field_simp
+      ring
+    · rw [add_assoc]
+      exact congrArg (z.scatter + ·)
+        (west_weighted_scatter_step z.weight (w k) z.mean (y k) hW₀ (hw k)).symm
+
+/-- Reordering the observation-weight pairs preserves all three online statistics. -/
+theorem west_weighted_stats_perm (n : ℕ) (w y : Fin n → ℝ) (hw : ∀ i, 0 < w i)
+    (e : Equiv.Perm (Fin n)) :
+    westWeightedStats n (w ∘ e) (y ∘ e) = westWeightedStats n w y := by
+  obtain ⟨hW, hm, hS⟩ := west_weighted_stats_exact n w y hw
+  obtain ⟨hW', hm', hS'⟩ :=
+    west_weighted_stats_exact n (w ∘ e) (y ∘ e) (fun i => hw (e i))
+  have hmean : (westWeightedStats n (w ∘ e) (y ∘ e)).mean = (westWeightedStats n w y).mean := by
+    simp only [hm', hm, Function.comp_apply, Equiv.sum_comp e w, Equiv.sum_comp e (fun i => w i * y i)]
+  ext
+  · rw [hW', hW]
+    exact Equiv.sum_comp e w
+  · exact hmean
+  · rw [hS', hS, hmean]
+    exact Equiv.sum_comp e (fun i => w i * (y i - (westWeightedStats n w y).mean) ^ 2)
+
+/-! ## Conditional Gaussian parameters -/
+
+/-- The observation and prior anchors give the same conditional mean. -/
+theorem conditional_mean_obs_anchored (μ τ W ybar : ℝ) (hτ : 0 < τ) (hW : 0 ≤ W) :
+    ybar + (μ - ybar) / (1 + τ ^ 2 * W) =
+      μ + (τ ^ 2 * W / (1 + τ ^ 2 * W)) * (ybar - μ) := by
+  field_simp
+  ring
+
+/-- The observation anchor agrees with the natural-parameter conditional mean. -/
+theorem conditional_mean_obs_anchored_eq_precision (μ τ W ybar : ℝ)
+    (hτ : 0 < τ) (hW : 0 ≤ W) :
+    ybar + (μ - ybar) / (1 + τ ^ 2 * W) =
+      (μ / τ ^ 2 + W * ybar) / (1 / τ ^ 2 + W) := by
+  field_simp
+  ring
+
+/-- The conditional variance can be expressed using the prior variance directly. -/
+theorem conditional_var_obs_anchored (τ W : ℝ) (hτ : 0 < τ) (hW : 0 ≤ W) :
+    1 / (W + 1 / τ ^ 2) = τ ^ 2 / (1 + τ ^ 2 * W) := by
+  field_simp
+  ring
+
+/-- The variance is the reciprocal of the combined precision. -/
+theorem conditional_var_obs_anchored_eq_precision (τ W : ℝ) (hτ : 0 < τ) (hW : 0 ≤ W) :
+    τ ^ 2 / (1 + τ ^ 2 * W) = 1 / (1 / τ ^ 2 + W) := by
+  rw [← conditional_var_obs_anchored τ W hτ hW, add_comm W]
 
 /-! ## Bridge to `gaussianPDFReal` and exact 1D integration -/
 
@@ -264,7 +466,7 @@ private lemma lintegral_logQuad_mul (q : LogQuad) (hP : 0 < q.P)
   simp only [Pi.mul_apply, ofReal_exp_logQuad_eval_eq q hP x]
   ring
 
-/-! ## Gate 2 soundness theorems -/
+/-! ## Soundness of Gaussian elimination -/
 
 /-- Eliminating a single conditionally Gaussian latent variable `x : ℝ` from a joint measure
 on `Θ × ℝ` whose log-density is a `LogQuad` in `x` with parameters `(P θ, b θ, c θ)`. -/

@@ -15,11 +15,10 @@ import NumenomicsPPL.SoundRewrite
 /-!
 # Multivariate `LogQuad` Gaussian marginalization and `BlockDiag(k)` plate elimination
 
-Gate 8 formal proofs for Numenomics PPL v2:
-
 * `LogQuadMv K` — multivariate quadratic log-density `-(1/2) xᵀ P x + bᵀ x + c` on `Fin K → ℝ`.
 * `LogQuadMv.marginalLogZOf` — closed-form marginal log-normalizer given Cholesky factor `L`
   with `P = L Lᵀ` and posterior mean `m` with `P m = b`.
+* `sum_quadForm_eq_trace_outer` and `logQuadMv_group_prior_hoist` — shared prior calculations.
 * `logQuadMv_complete_square` — completing the square for symmetric `P` and `P *ᵥ m = b`.
 * `logQuadMv_lintegral_eq` / `logQuadMv_integral_eq` — exact `K`-dimensional Gaussian marginal
   integral proved via the linear change of variables `x = m + L⁻¹ᵀ z` and Haar determinant Jacobian.
@@ -57,6 +56,33 @@ def LogQuadMv.eval {K : ℕ} (q : LogQuadMv K) (x : Fin K → ℝ) : ℝ :=
 def LogQuadMv.marginalLogZOf {K : ℕ} (q : LogQuadMv K)
     (L : Matrix (Fin K) (Fin K) ℝ) (m : Fin K → ℝ) : ℝ :=
   (1 / 2) * (q.b ⬝ᵥ m) + (K : ℝ) / 2 * Real.log (2 * Real.pi) - Real.log |L.det| + q.c
+
+/-- Contract the sum of group outer products with the shared precision just once.
+The trace identity does not require symmetry or invertibility. -/
+theorem sum_quadForm_eq_trace_outer {G K : ℕ} (d : Fin G → Fin K → ℝ)
+    (P : Matrix (Fin K) (Fin K) ℝ) :
+    ∑ g, d g ⬝ᵥ P.mulVec (d g) =
+      Matrix.trace (P * ∑ g, Matrix.vecMulVec (d g) (d g)) := by
+  rw [Finset.mul_sum, Matrix.trace_sum]
+  refine Finset.sum_congr rfl fun g _ => ?_
+  rw [Matrix.mul_vecMulVec, Matrix.trace_vecMulVec, dotProduct_comm]
+
+/-- Add a shared Gaussian prior to each group likelihood `(A g, b g, c g)`.
+Here `L₀` factors the prior covariance, while `L g` factors the posterior precision
+`P₀ + A g` and `m g` is the posterior mean. Collecting the constant terms is algebraic,
+so it holds for any supplied factors and means. -/
+theorem logQuadMv_group_prior_hoist {G K : ℕ} (μ : Fin K → ℝ)
+    (P₀ L₀ : Matrix (Fin K) (Fin K) ℝ) (A : Fin G → Matrix (Fin K) (Fin K) ℝ)
+    (b : Fin G → Fin K → ℝ) (c : Fin G → ℝ)
+    (L : Fin G → Matrix (Fin K) (Fin K) ℝ) (m : Fin G → Fin K → ℝ) :
+    ∑ g, (LogQuadMv.mk (P₀ + A g) (P₀.mulVec μ + b g)
+      (c g - (1 / 2) * (μ ⬝ᵥ P₀.mulVec μ) - Real.log |L₀.det| -
+        (K : ℝ) / 2 * Real.log (2 * Real.pi))).marginalLogZOf (L g) (m g) =
+      -(G : ℝ) * ((1 / 2) * (μ ⬝ᵥ P₀.mulVec μ) + Real.log |L₀.det|) +
+        ∑ g, ((1 / 2) * ((P₀.mulVec μ + b g) ⬝ᵥ m g) - Real.log |(L g).det| + c g) := by
+  simp only [LogQuadMv.marginalLogZOf, Finset.sum_add_distrib, Finset.sum_sub_distrib,
+    Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  ring
 
 /-- Pointwise addition of two `LogQuadMv K` forms adds their natural parameters componentwise. -/
 theorem logQuadMv_add {K : ℕ} (q₁ q₂ : LogQuadMv K) (x : Fin K → ℝ) :
@@ -564,7 +590,7 @@ instance instIsMarkovKernelMvGaussBlockKernel {Θ : Type*} [MeasurableSpace Θ] 
     exact Kernel.IsMarkovKernel.map (k0 ×ₖ kRest)
       (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (G + 1) => Fin K → ℝ) 0).symm.measurable
 
-/-! ## Inductive Fubini identity and Gate 8 `SoundRewrite` theorem -/
+/-! ## Inductive Fubini identity and plate elimination -/
 
 private lemma lintegral_mvGaussBlockKernel {Θ : Type*} [MeasurableSpace Θ] (K : ℕ) :
     ∀ (G : ℕ) (L Linv : Fin G → Θ → Matrix (Fin K) (Fin K) ℝ)
@@ -738,7 +764,7 @@ private lemma lintegral_mvGaussBlockKernel {Θ : Type*} [MeasurableSpace Θ] (K 
       rfl
     exact hLHS.trans hRHS.symm
 
-/-- Gate 8 soundness theorem: eliminating an independent finite plate `Fin G → Fin K → ℝ` of
+/-- Eliminating an independent finite plate `Fin G → Fin K → ℝ` of
 correlated `K`-dimensional conditionally Gaussian blocks (`P g θ = L g θ * (L g θ)ᵀ` with
 inverse `Linv g θ`) from a joint measure on `Θ × (Fin G → Fin K → ℝ)` yields the marginalized
 measure on `Θ` together with the exact Cholesky conditional Markov kernel. -/

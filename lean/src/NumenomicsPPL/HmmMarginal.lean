@@ -5,9 +5,7 @@ import Mathlib.Tactic
 import NumenomicsPPL.SoundRewrite
 
 /-!
-# Pass 3 Exact Discrete Marginalization (HMM Forward Algorithm & FFBS)
-
-Gate 7 formal proofs for Numenomics PPL v2:
+# Exact discrete marginalization with the HMM forward algorithm and FFBS
 
 * `hmmJointWeight` — unnormalized joint weight `w(θ, z)` of a discrete HMM state sequence
   `z : Fin (n + 1) → Fin S` given initial weights `π`, transition matrix `A`, and emissions `e`.
@@ -19,7 +17,7 @@ Gate 7 formal proofs for Numenomics PPL v2:
 * `hmm_forward_eq_sum` — exact equivalence `∑ s, hmmForwardVec π A n e s = ∑ z, hmmJointWeight π A e z`.
 * `discrete_marginal_sound` — general finite discrete marginalization `SoundRewrite` with exact
   normalized posterior reconstruction kernel over `Θ × Z`.
-* `hmm_marginal_sound` — Pass 3 `SoundRewrite` eliminating the discrete HMM state sequence
+* `hmm_marginal_sound` — `SoundRewrite` eliminating the discrete HMM state sequence
   `Fin (n + 1) → Fin S`, replacing the joint measure on `Θ × (Fin (n + 1) → Fin S)` with the
   forward-algorithm marginal measure on `Θ` and exact posterior conditional kernel.
 -/
@@ -293,7 +291,7 @@ def discrete_marginal_sound {Θ Z : Type*} [MeasurableSpace Θ] [MeasurableSpace
     rw [marginal_mul_discretePosteriorProb w θ z (hfin θ)]
     by_cases hmem : (θ, z) ∈ s <;> simp [hmem]
 
-/-- Pass 3 HMM exact discrete marginalization soundness theorem (`SoundRewrite`):
+/-- Exact discrete marginalization for a hidden Markov model.
 
 Eliminates the discrete state sequence `z : Fin (n + 1) → Fin S` from the joint HMM measure on
 `Θ × (Fin (n + 1) → Fin S)`, producing the reduced measure weighted by the exact forward DP
