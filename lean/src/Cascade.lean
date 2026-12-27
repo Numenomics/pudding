@@ -144,3 +144,4 @@ import Cascade.Transforms.FusedBasisPullback
 import Cascade.Transforms.IrDiscreteAndJetIdentities
 import Cascade.Transforms.IrQuadratureAndIntervalIdentities
 import Cascade.Transforms.OdeScalarAndImqKsd
+import Cascade.Bridges.BudgetLeaseAndPathfinder
