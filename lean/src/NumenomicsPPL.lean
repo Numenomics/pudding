@@ -4,6 +4,7 @@ import NumenomicsPPL.LogQuad
 import NumenomicsPPL.LogQuadMv
 import NumenomicsPPL.NonCenter
 import NumenomicsPPL.HmmMarginal
+import NumenomicsPPL.FpRewrite
 
 /-!
 # NumenomicsPPL
