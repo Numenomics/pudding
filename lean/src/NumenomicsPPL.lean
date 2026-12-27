@@ -10,6 +10,7 @@ import NumenomicsPPL.BijectorStability
 import NumenomicsPPL.PassCerts
 import NumenomicsPPL.DependentBijector
 import NumenomicsPPL.SoaReversibility
+import NumenomicsPPL.OrderedSoftplus
 
 /-!
 # NumenomicsPPL

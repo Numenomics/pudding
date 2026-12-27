@@ -35,6 +35,7 @@ import Cascade.Certificates.RefereeWeightedRisk
 import Cascade.Certificates.SharpTruncatedTvV06
 import Cascade.Certificates.SteinSosCert
 import Cascade.Certificates.UndiscoveredBasins
+import Cascade.Certificates.TwoSampleLevel
 import Cascade.Certificates.WarmupSplitBudget
 import Cascade.Kernels.AdaptiveWalnutsV06
 import Cascade.Kernels.BlockCsir
