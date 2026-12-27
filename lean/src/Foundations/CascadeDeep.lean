@@ -5,7 +5,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # Cascade vNext Phase 3 Wave 2 — Batch D: proofs of the eight frozen MCMC / sampling targets
 
-Proofs of the eight frozen `Prop` targets of `CascadeVNext.Phase3CascadeDeepSpec`.
+Proofs of the eight frozen `Prop` targets of `Cascade.Phase3CascadeDeepSpec`.
 Each theorem has exactly the type of its frozen statement.
 
 * **D1 `dobrushin_tv_contraction`**: recentering every column by the `k`-th row (allowed because
@@ -28,7 +28,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext
+namespace Cascade
 
 open Phase3CascadeDeepSpec
 
@@ -106,7 +106,7 @@ private theorem dob_finite {n : ℕ} (d m : Fin n → ℝ) (α : ℝ)
         rw [hsum, hAB]
         ring
 
-theorem dobrushin_tv_contraction : CascadeVNext.Phase3CascadeDeepSpec.dobrushin_tv_contraction := by
+theorem dobrushin_tv_contraction : Cascade.Phase3CascadeDeepSpec.dobrushin_tv_contraction := by
   intro n P μ ν α _hP0 _hP1 hα hdob hsum
   have hd0 : ∑ i, (μ i - ν i) = 0 := by
     rw [Finset.sum_sub_distrib, hsum, sub_self]
@@ -192,7 +192,7 @@ theorem dobrushin_tv_contraction : CascadeVNext.Phase3CascadeDeepSpec.dobrushin_
 
 /-! ## D2. L²(π) self-adjointness and contraction of reversible kernels -/
 
-theorem reversible_self_adjoint_l2 : CascadeVNext.Phase3CascadeDeepSpec.reversible_self_adjoint_l2 := by
+theorem reversible_self_adjoint_l2 : Cascade.Phase3CascadeDeepSpec.reversible_self_adjoint_l2 := by
   intro n target P f g hπ0 hP0 hP1 hrev
   have hL2 : ∀ u : Fin n → ℝ, l2Inner target u u = ∑ i, target i * (u i) ^ 2 := by
     intro u
@@ -232,7 +232,7 @@ theorem reversible_self_adjoint_l2 : CascadeVNext.Phase3CascadeDeepSpec.reversib
 
 /-! ## D3. Geometric variance decay under spectral contraction -/
 
-theorem spectral_gap_variance_decay : CascadeVNext.Phase3CascadeDeepSpec.spectral_gap_variance_decay := by
+theorem spectral_gap_variance_decay : Cascade.Phase3CascadeDeepSpec.spectral_gap_variance_decay := by
   intro n target P ρ _hπ0 _hP0 hP1 hstat _hρ hgap f hf t
   have hpres : ∀ g : Fin n → ℝ, (∑ i, target i * g i = 0) →
       ∑ i, target i * kernelApply P g i = 0 := by
@@ -266,7 +266,7 @@ theorem spectral_gap_variance_decay : CascadeVNext.Phase3CascadeDeepSpec.spectra
 
 /-! ## D4. Peskun–Tierney Dirichlet form ordering -/
 
-theorem peskun_tierney_dirichlet_order : CascadeVNext.Phase3CascadeDeepSpec.peskun_tierney_dirichlet_order := by
+theorem peskun_tierney_dirichlet_order : Cascade.Phase3CascadeDeepSpec.peskun_tierney_dirichlet_order := by
   intro n target P₁ P₂ f hπ0 hP₁ hP₂ hrev₁ _hrev₂ hoff
   have hL2 : l2Inner target f f = ∑ i, target i * (f i) ^ 2 := by simp [l2Inner, sq, mul_assoc]
   have hA : ∑ i, ∑ j, target i * P₁ i j * (f i) ^ 2 = ∑ i, target i * (f i) ^ 2 := by
@@ -316,7 +316,7 @@ theorem peskun_tierney_dirichlet_order : CascadeVNext.Phase3CascadeDeepSpec.pesk
 
 /-! ## D5. Pointwise dominance of Metropolis–Hastings over Barker acceptance -/
 
-theorem barker_vs_mh_peskun : CascadeVNext.Phase3CascadeDeepSpec.barker_vs_mh_peskun := by
+theorem barker_vs_mh_peskun : Cascade.Phase3CascadeDeepSpec.barker_vs_mh_peskun := by
   intro r hr
   by_cases h : r ≤ 1
   · rw [min_eq_right h, div_lt_iff₀ (show (0 : ℝ) < 1 + r by linarith)]
@@ -449,7 +449,7 @@ private theorem hasDerivAt_logEssDeriv_zero (n : ℕ) (ℓ : Fin n → ℝ) (hn 
   field_simp [hn']
   ring
 
-theorem smc_ess_tempering_curvature : CascadeVNext.Phase3CascadeDeepSpec.smc_ess_tempering_curvature := by
+theorem smc_ess_tempering_curvature : Cascade.Phase3CascadeDeepSpec.smc_ess_tempering_curvature := by
   intro n ℓ hn
   refine ⟨?_, ?_⟩
   · have h := hasDerivAt_logTemperedEss n ℓ hn 0
@@ -460,7 +460,7 @@ theorem smc_ess_tempering_curvature : CascadeVNext.Phase3CascadeDeepSpec.smc_ess
 
 /-! ## D7. Importance sampling variance = Z² · χ²(p ‖ q) -/
 
-theorem is_variance_chi2_identity : CascadeVNext.Phase3CascadeDeepSpec.is_variance_chi2_identity := by
+theorem is_variance_chi2_identity : Cascade.Phase3CascadeDeepSpec.is_variance_chi2_identity := by
   intro Ω _ μ p q Z _hZ _hp hq hpI hqI hp1 hq1 hpqI
   have hae : (fun x => q x * (Z * p x / q x - Z) ^ 2) =ᶠ[MeasureTheory.ae μ]
       fun x => Z ^ 2 * (p x ^ 2 / q x) - 2 * Z ^ 2 * p x + Z ^ 2 * q x := by
@@ -485,7 +485,7 @@ theorem is_variance_chi2_identity : CascadeVNext.Phase3CascadeDeepSpec.is_varian
 
 /-! ## D8. Parallel-tempering (replica-exchange) swap detailed balance -/
 
-theorem parallel_tempering_swap_detailed_balance : CascadeVNext.Phase3CascadeDeepSpec.parallel_tempering_swap_detailed_balance := by
+theorem parallel_tempering_swap_detailed_balance : Cascade.Phase3CascadeDeepSpec.parallel_tempering_swap_detailed_balance := by
   intro β₁ β₂ ℓx ℓy p₀x p₀y _hx _hy
   set r := Real.exp ((β₂ - β₁) * (ℓx - ℓy)) with hr
   have hrpos : 0 < r := Real.exp_pos _
@@ -521,55 +521,55 @@ theorem parallel_tempering_swap_detailed_balance : CascadeVNext.Phase3CascadeDee
 
 namespace Phase3CascadeDeep
 
-/-- Alias of `CascadeVNext.dobrushin_tv_contraction` under the module's own namespace. -/
-theorem dobrushin_tv_contraction : CascadeVNext.Phase3CascadeDeepSpec.dobrushin_tv_contraction :=
-  CascadeVNext.dobrushin_tv_contraction
+/-- Alias of `Cascade.dobrushin_tv_contraction` under the module's own namespace. -/
+theorem dobrushin_tv_contraction : Cascade.Phase3CascadeDeepSpec.dobrushin_tv_contraction :=
+  Cascade.dobrushin_tv_contraction
 
-/-- Alias of `CascadeVNext.reversible_self_adjoint_l2` under the module's own namespace. -/
-theorem reversible_self_adjoint_l2 : CascadeVNext.Phase3CascadeDeepSpec.reversible_self_adjoint_l2 :=
-  CascadeVNext.reversible_self_adjoint_l2
+/-- Alias of `Cascade.reversible_self_adjoint_l2` under the module's own namespace. -/
+theorem reversible_self_adjoint_l2 : Cascade.Phase3CascadeDeepSpec.reversible_self_adjoint_l2 :=
+  Cascade.reversible_self_adjoint_l2
 
-/-- Alias of `CascadeVNext.spectral_gap_variance_decay` under the module's own namespace. -/
-theorem spectral_gap_variance_decay : CascadeVNext.Phase3CascadeDeepSpec.spectral_gap_variance_decay :=
-  CascadeVNext.spectral_gap_variance_decay
+/-- Alias of `Cascade.spectral_gap_variance_decay` under the module's own namespace. -/
+theorem spectral_gap_variance_decay : Cascade.Phase3CascadeDeepSpec.spectral_gap_variance_decay :=
+  Cascade.spectral_gap_variance_decay
 
-/-- Alias of `CascadeVNext.peskun_tierney_dirichlet_order` under the module's own namespace. -/
-theorem peskun_tierney_dirichlet_order : CascadeVNext.Phase3CascadeDeepSpec.peskun_tierney_dirichlet_order :=
-  CascadeVNext.peskun_tierney_dirichlet_order
+/-- Alias of `Cascade.peskun_tierney_dirichlet_order` under the module's own namespace. -/
+theorem peskun_tierney_dirichlet_order : Cascade.Phase3CascadeDeepSpec.peskun_tierney_dirichlet_order :=
+  Cascade.peskun_tierney_dirichlet_order
 
-/-- Alias of `CascadeVNext.barker_vs_mh_peskun` under the module's own namespace. -/
-theorem barker_vs_mh_peskun : CascadeVNext.Phase3CascadeDeepSpec.barker_vs_mh_peskun :=
-  CascadeVNext.barker_vs_mh_peskun
+/-- Alias of `Cascade.barker_vs_mh_peskun` under the module's own namespace. -/
+theorem barker_vs_mh_peskun : Cascade.Phase3CascadeDeepSpec.barker_vs_mh_peskun :=
+  Cascade.barker_vs_mh_peskun
 
-/-- Alias of `CascadeVNext.smc_ess_tempering_curvature` under the module's own namespace. -/
-theorem smc_ess_tempering_curvature : CascadeVNext.Phase3CascadeDeepSpec.smc_ess_tempering_curvature :=
-  CascadeVNext.smc_ess_tempering_curvature
+/-- Alias of `Cascade.smc_ess_tempering_curvature` under the module's own namespace. -/
+theorem smc_ess_tempering_curvature : Cascade.Phase3CascadeDeepSpec.smc_ess_tempering_curvature :=
+  Cascade.smc_ess_tempering_curvature
 
-/-- Alias of `CascadeVNext.is_variance_chi2_identity` under the module's own namespace. -/
-theorem is_variance_chi2_identity : CascadeVNext.Phase3CascadeDeepSpec.is_variance_chi2_identity :=
-  CascadeVNext.is_variance_chi2_identity
+/-- Alias of `Cascade.is_variance_chi2_identity` under the module's own namespace. -/
+theorem is_variance_chi2_identity : Cascade.Phase3CascadeDeepSpec.is_variance_chi2_identity :=
+  Cascade.is_variance_chi2_identity
 
-/-- Alias of `CascadeVNext.parallel_tempering_swap_detailed_balance` under the module's own namespace. -/
-theorem parallel_tempering_swap_detailed_balance : CascadeVNext.Phase3CascadeDeepSpec.parallel_tempering_swap_detailed_balance :=
-  CascadeVNext.parallel_tempering_swap_detailed_balance
+/-- Alias of `Cascade.parallel_tempering_swap_detailed_balance` under the module's own namespace. -/
+theorem parallel_tempering_swap_detailed_balance : Cascade.Phase3CascadeDeepSpec.parallel_tempering_swap_detailed_balance :=
+  Cascade.parallel_tempering_swap_detailed_balance
 
 end Phase3CascadeDeep
 
-end CascadeVNext
+end Cascade
 
-#print axioms CascadeVNext.dobrushin_tv_contraction
-#print axioms CascadeVNext.reversible_self_adjoint_l2
-#print axioms CascadeVNext.spectral_gap_variance_decay
-#print axioms CascadeVNext.peskun_tierney_dirichlet_order
-#print axioms CascadeVNext.barker_vs_mh_peskun
-#print axioms CascadeVNext.smc_ess_tempering_curvature
-#print axioms CascadeVNext.is_variance_chi2_identity
-#print axioms CascadeVNext.parallel_tempering_swap_detailed_balance
-#print axioms CascadeVNext.Phase3CascadeDeep.dobrushin_tv_contraction
-#print axioms CascadeVNext.Phase3CascadeDeep.reversible_self_adjoint_l2
-#print axioms CascadeVNext.Phase3CascadeDeep.spectral_gap_variance_decay
-#print axioms CascadeVNext.Phase3CascadeDeep.peskun_tierney_dirichlet_order
-#print axioms CascadeVNext.Phase3CascadeDeep.barker_vs_mh_peskun
-#print axioms CascadeVNext.Phase3CascadeDeep.smc_ess_tempering_curvature
-#print axioms CascadeVNext.Phase3CascadeDeep.is_variance_chi2_identity
-#print axioms CascadeVNext.Phase3CascadeDeep.parallel_tempering_swap_detailed_balance
+#print axioms Cascade.dobrushin_tv_contraction
+#print axioms Cascade.reversible_self_adjoint_l2
+#print axioms Cascade.spectral_gap_variance_decay
+#print axioms Cascade.peskun_tierney_dirichlet_order
+#print axioms Cascade.barker_vs_mh_peskun
+#print axioms Cascade.smc_ess_tempering_curvature
+#print axioms Cascade.is_variance_chi2_identity
+#print axioms Cascade.parallel_tempering_swap_detailed_balance
+#print axioms Cascade.Phase3CascadeDeep.dobrushin_tv_contraction
+#print axioms Cascade.Phase3CascadeDeep.reversible_self_adjoint_l2
+#print axioms Cascade.Phase3CascadeDeep.spectral_gap_variance_decay
+#print axioms Cascade.Phase3CascadeDeep.peskun_tierney_dirichlet_order
+#print axioms Cascade.Phase3CascadeDeep.barker_vs_mh_peskun
+#print axioms Cascade.Phase3CascadeDeep.smc_ess_tempering_curvature
+#print axioms Cascade.Phase3CascadeDeep.is_variance_chi2_identity
+#print axioms Cascade.Phase3CascadeDeep.parallel_tempering_swap_detailed_balance

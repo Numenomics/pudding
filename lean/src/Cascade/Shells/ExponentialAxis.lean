@@ -5,7 +5,7 @@ Exact algebra for the six gradient samples in cascade-next's
 transport/conditional.rs (exponential_axis). The line model and the
 orthogonality of the computed residual are hypotheses.
 -/
-namespace CascadeVNext.ExponentialAxis
+namespace Cascade.ExponentialAxis
 
 /-- Coefficients of one gradient component along the sampled line. -/
 structure Component where
@@ -67,4 +67,4 @@ theorem exponential_axis (xs : List (Component × Rat)) (r : Rat)
   rw [projection_ratio xs r h₀ h₁ hne]
   exact recover p r
 
-end CascadeVNext.ExponentialAxis
+end Cascade.ExponentialAxis

@@ -5,9 +5,9 @@ import Mathlib.Probability.Kernel.Invariance
 # Numenomics Cascade vNext, Phase 2 — frozen formal specification
 
 This file holds **only** data structures, definitions and target statements for the
-`numenomics-vnext` and `numenomics-gpu` crates and for the two Phase-1 carry-overs.
-Every target theorem is a `def … : Prop` in `CascadeVNext.Spec2`. Each proof module must
-prove exactly `theorem X : CascadeVNext.Spec2.X`, so a statement can never be weakened
+`numenomics-cascade` and `numenomics-gpu` crates and for the two Phase-1 carry-overs.
+Every target theorem is a `def … : Prop` in `Cascade.Spec2`. Each proof module must
+prove exactly `theorem X : Cascade.Spec2.X`, so a statement can never be weakened
 without editing this file. Edits here are logged as Spec Findings in `VNEXT_REPORT.md`.
 `Phase1Spec.lean` stays frozen and is only imported.
 
@@ -37,10 +37,10 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory Matrix
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext
+namespace Cascade
 
 /-! ## 1. TCE evidence: frozen-ladder waste-free SMC and Depth-0 IS
-(`numenomics-vnext/src/tce.rs`, `tce/smc.rs`, `sampling.rs`) -/
+(`numenomics-cascade/src/tce.rs`, `tce/smc.rs`, `sampling.rs`) -/
 
 namespace Smc
 
@@ -103,7 +103,7 @@ def run (init : Measure (Fin N → E)) (stages : List (Stage E N P)) :
 
 end Smc
 
-/-! ## 2. `L`-lag coupled estimator (`numenomics-vnext/src/tce/coupled.rs`) -/
+/-! ## 2. `L`-lag coupled estimator (`numenomics-cascade/src/tce/coupled.rs`) -/
 
 namespace Coupled
 
@@ -124,7 +124,7 @@ def lagEstimator (x y : ℕ → ℝ) (L tau l : ℕ) : ℝ :=
 
 end Coupled
 
-/-! ## 3. `StateGraph`: MBAR and weighted GLS (`numenomics-vnext/src/state_graph.rs`) -/
+/-! ## 3. `StateGraph`: MBAR and weighted GLS (`numenomics-cascade/src/state_graph.rs`) -/
 
 namespace Mbar
 
@@ -182,7 +182,7 @@ def rhs (src dst : Ed → V) (r var : Ed → ℝ) (v : V) : ℝ :=
 end Gls
 
 /-! ## 4. Interior Laplace Transport, wall charts and Block CSIR
-(`numenomics-vnext/src/ilt_csir.rs`, `numenomics-sbi/src/cap.rs`,
+(`numenomics-cascade/src/ilt_csir.rs`, `numenomics-sbi/src/cap.rs`,
 `numenomics-gpu/src/vnext_soa.rs`) -/
 
 namespace Ilt
@@ -255,7 +255,7 @@ def expect {Θ : Type*} {K : ℕ} (w g : Θ → ℝ≥0∞) (c : Fin K → Θ) :
 
 end Csir
 
-/-! ## 5. CDO-Kinetic (`numenomics-vnext/src/tce/cdo.rs`) -/
+/-! ## 5. CDO-Kinetic (`numenomics-cascade/src/tce/cdo.rs`) -/
 
 namespace Cdo
 
@@ -288,7 +288,7 @@ def flow (n : ℕ) (ws : ℕ → ℝ) (i j : ℕ) : ℝ :=
 end Cdo
 
 /-! ## 6. Feynman-PoE-Bridge, Dekker double-float and velocity-Verlet
-(`numenomics-vnext/src/tce/poe.rs`, `numenomics-gpu/src/vnext_soa.rs`) -/
+(`numenomics-cascade/src/tce/poe.rs`, `numenomics-gpu/src/vnext_soa.rs`) -/
 
 namespace Poe
 
@@ -1299,4 +1299,4 @@ def sticky_gaussian_release_unbalanced : Prop :=
 
 end Spec2
 
-end CascadeVNext
+end Cascade

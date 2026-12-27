@@ -5,7 +5,7 @@ Sign tilt and a finite certificate for a one-parameter pilot fit.
 The radius function, absolute coordinate magnitudes and any other coordinates
 are fixed independently of the three base signs in the sign calculation.
 -/
-namespace CascadeVNext.ShellTilt
+namespace Cascade.ShellTilt
 
 /-- In a two-point orbit of a base-measure-preserving involution, keep
 the initial point with probability (1 + t*s)/2 and flip otherwise.
@@ -105,4 +105,4 @@ theorem optimal (xs : List Term) (t u : Rat)
   have h := affine_bound xs t u cert
   grind
 
-end CascadeVNext.ShellTilt
+end Cascade.ShellTilt

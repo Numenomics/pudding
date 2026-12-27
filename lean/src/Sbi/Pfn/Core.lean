@@ -4,7 +4,7 @@ import Sbi.Pfn.Spec
 
 noncomputable section
 
-namespace CascadeVNext.PriorFittedNetwork
+namespace Cascade.PriorFittedNetwork
 
 open PriorFittedNetworkSpec MeasureTheory Finset Filter Topology
 
@@ -1000,5 +1000,5 @@ theorem bar_law : PriorFittedNetworkSpec.bar_law := by
   have he := quantile_inverse B p hp hp'
   exact ⟨he, fun u => by rw [← hm.le_iff_le, he]⟩
 
-end CascadeVNext.PriorFittedNetwork
+end Cascade.PriorFittedNetwork
 

@@ -25,7 +25,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory Matrix
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext.Phase3CascadeBoundsSpec
+namespace Cascade.Phase3CascadeBoundsSpec
 
 /-! ## J1. SNIS ratio error envelope under weight perturbation -/
 
@@ -117,4 +117,4 @@ def wasserstein1_le_diam_mul_tv : Prop :=
     (∀ i j, |f i - f j| ≤ D) →
     |∑ i, f i * (p i - q i)| ≤ D * ((1 / 2 : ℝ) * ∑ i, |p i - q i|)
 
-end CascadeVNext.Phase3CascadeBoundsSpec
+end Cascade.Phase3CascadeBoundsSpec

@@ -12,10 +12,10 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
-namespace CascadeVNext.Phase3ProbMatrix
+namespace Cascade.Phase3ProbMatrix
 
 open scoped BigOperators
-open CascadeVNext.Phase3ProbMatrixSpec
+open Cascade.Phase3ProbMatrixSpec
 
 /-! ## T1 -/
 
@@ -252,13 +252,13 @@ theorem fenchel_young_log_exp_duality : FenchelYoungLogExpDualityProp := by
     rw [hx]
     ring
 
-end CascadeVNext.Phase3ProbMatrix
+end Cascade.Phase3ProbMatrix
 
-#print axioms CascadeVNext.Phase3ProbMatrix.schur_complement_2x2_pd
-#print axioms CascadeVNext.Phase3ProbMatrix.bivariate_gaussian_conditional_var_reduction
-#print axioms CascadeVNext.Phase3ProbMatrix.sherman_morrison_rank1_identity
-#print axioms CascadeVNext.Phase3ProbMatrix.expected_quadratic_form_identity
-#print axioms CascadeVNext.Phase3ProbMatrix.ridge_regression_optimal_lambda
-#print axioms CascadeVNext.Phase3ProbMatrix.paley_zygmund_inequality_finite
-#print axioms CascadeVNext.Phase3ProbMatrix.cantelli_one_sided_chebyshev_finite
-#print axioms CascadeVNext.Phase3ProbMatrix.fenchel_young_log_exp_duality
+#print axioms Cascade.Phase3ProbMatrix.schur_complement_2x2_pd
+#print axioms Cascade.Phase3ProbMatrix.bivariate_gaussian_conditional_var_reduction
+#print axioms Cascade.Phase3ProbMatrix.sherman_morrison_rank1_identity
+#print axioms Cascade.Phase3ProbMatrix.expected_quadratic_form_identity
+#print axioms Cascade.Phase3ProbMatrix.ridge_regression_optimal_lambda
+#print axioms Cascade.Phase3ProbMatrix.paley_zygmund_inequality_finite
+#print axioms Cascade.Phase3ProbMatrix.cantelli_one_sided_chebyshev_finite
+#print axioms Cascade.Phase3ProbMatrix.fenchel_young_log_exp_duality

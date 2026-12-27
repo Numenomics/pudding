@@ -20,7 +20,7 @@ out of a `tanh` unit, gives other weights for the same function and the same pri
 solution of such a posterior has many copies, and chains in different copies look like chains in
 different basins. Cascade finds these symmetries from gradients, warms up in one copy, and
 spreads the draws over all copies afterwards
-(`numenomics-vnext/src/cascade/v06/coordinate_symmetry.rs`). This file proves what that rests on.
+(`numenomics-cascade/src/cascade/v06/coordinate_symmetry.rs`). This file proves what that rests on.
 
 1. **The search looks in the right place.** Gradients move with a symmetry (`partial_signedPerm`),
    so at a point it fixes, coordinates that it exchanges have gradients equal up to its sign

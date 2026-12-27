@@ -3,7 +3,7 @@ import Foundations.CascadeBoundsSpec
 /-!
 # Cascade vNext Phase 3 Wave 4 — Batch J proofs
 
-Proofs of the eight frozen targets in `CascadeVNext.Phase3CascadeBoundsSpec`.
+Proofs of the eight frozen targets in `Cascade.Phase3CascadeBoundsSpec`.
 -/
 
 noncomputable section
@@ -11,12 +11,12 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory Matrix
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext.Phase3CascadeBounds
+namespace Cascade.Phase3CascadeBounds
 
 /-! ## J1 -/
 
 theorem snis_ratio_error_envelope :
-    CascadeVNext.Phase3CascadeBoundsSpec.snis_ratio_error_envelope := by
+    Cascade.Phase3CascadeBoundsSpec.snis_ratio_error_envelope := by
   intro n w wStar f a b ha hab hws hf hw hsum
   simp only
   have hb : 0 < b := lt_of_lt_of_le ha hab
@@ -53,7 +53,7 @@ theorem snis_ratio_error_envelope :
 /-! ## J2 -/
 
 theorem harmonic_mean_estimator_upward_bias :
-    CascadeVNext.Phase3CascadeBoundsSpec.harmonic_mean_estimator_upward_bias := by
+    Cascade.Phase3CascadeBoundsSpec.harmonic_mean_estimator_upward_bias := by
   intro Ω _ μ _ Zhat Z hZ hpos hint hinv heq
   -- tangent-line bound: 1/z ≥ 2/Z - z/Z²
   have hpt : ∀ x, 2 / Z - Zhat x / Z ^ 2 ≤ (Zhat x)⁻¹ := by
@@ -79,7 +79,7 @@ theorem harmonic_mean_estimator_upward_bias :
 /-! ## J3 -/
 
 theorem gelman_rubin_anova_identity :
-    CascadeVNext.Phase3CascadeBoundsSpec.gelman_rubin_anova_identity := by
+    Cascade.Phase3CascadeBoundsSpec.gelman_rubin_anova_identity := by
   intro M N x hM hN
   simp only
   set c : Fin M → ℝ := fun m => (∑ i, x m i) / (N : ℝ)
@@ -105,7 +105,7 @@ theorem gelman_rubin_anova_identity :
 /-! ## J4 -/
 
 theorem mixture_chi2_convex_in_alpha :
-    CascadeVNext.Phase3CascadeBoundsSpec.mixture_chi2_convex_in_alpha := by
+    Cascade.Phase3CascadeBoundsSpec.mixture_chi2_convex_in_alpha := by
   intro Ω _ μ p q₁ q₂ α h0 h1 hp hq1 hq2 hi1 hi2 hi
   have hpt : ∀ x, p x ^ 2 / ((1 - α) * q₁ x + α * q₂ x) ≤
       (1 - α) * (p x ^ 2 / q₁ x) + α * (p x ^ 2 / q₂ x) := by
@@ -139,7 +139,7 @@ theorem mixture_chi2_convex_in_alpha :
 /-! ## J5 -/
 
 theorem involutive_hmc_detailed_balance :
-    CascadeVNext.Phase3CascadeBoundsSpec.involutive_hmc_detailed_balance := by
+    Cascade.Phase3CascadeBoundsSpec.involutive_hmc_detailed_balance := by
   intro Z Ψ H hΨ z
   simp only
   rw [hΨ z]
@@ -153,7 +153,7 @@ theorem involutive_hmc_detailed_balance :
 /-! ## J6 -/
 
 theorem smc_log_evidence_telescoping :
-    CascadeVNext.Phase3CascadeBoundsSpec.smc_log_evidence_telescoping := by
+    Cascade.Phase3CascadeBoundsSpec.smc_log_evidence_telescoping := by
   intro T Z hZ
   have hprod : ∀ k ≤ T, (∏ t ∈ Finset.range k, Z (t + 1) / Z t) = Z k / Z 0 := by
     intro k
@@ -176,7 +176,7 @@ theorem smc_log_evidence_telescoping :
 /-! ## J7 -/
 
 theorem poe_precision_pd_loewner :
-    CascadeVNext.Phase3CascadeBoundsSpec.poe_precision_pd_loewner := by
+    Cascade.Phase3CascadeBoundsSpec.poe_precision_pd_loewner := by
   intro K d w P hK hw hP
   simp only
   have hsum : ∀ x : Fin d → ℝ,
@@ -208,7 +208,7 @@ theorem poe_precision_pd_loewner :
 /-! ## J8 -/
 
 theorem wasserstein1_le_diam_mul_tv :
-    CascadeVNext.Phase3CascadeBoundsSpec.wasserstein1_le_diam_mul_tv := by
+    Cascade.Phase3CascadeBoundsSpec.wasserstein1_le_diam_mul_tv := by
   intro n p q f D hD hp hq hf
   rcases Nat.eq_zero_or_pos n with hn | hn
   · subst hn; simp at hp
@@ -236,13 +236,13 @@ theorem wasserstein1_le_diam_mul_tv :
     _ = D * ((1 / 2 : ℝ) * ∑ i, |p i - q i|) := by
         rw [← Finset.mul_sum]; ring
 
-end CascadeVNext.Phase3CascadeBounds
+end Cascade.Phase3CascadeBounds
 
-#print axioms CascadeVNext.Phase3CascadeBounds.snis_ratio_error_envelope
-#print axioms CascadeVNext.Phase3CascadeBounds.harmonic_mean_estimator_upward_bias
-#print axioms CascadeVNext.Phase3CascadeBounds.gelman_rubin_anova_identity
-#print axioms CascadeVNext.Phase3CascadeBounds.mixture_chi2_convex_in_alpha
-#print axioms CascadeVNext.Phase3CascadeBounds.involutive_hmc_detailed_balance
-#print axioms CascadeVNext.Phase3CascadeBounds.smc_log_evidence_telescoping
-#print axioms CascadeVNext.Phase3CascadeBounds.poe_precision_pd_loewner
-#print axioms CascadeVNext.Phase3CascadeBounds.wasserstein1_le_diam_mul_tv
+#print axioms Cascade.Phase3CascadeBounds.snis_ratio_error_envelope
+#print axioms Cascade.Phase3CascadeBounds.harmonic_mean_estimator_upward_bias
+#print axioms Cascade.Phase3CascadeBounds.gelman_rubin_anova_identity
+#print axioms Cascade.Phase3CascadeBounds.mixture_chi2_convex_in_alpha
+#print axioms Cascade.Phase3CascadeBounds.involutive_hmc_detailed_balance
+#print axioms Cascade.Phase3CascadeBounds.smc_log_evidence_telescoping
+#print axioms Cascade.Phase3CascadeBounds.poe_precision_pd_loewner
+#print axioms Cascade.Phase3CascadeBounds.wasserstein1_le_diam_mul_tv

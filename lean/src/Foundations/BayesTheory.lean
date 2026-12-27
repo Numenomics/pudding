@@ -8,7 +8,7 @@ import Mathlib.Tactic
 /-!
 # Cascade vNext Phase 3 — proofs of the eight frozen Bayesian-statistics targets
 
-Proofs of the eight frozen `Prop` targets of `CascadeVNext.Phase3BayesTheorySpec`.
+Proofs of the eight frozen `Prop` targets of `Cascade.Phase3BayesTheorySpec`.
 Each theorem has exactly the type of its frozen statement:
 
 * **C1** `normal_normal_conjugate_update`: completing the square for the Normal–Normal
@@ -33,12 +33,12 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext
+namespace Cascade
 
 /-! ## C1. Normal–Normal conjugate posterior update -/
 
 theorem normal_normal_conjugate_update :
-    CascadeVNext.Phase3BayesTheorySpec.normal_normal_conjugate_update := by
+    Cascade.Phase3BayesTheorySpec.normal_normal_conjugate_update := by
   intro n μ₀ τ₀ τ θ y hτ₀ hτ
   dsimp only
   have hτn : 0 < τ₀ + (n : ℝ) * τ :=
@@ -59,7 +59,7 @@ theorem normal_normal_conjugate_update :
 /-! ## C2. Beta–Binomial conjugate posterior mean & variance shrinkage -/
 
 theorem beta_binomial_conjugate_mean :
-    CascadeVNext.Phase3BayesTheorySpec.beta_binomial_conjugate_mean := by
+    Cascade.Phase3BayesTheorySpec.beta_binomial_conjugate_mean := by
   intro α β n k hα hβ hn hk
   dsimp only
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
@@ -90,7 +90,7 @@ theorem beta_binomial_conjugate_mean :
 /-! ## C3. Gamma–Poisson conjugate density identity -/
 
 theorem gamma_poisson_conjugate_update :
-    CascadeVNext.Phase3BayesTheorySpec.gamma_poisson_conjugate_update := by
+    Cascade.Phase3BayesTheorySpec.gamma_poisson_conjugate_update := by
   intro n α β lam y hα hβ hlam
   dsimp only
   have hprod1 : (∏ i : Fin n, lam ^ (y i)) = lam ^ (∑ i, y i) := by
@@ -124,7 +124,7 @@ theorem gamma_poisson_conjugate_update :
 /-! ## C4. Hellinger–TV sandwich inequality -/
 
 theorem hellinger_tv_sandwich :
-    CascadeVNext.Phase3BayesTheorySpec.hellinger_tv_sandwich := by
+    Cascade.Phase3BayesTheorySpec.hellinger_tv_sandwich := by
   intro Ω _ μ p q hp hq hpint hqint hp1 hq1 hsqrtint
   dsimp only
   set H2 : ℝ := (1 / 2 : ℝ) * ∫ x, (Real.sqrt (p x) - Real.sqrt (q x)) ^ 2 ∂μ with hH2def
@@ -290,7 +290,7 @@ theorem hellinger_tv_sandwich :
 /-! ## C5. Exact Jensen negative-bias of log Ẑ -/
 
 theorem log_zhat_jensen_bias :
-    CascadeVNext.Phase3BayesTheorySpec.log_zhat_jensen_bias := by
+    Cascade.Phase3BayesTheorySpec.log_zhat_jensen_bias := by
   intro Ω _ μ hprob Zhat hZ hZint hlogint
   set A : ℝ := ∫ x, Zhat x ∂μ with hAdef
   have hμ1 : μ.real Set.univ = 1 := by
@@ -337,7 +337,7 @@ theorem log_zhat_jensen_bias :
 /-! ## C6. 1D Gaussian KL divergence non-negativity & zero-iff-equal -/
 
 theorem gaussian_1d_kl_closed_form :
-    CascadeVNext.Phase3BayesTheorySpec.gaussian_1d_kl_closed_form := by
+    Cascade.Phase3BayesTheorySpec.gaussian_1d_kl_closed_form := by
   intro μ₁ μ₂ σ₁ σ₂ hσ₁ hσ₂
   dsimp only
   have hσ₁' : σ₁ ≠ 0 := hσ₁.ne'
@@ -459,14 +459,14 @@ private lemma mutual_info_nonneg_aux {n m : ℕ} (p : Fin n → Fin m → ℝ)
   exact hterm i j
 
 theorem mutual_info_nonneg_finite :
-    CascadeVNext.Phase3BayesTheorySpec.mutual_info_nonneg_finite := by
+    Cascade.Phase3BayesTheorySpec.mutual_info_nonneg_finite := by
   intro n m p hp hsum
   exact mutual_info_nonneg_aux p hp hsum
 
 /-! ## C8. Finite Bayes' rule normalization & prior = expected posterior -/
 
 theorem bayes_rule_finite_normalization :
-    CascadeVNext.Phase3BayesTheorySpec.bayes_rule_finite_normalization := by
+    Cascade.Phase3BayesTheorySpec.bayes_rule_finite_normalization := by
   intro n m prior lik hprior0 hprior1 hlik0 hlik1
   dsimp only
   refine ⟨?_, ?_, ?_⟩
@@ -502,13 +502,13 @@ theorem bayes_rule_finite_normalization :
     simp_rw [hterm]
     rw [← Finset.mul_sum, hlik1 i, mul_one]
 
-end CascadeVNext
+end Cascade
 
-#print axioms CascadeVNext.normal_normal_conjugate_update
-#print axioms CascadeVNext.beta_binomial_conjugate_mean
-#print axioms CascadeVNext.gamma_poisson_conjugate_update
-#print axioms CascadeVNext.hellinger_tv_sandwich
-#print axioms CascadeVNext.log_zhat_jensen_bias
-#print axioms CascadeVNext.gaussian_1d_kl_closed_form
-#print axioms CascadeVNext.mutual_info_nonneg_finite
-#print axioms CascadeVNext.bayes_rule_finite_normalization
+#print axioms Cascade.normal_normal_conjugate_update
+#print axioms Cascade.beta_binomial_conjugate_mean
+#print axioms Cascade.gamma_poisson_conjugate_update
+#print axioms Cascade.hellinger_tv_sandwich
+#print axioms Cascade.log_zhat_jensen_bias
+#print axioms Cascade.gaussian_1d_kl_closed_form
+#print axioms Cascade.mutual_info_nonneg_finite
+#print axioms Cascade.bayes_rule_finite_normalization

@@ -14,11 +14,11 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
 
-namespace CascadeVNext.Phase3CascadeDeepV2
+namespace Cascade.Phase3CascadeDeepV2
 
 open MeasureTheory
 open scoped BigOperators
-open CascadeVNext.Phase3CascadeDeepV2Spec
+open Cascade.Phase3CascadeDeepV2Spec
 
 /-- M1 -/
 theorem poe_gaussian_k_experts_precision_and_mean :
@@ -296,13 +296,13 @@ theorem kish_ess_bounds : KishEssBoundsProp := by
   · rw [hess, le_div_iff₀ hsq_pos, one_mul]; exact h1
   · rw [hess, div_le_iff₀ hsq_pos]; exact h2
 
-end CascadeVNext.Phase3CascadeDeepV2
+end Cascade.Phase3CascadeDeepV2
 
-#print axioms CascadeVNext.Phase3CascadeDeepV2.poe_gaussian_k_experts_precision_and_mean
-#print axioms CascadeVNext.Phase3CascadeDeepV2.harmonic_mean_posterior_identity_and_am_hm
-#print axioms CascadeVNext.Phase3CascadeDeepV2.thermodynamic_integration_log_z
-#print axioms CascadeVNext.Phase3CascadeDeepV2.metropolis_hastings_detailed_balance
-#print axioms CascadeVNext.Phase3CascadeDeepV2.peskun_dirichlet_form_dominance
-#print axioms CascadeVNext.Phase3CascadeDeepV2.antithetic_variates_variance_reduction
-#print axioms CascadeVNext.Phase3CascadeDeepV2.control_variates_optimal_reduction
-#print axioms CascadeVNext.Phase3CascadeDeepV2.kish_ess_bounds
+#print axioms Cascade.Phase3CascadeDeepV2.poe_gaussian_k_experts_precision_and_mean
+#print axioms Cascade.Phase3CascadeDeepV2.harmonic_mean_posterior_identity_and_am_hm
+#print axioms Cascade.Phase3CascadeDeepV2.thermodynamic_integration_log_z
+#print axioms Cascade.Phase3CascadeDeepV2.metropolis_hastings_detailed_balance
+#print axioms Cascade.Phase3CascadeDeepV2.peskun_dirichlet_form_dominance
+#print axioms Cascade.Phase3CascadeDeepV2.antithetic_variates_variance_reduction
+#print axioms Cascade.Phase3CascadeDeepV2.control_variates_optimal_reduction
+#print axioms Cascade.Phase3CascadeDeepV2.kish_ess_bounds

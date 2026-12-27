@@ -11,9 +11,9 @@ non-trivial inhabitant of each, so none of those theorems is vacuously true.
 
 noncomputable section
 
-namespace CascadeVNext.Sanity
+namespace Cascade.Sanity
 
-open CascadeVNext MeasureTheory
+open Cascade MeasureTheory
 
 /-- A cache with positive total decision time, a proper prior and a Gaussian link. -/
 theorem wiener_valid : Wiener.Valid ⟨0, 1, 2⟩ ⟨0, 1⟩ (some ⟨0, 0, 1, 1⟩) := by
@@ -76,4 +76,4 @@ theorem tv_hypotheses :
   · simp
     norm_num
 
-end CascadeVNext.Sanity
+end Cascade.Sanity

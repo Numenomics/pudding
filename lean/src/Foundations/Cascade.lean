@@ -5,7 +5,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 /-!
 # Cascade vNext Phase 3 — Batch A: proofs of the frozen Cascade targets
 
-Proofs of the frozen `Prop` targets of `CascadeVNext.Phase3CascadeSpec`. Each theorem has exactly
+Proofs of the frozen `Prop` targets of `Cascade.Phase3CascadeSpec`. Each theorem has exactly
 the type of its frozen statement.
 
 * `defensive_domination_ess_tv` (A1): pointwise `p² / q_α ≤ (C / (1 - α)) • p`, monotonicity of the
@@ -34,11 +34,11 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext
+namespace Cascade
 
 /-! ## A1. Domination-bound defensive IS ESS & TV envelope -/
 
-theorem defensive_domination_ess_tv : CascadeVNext.Phase3CascadeSpec.defensive_domination_ess_tv := by
+theorem defensive_domination_ess_tv : Cascade.Phase3CascadeSpec.defensive_domination_ess_tv := by
   intro Ω _ μ p qCore h α C hα0 hα1 hC hp hq hh hdom hIp hIq hIh hp1 hq1 hh1 q hI2
   show (∫ x, p x ^ 2 / ((1 - α) * qCore x + α * h x) ∂μ) ≤ C / (1 - α) ∧
     (∫ x, |p x - ((1 - α) * qCore x + α * h x)| ∂μ) ^ 2 ≤ C / (1 - α) - 1
@@ -154,7 +154,7 @@ lemma reweight_algebra {K : ℕ} (lam a : Fin K → ℝ) (hlam : ∀ c, 0 < lam 
 /-- Monotone second-moment reweighting (`Numenomics/numenomics#12`, spec amended
 per S2 to include the responsibility factor `lam c`). -/
 theorem second_moment_reweight_monotone :
-    CascadeVNext.Phase3CascadeSpec.second_moment_reweight_monotone := by
+    Cascade.Phase3CascadeSpec.second_moment_reweight_monotone := by
   intro Ω _ μ K q lam p hlam hsum hq _hp qLam s S hS hs _hI hIc lamPlus qPlus hIp
   obtain ⟨a, ha'⟩ : ∃ a : Fin K → ℝ, ∀ c, a c = ∫ x, (p x / qLam x) ^ 2 * (q c x) ∂μ :=
     ⟨_, fun _ => rfl⟩
@@ -259,7 +259,7 @@ theorem second_moment_reweight_monotone :
 
 /-! ## A3. Beta-transform pushforward sampler for 2-expert PoE -/
 
-theorem poe_beta_transform_pushforward : CascadeVNext.Phase3CascadeSpec.poe_beta_transform_pushforward := by
+theorem poe_beta_transform_pushforward : Cascade.Phase3CascadeSpec.poe_beta_transform_pushforward := by
   intro A₁ A₂ ν₁ ν₂ f hA₁ hA₂ _hν₁ _hν₂ _hf
   dsimp only
   obtain ⟨S, hS⟩ : ∃ S : ℝ → ℝ, ∀ α, S α = α * A₁ + (1 - α) * A₂ := ⟨_, fun _ => rfl⟩
@@ -436,7 +436,7 @@ lemma poe_two_integral (A₁ A₂ ν₁ ν₂ : ℝ) (hA₁ : 0 < A₁) (hA₂ :
   rw [eq_inv_of_mul_eq_one_right (feynman_poe_dirichlet_norm_two A₁ A₂ ν₁ ν₂ hA₁ hA₂ hν₁ hν₂),
     inv_div]
 
-theorem feynman_poe_dirichlet_norm_three : CascadeVNext.Phase3CascadeSpec.feynman_poe_dirichlet_norm_three := by
+theorem feynman_poe_dirichlet_norm_three : Cascade.Phase3CascadeSpec.feynman_poe_dirichlet_norm_three := by
   intro A₁ A₂ A₃ ν₁ ν₂ ν₃ hA₁ hA₂ hA₃ hν₁ hν₂ hν₃
   show (Real.Gamma (ν₁ + ν₂ + ν₃) / (Real.Gamma ν₁ * Real.Gamma ν₂ * Real.Gamma ν₃)) *
       (∫ u in (0 : ℝ)..1, ∫ v in (0 : ℝ)..(1 - u), poe3Density A₁ A₂ A₃ ν₁ ν₂ ν₃ u v) = 1
@@ -800,7 +800,7 @@ lemma telescoping_Ico (f : ℕ → ℝ) (m : ℕ) : ∀ n, m + 1 ≤ n →
       rw [hn1]
       ring
 
-theorem coupled_mcmc_unbiased_telescoping : CascadeVNext.Phase3CascadeSpec.coupled_mcmc_unbiased_telescoping := by
+theorem coupled_mcmc_unbiased_telescoping : Cascade.Phase3CascadeSpec.coupled_mcmc_unbiased_telescoping := by
   -- NOTE: the frozen statement of this target in `Phase3CascadeSpec.lean` does not parse
   -- (`(T k : ℕ), k ≤ T → (hX hY : ℕ → Ω → ℝ) (τ : Ω → ℕ),` puts binders after an arrow).
   -- This proof is written for the statement with the binder list repaired as
@@ -858,21 +858,21 @@ lemma mul_min_one_div (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : a * min 1 (b /
         linarith
       rw [min_eq_left (le_of_not_ge h), mul_one, min_eq_left hab]
 
-theorem mh_detailed_balance_invariant : CascadeVNext.Phase3CascadeSpec.mh_detailed_balance_invariant := by
+theorem mh_detailed_balance_invariant : Cascade.Phase3CascadeSpec.mh_detailed_balance_invariant := by
   intro n target Q ht hQ hQrow _hQsup
   dsimp only
   -- the off-diagonal acceptance flows are symmetric
   have hflow : ∀ i j : Fin n, i ≠ j →
-      target i * CascadeVNext.Phase3CascadeSpec.mhKernel target Q i j
+      target i * Cascade.Phase3CascadeSpec.mhKernel target Q i j
         = min (target i * Q i j) (target j * Q j i) := by
     intro i j hij
-    rw [CascadeVNext.Phase3CascadeSpec.mhKernel, ite_eq_right hij, ← mul_assoc]
+    rw [Cascade.Phase3CascadeSpec.mhKernel, ite_eq_right hij, ← mul_assoc]
     exact mul_min_one_div _ _ (mul_nonneg (ht i).le (hQ i j)) (mul_nonneg (ht j).le (hQ j i))
-  have hPnn : ∀ i j : Fin n, 0 ≤ CascadeVNext.Phase3CascadeSpec.mhKernel target Q i j := by
+  have hPnn : ∀ i j : Fin n, 0 ≤ Cascade.Phase3CascadeSpec.mhKernel target Q i j := by
     intro i j
     by_cases hij : i = j
     · subst hij
-      rw [CascadeVNext.Phase3CascadeSpec.mhKernel, ite_eq_left rfl]
+      rw [Cascade.Phase3CascadeSpec.mhKernel, ite_eq_left rfl]
       have h1 : (∑ k ∈ Finset.univ.erase i,
           Q i k * min 1 (target k * Q k i / (target i * Q i k))) ≤ ∑ k ∈ Finset.univ.erase i, Q i k := by
         refine Finset.sum_le_sum fun k _ => ?_
@@ -881,34 +881,34 @@ theorem mh_detailed_balance_invariant : CascadeVNext.Phase3CascadeSpec.mh_detail
       rw [hQrow i] at h2
       have h3 : 0 ≤ Q i i := hQ i i
       linarith
-    · rw [CascadeVNext.Phase3CascadeSpec.mhKernel, ite_eq_right hij]
+    · rw [Cascade.Phase3CascadeSpec.mhKernel, ite_eq_right hij]
       exact mul_nonneg (hQ i j)
         (le_min zero_le_one (div_nonneg (mul_nonneg (ht j).le (hQ j i))
           (mul_nonneg (ht i).le (hQ i j))))
   have hDB : ∀ i j : Fin n,
-      target i * CascadeVNext.Phase3CascadeSpec.mhKernel target Q i j
-        = target j * CascadeVNext.Phase3CascadeSpec.mhKernel target Q j i := by
+      target i * Cascade.Phase3CascadeSpec.mhKernel target Q i j
+        = target j * Cascade.Phase3CascadeSpec.mhKernel target Q j i := by
     intro i j
     by_cases hij : i = j
     · rw [hij]
     · rw [hflow i j hij, hflow j i (Ne.symm hij), min_comm]
-  have hProw : ∀ i : Fin n, ∑ j, CascadeVNext.Phase3CascadeSpec.mhKernel target Q i j = 1 := by
+  have hProw : ∀ i : Fin n, ∑ j, Cascade.Phase3CascadeSpec.mhKernel target Q i j = 1 := by
     intro i
     have h1 := Finset.sum_erase_add Finset.univ
-      (fun j => CascadeVNext.Phase3CascadeSpec.mhKernel target Q i j) (Finset.mem_univ i)
-    have h2 : ∑ j ∈ Finset.univ.erase i, CascadeVNext.Phase3CascadeSpec.mhKernel target Q i j
+      (fun j => Cascade.Phase3CascadeSpec.mhKernel target Q i j) (Finset.mem_univ i)
+    have h2 : ∑ j ∈ Finset.univ.erase i, Cascade.Phase3CascadeSpec.mhKernel target Q i j
         = ∑ j ∈ Finset.univ.erase i, Q i j * min 1 (target j * Q j i / (target i * Q i j)) := by
       refine Finset.sum_congr rfl fun j hj => ?_
-      rw [CascadeVNext.Phase3CascadeSpec.mhKernel, ite_eq_right (Ne.symm (Finset.mem_erase.mp hj).1)]
+      rw [Cascade.Phase3CascadeSpec.mhKernel, ite_eq_right (Ne.symm (Finset.mem_erase.mp hj).1)]
     rw [h2] at h1
-    rw [CascadeVNext.Phase3CascadeSpec.mhKernel, ite_eq_left rfl] at h1
+    rw [Cascade.Phase3CascadeSpec.mhKernel, ite_eq_left rfl] at h1
     linarith
   refine ⟨hPnn, hProw, hDB, ?_⟩
   intro j
-  calc ∑ i, target i * CascadeVNext.Phase3CascadeSpec.mhKernel target Q i j
-      = ∑ i, target j * CascadeVNext.Phase3CascadeSpec.mhKernel target Q j i :=
+  calc ∑ i, target i * Cascade.Phase3CascadeSpec.mhKernel target Q i j
+      = ∑ i, target j * Cascade.Phase3CascadeSpec.mhKernel target Q j i :=
         Finset.sum_congr rfl fun i _ => hDB i j
-    _ = target j * ∑ i, CascadeVNext.Phase3CascadeSpec.mhKernel target Q j i := by
+    _ = target j * ∑ i, Cascade.Phase3CascadeSpec.mhKernel target Q j i := by
         rw [Finset.mul_sum]
     _ = target j := by rw [hProw j, mul_one]
 
@@ -922,7 +922,7 @@ lemma sum_sq_sub (n : ℕ) (c l : Fin n → ℝ) (m : ℝ) :
       = c i * l i * l i - 2 * m * (c i * l i) + m ^ 2 * c i := fun i => by ring
   simp only [e, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
 
-theorem tempering_log_z_convex : CascadeVNext.Phase3CascadeSpec.tempering_log_z_convex := by
+theorem tempering_log_z_convex : Cascade.Phase3CascadeSpec.tempering_log_z_convex := by
   intro n w ℓ β hw hwex
   obtain ⟨i₀, hi₀⟩ := hwex
   -- the partition function is strictly positive
@@ -963,7 +963,7 @@ theorem tempering_log_z_convex : CascadeVNext.Phase3CascadeSpec.tempering_log_z_
 
 /-! ## A8. Equal-thermodynamic-length tempering ladder optimality -/
 
-theorem tempering_path_cauchy_schwarz_optimal : CascadeVNext.Phase3CascadeSpec.tempering_path_cauchy_schwarz_optimal := by
+theorem tempering_path_cauchy_schwarz_optimal : Cascade.Phase3CascadeSpec.tempering_path_cauchy_schwarz_optimal := by
   intro L Δ Λ hL hΛ
   have hL0 : (L : ℝ) ≠ 0 := by
     exact_mod_cast Nat.pos_iff_ne_zero.mp hL
@@ -992,51 +992,51 @@ theorem tempering_path_cauchy_schwarz_optimal : CascadeVNext.Phase3CascadeSpec.t
 
 namespace Phase3Cascade
 
-/-- Alias of `CascadeVNext.defensive_domination_ess_tv`. -/
-theorem defensive_domination_ess_tv : CascadeVNext.Phase3CascadeSpec.defensive_domination_ess_tv :=
-  CascadeVNext.defensive_domination_ess_tv
+/-- Alias of `Cascade.defensive_domination_ess_tv`. -/
+theorem defensive_domination_ess_tv : Cascade.Phase3CascadeSpec.defensive_domination_ess_tv :=
+  Cascade.defensive_domination_ess_tv
 
-/-- Alias of `CascadeVNext.second_moment_reweight_monotone`. -/
+/-- Alias of `Cascade.second_moment_reweight_monotone`. -/
 theorem second_moment_reweight_monotone :
-    CascadeVNext.Phase3CascadeSpec.second_moment_reweight_monotone :=
-  CascadeVNext.second_moment_reweight_monotone
+    Cascade.Phase3CascadeSpec.second_moment_reweight_monotone :=
+  Cascade.second_moment_reweight_monotone
 
-/-- Alias of `CascadeVNext.poe_beta_transform_pushforward`. -/
-theorem poe_beta_transform_pushforward : CascadeVNext.Phase3CascadeSpec.poe_beta_transform_pushforward :=
-  CascadeVNext.poe_beta_transform_pushforward
+/-- Alias of `Cascade.poe_beta_transform_pushforward`. -/
+theorem poe_beta_transform_pushforward : Cascade.Phase3CascadeSpec.poe_beta_transform_pushforward :=
+  Cascade.poe_beta_transform_pushforward
 
-/-- Alias of `CascadeVNext.feynman_poe_dirichlet_norm_three`. -/
+/-- Alias of `Cascade.feynman_poe_dirichlet_norm_three`. -/
 theorem feynman_poe_dirichlet_norm_three :
-    CascadeVNext.Phase3CascadeSpec.feynman_poe_dirichlet_norm_three :=
-  CascadeVNext.feynman_poe_dirichlet_norm_three
+    Cascade.Phase3CascadeSpec.feynman_poe_dirichlet_norm_three :=
+  Cascade.feynman_poe_dirichlet_norm_three
 
-/-- Alias of `CascadeVNext.coupled_mcmc_unbiased_telescoping`. -/
+/-- Alias of `Cascade.coupled_mcmc_unbiased_telescoping`. -/
 theorem coupled_mcmc_unbiased_telescoping :
-    CascadeVNext.Phase3CascadeSpec.coupled_mcmc_unbiased_telescoping :=
-  CascadeVNext.coupled_mcmc_unbiased_telescoping
+    Cascade.Phase3CascadeSpec.coupled_mcmc_unbiased_telescoping :=
+  Cascade.coupled_mcmc_unbiased_telescoping
 
-/-- Alias of `CascadeVNext.mh_detailed_balance_invariant`. -/
-theorem mh_detailed_balance_invariant : CascadeVNext.Phase3CascadeSpec.mh_detailed_balance_invariant :=
-  CascadeVNext.mh_detailed_balance_invariant
+/-- Alias of `Cascade.mh_detailed_balance_invariant`. -/
+theorem mh_detailed_balance_invariant : Cascade.Phase3CascadeSpec.mh_detailed_balance_invariant :=
+  Cascade.mh_detailed_balance_invariant
 
-/-- Alias of `CascadeVNext.tempering_log_z_convex`. -/
-theorem tempering_log_z_convex : CascadeVNext.Phase3CascadeSpec.tempering_log_z_convex :=
-  CascadeVNext.tempering_log_z_convex
+/-- Alias of `Cascade.tempering_log_z_convex`. -/
+theorem tempering_log_z_convex : Cascade.Phase3CascadeSpec.tempering_log_z_convex :=
+  Cascade.tempering_log_z_convex
 
-/-- Alias of `CascadeVNext.tempering_path_cauchy_schwarz_optimal`. -/
+/-- Alias of `Cascade.tempering_path_cauchy_schwarz_optimal`. -/
 theorem tempering_path_cauchy_schwarz_optimal :
-    CascadeVNext.Phase3CascadeSpec.tempering_path_cauchy_schwarz_optimal :=
-  CascadeVNext.tempering_path_cauchy_schwarz_optimal
+    Cascade.Phase3CascadeSpec.tempering_path_cauchy_schwarz_optimal :=
+  Cascade.tempering_path_cauchy_schwarz_optimal
 
 end Phase3Cascade
 
-end CascadeVNext
+end Cascade
 
-#print axioms CascadeVNext.defensive_domination_ess_tv
-#print axioms CascadeVNext.second_moment_reweight_monotone
-#print axioms CascadeVNext.poe_beta_transform_pushforward
-#print axioms CascadeVNext.feynman_poe_dirichlet_norm_three
-#print axioms CascadeVNext.coupled_mcmc_unbiased_telescoping
-#print axioms CascadeVNext.mh_detailed_balance_invariant
-#print axioms CascadeVNext.tempering_log_z_convex
-#print axioms CascadeVNext.tempering_path_cauchy_schwarz_optimal
+#print axioms Cascade.defensive_domination_ess_tv
+#print axioms Cascade.second_moment_reweight_monotone
+#print axioms Cascade.poe_beta_transform_pushforward
+#print axioms Cascade.feynman_poe_dirichlet_norm_three
+#print axioms Cascade.coupled_mcmc_unbiased_telescoping
+#print axioms Cascade.mh_detailed_balance_invariant
+#print axioms Cascade.tempering_log_z_convex
+#print axioms Cascade.tempering_path_cauchy_schwarz_optimal

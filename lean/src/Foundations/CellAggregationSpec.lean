@@ -30,7 +30,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory
 open scoped BigOperators
 
-namespace CascadeVNext.Phase3CellAggregationSpec
+namespace Cascade.Phase3CellAggregationSpec
 
 /-- Standard normal density. -/
 def normalPdf (t : ℝ) : ℝ := gaussianPDFReal 0 1 t
@@ -85,4 +85,4 @@ def normal_cdf_symmetry : Prop :=
 def normal_lccdf_symmetry : Prop :=
   ∀ x : ℝ, 0 < normalCdf (-x) → normalLccdf x = normalLcdf (-x)
 
-end CascadeVNext.Phase3CellAggregationSpec
+end Cascade.Phase3CellAggregationSpec

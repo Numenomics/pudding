@@ -29,7 +29,7 @@ noncomputable section
 
 open scoped BigOperators
 
-namespace CascadeVNext.Phase3RqmcPolishSpec
+namespace Cascade.Phase3RqmcPolishSpec
 
 /-- 1. Cranley–Patterson modulo-1 shift is a bijection on `[0, 1)` with exact inverse. -/
 def cranley_patterson_fract_bijection : Prop :=
@@ -69,4 +69,4 @@ def student_t_tail_domination : Prop :=
     0 < ν₁ → ν₁ ≤ ν₂ → 0 ≤ d → 0 ≤ q →
     (1 + q / ν₁) ^ (ν₁ + d) ≤ (ν₂ / ν₁) ^ (ν₁ + d) * (1 + q / ν₂) ^ (ν₂ + d)
 
-end CascadeVNext.Phase3RqmcPolishSpec
+end Cascade.Phase3RqmcPolishSpec

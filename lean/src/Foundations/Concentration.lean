@@ -1,6 +1,6 @@
 /-
   Cascade vNext — Phase 3 Wave 6 Batch Q proofs (Q1–Q8).
-  Proves the frozen props of `CascadeVNext.Phase3ConcentrationSpec`.
+  Proves the frozen props of `Cascade.Phase3ConcentrationSpec`.
 -/
 
 import Foundations.ConcentrationSpec
@@ -13,10 +13,10 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 
-namespace CascadeVNext.Phase3Concentration
+namespace Cascade.Phase3Concentration
 
 open scoped BigOperators
-open CascadeVNext.Phase3ConcentrationSpec
+open Cascade.Phase3ConcentrationSpec
 
 /-! ## Helpers -/
 
@@ -293,13 +293,13 @@ theorem bennett_exp_quadratic_bound : BennettExpQuadraticBoundProp := by
     have he2 : u * Real.exp (-u) * Real.exp u = u := by rw [mul_assoc, he, mul_one]
     nlinarith [mul_nonneg h (Real.exp_pos u).le, he, he2]
 
-end CascadeVNext.Phase3Concentration
+end Cascade.Phase3Concentration
 
-#print axioms CascadeVNext.Phase3Concentration.efron_stein_two_variable_finite
-#print axioms CascadeVNext.Phase3Concentration.log_sum_exp_smooth_max_sandwich
-#print axioms CascadeVNext.Phase3Concentration.renyi_half_kl_two_order
-#print axioms CascadeVNext.Phase3Concentration.log_sum_inequality_finite
-#print axioms CascadeVNext.Phase3Concentration.kl_jointly_convex_finite
-#print axioms CascadeVNext.Phase3Concentration.shannon_entropy_concave_finite
-#print axioms CascadeVNext.Phase3Concentration.kl_pythagorean_inequality_finite
-#print axioms CascadeVNext.Phase3Concentration.bennett_exp_quadratic_bound
+#print axioms Cascade.Phase3Concentration.efron_stein_two_variable_finite
+#print axioms Cascade.Phase3Concentration.log_sum_exp_smooth_max_sandwich
+#print axioms Cascade.Phase3Concentration.renyi_half_kl_two_order
+#print axioms Cascade.Phase3Concentration.log_sum_inequality_finite
+#print axioms Cascade.Phase3Concentration.kl_jointly_convex_finite
+#print axioms Cascade.Phase3Concentration.shannon_entropy_concave_finite
+#print axioms Cascade.Phase3Concentration.kl_pythagorean_inequality_finite
+#print axioms Cascade.Phase3Concentration.bennett_exp_quadratic_bound

@@ -1,6 +1,6 @@
 /-
   Cascade vNext — Phase 3 Wave 6 Batch P proofs (P1–P8).
-  Proves every Prop in `CascadeVNext.Phase3BayesInferenceSpec`.
+  Proves every Prop in `Cascade.Phase3BayesInferenceSpec`.
 -/
 
 import Foundations.BayesInferenceSpec
@@ -13,10 +13,10 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
-namespace CascadeVNext.Phase3BayesInference
+namespace Cascade.Phase3BayesInference
 
 open scoped BigOperators
-open CascadeVNext.Phase3BayesInferenceSpec
+open Cascade.Phase3BayesInferenceSpec
 
 /-- P1 -/
 theorem laplace_rule_of_succession : LaplaceRuleOfSuccessionProp := by
@@ -165,13 +165,13 @@ theorem evalue_convex_and_product_closure : EValueConvexAndProductClosureProp :=
     rw [e]
     simpa using mul_le_mul hs1 hs2 hb zero_le_one
 
-end CascadeVNext.Phase3BayesInference
+end Cascade.Phase3BayesInference
 
-#print axioms CascadeVNext.Phase3BayesInference.laplace_rule_of_succession
-#print axioms CascadeVNext.Phase3BayesInference.normal_normal_sequential_invariance
-#print axioms CascadeVNext.Phase3BayesInference.bma_law_of_total_variance
-#print axioms CascadeVNext.Phase3BayesInference.normal_normal_empirical_bayes_risk_dominance
-#print axioms CascadeVNext.Phase3BayesInference.dirichlet_categorical_posterior_predictive
-#print axioms CascadeVNext.Phase3BayesInference.predictive_cross_entropy_kl_decomposition
-#print axioms CascadeVNext.Phase3BayesInference.likelihood_ratio_evalue_and_markov
-#print axioms CascadeVNext.Phase3BayesInference.evalue_convex_and_product_closure
+#print axioms Cascade.Phase3BayesInference.laplace_rule_of_succession
+#print axioms Cascade.Phase3BayesInference.normal_normal_sequential_invariance
+#print axioms Cascade.Phase3BayesInference.bma_law_of_total_variance
+#print axioms Cascade.Phase3BayesInference.normal_normal_empirical_bayes_risk_dominance
+#print axioms Cascade.Phase3BayesInference.dirichlet_categorical_posterior_predictive
+#print axioms Cascade.Phase3BayesInference.predictive_cross_entropy_kl_decomposition
+#print axioms Cascade.Phase3BayesInference.likelihood_ratio_evalue_and_markov
+#print axioms Cascade.Phase3BayesInference.evalue_convex_and_product_closure

@@ -33,7 +33,7 @@
    11. `unique_ticket`: Unique cell ticket ownership and exact cell ticket
        cardinality (matching `pfn_kernels::owns_ticket` & `mass_delta`).
    12. `dyadic_order_rank`: Exact agreement between integer shift-based conformal
-       rank and `CascadeVNext.Conformal.orderRank` (matching `conformal_rank`).
+       rank and `Cascade.Conformal.orderRank` (matching `conformal_rank`).
    13. `integer_tv_iff`: Exact division-free integer Total Variation certificate
        equivalence `B * D <= 2 * A * S * Z <-> TV(N/Z, Q/S) <= A / B`
        (matching `pfn_kernels::{tv_term, tv_accept}`).
@@ -42,7 +42,7 @@
    15. `balanced_coupling_preserves_marginals`: Exact ticket-level positivity,
        row conservation, and marginal preservation of `BalancedCoupling`.
 
-  FROZEN SPEC: Proofs live in `CascadeVNext.PriorFittedNetwork`.
+  FROZEN SPEC: Proofs live in `Cascade.PriorFittedNetwork`.
 -/
 
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -53,7 +53,7 @@ import Cascade.Specs.EnginePhase1Spec
 
 noncomputable section
 
-namespace CascadeVNext.PriorFittedNetworkSpec
+namespace Cascade.PriorFittedNetworkSpec
 
 open Real MeasureTheory
 open scoped BigOperators
@@ -411,7 +411,7 @@ def unique_ticket : Prop :=
     (∀ i : Fin K, (Finset.Ico (A i.1) (A (i.1 + 1))).card = A (i.1 + 1) - A i.1)
 
 /-- PFN-12: Exact identity between integer shift-based conformal rank
-`(n + 1) - ((n + 1) * a) / M` and `CascadeVNext.Conformal.orderRank n (a / M)`. -/
+`(n + 1) - ((n + 1) * a) / M` and `Cascade.Conformal.orderRank n (a / M)`. -/
 def dyadic_order_rank : Prop :=
   ∀ (n a : ℕ),
     1 ≤ n →
@@ -419,7 +419,7 @@ def dyadic_order_rank : Prop :=
     0 < a →
     a < dyadicM →
     let k : ℕ := (n + 1) - ((n + 1) * a) / dyadicM
-    k = CascadeVNext.Conformal.orderRank n ((a : ℝ) / (dyadicM : ℝ)) ∧
+    k = Cascade.Conformal.orderRank n ((a : ℝ) / (dyadicM : ℝ)) ∧
     1 ≤ k ∧
     k ≤ n + 1
 
@@ -482,4 +482,4 @@ def balanced_coupling_preserves_marginals : Prop :=
     (∀ r, ∑ i : Fin K, D r i = M) ∧
     (∀ i, ∑ r : Fin R, D r i = R * d i)
 
-end CascadeVNext.PriorFittedNetworkSpec
+end Cascade.PriorFittedNetworkSpec

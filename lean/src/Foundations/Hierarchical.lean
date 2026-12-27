@@ -12,7 +12,7 @@ import Mathlib.Tactic.FieldSimp
 /-!
 # Cascade vNext Phase 3 — Hierarchical, Barycentric, ASIS & Involutive Symmetry Proofs
 
-Formalizes the exact mathematical invariants underlying `numenomics-vnext/src/tce/hier.rs`:
+Formalizes the exact mathematical invariants underlying `numenomics-cascade/src/tce/hier.rs`:
 
 1. **2-Level Triangular Funnel Diffeomorphism (`FunnelTransform`)**:
    - `funnel_forward_inverse` & `funnel_inverse_forward`: exact global bijection $T(T^{-1}(x)) = x$
@@ -44,7 +44,7 @@ noncomputable section
 open Real MeasureTheory Matrix
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext
+namespace Cascade
 namespace Hierarchical
 
 /-! ## 1. 2-Level Triangular Funnel Diffeomorphism -/
@@ -224,4 +224,4 @@ theorem multilevel_normal_schur_identity {J : ℕ}
   ring
 
 end Hierarchical
-end CascadeVNext
+end Cascade

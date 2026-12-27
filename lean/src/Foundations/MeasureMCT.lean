@@ -1,6 +1,6 @@
 /-
   Cascade vNext — Phase 3 Wave 5 Batch N proofs (N1–N8).
-  Proves the frozen specs in `CascadeVNext.Phase3MeasureMCTSpec`.
+  Proves the frozen specs in `Cascade.Phase3MeasureMCTSpec`.
 -/
 
 import Foundations.MeasureMCTSpec
@@ -8,11 +8,11 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Algebra.QuadraticDiscriminant
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
-namespace CascadeVNext.Phase3MeasureMCT
+namespace Cascade.Phase3MeasureMCT
 
 open MeasureTheory
 open scoped BigOperators
-open CascadeVNext.Phase3MeasureMCTSpec
+open Cascade.Phase3MeasureMCTSpec
 
 section Helpers
 
@@ -209,13 +209,13 @@ theorem measure_kantorovich_rubinstein_weak_duality :
         integral_mono (h1.sub h2).abs (hd.const_mul L) (fun p => hlip p.1 p.2)
     _ = L * ∫ p, dist p.1 p.2 ∂γ := integral_const_mul _ _
 
-end CascadeVNext.Phase3MeasureMCT
+end Cascade.Phase3MeasureMCT
 
-#print axioms CascadeVNext.Phase3MeasureMCT.measure_variance_nonneg_and_affine
-#print axioms CascadeVNext.Phase3MeasureMCT.measure_chebyshev_inequality
-#print axioms CascadeVNext.Phase3MeasureMCT.measure_covariance_cauchy_schwarz
-#print axioms CascadeVNext.Phase3MeasureMCT.measure_law_of_total_variance
-#print axioms CascadeVNext.Phase3MeasureMCT.measure_is_unbiased_and_variance
-#print axioms CascadeVNext.Phase3MeasureMCT.measure_involutive_hmc_invariance
-#print axioms CascadeVNext.Phase3MeasureMCT.measure_defensive_mixture_kl_bound
-#print axioms CascadeVNext.Phase3MeasureMCT.measure_kantorovich_rubinstein_weak_duality
+#print axioms Cascade.Phase3MeasureMCT.measure_variance_nonneg_and_affine
+#print axioms Cascade.Phase3MeasureMCT.measure_chebyshev_inequality
+#print axioms Cascade.Phase3MeasureMCT.measure_covariance_cauchy_schwarz
+#print axioms Cascade.Phase3MeasureMCT.measure_law_of_total_variance
+#print axioms Cascade.Phase3MeasureMCT.measure_is_unbiased_and_variance
+#print axioms Cascade.Phase3MeasureMCT.measure_involutive_hmc_invariance
+#print axioms Cascade.Phase3MeasureMCT.measure_defensive_mixture_kl_bound
+#print axioms Cascade.Phase3MeasureMCT.measure_kantorovich_rubinstein_weak_duality

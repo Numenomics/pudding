@@ -8,7 +8,7 @@ normalization are omitted. These rational identities do not assert that a
 pilot estimates a probability law accurately, or that a chain has mixed.
 -/
 
-namespace CascadeVNext.ShellFlow
+namespace Cascade.ShellFlow
 
 private theorem pair_le {a b c d : Rat} (h : a ≤ b) (g : c ≤ d) : a+c ≤ b+d := by grind
 
@@ -142,4 +142,4 @@ theorem floor_attained (δ : Rat) (pos : 0 ≤ δ) :
   simp only [Rat.min_def]
   grind
 
-end CascadeVNext.ShellFlow
+end Cascade.ShellFlow

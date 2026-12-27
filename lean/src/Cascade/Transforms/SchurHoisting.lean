@@ -10,9 +10,9 @@ the corresponding dense marginal.
 
 noncomputable section
 
-namespace CascadeVNext.SchurHoisting
+namespace Cascade.SchurHoisting
 
-open CascadeVNext Schur Matrix MeasureTheory
+open Cascade Schur Matrix MeasureTheory
 open scoped BigOperators ENNReal
 
 theorem hoist_stats : Spec.hoist_stats := by
@@ -464,4 +464,4 @@ theorem hoisted_schur_eq_dense_marginal : Spec.hoisted_schur_eq_dense_marginal :
   rw [hlog, ← hquad]
   ring
 
-end CascadeVNext.SchurHoisting
+end Cascade.SchurHoisting

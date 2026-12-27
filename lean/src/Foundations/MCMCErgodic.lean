@@ -1,6 +1,6 @@
 /-
   Cascade vNext — Phase 3 Wave 6 Batch O proofs (O1–O8).
-  Proves every frozen `Prop` in `CascadeVNext.Phase3MCMCErgodicSpec`.
+  Proves every frozen `Prop` in `Cascade.Phase3MCMCErgodicSpec`.
 -/
 
 import Foundations.MCMCErgodicSpec
@@ -11,11 +11,11 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-namespace CascadeVNext.Phase3MCMCErgodic
+namespace Cascade.Phase3MCMCErgodic
 
 open scoped BigOperators
 open Finset
-open CascadeVNext.Phase3MCMCErgodicSpec
+open Cascade.Phase3MCMCErgodicSpec
 
 /-- Column sums of a reversible row-stochastic kernel recover `π`. -/
 private lemma col_sum {n : ℕ} (π : Fin n → ℝ) (K : Fin n → Fin n → ℝ)
@@ -383,4 +383,4 @@ theorem em_monotone_marginal_log_likelihood : EmMonotoneMarginalLogLikelihoodPro
 #print axioms slice_sampling_auxiliary_reversible_psd
 #print axioms em_monotone_marginal_log_likelihood
 
-end CascadeVNext.Phase3MCMCErgodic
+end Cascade.Phase3MCMCErgodic

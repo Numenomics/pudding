@@ -9,7 +9,7 @@ import Foundations.ExpFamilySpec
 # Cascade vNext Phase 3 Wave 2 — Batch E: exponential families, Fisher information,
 # concentration and Rényi monotonicity
 
-Proofs of the eight frozen `Prop` targets of `CascadeVNext.Phase3ExpFamilySpec`.
+Proofs of the eight frozen `Prop` targets of `Cascade.Phase3ExpFamilySpec`.
 
 * **E1** differentiates the log-partition and the mean of a finite exponential family:
   `A' = E[T]`, `(E[T])' = Var[T] ≥ 0`.
@@ -23,10 +23,10 @@ Proofs of the eight frozen `Prop` targets of `CascadeVNext.Phase3ExpFamilySpec`.
 noncomputable section
 
 open Real MeasureTheory ProbabilityTheory
-open CascadeVNext.Phase3ExpFamilySpec
+open Cascade.Phase3ExpFamilySpec
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext
+namespace Cascade
 
 /-! ## Helper: Markov's inequality with a real-valued integral -/
 
@@ -65,7 +65,7 @@ lemma measureReal_ge_le_integral_div {Ω : Type*} [MeasurableSpace Ω]
 /-! ## E1. Exponential family log-partition derivatives -/
 
 theorem exp_family_log_partition_deriv :
-    CascadeVNext.Phase3ExpFamilySpec.exp_family_log_partition_deriv := by
+    Cascade.Phase3ExpFamilySpec.exp_family_log_partition_deriv := by
   intro n h T η hh hex
   let Z : ℝ → ℝ := fun e => ∑ i, h i * Real.exp (e * T i)
   let m : ℝ := ∑ i, expFamProb h T η i * T i
@@ -176,7 +176,7 @@ theorem exp_family_log_partition_deriv :
 /-! ## E2. Exponential family KL = Bregman divergence of log-partition -/
 
 theorem exp_family_kl_bregman :
-    CascadeVNext.Phase3ExpFamilySpec.exp_family_kl_bregman := by
+    Cascade.Phase3ExpFamilySpec.exp_family_kl_bregman := by
   intro n h T η₁ η₂ hh hn
   let Z : ℝ → ℝ := fun e => ∑ i, h i * Real.exp (e * T i)
   let S₁ : ℝ := ∑ i, h i * Real.exp (η₁ * T i)
@@ -294,7 +294,7 @@ theorem exp_family_kl_bregman :
 /-! ## E3. Finite-state Cramér–Rao lower bound -/
 
 theorem cramer_rao_finite_score :
-    CascadeVNext.Phase3ExpFamilySpec.cramer_rao_finite_score := by
+    Cascade.Phase3ExpFamilySpec.cramer_rao_finite_score := by
   intro n p dp T θ hp hpsum hdp hmean hdpT
   let info : ℝ := ∑ i, dp i ^ 2 / p i
   let varT : ℝ := ∑ i, p i * (T i - θ) ^ 2
@@ -355,7 +355,7 @@ theorem cramer_rao_finite_score :
 /-! ## E4. Chebyshev's inequality on a probability space -/
 
 theorem chebyshev_inequality_prob :
-    CascadeVNext.Phase3ExpFamilySpec.chebyshev_inequality_prob := by
+    Cascade.Phase3ExpFamilySpec.chebyshev_inequality_prob := by
   intro Ω _ μ _ X t hX hXLp ht
   dsimp
   let m : ℝ := ∫ x, X x ∂μ
@@ -382,7 +382,7 @@ theorem chebyshev_inequality_prob :
 /-! ## E5. Exponential Chernoff MGF tail bound -/
 
 theorem chernoff_mgf_bound :
-    CascadeVNext.Phase3ExpFamilySpec.chernoff_mgf_bound := by
+    Cascade.Phase3ExpFamilySpec.chernoff_mgf_bound := by
   intro Ω _ μ _ X t lam hX hlam hInt
   have hsubset : {x | t ≤ X x} ⊆ {x | Real.exp (lam * t) ≤ Real.exp (lam * X x)} := by
     intro x hx
@@ -401,7 +401,7 @@ theorem chernoff_mgf_bound :
 /-! ## E6. Finite discrete Jensen's inequality -/
 
 theorem jensen_convex_finite :
-    CascadeVNext.Phase3ExpFamilySpec.jensen_convex_finite := by
+    Cascade.Phase3ExpFamilySpec.jensen_convex_finite := by
   intro n s f w x hf hw hw1 hx
   simpa [smul_eq_mul] using
     (hf.map_sum_le (t := Finset.univ) (w := w) (p := x)
@@ -410,7 +410,7 @@ theorem jensen_convex_finite :
 /-! ## E7. Weighted AM–GM inequality -/
 
 theorem am_gm_weighted_finite :
-    CascadeVNext.Phase3ExpFamilySpec.am_gm_weighted_finite := by
+    Cascade.Phase3ExpFamilySpec.am_gm_weighted_finite := by
   intro n w x hw hw1 hx
   simpa using
     (Real.geom_mean_le_arith_mean_weighted Finset.univ w x
@@ -419,7 +419,7 @@ theorem am_gm_weighted_finite :
 /-! ## E8. KL bounded by Rényi order-2 divergence -/
 
 theorem renyi_monotone_order_2_kl :
-    CascadeVNext.Phase3ExpFamilySpec.renyi_monotone_order_2_kl := by
+    Cascade.Phase3ExpFamilySpec.renyi_monotone_order_2_kl := by
   intro Ω _ μ p q hp hq hpint hqint hp1 hq1 hKLint hRint
   let R : ℝ := ∫ x, p x ^ 2 / q x ∂μ
   change (∫ x, p x * Real.log (p x / q x) ∂μ) ≤ Real.log R
@@ -510,4 +510,4 @@ theorem renyi_monotone_order_2_kl :
 #print axioms am_gm_weighted_finite
 #print axioms renyi_monotone_order_2_kl
 
-end CascadeVNext
+end Cascade

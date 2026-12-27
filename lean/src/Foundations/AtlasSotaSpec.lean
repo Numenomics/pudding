@@ -6,7 +6,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 Five frozen `Prop` targets formalizing the mathematical invariants of the
 zero-magic-number Empirical Mixture-IS Polish (`tce/polish.rs`) in
-`numenomics-vnext`:
+`numenomics-cascade`:
 
 1. `stratified_mixture_is_unbiased`:
    For any finite mixture `q(x) = ∑ k, (N_k / N) * q_k(x)` with `N_k` samples
@@ -37,7 +37,7 @@ noncomputable section
 
 open scoped BigOperators
 
-namespace CascadeVNext.Phase3AtlasSotaSpec
+namespace Cascade.Phase3AtlasSotaSpec
 
 /-- 1. Component-stratified balance-heuristic IS is strictly unbiased for `Z`. -/
 def stratified_mixture_is_unbiased : Prop :=
@@ -92,4 +92,4 @@ def shrinkage_and_quantile_laws_monotone : Prop :=
   (∀ c_q ε₁ ε₂ : ℝ, 0 < c_q → 0 < ε₁ → ε₁ < ε₂ →
     0 < c_q / ε₂ ^ 2 ∧ c_q / ε₂ ^ 2 < c_q / ε₁ ^ 2)
 
-end CascadeVNext.Phase3AtlasSotaSpec
+end Cascade.Phase3AtlasSotaSpec

@@ -5,9 +5,9 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.NormNum
 
-namespace CascadeVNext.Phase3LangevinDiffusion
+namespace Cascade.Phase3LangevinDiffusion
 
-open CascadeVNext.Phase3LangevinDiffusionSpec
+open Cascade.Phase3LangevinDiffusionSpec
 
 theorem leapfrog_symplectic_area_preserving : LeapfrogSymplecticAreaPreservingProp := by
   intro h g1 g2
@@ -97,13 +97,13 @@ theorem gaussian_log_sobolev_shift_equality : GaussianLogSobolevShiftEqualityPro
   refine ⟨?_, by positivity⟩
   field_simp
 
-end CascadeVNext.Phase3LangevinDiffusion
+end Cascade.Phase3LangevinDiffusion
 
-#print axioms CascadeVNext.Phase3LangevinDiffusion.leapfrog_symplectic_area_preserving
-#print axioms CascadeVNext.Phase3LangevinDiffusion.leapfrog_time_reversibility_1d
-#print axioms CascadeVNext.Phase3LangevinDiffusion.harmonic_oscillator_leapfrog_modified_hamiltonian
-#print axioms CascadeVNext.Phase3LangevinDiffusion.ou_process_stationary_variance_exact
-#print axioms CascadeVNext.Phase3LangevinDiffusion.ula_gaussian_asymptotic_bias
-#print axioms CascadeVNext.Phase3LangevinDiffusion.mala_gaussian_log_acceptance_error
-#print axioms CascadeVNext.Phase3LangevinDiffusion.gaussian_fisher_divergence_closed_form
-#print axioms CascadeVNext.Phase3LangevinDiffusion.gaussian_log_sobolev_shift_equality
+#print axioms Cascade.Phase3LangevinDiffusion.leapfrog_symplectic_area_preserving
+#print axioms Cascade.Phase3LangevinDiffusion.leapfrog_time_reversibility_1d
+#print axioms Cascade.Phase3LangevinDiffusion.harmonic_oscillator_leapfrog_modified_hamiltonian
+#print axioms Cascade.Phase3LangevinDiffusion.ou_process_stationary_variance_exact
+#print axioms Cascade.Phase3LangevinDiffusion.ula_gaussian_asymptotic_bias
+#print axioms Cascade.Phase3LangevinDiffusion.mala_gaussian_log_acceptance_error
+#print axioms Cascade.Phase3LangevinDiffusion.gaussian_fisher_divergence_closed_form
+#print axioms Cascade.Phase3LangevinDiffusion.gaussian_log_sobolev_shift_equality

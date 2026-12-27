@@ -5,7 +5,7 @@ import Cascade.Specs.PilotSpec
 
 Formalizes the mathematical invariants for the randomized WALNUTS-inside-NUTS kernel
 (`crates/numenomics-algo/src/nuts.rs`) and planar fold slice detector
-(`crates/numenomics-vnext/src/sota/plan.rs`):
+(`crates/numenomics-cascade/src/sota/plan.rs`):
 
 1. **Sixth-power soft acceptance & log-odds continuation**:
    `walnutsSoftAccept e δ = 1 / (1 + (e / δ)^6)` lies in `(0, 1]`, equals `1` at `e = 0`,

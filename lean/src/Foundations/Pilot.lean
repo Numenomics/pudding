@@ -5,7 +5,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 /-!
 # Cascade vNext Phase 3 Pilot — proofs of the six frozen targets
 
-Proofs of the six frozen `Prop` targets of `CascadeVNext.Phase3PilotSpec`. Each theorem has
+Proofs of the six frozen `Prop` targets of `Cascade.Phase3PilotSpec`. Each theorem has
 exactly the type of its frozen statement.
 
 * `defensive_ess_floor_general` (T1): pointwise `p² / q_α ≤ p / (1 - α)` and monotonicity of the
@@ -26,11 +26,11 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext
+namespace Cascade
 
 /-! ## T1. Dimension-free defensive IS efficiency floor -/
 
-theorem defensive_ess_floor_general : CascadeVNext.Phase3PilotSpec.defensive_ess_floor_general := by
+theorem defensive_ess_floor_general : Cascade.Phase3PilotSpec.defensive_ess_floor_general := by
   intro Ω _ μ p h α hα0 hα1 hpint hp hh hIp hI2
   have hα' : 0 < 1 - α := sub_pos.mpr hα1
   have hαne : 1 - α ≠ 0 := ne_of_gt hα'
@@ -93,7 +93,7 @@ lemma pilot_integral_sq_le_integral_div {Ω : Type*} [MeasurableSpace Ω] (μ : 
 
 /-! ## T2. Kahn–Marshall importance sampling optimality -/
 
-theorem is_kahn_marshall_optimal : CascadeVNext.Phase3PilotSpec.is_kahn_marshall_optimal := by
+theorem is_kahn_marshall_optimal : Cascade.Phase3PilotSpec.is_kahn_marshall_optimal := by
   intro Ω _ μ g q hg hq hgint hqint hq1 hg2
   refine ⟨pilot_integral_sq_le_integral_div μ hq hqint hq1 hgint hg2, ?_⟩
   intro hZpos
@@ -110,7 +110,7 @@ theorem is_kahn_marshall_optimal : CascadeVNext.Phase3PilotSpec.is_kahn_marshall
 
 /-! ## T3. Exact χ²-to-TV error envelope -/
 
-theorem tv_le_half_sqrt_chi2 : CascadeVNext.Phase3PilotSpec.tv_le_half_sqrt_chi2 := by
+theorem tv_le_half_sqrt_chi2 : Cascade.Phase3PilotSpec.tv_le_half_sqrt_chi2 := by
   intro Ω _ μ p q hp hq hpint hqint hp1 hq1 hp2
   have hfint : Integrable (fun x => |p x - q x|) μ := (hpint.sub hqint).abs
   have hpt : ∀ x, |p x - q x| ^ 2 / q x = p x ^ 2 / q x - 2 * p x + q x := by
@@ -132,7 +132,7 @@ theorem tv_le_half_sqrt_chi2 : CascadeVNext.Phase3PilotSpec.tv_le_half_sqrt_chi2
 
 /-! ## T4. Kernel-level invariance of Suwa–Todo from global balance -/
 
-theorem suwa_todo_kernel_invariant : CascadeVNext.Phase3PilotSpec.suwa_todo_kernel_invariant := by
+theorem suwa_todo_kernel_invariant : Cascade.Phase3PilotSpec.suwa_todo_kernel_invariant := by
   intro n w v hw hZpos hv hrw hcw
   dsimp only
   have hwi0 : ∀ i, w i = 0 → ∀ j, v i j = 0 := by
@@ -197,7 +197,7 @@ theorem suwa_todo_kernel_invariant : CascadeVNext.Phase3PilotSpec.suwa_todo_kern
 
 /-! ## T5. Stratified / Rao–Blackwell Pythagorean variance reduction -/
 
-theorem stratified_rao_blackwell_pythagoras : CascadeVNext.Phase3PilotSpec.stratified_rao_blackwell_pythagoras := by
+theorem stratified_rao_blackwell_pythagoras : Cascade.Phase3PilotSpec.stratified_rao_blackwell_pythagoras := by
   intro Ω _ μ _ K A X hA hdis hcov hpos hX
   dsimp only
   set m := ∫ x, X x ∂μ with hm
@@ -335,7 +335,7 @@ lemma pilot_integral_rpow_beta (ν₁ ν₂ : ℝ) (hν₁ : 0 < ν₁) (hν₂ 
     integral_complex_ofReal, Complex.ofReal_re, ← intervalIntegral.integral_of_le zero_le_one] at h
   exact h.symm
 
-theorem feynman_poe_dirichlet_norm_two : CascadeVNext.Phase3PilotSpec.feynman_poe_dirichlet_norm_two := by
+theorem feynman_poe_dirichlet_norm_two : Cascade.Phase3PilotSpec.feynman_poe_dirichlet_norm_two := by
   intro A₁ A₂ ν₁ ν₂ hA₁ hA₂ hν₁ hν₂
   obtain ⟨S, hS⟩ : ∃ S : ℝ → ℝ, ∀ α, S α = α * A₁ + (1 - α) * A₂ := ⟨_, fun _ => rfl⟩
   obtain ⟨ψ, hψ⟩ : ∃ ψ : ℝ → ℝ, ∀ α, ψ α = α * A₁ / S α := ⟨_, fun _ => rfl⟩
@@ -451,43 +451,43 @@ theorem feynman_poe_dirichlet_norm_two : CascadeVNext.Phase3PilotSpec.feynman_po
 
 namespace Phase3Pilot
 
-/-- Alias of `CascadeVNext.defensive_ess_floor_general`. -/
-theorem defensive_ess_floor_general : CascadeVNext.Phase3PilotSpec.defensive_ess_floor_general :=
-  CascadeVNext.defensive_ess_floor_general
+/-- Alias of `Cascade.defensive_ess_floor_general`. -/
+theorem defensive_ess_floor_general : Cascade.Phase3PilotSpec.defensive_ess_floor_general :=
+  Cascade.defensive_ess_floor_general
 
-/-- Alias of `CascadeVNext.is_kahn_marshall_optimal`. -/
-theorem is_kahn_marshall_optimal : CascadeVNext.Phase3PilotSpec.is_kahn_marshall_optimal :=
-  CascadeVNext.is_kahn_marshall_optimal
+/-- Alias of `Cascade.is_kahn_marshall_optimal`. -/
+theorem is_kahn_marshall_optimal : Cascade.Phase3PilotSpec.is_kahn_marshall_optimal :=
+  Cascade.is_kahn_marshall_optimal
 
-/-- Alias of `CascadeVNext.tv_le_half_sqrt_chi2`. -/
-theorem tv_le_half_sqrt_chi2 : CascadeVNext.Phase3PilotSpec.tv_le_half_sqrt_chi2 :=
-  CascadeVNext.tv_le_half_sqrt_chi2
+/-- Alias of `Cascade.tv_le_half_sqrt_chi2`. -/
+theorem tv_le_half_sqrt_chi2 : Cascade.Phase3PilotSpec.tv_le_half_sqrt_chi2 :=
+  Cascade.tv_le_half_sqrt_chi2
 
-/-- Alias of `CascadeVNext.suwa_todo_kernel_invariant`. -/
-theorem suwa_todo_kernel_invariant : CascadeVNext.Phase3PilotSpec.suwa_todo_kernel_invariant :=
-  CascadeVNext.suwa_todo_kernel_invariant
+/-- Alias of `Cascade.suwa_todo_kernel_invariant`. -/
+theorem suwa_todo_kernel_invariant : Cascade.Phase3PilotSpec.suwa_todo_kernel_invariant :=
+  Cascade.suwa_todo_kernel_invariant
 
-/-- Alias of `CascadeVNext.stratified_rao_blackwell_pythagoras`. -/
-theorem stratified_rao_blackwell_pythagoras : CascadeVNext.Phase3PilotSpec.stratified_rao_blackwell_pythagoras :=
-  CascadeVNext.stratified_rao_blackwell_pythagoras
+/-- Alias of `Cascade.stratified_rao_blackwell_pythagoras`. -/
+theorem stratified_rao_blackwell_pythagoras : Cascade.Phase3PilotSpec.stratified_rao_blackwell_pythagoras :=
+  Cascade.stratified_rao_blackwell_pythagoras
 
-/-- Alias of `CascadeVNext.feynman_poe_dirichlet_norm_two`. -/
-theorem feynman_poe_dirichlet_norm_two : CascadeVNext.Phase3PilotSpec.feynman_poe_dirichlet_norm_two :=
-  CascadeVNext.feynman_poe_dirichlet_norm_two
+/-- Alias of `Cascade.feynman_poe_dirichlet_norm_two`. -/
+theorem feynman_poe_dirichlet_norm_two : Cascade.Phase3PilotSpec.feynman_poe_dirichlet_norm_two :=
+  Cascade.feynman_poe_dirichlet_norm_two
 
 end Phase3Pilot
 
-end CascadeVNext
+end Cascade
 
-#print axioms CascadeVNext.defensive_ess_floor_general
-#print axioms CascadeVNext.is_kahn_marshall_optimal
-#print axioms CascadeVNext.tv_le_half_sqrt_chi2
-#print axioms CascadeVNext.suwa_todo_kernel_invariant
-#print axioms CascadeVNext.stratified_rao_blackwell_pythagoras
-#print axioms CascadeVNext.feynman_poe_dirichlet_norm_two
-#print axioms CascadeVNext.Phase3Pilot.defensive_ess_floor_general
-#print axioms CascadeVNext.Phase3Pilot.is_kahn_marshall_optimal
-#print axioms CascadeVNext.Phase3Pilot.tv_le_half_sqrt_chi2
-#print axioms CascadeVNext.Phase3Pilot.suwa_todo_kernel_invariant
-#print axioms CascadeVNext.Phase3Pilot.stratified_rao_blackwell_pythagoras
-#print axioms CascadeVNext.Phase3Pilot.feynman_poe_dirichlet_norm_two
+#print axioms Cascade.defensive_ess_floor_general
+#print axioms Cascade.is_kahn_marshall_optimal
+#print axioms Cascade.tv_le_half_sqrt_chi2
+#print axioms Cascade.suwa_todo_kernel_invariant
+#print axioms Cascade.stratified_rao_blackwell_pythagoras
+#print axioms Cascade.feynman_poe_dirichlet_norm_two
+#print axioms Cascade.Phase3Pilot.defensive_ess_floor_general
+#print axioms Cascade.Phase3Pilot.is_kahn_marshall_optimal
+#print axioms Cascade.Phase3Pilot.tv_le_half_sqrt_chi2
+#print axioms Cascade.Phase3Pilot.suwa_todo_kernel_invariant
+#print axioms Cascade.Phase3Pilot.stratified_rao_blackwell_pythagoras
+#print axioms Cascade.Phase3Pilot.feynman_poe_dirichlet_norm_two

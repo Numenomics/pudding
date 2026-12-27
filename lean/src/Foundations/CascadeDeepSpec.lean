@@ -24,7 +24,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext.Phase3CascadeDeepSpec
+namespace Cascade.Phase3CascadeDeepSpec
 
 /-! ## D1. Dobrushin TV contraction for finite-state Markov kernels -/
 
@@ -141,4 +141,4 @@ def parallel_tempering_swap_detailed_balance : Prop :=
     let αyx := min 1 (Real.exp ((β₂ - β₁) * (ℓy - ℓx)))
     (π₁x * π₂y) * αxy = (π₁y * π₂x) * αyx
 
-end CascadeVNext.Phase3CascadeDeepSpec
+end Cascade.Phase3CascadeDeepSpec

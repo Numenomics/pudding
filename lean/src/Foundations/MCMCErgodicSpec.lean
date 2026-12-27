@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Fintype.BigOperators
 
-namespace CascadeVNext.Phase3MCMCErgodicSpec
+namespace Cascade.Phase3MCMCErgodicSpec
 
 open scoped BigOperators
 
@@ -145,4 +145,4 @@ def EmMonotoneMarginalLogLikelihoodProp : Prop :=
     ((∑ z, q z * Real.log (pOld z) ≤ ∑ z, q z * Real.log (pNew z)) →
       Real.log LOld ≤ Real.log LNew)
 
-end CascadeVNext.Phase3MCMCErgodicSpec
+end Cascade.Phase3MCMCErgodicSpec

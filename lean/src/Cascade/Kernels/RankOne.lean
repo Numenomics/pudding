@@ -5,7 +5,7 @@ Frozen rank-one conditional proposal. As in Refresh, all log terms are exact
 rational inputs. We assume the change of variables and the triangular
 diagonal factors, and prove their aggregation and the MH score algebra.
 -/
-namespace CascadeVNext.RankOne
+namespace Cascade.RankOne
 
 /-- Entries of diag are log Lᵢᵢ. Each tail diagonal of the forward map
 contributes log(exp(-βt/2) / Lᵢᵢ). -/
@@ -58,4 +58,4 @@ theorem log_balance (n : Nat) (β c : Rat) (lp halfNorm t logQ : X → Rat)
   simp only [Rat.min_def]
   grind
 
-end CascadeVNext.RankOne
+end Cascade.RankOne

@@ -17,12 +17,12 @@ noncomputable section
 
 open scoped BigOperators
 
-namespace CascadeVNext
+namespace Cascade
 namespace Phase3HighDBnn
 
 /-- H1: Degrees-of-freedom rank-deficiency bound for dense `d x d` covariance estimation. -/
 theorem dense_cov_dof_underdetermined :
-    CascadeVNext.Phase3HighDBnnSpec.DenseCovDofUnderdeterminedProp := by
+    Cascade.Phase3HighDBnnSpec.DenseCovDofUnderdeterminedProp := by
   intro d N hd
   refine ⟨fun h => ?_, fun hN => ?_⟩
   · omega
@@ -31,7 +31,7 @@ theorem dense_cov_dof_underdetermined :
 
 /-- H2: Exact algebraic equivalence of centered-column sufficient-statistic funnel regression. -/
 theorem centered_funnel_sufficient_stats :
-    CascadeVNext.Phase3HighDBnnSpec.CenteredFunnelSufficientStatsProp := by
+    Cascade.Phase3HighDBnnSpec.CenteredFunnelSufficientStatsProp := by
   intro N c_j c_s y beta y0 y_bar hcs
   refine ⟨fun hbeta => ?_, ?_⟩
   · have hexp :
@@ -61,7 +61,7 @@ theorem centered_funnel_sufficient_stats :
 
 /-- H3: Strict positive-definiteness of `LowRankDiagMetric` quadratic form. -/
 theorem low_rank_diag_spd :
-    CascadeVNext.Phase3HighDBnnSpec.LowRankDiagSpdProp := by
+    Cascade.Phase3HighDBnnSpec.LowRankDiagSpdProp := by
   intro d r diag u lam p hdiag hlam hu_norm hu_orth ⟨i0, hi0⟩
   dsimp only
   set v : Fin d → ℝ := fun i => Real.sqrt (diag i) * p i
@@ -171,7 +171,7 @@ theorem low_rank_diag_spd :
 
 /-- H4: Exact `pi`-invariance of a convex mixture of `B` `pi`-invariant kernels. -/
 theorem high_d_sym_t2_mixture_invariance :
-    CascadeVNext.Phase3HighDBnnSpec.HighDSymT2MixtureInvarianceProp := by
+    Cascade.Phase3HighDBnnSpec.HighDSymT2MixtureInvarianceProp := by
   intro α B w K π hw hlin hinv f
   rw [hlin (fun b x => K b f x)]
   simp_rw [hinv, ← Finset.sum_mul, hw, one_mul]
@@ -182,4 +182,4 @@ export Phase3HighDBnn
   (dense_cov_dof_underdetermined centered_funnel_sufficient_stats
    low_rank_diag_spd high_d_sym_t2_mixture_invariance)
 
-end CascadeVNext
+end Cascade

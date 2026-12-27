@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
-namespace CascadeVNext.Phase3MeasureMCTSpec
+namespace Cascade.Phase3MeasureMCTSpec
 
 open MeasureTheory
 open scoped BigOperators
@@ -141,4 +141,4 @@ def MeasureKantorovichRubinsteinWeakDualityProp : Prop :=
     Integrable (fun p : α × α => dist p.1 p.2) γ →
     |∫ p, f p.1 ∂γ - ∫ p, f p.2 ∂γ| ≤ L * ∫ p, dist p.1 p.2 ∂γ
 
-end CascadeVNext.Phase3MeasureMCTSpec
+end Cascade.Phase3MeasureMCTSpec

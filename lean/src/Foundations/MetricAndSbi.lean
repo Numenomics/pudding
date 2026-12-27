@@ -14,7 +14,7 @@ import Mathlib.Tactic.FieldSimp
 Formalizes the optimality and dominance theorems for:
 
 1. **Nutpie Geometric-Mean Mass Matrix Adaptation (Seyboldt 2024)**
-   (`numenomics-vnext/src/tce/metric_adapt.rs`):
+   (`numenomics-cascade/src/tce/metric_adapt.rs`):
    - `nutpie_gaussian_exact_recovery`: exact recovery `√(v / g) = σ²` when `v = σ²` and `g = σ⁻²`.
    - `nutpie_scale_equivariance`: scaling `θ ↦ c θ` (`c > 0`) scales `√(v / g)` by `c²`.
    - `nutpie_log_error_le_worst` & `nutpie_log_error_lt_worst_of_ne`: under trapping /
@@ -26,7 +26,7 @@ Formalizes the optimality and dominance theorems for:
      worst-case log-error `max(|m - x|, |m - y|)`.
 
 2. **BayesFlow / TailFlow-SBI Defensive Importance-Weighted Debiasing**
-   (`numenomics-vnext/src/tce/sbi_bridge.rs`):
+   (`numenomics-cascade/src/tce/sbi_bridge.rs`):
    - `defensive_mixture_density_ratio_bound`: `π / q_def ≤ λ⁻¹ * (π / t)` everywhere when
      `q_def = (1 - λ) q_φ + λ t` with `λ ∈ (0, 1)`.
    - `defensive_mixture_second_moment_integrand_bound`: `π² / q_def ≤ λ⁻¹ * (π² / t)`,
@@ -44,7 +44,7 @@ noncomputable section
 open Real MeasureTheory
 open scoped BigOperators
 
-namespace CascadeVNext
+namespace Cascade
 namespace MetricAndSbi
 
 /-! ## 1. Nutpie Geometric-Mean Mass Matrix Optimality -/
@@ -269,4 +269,4 @@ theorem gibbs_inequality_strict_of_mismatch {E : Type*} [MeasurableSpace E]
   exact lt_of_lt_of_le h_const_pos (le_trans h_c_le h_set_le)
 
 end MetricAndSbi
-end CascadeVNext
+end Cascade

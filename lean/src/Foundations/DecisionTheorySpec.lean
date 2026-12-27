@@ -25,7 +25,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext.Phase3DecisionTheorySpec
+namespace Cascade.Phase3DecisionTheorySpec
 
 /-! ## H1. Brier score is strictly proper -/
 
@@ -111,4 +111,4 @@ def rao_blackwell_convex_loss_finite : Prop :=
     let δHat : Fin n → ℝ := fun i => (∑ j, p i j * δ i j) / pX i
     (∑ i, pX i * L (δHat i)) ≤ (∑ i, ∑ j, p i j * L (δ i j))
 
-end CascadeVNext.Phase3DecisionTheorySpec
+end Cascade.Phase3DecisionTheorySpec

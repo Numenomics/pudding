@@ -10,10 +10,10 @@ import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 
-namespace CascadeVNext.Phase3NonparamAndKernel
+namespace Cascade.Phase3NonparamAndKernel
 
 open scoped BigOperators
-open CascadeVNext.Phase3NonparamAndKernelSpec
+open Cascade.Phase3NonparamAndKernelSpec
 
 theorem psd_kernel_cauchy_schwarz : PsdKernelCauchySchwarzProp := by
   intro α k _hsym hpsd x y
@@ -134,13 +134,13 @@ theorem dirichlet_process_stick_breaking_sum : DirichletProcessStickBreakingSumP
   refine ⟨fun k => mul_nonneg (hv k).1 (Finset.prod_nonneg fun j _ => hnn j), hid m, ?_⟩
   linarith [hid m, Finset.prod_nonneg (s := Finset.range m) fun j _ => hnn j]
 
-end CascadeVNext.Phase3NonparamAndKernel
+end Cascade.Phase3NonparamAndKernel
 
-#print axioms CascadeVNext.Phase3NonparamAndKernel.psd_kernel_cauchy_schwarz
-#print axioms CascadeVNext.Phase3NonparamAndKernel.mmd_squared_nonneg_and_expansion
-#print axioms CascadeVNext.Phase3NonparamAndKernel.gaussian_rbf_kernel_properties
-#print axioms CascadeVNext.Phase3NonparamAndKernel.kernel_psd_cone_and_feature_closure
-#print axioms CascadeVNext.Phase3NonparamAndKernel.ksd_squared_nonneg_finite
-#print axioms CascadeVNext.Phase3NonparamAndKernel.empirical_cdf_monotone_bounds
-#print axioms CascadeVNext.Phase3NonparamAndKernel.kaplan_meier_survival_nelson_aalen_bound
-#print axioms CascadeVNext.Phase3NonparamAndKernel.dirichlet_process_stick_breaking_sum
+#print axioms Cascade.Phase3NonparamAndKernel.psd_kernel_cauchy_schwarz
+#print axioms Cascade.Phase3NonparamAndKernel.mmd_squared_nonneg_and_expansion
+#print axioms Cascade.Phase3NonparamAndKernel.gaussian_rbf_kernel_properties
+#print axioms Cascade.Phase3NonparamAndKernel.kernel_psd_cone_and_feature_closure
+#print axioms Cascade.Phase3NonparamAndKernel.ksd_squared_nonneg_finite
+#print axioms Cascade.Phase3NonparamAndKernel.empirical_cdf_monotone_bounds
+#print axioms Cascade.Phase3NonparamAndKernel.kaplan_meier_survival_nelson_aalen_bound
+#print axioms Cascade.Phase3NonparamAndKernel.dirichlet_process_stick_breaking_sum

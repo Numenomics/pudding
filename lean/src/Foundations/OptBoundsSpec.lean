@@ -24,7 +24,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext.Phase3OptBoundsSpec
+namespace Cascade.Phase3OptBoundsSpec
 
 /-! ## B1. Posterior mean minimizes squared-error Bayes risk -/
 
@@ -136,4 +136,4 @@ def chi2_dpi_finite : Prop :=
     (∑ j, (∑ i, p i * K i j) ^ 2 / (∑ i, q i * K i j)) ≤
       (∑ i, p i ^ 2 / q i)
 
-end CascadeVNext.Phase3OptBoundsSpec
+end Cascade.Phase3OptBoundsSpec

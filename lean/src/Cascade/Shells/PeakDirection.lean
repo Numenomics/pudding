@@ -7,7 +7,7 @@ identities check the coordinate algebra over rationals, assuming the
 dot products have already been expanded by bilinearity. They do not
 establish this score model, convergence, or numerical stability.
 -/
-namespace CascadeVNext.PeakDirection
+namespace Cascade.PeakDirection
 
 def tangent (a b c u δ : Rat) := a*u + b*δ - (a + b*c)*u
 
@@ -50,4 +50,4 @@ theorem nonunique :
     project 1 0 = (1,0) ∧ project 0 1 = (0,1) ∧ project 1 0 ≠ project 0 1 := by
   decide +kernel
 
-end CascadeVNext.PeakDirection
+end Cascade.PeakDirection

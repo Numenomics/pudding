@@ -6,7 +6,7 @@ import Mathlib.Tactic
 # Evidence from a window that the draws themselves chose
 
 Before Cascade weighs a basin, it cuts off the early draws of a chain by a rule that looks at the
-draws (`numenomics-vnext/src/cascade/v06/basin_evidence.rs`). The tests of `BasinEvidence` are for a
+draws (`numenomics-cascade/src/cascade/v06/basin_evidence.rs`). The tests of `BasinEvidence` are for a
 window that is fixed in advance. Testing each window that could be left at a level of its own repairs
 that (`selected_window_evidence`). The levels fall by a factor with each cut, so that they add up to
 the one asked for (`geometric_levels_le`). How the choice was made does not matter.

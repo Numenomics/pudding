@@ -2,8 +2,8 @@ import Cascade.Specs.EnginePhase2Spec
 /-!
 # Cascade vNext, `StateGraph`: MBAR self-consistency and its convex dual
 
-Proofs of the `mbar_*` targets of `CascadeVNext.Phase2Spec` (§3), for the Rust `mbar` of
-`numenomics-vnext/src/state_graph.rs`:
+Proofs of the `mbar_*` targets of `Cascade.Phase2Spec` (§3), for the Rust `mbar` of
+`numenomics-cascade/src/state_graph.rs`:
 
 * the weights and (with `Σ N_j = N`) the dual objective are invariant under a gauge shift;
 * the derivative of the dual objective in `f_k` is `N_k (1 - Σ_n W_nk)`;
@@ -22,7 +22,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory Matrix
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext
+namespace Cascade
 
 namespace Mbar
 
@@ -245,4 +245,4 @@ theorem mbar_selfconsistent_witness : Spec2.mbar_selfconsistent_witness := by
     fin_cases k <;>
       simp [Mbar.weight, Mbar.denom, Fin.sum_univ_two] <;>
       field_simp <;> ring
-end CascadeVNext
+end Cascade

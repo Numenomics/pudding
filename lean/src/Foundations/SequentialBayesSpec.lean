@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
-namespace CascadeVNext.Phase3SequentialBayesSpec
+namespace Cascade.Phase3SequentialBayesSpec
 
 open scoped BigOperators
 
@@ -109,4 +109,4 @@ def NormalNormalBayesFactorOccamProp : Prop :=
     (logBF 0 < 0) ∧
     (x₁ ^ 2 < x₂ ^ 2 → logBF x₁ < logBF x₂)
 
-end CascadeVNext.Phase3SequentialBayesSpec
+end Cascade.Phase3SequentialBayesSpec

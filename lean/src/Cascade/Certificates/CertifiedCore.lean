@@ -6,19 +6,19 @@ import Cascade.Certificates.CertAllocation
 
 The certified core of Cascade vNext, assembled from its two proof modules:
 
-* `CascadeVNext.CertTv`: the cell-mass enclosure, Astra's all-events `T1` total-variation
+* `Cascade.CertTv`: the cell-mass enclosure, Astra's all-events `T1` total-variation
   certificate `TV ≤ U / (M + U)` (test functions, events, the per-cell form
   `run_certified_core` reports, non-expansion under exact conditional restoration);
-* `CascadeVNext.CertAllocation`: Fable's Theorem A (Neyman allocation with cell-local
+* `Cascade.CertAllocation`: Fable's Theorem A (Neyman allocation with cell-local
   method selection), Theorem B (stratified Popoviciu/Hoeffding bounds) and the
   `2p : d_c` enclosure-to-sampling work ratio of `assess_cost_admission`.
 
-Every theorem below has exactly the type of its frozen `CascadeVNext.Spec` statement.
+Every theorem below has exactly the type of its frozen `Cascade.Spec` statement.
 -/
 
-namespace CascadeVNext.CertifiedCore
+namespace Cascade.CertifiedCore
 
-open CascadeVNext
+open Cascade
 
 /-! ## Enclosure and total-variation certificate -/
 
@@ -46,4 +46,4 @@ theorem work_ratio_h : Spec.work_ratio_h := CertAllocation.work_ratio_h
 theorem work_ratio_clamp : Spec.work_ratio_clamp := CertAllocation.work_ratio_clamp
 theorem work_ratio_N : Spec.work_ratio_N := CertAllocation.work_ratio_N
 
-end CascadeVNext.CertifiedCore
+end Cascade.CertifiedCore

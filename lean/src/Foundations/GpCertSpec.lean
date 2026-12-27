@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
-namespace CascadeVNext.Phase3GpCertSpec
+namespace Cascade.Phase3GpCertSpec
 
 open MeasureTheory
 open scoped BigOperators ENNReal
@@ -69,4 +69,4 @@ def QuadrantExponentialTail2dProp : Prop :=
     (∫⁻ p in Set.Ici Rx ×ˢ Set.Ici Ry, ENNReal.ofReal (pi_tilde p)) ≤
       ENNReal.ofReal (C / (α * β))
 
-end CascadeVNext.Phase3GpCertSpec
+end Cascade.Phase3GpCertSpec

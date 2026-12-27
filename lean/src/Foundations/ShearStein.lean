@@ -32,7 +32,7 @@ noncomputable section
 open scoped BigOperators
 open MeasureTheory ProbabilityTheory
 
-namespace CascadeVNext.Phase3ShearStein
+namespace Cascade.Phase3ShearStein
 
 /-- Forward map of a strictly lower-triangular shear on `Fin d → ℝ`. -/
 def shearForward {d : ℕ} (p : ∀ k : Fin d, (Fin k.1 → ℝ) → ℝ) (u : Fin d → ℝ) :
@@ -223,4 +223,4 @@ theorem stein_zv_variance_reduction
   exact ⟨rfl, sub_le_self _ (div_nonneg (sq_nonneg _) hg_pos.le),
     fun h => sub_lt_self _ (div_pos (sq_pos_of_ne_zero h) hg_pos)⟩
 
-end CascadeVNext.Phase3ShearStein
+end Cascade.Phase3ShearStein

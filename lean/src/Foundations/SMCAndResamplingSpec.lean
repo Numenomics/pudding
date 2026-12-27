@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
-namespace CascadeVNext.Phase3SMCAndResamplingSpec
+namespace Cascade.Phase3SMCAndResamplingSpec
 
 open MeasureTheory
 open scoped BigOperators
@@ -118,4 +118,4 @@ def McseEssScalingBoundProp : Prop :=
     σ / Real.sqrt ess₂ ≤ σ / Real.sqrt ess₁ ∧
     σ / Real.sqrt ess₁ ≤ σ
 
-end CascadeVNext.Phase3SMCAndResamplingSpec
+end Cascade.Phase3SMCAndResamplingSpec

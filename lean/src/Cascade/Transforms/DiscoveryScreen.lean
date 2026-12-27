@@ -2,7 +2,7 @@ import Cascade.Transforms.MultiDriverCgtt
 import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
-The Stage 1 screen in `numenomics-vnext/src/cascade/discover.rs` tests adjacent
+The Stage 1 screen in `numenomics-cascade/src/cascade/discover.rs` tests adjacent
 members of the normalized Hessian family. For `k` consecutive pairs, form each
 commutator `C` and accumulate `C * Cᵀ`. If this sum has rank above `(2*k + 2)*r`,
 the Hessians cannot share a frame with `r` drivers and commuting transverse

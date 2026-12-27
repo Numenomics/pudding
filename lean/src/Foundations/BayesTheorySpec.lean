@@ -22,7 +22,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext.Phase3BayesTheorySpec
+namespace Cascade.Phase3BayesTheorySpec
 
 /-! ## C1. Normal–Normal conjugate posterior update -/
 
@@ -119,4 +119,4 @@ def bayes_rule_finite_normalization : Prop :=
     (∀ j, 0 < Z j → (∑ i, post j i) = 1) ∧
     (∀ i, (∑ j, Z j * post j i) = prior i)
 
-end CascadeVNext.Phase3BayesTheorySpec
+end Cascade.Phase3BayesTheorySpec

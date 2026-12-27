@@ -12,11 +12,11 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
 
-namespace CascadeVNext.Phase3IrCharts
+namespace Cascade.Phase3IrCharts
 
 open scoped BigOperators
 open Real MeasureTheory Matrix
-open CascadeVNext.Phase3IrChartsSpec
+open Cascade.Phase3IrChartsSpec
 
 theorem intercept_collapse_bijection_and_unit_jacobian :
     InterceptCollapseBijectionAndUnitJacobianProp := by
@@ -104,4 +104,4 @@ theorem crossed_plate_conditional_independence :
       ring
     rw [hsum, Real.exp_add, Real.exp_sum]
 
-end CascadeVNext.Phase3IrCharts
+end Cascade.Phase3IrCharts

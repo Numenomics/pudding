@@ -7,7 +7,7 @@ We use rational vectors and require only oddness of D. The predicate
 'admit' can reject large displacements but must be invariant under
 negation. Paths include only completed steps.
 -/
-namespace CascadeVNext.Leapfrog
+namespace Cascade.Leapfrog
 
 variable {ι : Type}
 abbrev V (ι : Type) := ι → Rat
@@ -76,4 +76,4 @@ theorem reverse_path {n : Nat} {x p y q : V ι} (h : Path F D n x p y q) :
 theorem one_sided : ∃ v : Rat, v ≤ 16 ∧ ¬ (-v ≤ 16) := by
   exact ⟨-17, by decide +kernel⟩
 
-end CascadeVNext.Leapfrog
+end Cascade.Leapfrog

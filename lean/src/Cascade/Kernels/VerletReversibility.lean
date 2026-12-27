@@ -16,7 +16,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory Matrix
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext
+namespace Cascade
 
 namespace Verlet
 
@@ -243,4 +243,4 @@ theorem verlet_mh_exact : Spec2.verlet_mh_exact := by
   exact mh_involution_invariant volume _ ρ g hΨ
     (fun z => verlet_rollout_reversible F im eps L z hL) hρ hg
 
-end CascadeVNext
+end Cascade

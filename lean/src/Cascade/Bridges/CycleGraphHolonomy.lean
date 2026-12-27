@@ -12,7 +12,7 @@ noncomputable section
 open Real Matrix
 open scoped BigOperators
 
-namespace CascadeVNext
+namespace Cascade
 
 variable {V Ed : Type*} [Fintype V] [Fintype Ed]
 
@@ -339,13 +339,13 @@ theorem two_edge_cut_equal_profile_scores [DecidableEq Ed]
   rw [profileMatrix_mulVec B Ω hΩ δ _ hn]
   exact two_edge_cut_equal_cycle_projection B Ω hΩ i j σ hσ hcut _ hn hi
 
-end CascadeVNext
+end Cascade
 
-#print axioms CascadeVNext.weighted_gls_pythagorean
-#print axioms CascadeVNext.coherent_shift_zero_cycle_residual
-#print axioms CascadeVNext.single_vertex_modedrop_invisible
-#print axioms CascadeVNext.single_vertex_modedrop_unbounded
-#print axioms CascadeVNext.imperfect_anchor_exact_residual
-#print axioms CascadeVNext.imperfect_anchor_fiedler_lower_bound
-#print axioms CascadeVNext.two_edge_cut_equal_cycle_projection
-#print axioms CascadeVNext.two_edge_cut_equal_profile_scores
+#print axioms Cascade.weighted_gls_pythagorean
+#print axioms Cascade.coherent_shift_zero_cycle_residual
+#print axioms Cascade.single_vertex_modedrop_invisible
+#print axioms Cascade.single_vertex_modedrop_unbounded
+#print axioms Cascade.imperfect_anchor_exact_residual
+#print axioms Cascade.imperfect_anchor_fiedler_lower_bound
+#print axioms Cascade.two_edge_cut_equal_cycle_projection
+#print axioms Cascade.two_edge_cut_equal_profile_scores

@@ -6,7 +6,7 @@ import Mathlib.Probability.Moments.SubGaussian
 /-!
 # Cascade vNext Phase 3 Wave 3 — Batch I: Entropy, Divergences & Sub-Gaussian Concentration
 
-Proofs of the eight frozen `Prop` targets of `CascadeVNext.Phase3InfoGeomSpec`.
+Proofs of the eight frozen `Prop` targets of `Cascade.Phase3InfoGeomSpec`.
 -/
 
 noncomputable section
@@ -14,14 +14,14 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext.Phase3InfoGeom
+namespace Cascade.Phase3InfoGeom
 
-open CascadeVNext.Phase3InfoGeomSpec
+open Cascade.Phase3InfoGeomSpec
 
 /-! ## I1. Shannon entropy bounds on finite state spaces -/
 
 theorem shannon_entropy_bounds_finite :
-    CascadeVNext.Phase3InfoGeomSpec.shannon_entropy_bounds_finite := by
+    Cascade.Phase3InfoGeomSpec.shannon_entropy_bounds_finite := by
   intro n p hn hpos hsum
   have hnR : (0 : ℝ) < n := by exact_mod_cast hn
   have hnne : (n : ℝ) ≠ 0 := hnR.ne'
@@ -299,13 +299,13 @@ private lemma entropy_subadditive {n m : ℕ} (p : Fin n → Fin m → ℝ) (a :
   exact hgoal
 
 theorem conditioning_reduces_entropy_finite :
-    CascadeVNext.Phase3InfoGeomSpec.conditioning_reduces_entropy_finite := by
+    Cascade.Phase3InfoGeomSpec.conditioning_reduces_entropy_finite := by
   intro n m p hpos hsum
   exact cond_entropy_le p (fun i => ∑ j, p i j) (fun j => ∑ i, p i j)
     (fun i => rfl) (fun j => rfl) hpos hsum
 
 theorem subadditivity_entropy_finite :
-    CascadeVNext.Phase3InfoGeomSpec.subadditivity_entropy_finite := by
+    Cascade.Phase3InfoGeomSpec.subadditivity_entropy_finite := by
   intro n m p hpos hsum
   exact entropy_subadditive p (fun i => ∑ j, p i j) (fun j => ∑ i, p i j)
     (fun i => rfl) (fun j => rfl) hpos hsum
@@ -313,7 +313,7 @@ theorem subadditivity_entropy_finite :
 /-! ## I4. Jensen–Shannon divergence: symmetric, nonnegative, and ≤ log 2 -/
 
 theorem js_divergence_symmetric_bounded :
-    CascadeVNext.Phase3InfoGeomSpec.js_divergence_symmetric_bounded := by
+    Cascade.Phase3InfoGeomSpec.js_divergence_symmetric_bounded := by
   intro n p q hp hq hsp hsq
   have hm_pos : ∀ i, 0 < (p i + q i) / 2 := fun i => by linarith [hp i, hq i]
   have hm_sum : ∑ i, (p i + q i) / 2 = 1 := by
@@ -383,7 +383,7 @@ theorem js_divergence_symmetric_bounded :
 /-! ## I7. Finite total-variation distance metric properties -/
 
 theorem total_variation_metric_finite :
-    CascadeVNext.Phase3InfoGeomSpec.total_variation_metric_finite := by
+    Cascade.Phase3InfoGeomSpec.total_variation_metric_finite := by
   intro n p q r hp hq hsp hsq
   have hnonneg : 0 ≤ tvFin p q :=
     mul_nonneg (by norm_num) (Finset.sum_nonneg (fun i _ => abs_nonneg _))
@@ -433,7 +433,7 @@ theorem total_variation_metric_finite :
 /-! ## I8. Hellinger squared bounded by half χ²-divergence -/
 
 theorem hellinger_le_half_chi2 :
-    CascadeVNext.Phase3InfoGeomSpec.hellinger_le_half_chi2 := by
+    Cascade.Phase3InfoGeomSpec.hellinger_le_half_chi2 := by
   intro Ω _ μ p q hp hq hint_p hint_q hsum_p hsum_q hint_sqrt hint_chi
   set u : Ω → ℝ := fun x => Real.sqrt (p x / q x) with hu
   have huq : ∀ x, u x * q x = Real.sqrt (p x * q x) := by
@@ -524,7 +524,7 @@ theorem hellinger_le_half_chi2 :
 /-! ## I6. Sub-Gaussian MGF implies Gaussian tail decay -/
 
 theorem subgaussian_tail_bound :
-    CascadeVNext.Phase3InfoGeomSpec.subgaussian_tail_bound := by
+    Cascade.Phase3InfoGeomSpec.subgaussian_tail_bound := by
   intro Ω _ μ _ X m σ t hX hσ ht hmgf
   have hσne : σ ≠ 0 := hσ.ne'
   set lam : ℝ := t / σ ^ 2 with hlamdef
@@ -569,7 +569,7 @@ theorem subgaussian_tail_bound :
 /-! ## I5. Hoeffding's lemma for bounded mean-zero random variables -/
 
 theorem hoeffding_lemma_bounded_rv :
-    CascadeVNext.Phase3InfoGeomSpec.hoeffding_lemma_bounded_rv := by
+    Cascade.Phase3InfoGeomSpec.hoeffding_lemma_bounded_rv := by
   intro Ω _ μ _ X a b lam hab hX hb hmean
   have hb' : ∀ᵐ ω ∂μ, X ω ∈ Set.Icc a b :=
     Filter.Eventually.of_forall (fun x => ⟨(hb x).1, (hb x).2⟩)
@@ -597,4 +597,4 @@ theorem hoeffding_lemma_bounded_rv :
 #print axioms total_variation_metric_finite
 #print axioms hellinger_le_half_chi2
 
-end CascadeVNext.Phase3InfoGeom
+end Cascade.Phase3InfoGeom

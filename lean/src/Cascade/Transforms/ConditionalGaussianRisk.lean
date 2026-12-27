@@ -9,7 +9,7 @@ import Mathlib.Tactic.Ring
 /-! Spectral recovery from independent funnel blocks, and scalar Gaussian proposal risk. -/
 
 noncomputable section
-namespace CascadeVNext.ConditionalGaussianRisk
+namespace Cascade.ConditionalGaussianRisk
 
 open Matrix MeasureTheory Real
 
@@ -233,4 +233,4 @@ theorem gaussian_chi2_divergent (hσ : 0 < σ) (hτ : 0 < τ) (h : 2 * τ^2 ≤ 
 
 end Gaussian
 
-end CascadeVNext.ConditionalGaussianRisk
+end Cascade.ConditionalGaussianRisk

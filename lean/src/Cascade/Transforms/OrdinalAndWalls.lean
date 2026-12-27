@@ -5,7 +5,7 @@ import Cascade.Specs.EnginePhase1Spec
 (`numenomics-ir/src/planner/{walls,ordinal}.rs`, `numenomics-ir/src/interval.rs`,
 `numenomics-cert-pdmp/src/enclosure.rs`)
 
-Proves the frozen `CascadeVNext.Spec` statements of section 3: the sigmoid support chart
+Proves the frozen `Cascade.Spec` statements of section 3: the sigmoid support chart
 that removes the non-decision-time wall (bijection, exact Jacobian, change of variables),
 the ordered-simplex prefix recursion behind the ordinal cutpoint collapse (positivity,
 monotonicity, the fundamental-theorem identity that makes the backward sampler exact, the
@@ -14,9 +14,9 @@ telescoping normalisation), and soundness of the outward-rounded interval primit
 
 noncomputable section
 
-namespace CascadeVNext.OrdinalAndWalls
+namespace Cascade.OrdinalAndWalls
 
-open CascadeVNext Real MeasureTheory
+open Cascade Real MeasureTheory
 open scoped BigOperators
 
 /-! ## Wall charts -/
@@ -327,4 +327,4 @@ theorem interval_exp_sound : Spec.interval_exp_sound := by
   exact And.intro (max_le ((R.dn_le _).trans (Real.exp_le_exp.mpr ha1)) (Real.exp_pos a).le)
     ((Real.exp_le_exp.mpr ha2).trans (R.le_up _))
 
-end CascadeVNext.OrdinalAndWalls
+end Cascade.OrdinalAndWalls

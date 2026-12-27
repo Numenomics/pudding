@@ -3,8 +3,8 @@ import Cascade.Specs.EnginePhase2Spec
 /-!
 # Cascade vNext, `L`-lag coupled estimator
 
-Proofs of the targets of section 2 of `CascadeVNext.Phase2Spec`
-(`numenomics-vnext/src/tce/coupled.rs`):
+Proofs of the targets of section 2 of `Cascade.Phase2Spec`
+(`numenomics-cascade/src/tce/coupled.rs`):
 
 * `bc_count_exact`, `bc_count_lag_one`: the integer count of `bias_correction_weight` is the
   number of lag-`L` estimators `H_l`, `l ∈ [k, m]`, containing the time-`t` difference;
@@ -24,7 +24,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory Matrix
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext
+namespace Cascade
 
 namespace Coupled
 
@@ -276,4 +276,4 @@ theorem tv_term_count : Spec2.tv_term_count := by
     rw [hc]
     exact max_eq_right (Nat.cast_nonneg q)
 
-end CascadeVNext
+end Cascade

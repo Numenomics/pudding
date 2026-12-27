@@ -6,10 +6,10 @@ import Foundations.SequentialBayesSpec
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
-namespace CascadeVNext.Phase3SequentialBayes
+namespace Cascade.Phase3SequentialBayes
 
 open scoped BigOperators
-open CascadeVNext.Phase3SequentialBayesSpec
+open Cascade.Phase3SequentialBayesSpec
 
 theorem optional_stopping_two_step_finite : OptionalStoppingTwoStepFiniteProp := by
   intro m n p q M₀ M₁ M₂ A _ hM hM₀
@@ -178,4 +178,4 @@ theorem normal_normal_bayes_factor_occam : NormalNormalBayesFactorOccamProp := b
 #print axioms ece_squared_le_brier_calibration
 #print axioms normal_normal_bayes_factor_occam
 
-end CascadeVNext.Phase3SequentialBayes
+end Cascade.Phase3SequentialBayes

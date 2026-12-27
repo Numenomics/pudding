@@ -26,7 +26,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext.Phase3CascadeSpec
+namespace Cascade.Phase3CascadeSpec
 
 /-! ## A1. Domination-bound defensive IS ESS & TV envelope (`numenomics#14`) -/
 
@@ -153,4 +153,4 @@ def tempering_path_cauchy_schwarz_optimal : Prop :=
     Λ ^ 2 / (L : ℝ) ≤ ∑ k, (Δ k) ^ 2 ∧
     ((∑ k, (Δ k) ^ 2 = Λ ^ 2 / (L : ℝ)) ↔ ∀ k, Δ k = Λ / (L : ℝ))
 
-end CascadeVNext.Phase3CascadeSpec
+end Cascade.Phase3CascadeSpec

@@ -25,7 +25,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext.Phase3ExpFamilySpec
+namespace Cascade.Phase3ExpFamilySpec
 
 /-! ## E1. Exponential family log-partition derivatives -/
 
@@ -124,4 +124,4 @@ def renyi_monotone_order_2_kl : Prop :=
     Integrable (fun x => p x ^ 2 / q x) μ →
     (∫ x, p x * Real.log (p x / q x) ∂μ) ≤ Real.log (∫ x, p x ^ 2 / q x ∂μ)
 
-end CascadeVNext.Phase3ExpFamilySpec
+end Cascade.Phase3ExpFamilySpec

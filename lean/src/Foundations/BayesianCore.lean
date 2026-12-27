@@ -1,6 +1,6 @@
 /-
   Cascade vNext — Phase 3 Wave 5 Batch L proofs (L1–L8).
-  Proves every Prop of `CascadeVNext.Phase3BayesianCoreSpec` with its exact type.
+  Proves every Prop of `Cascade.Phase3BayesianCoreSpec` with its exact type.
 -/
 
 import Foundations.BayesianCoreSpec
@@ -8,10 +8,10 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Algebra.Order.Chebyshev
 
-namespace CascadeVNext.Phase3BayesianCore
+namespace Cascade.Phase3BayesianCore
 
 open scoped BigOperators
-open CascadeVNext.Phase3BayesianCoreSpec
+open Cascade.Phase3BayesianCoreSpec
 
 lemma my_sum_div {n : ℕ} (f : Fin n → ℝ) (Z : ℝ) :
     (∑ i, f i) / Z = ∑ i, f i / Z := by
@@ -284,4 +284,4 @@ theorem gamma_poisson_shrinkage_and_overdispersion :
 #print axioms beta_binomial_shrinkage_and_overdispersion
 #print axioms gamma_poisson_shrinkage_and_overdispersion
 
-end CascadeVNext.Phase3BayesianCore
+end Cascade.Phase3BayesianCore

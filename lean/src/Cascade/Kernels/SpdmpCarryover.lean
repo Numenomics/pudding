@@ -2,7 +2,7 @@ import Cascade.Specs.EnginePhase2Spec
 /-!
 # Phase-1 carry-overs: windowed-parallel scheduler and sticky BPS release
 
-Proves the `CascadeVNext.Spec2` statements of section 7 for
+Proves the `Cascade.Spec2` statements of section 7 for
 `numenomics-cert-pdmp/src/spdmp.rs`:
 
 * `run_windowed_parallel_sticky_zigzag` (F-9): a deferred evaluation on a snapshot is stable
@@ -16,7 +16,7 @@ Proves the `CascadeVNext.Spec2` statements of section 7 for
 noncomputable section
 open Real MeasureTheory ProbabilityTheory Matrix
 open scoped BigOperators ENNReal NNReal
-namespace CascadeVNext
+namespace Cascade
 
 /-! ## Scheduler helpers -/
 
@@ -271,4 +271,4 @@ theorem sticky_gaussian_release_unbalanced : Spec2.sticky_gaussian_release_unbal
   unfold StickyBps.phi
   exact (div_pos (Real.exp_pos _) StickyBps.sqrt_two_pi_pos).ne'
 
-end CascadeVNext
+end Cascade

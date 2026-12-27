@@ -8,7 +8,7 @@ import Mathlib.Tactic.FieldSimp
 # Cascade vNext Phase 3 — Curved PMR, Unimodal Fast-Path & Tail Coverage Proofs
 
 Machine-checked proofs of the six frozen `Prop` targets in
-`CascadeVNext.Phase3CurvedPmrSpec`.
+`Cascade.Phase3CurvedPmrSpec`.
 -/
 
 noncomputable section
@@ -16,11 +16,11 @@ noncomputable section
 open Real
 open scoped BigOperators
 
-namespace CascadeVNext
+namespace Cascade
 namespace Phase3CurvedPmr
 
 theorem pmr_gaussian_momentum_preservation :
-    CascadeVNext.Phase3CurvedPmrSpec.pmr_gaussian_momentum_preservation := by
+    Cascade.Phase3CurvedPmrSpec.pmr_gaussian_momentum_preservation := by
   intro c s v cov_px hcs hcov
   subst hcov
   calc
@@ -30,7 +30,7 @@ theorem pmr_gaussian_momentum_preservation :
     _ = v := one_mul v
 
 theorem pmr_generalized_detailed_balance :
-    CascadeVNext.Phase3CurvedPmrSpec.pmr_generalized_detailed_balance := by
+    Cascade.Phase3CurvedPmrSpec.pmr_generalized_detailed_balance := by
   intro S _ _ pi_dens L rev hpos hrev hpi hL a s'
   have hL_inj : Function.Injective L := by
     intro x y hxy
@@ -96,7 +96,7 @@ theorem pmr_generalized_detailed_balance :
     _ = pi_dens s' := hpi s'
 
 theorem pmr_ar1_autocorr_time_monotone :
-    CascadeVNext.Phase3CurvedPmrSpec.pmr_ar1_autocorr_time_monotone := by
+    Cascade.Phase3CurvedPmrSpec.pmr_ar1_autocorr_time_monotone := by
   refine ⟨?_, ?_⟩
   · intro ρ₁ ρ₂ h0 h12 h21
     have d1 : 0 < 1 - ρ₁ := by linarith
@@ -109,7 +109,7 @@ theorem pmr_ar1_autocorr_time_monotone :
     linarith
 
 theorem unimodal_fast_path_f11_unbiased :
-    CascadeVNext.Phase3CurvedPmrSpec.unimodal_fast_path_f11_unbiased := by
+    Cascade.Phase3CurvedPmrSpec.unimodal_fast_path_f11_unbiased := by
   intro Ω₁ Ω₂ _ _ p q stopFast _ Z_fast Z_smc Z hp hq hf hs
   have h_inner : ∀ ω₁ : Ω₁,
       (∑ ω₂ : Ω₂, p ω₁ * q ω₂ * (if stopFast ω₁ then Z_fast ω₂ else Z_smc ω₂)) =
@@ -134,7 +134,7 @@ theorem unimodal_fast_path_f11_unbiased :
   rw [← Finset.sum_mul, hp, one_mul]
 
 theorem pareto_k_finite_variance_threshold :
-    CascadeVNext.Phase3CurvedPmrSpec.pareto_k_finite_variance_threshold := by
+    Cascade.Phase3CurvedPmrSpec.pareto_k_finite_variance_threshold := by
   intro L hL
   have hLpos : 0 < L := by linarith
   have hinv : 1 / L ≤ 0.5 := by
@@ -146,9 +146,9 @@ theorem pareto_k_finite_variance_threshold :
   norm_num
 
 theorem laplace_box_tail_domination :
-    CascadeVNext.Phase3CurvedPmrSpec.laplace_box_tail_domination := by
+    Cascade.Phase3CurvedPmrSpec.laplace_box_tail_domination := by
   intro w M r lam _ _ _ _
   ring
 
 end Phase3CurvedPmr
-end CascadeVNext
+end Cascade

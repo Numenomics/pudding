@@ -13,7 +13,7 @@ acceptance uniform is independent of the incumbents and both proposals.
 This exact rational model assumes the proposal marginal. It verifies neither
 the Haar construction nor continuous MH nor floating-point behavior.
 -/
-namespace CascadeVNext.Ensemble
+namespace Cascade.Ensemble
 
 def mass (p : Rat) (x : Bool) : Rat := if x then p else 1 - p
 
@@ -59,4 +59,4 @@ theorem product_not_stationary :
       mass (1 / 2) true * mass (1 / 2) false := by
   decide +kernel
 
-end CascadeVNext.Ensemble
+end Cascade.Ensemble

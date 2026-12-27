@@ -6,7 +6,7 @@ coordinates. All values are finite rational log scores. The true residual
 includes the transport Jacobian and reference term. Enclosing it, enclosing
 log U, and proving reversibility are separate obligations.
 -/
-namespace CascadeVNext.ResidualBounds
+namespace Cascade.ResidualBounds
 
 structure Enclosure where
   lo : Rat
@@ -71,4 +71,4 @@ theorem rejection_correction (accept : Bool) (x y m : Rat) :
       m + (if accept then 0 else x - y) := by
   cases accept <;> simp <;> grind
 
-end CascadeVNext.ResidualBounds
+end Cascade.ResidualBounds

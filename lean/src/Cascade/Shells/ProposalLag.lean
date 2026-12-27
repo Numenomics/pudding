@@ -6,7 +6,7 @@ See CASCADE.md for the stationary Markov and integrability arguments. In the
 lag theorem the caller supplies the covariance sequence and one-step identity.
 -/
 
-namespace CascadeVNext.ProposalLag
+namespace Cascade.ProposalLag
 
 /-- Pair the two orientations of a move with the same accepted flux w.
 The terms on the right integrate to ⟨f, (I-P)g⟩. -/
@@ -58,4 +58,4 @@ def change (n : Nat) : Rat :=
 theorem short_run : change 1 = 7/100 := by decide +kernel
 theorem longer_run : change 16 < 0 := by decide +kernel
 
-end CascadeVNext.ProposalLag
+end Cascade.ProposalLag
