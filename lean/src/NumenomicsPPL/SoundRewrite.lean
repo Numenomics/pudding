@@ -2,7 +2,7 @@ import Mathlib.Probability.Kernel.Composition.MeasureComp
 import Mathlib.Probability.Kernel.Composition.Comp
 
 /-!
-# Sound rewrites for Numenomics PPL v2
+# Sound rewrites for Numenomics PPL
 
 A `SoundRewrite X Y μ` packages a target measure `ν` on `Y` together with a Markov kernel
 `K : Kernel Y X` whose pushforward (`ν.bind K`) equals the original measure `μ` on `X`.

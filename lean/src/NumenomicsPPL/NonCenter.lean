@@ -8,10 +8,10 @@ import NumenomicsPPL.LogQuad
 import NumenomicsPPL.SoundRewrite
 
 /-!
-# Pass 5 Automatic Gaussian Non-Centering
+# Gaussian non-centering and grouped observation factors
 
-Formal proof of Pass 5 (`non_center_chart`) for Numenomics PPL v2:
-
+* `grouped_observation_sum` — partition observations by their shared predictor for the
+  Bernoulli, Poisson and normal likelihood identities.
 * `nonCenter_logDensity_jacobian` — exact 1D log-density cancellation under `θ = μ + σ * z`
   with Jacobian term `+ log σ` (`σ > 0`).
 * `nonCenter_pushforward_normal` — pushing forward `N(0, 1)` along `z ↦ μ + σ * z` yields
@@ -30,6 +30,47 @@ open MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal
 
 namespace NumenomicsPPL
+
+/-! ## Grouped observation factors -/
+
+/-- Partition a sum by group membership, including groups with no observations.
+The observation type can carry additional data such as a log-factorial. -/
+theorem grouped_observation_sum {N G : ℕ} {Y : Type*} (g : Fin N → Fin G)
+    (y : Fin N → Y) (f : Fin G → Y → ℝ) :
+    ∑ i, f (g i) (y i) =
+      ∑ j, ∑ i ∈ Finset.univ.filter (fun i => g i = j), f j (y i) := by
+  simp_rw [Finset.sum_filter]
+  rw [Finset.sum_comm (s := (Finset.univ : Finset (Fin G)))]
+  simp
+
+/-- A Bernoulli group shares a single logit and log-normalizer. -/
+theorem grouped_bernoulli_logit_sum (n : ℕ) (y : Fin n → ℝ) (η : ℝ) :
+    ∑ i, (y i * η - Real.log (1 + Real.exp η)) =
+      (∑ i, y i) * η - (n : ℝ) * Real.log (1 + Real.exp η) := by
+  simp [Finset.sum_sub_distrib, Finset.sum_mul]
+
+/-- A Poisson group retains the sum of its observation-specific log-factorials. -/
+theorem grouped_poisson_log_sum (n : ℕ) (y logFact : Fin n → ℝ) (η : ℝ) :
+    ∑ i, (y i * η - Real.exp η - logFact i) =
+      (∑ i, y i) * η - (n : ℝ) * Real.exp η - ∑ i, logFact i := by
+  simp [Finset.sum_sub_distrib, Finset.sum_mul]
+
+/-- A normal group needs only the count, mean and centered sum of squares. -/
+theorem grouped_normal_centered_sum (n : ℕ) (hn : 1 ≤ n) (y : Fin n → ℝ)
+    (η σ : ℝ) (hσ : 0 < σ) :
+    let ybar := (∑ i, y i) / (n : ℝ)
+    let SS := ∑ i, (y i - ybar) ^ 2
+    ∑ i, (-(y i - η) ^ 2 / (2 * σ ^ 2) - Real.log σ - (1 / 2) * Real.log (2 * Real.pi)) =
+      -(SS + (n : ℝ) * (ybar - η) ^ 2) / (2 * σ ^ 2) - (n : ℝ) * Real.log σ -
+        (n : ℝ) / 2 * Real.log (2 * Real.pi) := by
+  intro ybar SS
+  have hn' : (n : ℝ) ≠ 0 := by positivity
+  have hm : ∑ i, y i = (n : ℝ) * ybar := (mul_div_cancel₀ _ hn').symm
+  have hSS : ∑ i, (y i) ^ 2 = SS + (n : ℝ) * ybar ^ 2 := by
+    simpa [SS] using weighted_scatter_shift (fun _ => 1) y ybar 0 (by simpa using hm)
+  rw [sufficient_stats_normal_sum n y η σ hσ]
+  simp only [LogQuad.eval, hm, hSS]
+  ring
 
 /-! ## Log-density Jacobian identity -/
 
@@ -76,7 +117,7 @@ theorem nonCenter_pushforward_normal_plate (G : ℕ) (μ σ : Fin G → ℝ)
   funext g
   exact nonCenter_pushforward_normal (μ g) (σ g) (hσ g)
 
-/-! ## `SoundRewrite` wrappers for Pass 5 -/
+/-! ## Soundness of Gaussian non-centering -/
 
 /-- `SoundRewrite` witnessing 1D Gaussian non-centering (`z ↦ μ + σ * z`, `σ > 0`). -/
 def nonCenter_sound_1d (μ σ : ℝ) (hσ : 0 < σ) :
@@ -108,7 +149,7 @@ private lemma measurable_sq_nnreal {Θ : Type*} [MeasurableSpace Θ] {σ : Θ �
   rw [heq]
   exact measurable_real_toNNReal.comp (hσ.pow_const 2)
 
-/-- Pass 5 hierarchical non-centering soundness theorem:
+/-- Soundness of hierarchical non-centering.
 
 For any parent space `Θ` with `SFinite` measure `μΘ`, measurable location and strictly positive
 scale functions `μ σ : Θ → ℝ`, and ANY measurable likelihood density

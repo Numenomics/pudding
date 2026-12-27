@@ -6,9 +6,9 @@ import Mathlib.Tactic
 import NumenomicsPPL.SoundRewrite
 
 /-!
-# IR v2 semantic types and density denotation for Numenomics PPL v2
+# IR semantic types and density denotation for Numenomics PPL
 
-Defines the core IR v2 metadata enums (`Stage`, `DimKind`, `Frame`, `Evidence`),
+Defines the core IR metadata enums (`Stage`, `DimKind`, `Frame`, `Evidence`),
 measurable additive log-density specifications (`LogFactor`, `DensitySpec`), the canonical
 1D quadratic log-density form (`LogQuad`), and foundational soundness theorems:
 
@@ -27,9 +27,9 @@ open scoped ENNReal
 
 namespace NumenomicsPPL
 
-/-! ## IR v2 semantic enums -/
+/-! ## IR semantic enums -/
 
-/-- Execution stage of a binding or node in the IR v2 graph. -/
+/-- Execution stage of a binding or node in the IR graph. -/
 inductive Stage where
   | static
   | data
