@@ -1,3 +1,7 @@
+import Mathlib.Analysis.Calculus.FDeriv.Add
+import Mathlib.Analysis.Calculus.FDeriv.Comp
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Calculus.FDeriv.Pi
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.LinearAlgebra.Matrix.Block
@@ -54,6 +58,24 @@ theorem sigmoidSp_lt_one (u : ℝ) : sigmoidSp u < 1 := by
   right
   linarith [Real.exp_pos (-u)]
 
+/-- Derivative of `sigmoidSp` is `sigmoidSp u * (1 - sigmoidSp u)`. -/
+theorem hasDerivAt_sigmoidSp (u : ℝ) :
+    HasDerivAt sigmoidSp (sigmoidSp u * (1 - sigmoidSp u)) u := by
+  have hpos : 0 < 1 + Real.exp (-u) := by linarith [Real.exp_pos (-u)]
+  have hexp : HasDerivAt (fun x : ℝ => Real.exp (-x)) (-Real.exp (-u)) u := by
+    have h := (Real.hasDerivAt_exp (-u)).comp u (hasDerivAt_neg u)
+    simpa [Function.comp_def] using h
+  have hden : HasDerivAt (fun x : ℝ => 1 + Real.exp (-x)) (-Real.exp (-u)) u :=
+    hexp.const_add 1
+  have hinv : HasDerivAt (fun x : ℝ => (1 + Real.exp (-x))⁻¹)
+      (-(-Real.exp (-u)) / (1 + Real.exp (-u)) ^ 2) u := hden.inv hpos.ne'
+  have hfun : (fun x : ℝ => (1 + Real.exp (-x))⁻¹) = sigmoidSp := rfl
+  rw [hfun] at hinv
+  convert hinv using 1
+  unfold sigmoidSp
+  field_simp [hpos.ne']
+  ring
+
 /-- Global curvature bound: `softplus''(u) = sigmoid(u) (1 - sigmoid(u)) ≤ 1 / 4`. -/
 theorem sigmoidSp_mul_one_sub_le_quarter (u : ℝ) :
     sigmoidSp u * (1 - sigmoidSp u) ≤ 1 / 4 := by
@@ -79,6 +101,16 @@ theorem hasDerivAt_softplus (u : ℝ) : HasDerivAt softplus (sigmoidSp u) u := b
     ring
   rw [← heq]
   exact h2
+
+theorem deriv_softplus_eq_sigmoidSp : deriv softplus = sigmoidSp := by
+  funext u
+  exact (hasDerivAt_softplus u).deriv
+
+/-- Exact second derivative of `softplus`: `(deriv softplus)'(u) = sigmoidSp u * (1 - sigmoidSp u)`. -/
+theorem hasDerivAt_deriv_softplus (u : ℝ) :
+    HasDerivAt (deriv softplus) (sigmoidSp u * (1 - sigmoidSp u)) u := by
+  rw [deriv_softplus_eq_sigmoidSp]
+  exact hasDerivAt_sigmoidSp u
 
 theorem softplus_softplusInv {d : ℝ} (hd : 0 < d) : softplus (softplusInv d) = d := by
   unfold softplus softplusInv
@@ -381,5 +413,165 @@ theorem orderedSoftplusJac_log_abs_det (n : ℕ) (u : Fin (n + 1) → ℝ) :
     Finset.prod_pos fun j _ => sigmoidSp_pos (u j)
   rw [abs_of_pos hpos, Real.log_prod (fun j _ => ne_of_gt (sigmoidSp_pos (u j)))]
   simp_rw [log_sigmoidSp_eq_neg_softplus_neg, Finset.sum_neg_distrib]
+
+/-! ## Fréchet Derivative Link: `DT(u) = orderedSoftplusJac n u` -/
+
+/-- Componentwise gap map `(u_0, softplus(u_1), …, softplus(u_n))`. -/
+noncomputable def orderedSoftplusGap (n : ℕ) (u : Fin (n + 1) → ℝ) (j : Fin (n + 1)) : ℝ :=
+  if j.val = 0 then u 0 else softplus (u j)
+
+private lemma card_fin_ge (n : ℕ) (j : Fin (n + 1)) :
+    (univ.filter (fun m : Fin (n + 1) => j.val ≤ m.val)).card = n + 1 - j.val := by
+  have hbi :
+      (univ.filter (fun m : Fin (n + 1) => j.val ≤ m.val)).image Fin.val =
+        Finset.Ico j.val (n + 1) := by
+    ext k
+    simp only [mem_image, mem_filter, mem_univ, true_and, Finset.mem_Ico]
+    constructor
+    · rintro ⟨m, hjm, rfl⟩
+      exact ⟨hjm, m.isLt⟩
+    · rintro ⟨hjk, hkn⟩
+      exact ⟨⟨k, hkn⟩, hjk, rfl⟩
+  rw [← Finset.card_image_of_injective _ Fin.val_injective, hbi, Nat.card_Ico]
+
+/-- Sum of cumulative softplus gaps equals the tail-weighted sum of `softplus(u_j)`. -/
+theorem sum_cumSoftplus (n : ℕ) (u : Fin (n + 1) → ℝ) :
+    ∑ m : Fin (n + 1), cumSoftplus n u m =
+      ∑ j ∈ univ.filter (fun j : Fin (n + 1) => 0 < j.val),
+        ((n + 1 - j.val : ℕ) : ℝ) * softplus (u j) := by
+  unfold cumSoftplus
+  have hite : ∀ m : Fin (n + 1),
+      ∑ j ∈ univ.filter (fun j : Fin (n + 1) => 0 < j.val ∧ j.val ≤ m.val), softplus (u j) =
+        ∑ j ∈ univ.filter (fun j : Fin (n + 1) => 0 < j.val),
+          if j.val ≤ m.val then softplus (u j) else 0 := by
+    intro m
+    rw [Finset.sum_filter, Finset.sum_filter]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    by_cases h0 : 0 < j.val <;> by_cases hle : j.val ≤ m.val <;> simp [h0, hle]
+  simp_rw [hite]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, card_fin_ge]
+
+/-- Exact linear factorization `orderedSoftplus n u = orderedCenterMatrix n *ᵥ orderedSoftplusGap n u`. -/
+theorem orderedSoftplus_eq_mulVec (n : ℕ) (u : Fin (n + 1) → ℝ) :
+    orderedSoftplus n u = orderedCenterMatrix n *ᵥ orderedSoftplusGap n u := by
+  funext i
+  rw [Matrix.mulVec, dotProduct]
+  rw [← Finset.sum_filter_add_sum_filter_not univ (fun j : Fin (n + 1) => j.val = 0)]
+  have h0 :
+      ∑ j ∈ univ.filter (fun j : Fin (n + 1) => j.val = 0),
+        orderedCenterMatrix n i j * orderedSoftplusGap n u j = u 0 := by
+    rw [Finset.sum_eq_single (0 : Fin (n + 1))]
+    · simp [orderedCenterMatrix, orderedSoftplusGap]
+    · intro j hj hne
+      simp only [mem_filter, mem_univ, true_and] at hj
+      exact absurd (Fin.ext hj) hne
+    · intro h
+      exact absurd (by simp) h
+  have hpos_filter :
+      univ.filter (fun j : Fin (n + 1) => ¬ j.val = 0) =
+        univ.filter (fun j : Fin (n + 1) => 0 < j.val) := by
+    ext j
+    simp only [mem_filter, mem_univ, true_and]
+    omega
+  rw [h0, hpos_filter]
+  have hterm :
+      ∀ j ∈ univ.filter (fun j : Fin (n + 1) => 0 < j.val),
+        orderedCenterMatrix n i j * orderedSoftplusGap n u j =
+          (if j.val ≤ i.val then softplus (u j) else 0) -
+            (((n + 1 - j.val : ℕ) : ℝ) * softplus (u j)) / (n + 1 : ℝ) := by
+    intro j hj
+    simp only [mem_filter, mem_univ, true_and] at hj
+    have hjne : j.val ≠ 0 := by omega
+    unfold orderedCenterMatrix orderedSoftplusGap
+    simp only [Matrix.of_apply, hjne, ↓reduceIte]
+    split_ifs <;> ring
+  rw [Finset.sum_congr rfl hterm, Finset.sum_sub_distrib, ← Finset.sum_div]
+  have hcum_eq :
+      ∑ j ∈ univ.filter (fun j : Fin (n + 1) => 0 < j.val),
+        (if j.val ≤ i.val then softplus (u j) else 0) = cumSoftplus n u i := by
+    unfold cumSoftplus
+    rw [Finset.sum_filter, Finset.sum_filter]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    by_cases h1 : 0 < j.val <;> by_cases h2 : j.val ≤ i.val <;> simp [h1, h2]
+  rw [hcum_eq, ← sum_cumSoftplus n u]
+  unfold orderedSoftplus
+  ring
+
+/-- Continuous linear map representing the Fréchet derivative `DT(u)` of `orderedSoftplus n` at `u`. -/
+noncomputable def orderedSoftplusFDeriv (n : ℕ) (u : Fin (n + 1) → ℝ) :
+    (Fin (n + 1) → ℝ) →L[ℝ] (Fin (n + 1) → ℝ) :=
+  ContinuousLinearMap.pi fun i =>
+    ∑ j : Fin (n + 1),
+      (orderedCenterMatrix n i j *
+        (if j.val = 0 then (1 : ℝ) else sigmoidSp (u j))) •
+        ContinuousLinearMap.proj (R := ℝ) j
+
+/-- `orderedSoftplus n` has Fréchet derivative `orderedSoftplusFDeriv n u` at every `u`. -/
+theorem orderedSoftplus_hasFDerivAt (n : ℕ) (u : Fin (n + 1) → ℝ) :
+    HasFDerivAt (orderedSoftplus n) (orderedSoftplusFDeriv n u) u := by
+  have hgap : ∀ j : Fin (n + 1),
+      HasFDerivAt (fun x : Fin (n + 1) → ℝ => orderedSoftplusGap n x j)
+        ((if j.val = 0 then (1 : ℝ) else sigmoidSp (u j)) •
+          ContinuousLinearMap.proj (R := ℝ) j) u := by
+    intro j
+    unfold orderedSoftplusGap
+    by_cases hj : j.val = 0
+    · have hj0 : j = 0 := Fin.ext hj
+      simp only [hj, ↓reduceIte, one_smul]
+      rw [hj0]
+      exact hasFDerivAt_apply (0 : Fin (n + 1)) u
+    · simp only [hj, ↓reduceIte]
+      have hproj : HasFDerivAt (fun x : Fin (n + 1) → ℝ => x j)
+          (ContinuousLinearMap.proj (R := ℝ) j) u :=
+        hasFDerivAt_apply j u
+      exact HasDerivAt.comp_hasFDerivAt (h₂ := softplus) u (hasDerivAt_softplus (u j)) hproj
+  have hfun : orderedSoftplus n = fun x => orderedCenterMatrix n *ᵥ orderedSoftplusGap n x := by
+    funext x
+    exact orderedSoftplus_eq_mulVec n x
+  rw [hfun]
+  refine hasFDerivAt_pi.mpr fun i => ?_
+  change HasFDerivAt
+    (fun x : Fin (n + 1) → ℝ => ∑ j : Fin (n + 1), orderedCenterMatrix n i j * orderedSoftplusGap n x j)
+    (∑ j : Fin (n + 1),
+      (orderedCenterMatrix n i j * (if j.val = 0 then (1 : ℝ) else sigmoidSp (u j))) •
+        ContinuousLinearMap.proj (R := ℝ) j) u
+  refine HasFDerivAt.fun_sum fun j _ => ?_
+  have hcm := (hgap j).const_mul (orderedCenterMatrix n i j)
+  simpa [mul_smul] using hcm
+
+/-- The Fréchet derivative `orderedSoftplusFDeriv n u` acts as matrix-vector multiplication by
+`orderedSoftplusJac n u`. -/
+theorem orderedSoftplusFDeriv_eq_mulVec (n : ℕ) (u v : Fin (n + 1) → ℝ) :
+    orderedSoftplusFDeriv n u v = orderedSoftplusJac n u *ᵥ v := by
+  funext i
+  simp [orderedSoftplusFDeriv, orderedSoftplusJac, Matrix.mulVec, dotProduct, Matrix.mul_diagonal]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  split_ifs <;> simp [mul_assoc]
+
+/-- The matrix representation of the Fréchet derivative `DT(u)` in the standard basis equals
+`orderedSoftplusJac n u`. -/
+theorem orderedSoftplusFDeriv_matrix_eq_jac (n : ℕ) (u : Fin (n + 1) → ℝ) :
+    (Matrix.of fun i j =>
+      orderedSoftplusFDeriv n u (Pi.single (M := fun _ => ℝ) j (1 : ℝ)) i) =
+      orderedSoftplusJac n u := by
+  ext i j
+  rw [Matrix.of_apply, orderedSoftplusFDeriv_eq_mulVec]
+  simp [Matrix.mulVec, dotProduct, Pi.single_apply]
+
+/-- Certified Jacobian determinant directly on the Fréchet derivative matrix of `orderedSoftplus n`. -/
+theorem orderedSoftplus_fderiv_det (n : ℕ) (u : Fin (n + 1) → ℝ) :
+    (Matrix.of fun i j =>
+      orderedSoftplusFDeriv n u (Pi.single (M := fun _ => ℝ) j (1 : ℝ)) i).det =
+      ∏ j ∈ univ.filter (fun j : Fin (n + 1) => 0 < j.val), sigmoidSp (u j) := by
+  rw [orderedSoftplusFDeriv_matrix_eq_jac, orderedSoftplusJac_det]
+
+/-- Certified log-absolute-determinant directly on the Fréchet derivative matrix of `orderedSoftplus n`. -/
+theorem orderedSoftplus_fderiv_log_abs_det (n : ℕ) (u : Fin (n + 1) → ℝ) :
+    Real.log |(Matrix.of fun i j =>
+      orderedSoftplusFDeriv n u (Pi.single (M := fun _ => ℝ) j (1 : ℝ)) i).det| =
+      -(∑ j ∈ univ.filter (fun j : Fin (n + 1) => 0 < j.val), softplus (-u j)) := by
+  rw [orderedSoftplusFDeriv_matrix_eq_jac, orderedSoftplusJac_log_abs_det]
 
 end NumenomicsPPL

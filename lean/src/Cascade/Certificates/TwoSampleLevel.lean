@@ -4,21 +4,30 @@ import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 
 /-!
-# Two-Sample Mann–Whitney / McDiarmid Level Test for Basin Grouping
+# Deterministic Algebra & Bounded-Differences Invariants for Two-Sample Mann–Whitney Level Screening
 
-Formalizes the algebraic and bounded-differences invariants behind
-`same_level_two_sample` in `numenomics-cascade/src/cascade/engine/basin_evidence.rs`:
+Formalizes the **deterministic algebraic, single-entry bounded-differences, and refinement
+invariants** behind `same_level_two_sample` in
+`numenomics-cascade/src/cascade/engine/basin_evidence.rs`:
 
 1. The empirical two-sample Mann–Whitney statistic
    `p̂(x, y) = (1 / (m n)) ∑_i ∑_j K(x_i, y_j)` lies in `[0, 1]` and satisfies
    `p̂(x, y) + p̂(y, x) = 1`, so `|p̂(x, y) - 1/2|` is symmetric.
 2. Modifying a single observation in `x` shifts `p̂(x, y)` by at most `1 / m`;
    modifying a single observation in `y` shifts `p̂(x, y)` by at most `1 / n`.
-3. The sum of squared bounded differences equals `(n_eff)⁻¹` where
-   `n_eff = m n / (m + n) ≤ min(m, n)`, yielding McDiarmid's exact two-sample
-   exponent `2 n_eff |p̂ - 1/2|²`.
-4. Any grouping predicate gated by a sound barrier check preserves label
-   refinement and therefore preserves `UndiscoveredBasins.singletonCount_le_of_refines`.
+3. For positive real arguments `m, n > 0`, the harmonic combination
+   `n_eff = m n / (m + n)` is symmetric, satisfies `n_eff ≤ min(m, n)`, and obeys the
+   rational identities `m (1/m)² + n (1/n)² = n_eff⁻¹` and
+   `2 ε² / (m (1/m)² + n (1/n)²) = 2 n_eff ε²`.
+4. Any grouping predicate that never merges distinct true basins (e.g., when gated by a
+   sound barrier check) preserves label refinement and therefore preserves
+   `UndiscoveredBasins.singletonCount_le_of_refines`.
+
+**Scope note:** This module proves only the deterministic range, symmetry, single-coordinate
+bounded-differences, rational exponent algebra, and label-refinement properties above. It
+does **not** formalize McDiarmid's probabilistic concentration inequality, null-hypothesis
+expectation `E[p̂] = 1/2`, or finite-sample calibration when substituting estimated ESS for
+autocorrelated MCMC draws.
 -/
 
 namespace Cascade.Certificates.TwoSampleLevel
@@ -140,8 +149,7 @@ theorem effectiveTwoSample_symm (m n : ℝ) :
   unfold effectiveTwoSample
   ring
 
-/-- `n_eff` is bounded above by `min(m, n)`, so a low-ESS chain caps the test's power
-symmetrically rather than being swamped by a higher-ESS partner. -/
+/-- `effectiveTwoSample m n` is bounded above by `min m n` for `m, n > 0`. -/
 theorem effectiveTwoSample_le_min {m n : ℝ} (hm : 0 < m) (hn : 0 < n) :
     effectiveTwoSample m n ≤ min m n := by
   unfold effectiveTwoSample
@@ -153,7 +161,8 @@ theorem effectiveTwoSample_le_min {m n : ℝ} (hm : 0 < m) (hn : 0 < n) :
   · rw [div_le_iff₀ hsum]
     nlinarith
 
-/-- Sum of squared McDiarmid bounded differences `m (1/m)^2 + n (1/n)^2 = n_eff⁻¹`. -/
+/-- Rational identity for the sum of squared coordinate bounds:
+`m (1/m)^2 + n (1/n)^2 = (effectiveTwoSample m n)⁻¹`. -/
 theorem sum_sq_bounded_diffs {m n : ℝ} (hm : 0 < m) (hn : 0 < n) :
     m * (1 / m) ^ 2 + n * (1 / n) ^ 2 = (effectiveTwoSample m n)⁻¹ := by
   unfold effectiveTwoSample
@@ -163,15 +172,15 @@ theorem sum_sq_bounded_diffs {m n : ℝ} (hm : 0 < m) (hn : 0 < n) :
   field_simp [hm', hn', hsum]
   ring
 
-/-- Exact McDiarmid exponent `2 ε² / ∑ c_k² = 2 n_eff ε²`. -/
+/-- Rational exponent simplification:
+`2 ε² / (m (1/m)² + n (1/n)²) = 2 * effectiveTwoSample m n * ε²`. -/
 theorem mcdiarmid_exponent_eq {m n : ℝ} (hm : 0 < m) (hn : 0 < n) (eps : ℝ) :
     2 * eps ^ 2 / (m * (1 / m) ^ 2 + n * (1 / n) ^ 2) = 2 * effectiveTwoSample m n * eps ^ 2 := by
   rw [sum_sq_bounded_diffs hm hn, div_inv_eq_mul]
   ring
 
-/-- Any grouping rule `g` that never merges chains from distinct true basins `trueBasin`
-(e.g., because `path_height` rejects barrier-separated basins) preserves the
-Good–Turing singleton lower bound of `UndiscoveredBasins`. -/
+/-- Any grouping rule `groupLabel` that refines `trueBasin` (never merges indices from distinct
+true basins) preserves the singleton lower bound of `UndiscoveredBasins`. -/
 theorem singletonCount_le_of_barrier_guarded
     {ι β γ : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq β] [DecidableEq γ]
     (trueBasin : ι → β) (groupLabel : ι → γ)
