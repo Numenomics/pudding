@@ -17,7 +17,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory Matrix
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext
+namespace Cascade
 
 namespace Csir
 
@@ -242,4 +242,4 @@ theorem block_csir_state_dependent_k_breaks : Spec2.block_csir_state_dependent_k
     (ENNReal.add_right_inj (by simp : (2⁻¹ : ℝ≥0∞) ≠ ⊤)).mp (h.trans (add_zero _).symm)
   simp at h2
 
-end CascadeVNext
+end Cascade

@@ -1,6 +1,6 @@
 /-
   Cascade vNext — Phase 3 Wave 7 Batch S proofs (S1–S8).
-  Proves every Prop in `CascadeVNext.Phase3SMCAndResamplingSpec`.
+  Proves every Prop in `Cascade.Phase3SMCAndResamplingSpec`.
 -/
 
 import Foundations.SMCAndResamplingSpec
@@ -9,11 +9,11 @@ import Mathlib.Analysis.Convex.Mul
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 
-namespace CascadeVNext.Phase3SMCAndResampling
+namespace Cascade.Phase3SMCAndResampling
 
 open MeasureTheory
 open scoped BigOperators
-open CascadeVNext.Phase3SMCAndResamplingSpec
+open Cascade.Phase3SMCAndResamplingSpec
 
 /-- S1 -/
 theorem resampling_unbiased_expectation : ResamplingUnbiasedExpectationProp := by
@@ -179,13 +179,13 @@ theorem mcse_ess_scaling_bound : McseEssScalingBoundProp := by
   rw [div_le_iff₀ hs1]
   exact le_mul_of_one_le_right hσ.le h1'
 
-end CascadeVNext.Phase3SMCAndResampling
+end Cascade.Phase3SMCAndResampling
 
-#print axioms CascadeVNext.Phase3SMCAndResampling.resampling_unbiased_expectation
-#print axioms CascadeVNext.Phase3SMCAndResampling.ess_weight_tempering_max_at_zero
-#print axioms CascadeVNext.Phase3SMCAndResampling.smc_ess_threshold_max_weight_bound
-#print axioms CascadeVNext.Phase3SMCAndResampling.particle_weight_degeneracy_product
-#print axioms CascadeVNext.Phase3SMCAndResampling.mis_balance_heuristic_unbiased
-#print axioms CascadeVNext.Phase3SMCAndResampling.rao_blackwellized_is_variance_reduction
-#print axioms CascadeVNext.Phase3SMCAndResampling.split_rhat_within_between_bounds
-#print axioms CascadeVNext.Phase3SMCAndResampling.mcse_ess_scaling_bound
+#print axioms Cascade.Phase3SMCAndResampling.resampling_unbiased_expectation
+#print axioms Cascade.Phase3SMCAndResampling.ess_weight_tempering_max_at_zero
+#print axioms Cascade.Phase3SMCAndResampling.smc_ess_threshold_max_weight_bound
+#print axioms Cascade.Phase3SMCAndResampling.particle_weight_degeneracy_product
+#print axioms Cascade.Phase3SMCAndResampling.mis_balance_heuristic_unbiased
+#print axioms Cascade.Phase3SMCAndResampling.rao_blackwellized_is_variance_reduction
+#print axioms Cascade.Phase3SMCAndResampling.split_rhat_within_between_bounds
+#print axioms Cascade.Phase3SMCAndResampling.mcse_ess_scaling_bound

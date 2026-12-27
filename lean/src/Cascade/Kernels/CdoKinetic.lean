@@ -2,9 +2,9 @@ import Cascade.Specs.EnginePhase2Spec
 
 /-!
 # CDO-Kinetic: sweep invariance, budgeted prefix, lifted ordinal moves and Suwa–Todo
-(`numenomics-vnext/src/tce/cdo.rs`)
+(`numenomics-cascade/src/tce/cdo.rs`)
 
-Proves the frozen `CascadeVNext.Spec2` statements of section 5.
+Proves the frozen `Cascade.Spec2` statements of section 5.
 
 * **Kernels.** A sweep `K_x^{1/2} ∘ K_ord ∘ K_cat ∘ K_x^{1/2}` of invariant Markov kernels is
   invariant, and so is any frozen schedule of such sweeps. The budgeted production loop runs
@@ -22,7 +22,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory Matrix
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext
+namespace Cascade
 
 namespace Cdo
 
@@ -289,4 +289,4 @@ theorem suwa_todo_perm_balance : Spec2.suwa_todo_perm_balance := by
     Cdo.col_sum hnn (σ.symm b).isLt]
   simp [hws]
 
-end CascadeVNext
+end Cascade

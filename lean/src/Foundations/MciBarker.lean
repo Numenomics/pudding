@@ -5,8 +5,8 @@ import Mathlib.Tactic
 
 Formalization of the two upgrades in `MEMO_ember11_novel_methods_and_proofs.md`
 (M1/M3b, Lean targets L1 and L3), consumed by
-`numenomics-vnext/src/tce/coupled.rs` (maximally-coupled independence meeting
-kernel) and `numenomics-vnext/src/tce/stationary.rs` (locally-balanced Barker
+`numenomics-cascade/src/tce/coupled.rs` (maximally-coupled independence meeting
+kernel) and `numenomics-cascade/src/tce/stationary.rs` (locally-balanced Barker
 informed basin teleport):
 
 * **L1 `imh_maximal_coupling_meeting_ge`** — for the common-proposal/common-uniform
@@ -33,7 +33,7 @@ noncomputable section
 
 open scoped BigOperators
 
-namespace CascadeVNext.Phase3MciBarkerSpec
+namespace Cascade.Phase3MciBarkerSpec
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
@@ -126,13 +126,13 @@ def barker_symmetric_accept_eq_barker : Prop :=
     (∀ x y : X, barkerProp π q0 x y = barkerProp π q0 y x) →
     ∀ x y : X, barkerAccept π q0 x y = (π y / π x) / (1 + π y / π x)
 
-end CascadeVNext.Phase3MciBarkerSpec
+end Cascade.Phase3MciBarkerSpec
 
-namespace CascadeVNext
+namespace Cascade
 
 namespace Phase3MciBarker
 
-open CascadeVNext.Phase3MciBarkerSpec
+open Cascade.Phase3MciBarkerSpec
 
 variable {X : Type*} [Fintype X]
 
@@ -170,7 +170,7 @@ private theorem mul_min_one_div_eq_min {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
   · rw [mul_min_of_nonneg _ _ ha'.le, mul_one, mul_div_cancel₀ _ ha'.ne']
 
 theorem imh_detailed_balance_proof :
-    CascadeVNext.Phase3MciBarkerSpec.imh_detailed_balance := by
+    Cascade.Phase3MciBarkerSpec.imh_detailed_balance := by
   intro X _ _ π q0 hπ hq x y
   have h1 := mul_min_one_div_eq_min
     (a := π x * q0 y) (b := π y * q0 x)
@@ -207,7 +207,7 @@ private theorem imhKernel_db [DecidableEq X] (π q0 : X → ℝ) (hπ : ∀ x, 0
     exact imh_detailed_balance_proof (X := X) π q0 hπ hq x y
 
 theorem imh_kernel_invariant_proof :
-    CascadeVNext.Phase3MciBarkerSpec.imh_kernel_invariant := by
+    Cascade.Phase3MciBarkerSpec.imh_kernel_invariant := by
   intro X _ _ π q0 hπ hq y
   exact invariant_of_detailed_balance
     (fun x => mhKernel_row_sum _ _ x) (imhKernel_db π q0 hπ hq) y
@@ -225,7 +225,7 @@ private theorem imhAlpha_ge {wz w Mbar : ℝ} (hwz : 0 < wz) (hw : 0 < w)
     _ = wz / w := (div_eq_mul_one_div wz w).symm
 
 theorem imh_maximal_coupling_meeting_ge_proof :
-    CascadeVNext.Phase3MciBarkerSpec.imh_maximal_coupling_meeting_ge := by
+    Cascade.Phase3MciBarkerSpec.imh_maximal_coupling_meeting_ge := by
   intro X _ _ π q0 Mbar hπ hq hsumπ hM hdom x y
   have hw : ∀ z, 0 < π z / q0 z := fun z => div_pos (hπ z) (hq z)
   have hge : ∀ z : X, (π z / q0 z) / Mbar ≤
@@ -247,14 +247,14 @@ theorem imh_maximal_coupling_meeting_ge_proof :
         mul_le_mul_of_nonneg_left (hge z) (hq z).le
 
 theorem imh_meeting_tail_geometric_proof :
-    CascadeVNext.Phase3MciBarkerSpec.imh_meeting_tail_geometric := by
+    Cascade.Phase3MciBarkerSpec.imh_meeting_tail_geometric := by
   intro Mbar p n _hM hp hp1
   have h1p : (0 : ℝ) ≤ 1 - p := by linarith
   have hle : 1 - p ≤ 1 - 1 / Mbar := by linarith
   exact pow_le_pow_left₀ h1p hle n
 
 theorem barker_g_scaling_proof :
-    CascadeVNext.Phase3MciBarkerSpec.barker_g_scaling := by
+    Cascade.Phase3MciBarkerSpec.barker_g_scaling := by
   intro r hr
   simp only [barkerG]
   field_simp
@@ -275,7 +275,7 @@ private theorem barkerProp_pos (π q0 : X → ℝ) (hπ : ∀ x, 0 < π x) (hq :
   exact div_pos (mul_pos (hg y x) (hq y)) hsum
 
 theorem barker_detailed_balance_proof :
-    CascadeVNext.Phase3MciBarkerSpec.barker_detailed_balance := by
+    Cascade.Phase3MciBarkerSpec.barker_detailed_balance := by
   intro X _ _ π q0 hπ hq x y
   set A : ℝ := π x * barkerProp π q0 x y with hA
   set B : ℝ := π y * barkerProp π q0 y x with hB
@@ -288,7 +288,7 @@ theorem barker_detailed_balance_proof :
   ring
 
 theorem barker_kernel_invariant_proof :
-    CascadeVNext.Phase3MciBarkerSpec.barker_kernel_invariant := by
+    Cascade.Phase3MciBarkerSpec.barker_kernel_invariant := by
   intro X _ _ π q0 hπ hq y
   apply invariant_of_detailed_balance (fun x => mhKernel_row_sum _ _ x) _ y
   intro x z
@@ -305,7 +305,7 @@ theorem barker_kernel_invariant_proof :
     exact barker_detailed_balance_proof (X := X) π q0 hπ hq x z
 
 theorem barker_symmetric_accept_eq_barker_proof :
-    CascadeVNext.Phase3MciBarkerSpec.barker_symmetric_accept_eq_barker := by
+    Cascade.Phase3MciBarkerSpec.barker_symmetric_accept_eq_barker := by
   intro X _ _ π q0 hπ hq hsymm x y
   have hP : 0 < barkerProp π q0 x y := barkerProp_pos π q0 hπ hq x y
   have hx : π x ≠ 0 := ne_of_gt (hπ x)
@@ -323,4 +323,4 @@ theorem mci_meet_iff {αx αy u : ℝ} :
 
 end Phase3MciBarker
 
-end CascadeVNext
+end Cascade

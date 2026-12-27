@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
-namespace CascadeVNext.Phase3VariationalSpec
+namespace Cascade.Phase3VariationalSpec
 
 open MeasureTheory
 open scoped BigOperators
@@ -128,4 +128,4 @@ def LaplaceEvidenceGaussian1DProp : Prop :=
     (∫ x : ℝ, Real.exp (ℓ₀ - (τ / 2) * (x - μ) ^ 2)) =
       Real.exp ℓ₀ * Real.sqrt (2 * Real.pi / τ)
 
-end CascadeVNext.Phase3VariationalSpec
+end Cascade.Phase3VariationalSpec

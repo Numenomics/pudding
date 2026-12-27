@@ -9,7 +9,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext
+namespace Cascade
 
 /-! ## B1. Posterior mean minimizes squared-error Bayes risk -/
 
@@ -520,4 +520,4 @@ theorem chi2_dpi_finite : Phase3OptBoundsSpec.chi2_dpi_finite := by
 #print axioms antithetic_variance_reduction
 #print axioms chi2_dpi_finite
 
-end CascadeVNext
+end Cascade

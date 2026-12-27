@@ -7,7 +7,7 @@ sums to zero, with squared length pᵢ. Then ‖eᵢ − 1/n − p‖² ≥ 0 im
 pᵢ ≤ 1 − 1/n. The following finite proof uses expanded row identities.
 It does not assume the numerical iteration converges to such a matrix.
 -/
-namespace CascadeVNext.Scatter
+namespace Cascade.Scatter
 
 /-- (indicator for i, corresponding entry of the projector row). -/
 abbrev Entry := Rat × Rat
@@ -67,4 +67,4 @@ theorem random_reflection (orientation : Bool) (f : Bool → Rat) :
     (f orientation + f (!orientation)) / 2 = (f true + f false) / 2 := by
   cases orientation <;> simp <;> grind
 
-end CascadeVNext.Scatter
+end Cascade.Scatter

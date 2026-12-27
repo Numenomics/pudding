@@ -20,7 +20,7 @@ import Mathlib.LinearAlgebra.Matrix.DotProduct
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
-namespace CascadeVNext.Phase3ProbMatrixSpec
+namespace Cascade.Phase3ProbMatrixSpec
 
 open scoped BigOperators
 
@@ -120,4 +120,4 @@ def FenchelYoungLogExpDualityProp : Prop :=
     (x * y ≤ x * Real.log x - x + Real.exp y) ∧
     (x * y = x * Real.log x - x + Real.exp y ↔ y = Real.log x)
 
-end CascadeVNext.Phase3ProbMatrixSpec
+end Cascade.Phase3ProbMatrixSpec

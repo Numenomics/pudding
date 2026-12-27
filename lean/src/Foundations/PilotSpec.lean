@@ -19,7 +19,7 @@ Six frozen `Prop` targets spanning:
    stratification / Rao-Blackwellization, and the general 2-expert Feynman-PoE
    Dirichlet normalization identity.
 
-Every proof module must prove `theorem <name> : CascadeVNext.Phase3PilotSpec.<name>`
+Every proof module must prove `theorem <name> : Cascade.Phase3PilotSpec.<name>`
 using only standard axioms (`propext`, `Classical.choice`, `Quot.sound`) and no
 `sorry`, `admit`, `axiom`, `native_decide`, or `bv_decide`.
 -/
@@ -29,7 +29,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext.Phase3PilotSpec
+namespace Cascade.Phase3PilotSpec
 
 /-! ## T1. Dimension-free defensive IS efficiency floor for arbitrary target & tail -/
 
@@ -150,4 +150,4 @@ def feynman_poe_dirichlet_norm_two : Prop :=
         α ^ (ν₁ - 1) * (1 - α) ^ (ν₂ - 1) * A₁ ^ ν₁ * A₂ ^ ν₂ /
           (α * A₁ + (1 - α) * A₂) ^ (ν₁ + ν₂)) = 1
 
-end CascadeVNext.Phase3PilotSpec
+end Cascade.Phase3PilotSpec

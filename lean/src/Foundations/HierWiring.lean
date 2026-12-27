@@ -9,11 +9,11 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
 
-namespace CascadeVNext.Phase3HierWiring
+namespace Cascade.Phase3HierWiring
 
 open Real MeasureTheory Matrix
 open scoped BigOperators ENNReal
-open CascadeVNext.Phase3HierWiringSpec
+open Cascade.Phase3HierWiringSpec
 
 theorem two_parent_funnel_bijection : TwoParentFunnelBijectionProp := by
   intro c β_p β_μ a m_p m_μ z_p z_μ z_c x_c fwd inv
@@ -129,4 +129,4 @@ theorem bonferroni_f_gate_monotone : BonferroniFGateMonotoneProp := by
   · rw [div_le_div_iff₀ hd1 hd2]
     nlinarith
 
-end CascadeVNext.Phase3HierWiring
+end Cascade.Phase3HierWiring

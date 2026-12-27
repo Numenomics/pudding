@@ -24,7 +24,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext.Phase3AsymptoticsSpec
+namespace Cascade.Phase3AsymptoticsSpec
 
 /-! ## K1. Normal–Normal posterior variance contraction -/
 
@@ -115,4 +115,4 @@ def dirichlet_marginal_variance_sum : Prop :=
     (∑ k, v k) = (1 - ∑ k, p k ^ 2) / (α₀ + 1) ∧
     (∑ k, v k) ≤ (1 - 1 / (K : ℝ)) / (α₀ + 1)
 
-end CascadeVNext.Phase3AsymptoticsSpec
+end Cascade.Phase3AsymptoticsSpec

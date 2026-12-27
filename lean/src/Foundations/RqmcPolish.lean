@@ -8,9 +8,9 @@ import Mathlib.Tactic
 noncomputable section
 
 open scoped BigOperators
-open CascadeVNext.Phase3RqmcPolishSpec
+open Cascade.Phase3RqmcPolishSpec
 
-namespace CascadeVNext.Phase3RqmcPolish
+namespace Cascade.Phase3RqmcPolish
 
 theorem cranley_patterson_fract_bijection_proof :
     Phase3RqmcPolishSpec.cranley_patterson_fract_bijection := by
@@ -159,4 +159,4 @@ theorem student_t_tail_domination_proof :
     _ ≤ (ν₂ / ν₁) ^ (ν₁ + d) * (1 + q / ν₂) ^ (ν₂ + d) :=
           mul_le_mul_of_nonneg_left h_pow2 h_fac_nonneg
 
-end CascadeVNext.Phase3RqmcPolish
+end Cascade.Phase3RqmcPolish

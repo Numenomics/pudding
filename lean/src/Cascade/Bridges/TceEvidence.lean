@@ -12,7 +12,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory Matrix
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext
+namespace Cascade
 namespace Smc
 
 variable {E : Type*} [MeasurableSpace E] {N P : ℕ}
@@ -461,4 +461,4 @@ theorem smc_valid_ladder_witness : Spec2.smc_valid_ladder_witness := by
   refine ⟨Smc.coin, inferInstance, Smc.witnessStage, ⟨Smc.witness_valid, trivial⟩, ?_⟩
   exact one_ne_zero
 
-end CascadeVNext
+end Cascade

@@ -3,7 +3,7 @@ import Cascade.Specs.EnginePhase1Spec
 /-!
 # Girsanov drift collapse (`numenomics-ir/src/wiener.rs`)
 
-Proves the frozen `CascadeVNext.Spec` statements for the exact additive-drift Gaussian
+Proves the frozen `Cascade.Spec` statements for the exact additive-drift Gaussian
 elimination: the drift-quadratic decomposition of each trial, sufficiency of the series
 cache, the square completion against the prior `N(0, τ₁²)` and the optional regression
 link, the marginal integral identity, and the conditional restoration law.
@@ -11,9 +11,9 @@ link, the marginal integral identity, and the conditional restoration law.
 
 noncomputable section
 
-namespace CascadeVNext.GirsanovWiener
+namespace Cascade.GirsanovWiener
 
-open CascadeVNext CascadeVNext.Wiener Real MeasureTheory ProbabilityTheory
+open Cascade Cascade.Wiener Real MeasureTheory ProbabilityTheory
 open scoped NNReal
 
 /-! ## Scalar Gaussian facts -/
@@ -195,4 +195,4 @@ theorem girsanov_restore_map : Spec.girsanov_restore_map := by
     rw [NNReal.coe_div, Real.coe_toNNReal _ (by positivity)]
     simp [Real.sq_sqrt hq.le]
 
-end CascadeVNext.GirsanovWiener
+end Cascade.GirsanovWiener

@@ -8,7 +8,7 @@ import Mathlib.Tactic.FieldSimp
 # Cascade vNext Phase 3 — Pseudo-Marginal ASIS Proofs
 
 Machine-checked proofs of the five frozen `Prop` targets in
-`CascadeVNext.Phase3PseudoMarginalAsisSpec`: Andrieu–Roberts extended-space
+`Cascade.Phase3PseudoMarginalAsisSpec`: Andrieu–Roberts extended-space
 detailed balance and invariance of pseudo-marginal MH for any nonnegative
 unbiased estimator, its exact marginal `pi`-invariance, ASIS composition
 invariance (`K_cond ∘ K_marg`), and positivity/monotonicity of the
@@ -20,7 +20,7 @@ noncomputable section
 open Real
 open scoped BigOperators
 
-namespace CascadeVNext
+namespace Cascade
 namespace Phase3PseudoMarginalAsis
 
 /-- `a * min 1 (b / a) = min a b` for `a, b ≥ 0` (the MH min-identity,
@@ -32,7 +32,7 @@ private theorem mul_min_one_div_eq_min {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
   · rw [mul_min_of_nonneg _ _ ha'.le, mul_one, mul_div_cancel₀ _ ha'.ne']
 
 theorem pm_extended_detailed_balance :
-    CascadeVNext.Phase3PseudoMarginalAsisSpec.pm_extended_detailed_balance := by
+    Cascade.Phase3PseudoMarginalAsisSpec.pm_extended_detailed_balance := by
   intro Φ U _ _ _ _ piMarg Z Zhat psi q hpi hZ hZhat hpsi hq _hUnb s s'
   dsimp only
   have hE : ∀ t : Φ × U, 0 ≤ piMarg t.1 * (Zhat t.1 t.2 / Z t.1) * psi t.1 t.2 := by
@@ -86,7 +86,7 @@ theorem pm_extended_detailed_balance :
             (q s'.1 s.1 * psi s.1 s.2)))) := by ring
 
 theorem pm_extended_kernel_invariance :
-    CascadeVNext.Phase3PseudoMarginalAsisSpec.pm_extended_kernel_invariance := by
+    Cascade.Phase3PseudoMarginalAsisSpec.pm_extended_kernel_invariance := by
   intro Φ U _ _ _ _ piMarg Z Zhat psi q hpi hZ hZhat hpsi hq _hUnb _hqRow _hpsiRow s'
   dsimp only
   -- Abbreviations for the extended density, proposal and acceptance.
@@ -157,7 +157,7 @@ theorem pm_extended_kernel_invariance :
     _ = E s' := by rw [hRow s', mul_one]
 
 theorem pm_marginal_pi_invariance :
-    CascadeVNext.Phase3PseudoMarginalAsisSpec.pm_marginal_pi_invariance := by
+    Cascade.Phase3PseudoMarginalAsisSpec.pm_marginal_pi_invariance := by
   intro Φ U _ _ _ _ piMarg Z Zhat psi q hpi hZ hZhat hpsi hq hUnb hqRow hpsiRow
   refine ⟨?_, ?_⟩
   · intro φ
@@ -255,7 +255,7 @@ theorem pm_marginal_pi_invariance :
       _ = piMarg φ' := hMarg φ'
 
 theorem asis_composition_invariance :
-    CascadeVNext.Phase3PseudoMarginalAsisSpec.asis_composition_invariance := by
+    Cascade.Phase3PseudoMarginalAsisSpec.asis_composition_invariance := by
   intro S _ pi_dens Kcond Kmarg hCond hMarg s'
   calc
     (∑ s : S, pi_dens s * ∑ t : S, Kmarg s t * Kcond t s')
@@ -270,7 +270,7 @@ theorem asis_composition_invariance :
     _ = pi_dens s' := hCond s'
 
 theorem pm_log_z_var_cap_pos_and_mono :
-    CascadeVNext.Phase3PseudoMarginalAsisSpec.pm_log_z_var_cap_pos_and_mono := by
+    Cascade.Phase3PseudoMarginalAsisSpec.pm_log_z_var_cap_pos_and_mono := by
   refine ⟨?_, ?_⟩
   · intro eps heps
     have h1 : (1 : ℝ) < 1 + eps := by linarith
@@ -282,4 +282,4 @@ theorem pm_log_z_var_cap_pos_and_mono :
     linarith
 
 end Phase3PseudoMarginalAsis
-end CascadeVNext
+end Cascade

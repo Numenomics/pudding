@@ -26,7 +26,7 @@ noncomputable section
 open MeasureTheory ProbabilityTheory Finset
 open scoped Matrix
 
-namespace CascadeVNext.PriorFittedNetworkV2Spec
+namespace Cascade.PriorFittedNetworkV2Spec
 
 /-- The same affine law covers response levels and, at zero offset, contrasts. -/
 def predictive_mixture_moments_and_affine : Prop :=
@@ -193,9 +193,9 @@ def polynomial_kernel_psd : Prop :=
     0 < d → 0 ≤ lam →
     0 ≤ ∑ i, ∑ j, c i * c j * (lam * (1 + (∑ k, z i k * z j k) / (d : ℝ)) ^ 2)
 
-end CascadeVNext.PriorFittedNetworkV2Spec
+end Cascade.PriorFittedNetworkV2Spec
 
-namespace CascadeVNext.PriorFittedNetworkV2
+namespace Cascade.PriorFittedNetworkV2
 
 theorem predictive_mixture_moments_and_affine :
     PriorFittedNetworkV2Spec.predictive_mixture_moments_and_affine := by
@@ -778,4 +778,4 @@ theorem polynomial_kernel_psd : PriorFittedNetworkV2Spec.polynomial_kernel_psd :
   rw [div_eq_mul_inv]
   ring
 
-end CascadeVNext.PriorFittedNetworkV2
+end Cascade.PriorFittedNetworkV2

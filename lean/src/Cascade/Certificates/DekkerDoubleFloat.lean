@@ -10,7 +10,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory Matrix
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext
+namespace Cascade
 namespace Dekker
 
 private abbrev pow2 (e : ℤ) : ℝ := (2 : ℝ) ^ e
@@ -634,4 +634,4 @@ theorem exists_isRN : Spec2.exists_isRN := by
   · exact (Classical.choose_spec (exists_nearest hp x)).1
   · exact (Classical.choose_spec (exists_nearest hp x)).2
 
-end CascadeVNext
+end Cascade

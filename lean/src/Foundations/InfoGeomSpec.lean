@@ -24,7 +24,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext.Phase3InfoGeomSpec
+namespace Cascade.Phase3InfoGeomSpec
 
 /-! ## I1. Shannon entropy bounds on finite state spaces -/
 
@@ -135,4 +135,4 @@ def hellinger_le_half_chi2 : Prop :=
     Integrable (fun x => p x ^ 2 / q x) μ →
     (1 - ∫ x, Real.sqrt (p x * q x) ∂μ) ≤ (1 / 2 : ℝ) * ((∫ x, p x ^ 2 / q x ∂μ) - 1)
 
-end CascadeVNext.Phase3InfoGeomSpec
+end Cascade.Phase3InfoGeomSpec

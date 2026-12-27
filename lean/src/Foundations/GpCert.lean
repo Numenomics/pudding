@@ -22,13 +22,13 @@ noncomputable section
 open Real MeasureTheory
 open scoped BigOperators ENNReal
 
-namespace CascadeVNext
+namespace Cascade
 namespace Phase3GpCert
 
 /-- G1: Exact marginalization identity for a hyperparameter-dependent latent-Gaussian
 model `f ~ N(m, k)`, `y | f ~ N(f, sigma^2)`. -/
 theorem latent_gaussian_marginal_identity :
-    CascadeVNext.Phase3GpCertSpec.LatentGaussianMarginalIdentityProp := by
+    Cascade.Phase3GpCertSpec.LatentGaussianMarginalIdentityProp := by
   intro m k sigma y hk hsigma
   have hk_s : 0 < k + sigma ^ 2 := by positivity
   have hks : 0 < 2 * k * sigma ^ 2 := by positivity
@@ -97,7 +97,7 @@ theorem latent_gaussian_marginal_identity :
 /-- G2: Exact 1-D Matérn-1/2 Markov / Kalman precision factorization and
 stationary covariance invariance. -/
 theorem matern12_markov_kalman_factorization :
-    CascadeVNext.Phase3GpCertSpec.Matern12MarkovKalmanFactorizationProp := by
+    Cascade.Phase3GpCertSpec.Matern12MarkovKalmanFactorizationProp := by
   intro α ell dt f0 f1 hα hell hdt
   set a := Real.exp (-dt / ell)
   set q := α ^ 2 * (1 - a ^ 2)
@@ -147,7 +147,7 @@ private lemma lintegral_exp_neg_mul_Ici {R α : ℝ} (hα : 0 < α) :
 
 /-- G3: Soundness of 1-D geometric-slab + exponential-tail exterior upper bound. -/
 theorem geometric_slab_exterior_tail_1d :
-    CascadeVNext.Phase3GpCertSpec.GeometricSlabExteriorTail1dProp := by
+    Cascade.Phase3GpCertSpec.GeometricSlabExteriorTail1dProp := by
   intro K s g U gK α hs_mono hg_meas hU hα htail
   have h_sub : Set.Ici (s 0) ⊆
       (⋃ i : Fin K, Set.Icc (s i.castSucc) (s i.succ)) ∪ Set.Ici (s (Fin.last K)) := by
@@ -254,7 +254,7 @@ theorem geometric_slab_exterior_tail_1d :
 
 /-- G4: Soundness of 2-D quadrant exponential-tail majorization. -/
 theorem quadrant_exponential_tail_2d :
-    CascadeVNext.Phase3GpCertSpec.QuadrantExponentialTail2dProp := by
+    Cascade.Phase3GpCertSpec.QuadrantExponentialTail2dProp := by
   intro pi_tilde C α β Rx Ry hmeas hC hα hβ hbound
   have hmono :
       (∫⁻ p in Set.Ici Rx ×ˢ Set.Ici Ry, ENNReal.ofReal (pi_tilde p)) ≤
@@ -301,4 +301,4 @@ theorem quadrant_exponential_tail_2d :
         ring
 
 end Phase3GpCert
-end CascadeVNext
+end Cascade

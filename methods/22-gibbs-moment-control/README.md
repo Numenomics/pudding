@@ -30,7 +30,7 @@ Written arguments with one AI review. Simulation recovered standard-deviation sl
 - On the OrchardSprays data the time-adjusted gain was 6.56 times with tight regularization, 2.36 times at intermediate regularization and 0.60 times (a loss) under a broad prior.
 - A non-bipartite graph caused a silent error of 156 standard errors.
 - Direct enumeration remains competitive at the tested sizes, and the weak-coupling Taylor term is predictable.
-- Numenomics has no Gibbs sampler. Its control variates (`numenomics-vnext/src/tce/stein_zv.rs`) use gradients and do not need this construction.
+- Numenomics has no Gibbs sampler. Its control variates (`numenomics-cascade/src/tce/stein_zv.rs`) use gradients and do not need this construction.
 
 ## Files
 

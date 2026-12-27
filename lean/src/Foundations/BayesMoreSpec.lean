@@ -24,7 +24,7 @@ noncomputable section
 open Real
 open scoped BigOperators
 
-namespace CascadeVNext.Phase3BayesMoreSpec
+namespace Cascade.Phase3BayesMoreSpec
 
 /-! ## F1. Exact 2-state Pinsker inequality -/
 
@@ -124,4 +124,4 @@ def f_divergence_nonneg_finite : Prop :=
     (∑ i, q i) = 1 →
     0 ≤ ∑ i, q i * f (p i / q i)
 
-end CascadeVNext.Phase3BayesMoreSpec
+end Cascade.Phase3BayesMoreSpec

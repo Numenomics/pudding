@@ -1,4 +1,4 @@
-import Foundations.CascadeVNextSpec
+import Foundations.CascadeBridgeSpec
 import Mathlib.Tactic
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -7,7 +7,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 /-!
 # Cascade vNext Phase 3 Wave 3 — Batch G: proofs of the eight frozen targets
 
-Proofs of the eight frozen `Prop` targets of `CascadeVNext.Phase3CascadeVNextSpec`.
+Proofs of the eight frozen `Prop` targets of `Cascade.Phase3CascadeBridgeSpec`.
 Each theorem has exactly the type of its frozen statement.
 
 * **G1 `optimal_bridge_sampling_mse`**: Cauchy–Schwarz for the pair
@@ -37,7 +37,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext
+namespace Cascade
 
 /-! ## G1. Meng–Wong optimal bridge sampling function -/
 
@@ -114,7 +114,7 @@ private theorem cvn_bridge_integral_cs {Ω : Type*} [MeasurableSpace Ω] (μ : M
     integral_const_mul, integral_const_mul, integral_const_mul, ← hA, ← hB, ← hC] at hnonneg
   exact hnonneg
 
-theorem optimal_bridge_sampling_mse : CascadeVNext.Phase3CascadeVNextSpec.optimal_bridge_sampling_mse := by
+theorem optimal_bridge_sampling_mse : Cascade.Phase3CascadeBridgeSpec.optimal_bridge_sampling_mse := by
   intro Ω _ μ p₁ p₂ α s₁ s₂ hs₁ hs₂ hp₁ hp₂ hα denom hI1 hI2 hI3 hC hB
   have hd : ∀ x, 0 < denom x :=
     fun x => add_pos (mul_pos hs₁ (hp₁ x)) (mul_pos hs₂ (hp₂ x))
@@ -192,14 +192,14 @@ private theorem cvn_mlmc_allocation {L : ℕ} (V C N : Fin L → ℝ) (B S : ℝ
     ring
 
 theorem multilevel_mc_optimal_allocation :
-    CascadeVNext.Phase3CascadeVNextSpec.multilevel_mc_optimal_allocation := by
+    Cascade.Phase3CascadeBridgeSpec.multilevel_mc_optimal_allocation := by
   intro L V C N B hL hB hV hC hN hBudget
   exact cvn_mlmc_allocation V C N B _ hL hB hV hC hN rfl hBudget
 
 /-! ## G3. 1D Gaussian Stein identity via integration by parts (compact interval) -/
 
 theorem stein_gaussian_identity_1d :
-    CascadeVNext.Phase3CascadeVNextSpec.stein_gaussian_identity_1d := by
+    Cascade.Phase3CascadeBridgeSpec.stein_gaussian_identity_1d := by
   intro a b g g' hab hg hc' hga hgb
   have hsquare : ∀ x : ℝ, HasDerivAt (fun x : ℝ => x ^ 2) (2 * x) x :=
     fun x => (hasDerivAt_id' x).fun_pow 2 |>.congr_deriv (by ring)
@@ -281,7 +281,7 @@ private theorem cvn_residual_resampling {n : ℕ} (w f : Fin n → ℝ) (M : ℝ
     (fun i => ⟨(k i : ℝ), Nat.cast_nonneg _, by ring⟩)
 
 theorem residual_resampling_variance_le_multinomial :
-    CascadeVNext.Phase3CascadeVNextSpec.residual_resampling_variance_le_multinomial := by
+    Cascade.Phase3CascadeBridgeSpec.residual_resampling_variance_le_multinomial := by
   intro n w f M k hM _hw _hw1 _hk
   dsimp only
   intro hR
@@ -290,7 +290,7 @@ theorem residual_resampling_variance_le_multinomial :
 /-! ## G5. Concave log-densities have convex superlevel sets -/
 
 theorem log_concave_superlevel_convex :
-    CascadeVNext.Phase3CascadeVNextSpec.log_concave_superlevel_convex := by
+    Cascade.Phase3CascadeBridgeSpec.log_concave_superlevel_convex := by
   intro ℓ c hℓ x hx y hy a b ha hb hab
   have hx' : c ≤ ℓ x := hx
   have hy' : c ≤ ℓ y := hy
@@ -343,7 +343,7 @@ private theorem cvn_integral_upper {f : ℝ → ℝ} {xStar x c : ℝ} (hxStar :
   exact h
 
 theorem laplace_quadratic_sandwich :
-    CascadeVNext.Phase3CascadeVNextSpec.laplace_quadratic_sandwich := by
+    Cascade.Phase3CascadeBridgeSpec.laplace_quadratic_sandwich := by
   intro ℓ ℓ' xStar x m M hD _h0 hbound hxStar hcont
   have hI : IntervalIntegrable ℓ' MeasureTheory.volume xStar x :=
     hcont.intervalIntegrable_of_Icc hxStar
@@ -365,7 +365,7 @@ theorem laplace_quadratic_sandwich :
 
 /-! ## G7. General finite-state f-divergence Data Processing Inequality -/
 
-theorem f_divergence_dpi_finite : CascadeVNext.Phase3CascadeVNextSpec.f_divergence_dpi_finite := by
+theorem f_divergence_dpi_finite : Cascade.Phase3CascadeBridgeSpec.f_divergence_dpi_finite := by
   intro n m f p q K hf hp hq hK0 hK1 hQj _hPj
   -- Jensen for the output `j` with weights `q i K i j / Q j` (where `Q j = ∑ i, q i K i j`),
   -- multiplied by `Q j`.
@@ -418,7 +418,7 @@ theorem f_divergence_dpi_finite : CascadeVNext.Phase3CascadeVNextSpec.f_divergen
 /-! ## G8. Exact finite-state 2-step AIS / Jarzynski unbiasedness -/
 
 theorem tempered_ais_jarzynski_unbiased :
-    CascadeVNext.Phase3CascadeVNextSpec.tempered_ais_jarzynski_unbiased := by
+    Cascade.Phase3CascadeBridgeSpec.tempered_ais_jarzynski_unbiased := by
   intro n γ₀ γ₁ γ₂ K₁ hγ₀ hγ₁ _hγ₂ _hK₀ _hK₁ hstat
   dsimp only
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -437,61 +437,61 @@ theorem tempered_ais_jarzynski_unbiased :
     rw [Finset.sum_comm, Finset.sum_congr rfl (fun j _ => hsumj j), ← Finset.mul_sum,
       ← div_eq_inv_mul]
 
-namespace Phase3CascadeVNext
+namespace Phase3CascadeBridge
 
-/-- Alias of `CascadeVNext.optimal_bridge_sampling_mse` under the module's own namespace. -/
-theorem optimal_bridge_sampling_mse : CascadeVNext.Phase3CascadeVNextSpec.optimal_bridge_sampling_mse :=
-  CascadeVNext.optimal_bridge_sampling_mse
+/-- Alias of `Cascade.optimal_bridge_sampling_mse` under the module's own namespace. -/
+theorem optimal_bridge_sampling_mse : Cascade.Phase3CascadeBridgeSpec.optimal_bridge_sampling_mse :=
+  Cascade.optimal_bridge_sampling_mse
 
-/-- Alias of `CascadeVNext.multilevel_mc_optimal_allocation` under the module's own namespace. -/
+/-- Alias of `Cascade.multilevel_mc_optimal_allocation` under the module's own namespace. -/
 theorem multilevel_mc_optimal_allocation :
-    CascadeVNext.Phase3CascadeVNextSpec.multilevel_mc_optimal_allocation :=
-  CascadeVNext.multilevel_mc_optimal_allocation
+    Cascade.Phase3CascadeBridgeSpec.multilevel_mc_optimal_allocation :=
+  Cascade.multilevel_mc_optimal_allocation
 
-/-- Alias of `CascadeVNext.stein_gaussian_identity_1d` under the module's own namespace. -/
-theorem stein_gaussian_identity_1d : CascadeVNext.Phase3CascadeVNextSpec.stein_gaussian_identity_1d :=
-  CascadeVNext.stein_gaussian_identity_1d
+/-- Alias of `Cascade.stein_gaussian_identity_1d` under the module's own namespace. -/
+theorem stein_gaussian_identity_1d : Cascade.Phase3CascadeBridgeSpec.stein_gaussian_identity_1d :=
+  Cascade.stein_gaussian_identity_1d
 
-/-- Alias of `CascadeVNext.residual_resampling_variance_le_multinomial` under the module's own namespace. -/
+/-- Alias of `Cascade.residual_resampling_variance_le_multinomial` under the module's own namespace. -/
 theorem residual_resampling_variance_le_multinomial :
-    CascadeVNext.Phase3CascadeVNextSpec.residual_resampling_variance_le_multinomial :=
-  CascadeVNext.residual_resampling_variance_le_multinomial
+    Cascade.Phase3CascadeBridgeSpec.residual_resampling_variance_le_multinomial :=
+  Cascade.residual_resampling_variance_le_multinomial
 
-/-- Alias of `CascadeVNext.log_concave_superlevel_convex` under the module's own namespace. -/
+/-- Alias of `Cascade.log_concave_superlevel_convex` under the module's own namespace. -/
 theorem log_concave_superlevel_convex :
-    CascadeVNext.Phase3CascadeVNextSpec.log_concave_superlevel_convex :=
-  CascadeVNext.log_concave_superlevel_convex
+    Cascade.Phase3CascadeBridgeSpec.log_concave_superlevel_convex :=
+  Cascade.log_concave_superlevel_convex
 
-/-- Alias of `CascadeVNext.laplace_quadratic_sandwich` under the module's own namespace. -/
-theorem laplace_quadratic_sandwich : CascadeVNext.Phase3CascadeVNextSpec.laplace_quadratic_sandwich :=
-  CascadeVNext.laplace_quadratic_sandwich
+/-- Alias of `Cascade.laplace_quadratic_sandwich` under the module's own namespace. -/
+theorem laplace_quadratic_sandwich : Cascade.Phase3CascadeBridgeSpec.laplace_quadratic_sandwich :=
+  Cascade.laplace_quadratic_sandwich
 
-/-- Alias of `CascadeVNext.f_divergence_dpi_finite` under the module's own namespace. -/
-theorem f_divergence_dpi_finite : CascadeVNext.Phase3CascadeVNextSpec.f_divergence_dpi_finite :=
-  CascadeVNext.f_divergence_dpi_finite
+/-- Alias of `Cascade.f_divergence_dpi_finite` under the module's own namespace. -/
+theorem f_divergence_dpi_finite : Cascade.Phase3CascadeBridgeSpec.f_divergence_dpi_finite :=
+  Cascade.f_divergence_dpi_finite
 
-/-- Alias of `CascadeVNext.tempered_ais_jarzynski_unbiased` under the module's own namespace. -/
+/-- Alias of `Cascade.tempered_ais_jarzynski_unbiased` under the module's own namespace. -/
 theorem tempered_ais_jarzynski_unbiased :
-    CascadeVNext.Phase3CascadeVNextSpec.tempered_ais_jarzynski_unbiased :=
-  CascadeVNext.tempered_ais_jarzynski_unbiased
+    Cascade.Phase3CascadeBridgeSpec.tempered_ais_jarzynski_unbiased :=
+  Cascade.tempered_ais_jarzynski_unbiased
 
-end Phase3CascadeVNext
+end Phase3CascadeBridge
 
-end CascadeVNext
+end Cascade
 
-#print axioms CascadeVNext.optimal_bridge_sampling_mse
-#print axioms CascadeVNext.multilevel_mc_optimal_allocation
-#print axioms CascadeVNext.stein_gaussian_identity_1d
-#print axioms CascadeVNext.residual_resampling_variance_le_multinomial
-#print axioms CascadeVNext.log_concave_superlevel_convex
-#print axioms CascadeVNext.laplace_quadratic_sandwich
-#print axioms CascadeVNext.f_divergence_dpi_finite
-#print axioms CascadeVNext.tempered_ais_jarzynski_unbiased
-#print axioms CascadeVNext.Phase3CascadeVNext.optimal_bridge_sampling_mse
-#print axioms CascadeVNext.Phase3CascadeVNext.multilevel_mc_optimal_allocation
-#print axioms CascadeVNext.Phase3CascadeVNext.stein_gaussian_identity_1d
-#print axioms CascadeVNext.Phase3CascadeVNext.residual_resampling_variance_le_multinomial
-#print axioms CascadeVNext.Phase3CascadeVNext.log_concave_superlevel_convex
-#print axioms CascadeVNext.Phase3CascadeVNext.laplace_quadratic_sandwich
-#print axioms CascadeVNext.Phase3CascadeVNext.f_divergence_dpi_finite
-#print axioms CascadeVNext.Phase3CascadeVNext.tempered_ais_jarzynski_unbiased
+#print axioms Cascade.optimal_bridge_sampling_mse
+#print axioms Cascade.multilevel_mc_optimal_allocation
+#print axioms Cascade.stein_gaussian_identity_1d
+#print axioms Cascade.residual_resampling_variance_le_multinomial
+#print axioms Cascade.log_concave_superlevel_convex
+#print axioms Cascade.laplace_quadratic_sandwich
+#print axioms Cascade.f_divergence_dpi_finite
+#print axioms Cascade.tempered_ais_jarzynski_unbiased
+#print axioms Cascade.Phase3CascadeBridge.optimal_bridge_sampling_mse
+#print axioms Cascade.Phase3CascadeBridge.multilevel_mc_optimal_allocation
+#print axioms Cascade.Phase3CascadeBridge.stein_gaussian_identity_1d
+#print axioms Cascade.Phase3CascadeBridge.residual_resampling_variance_le_multinomial
+#print axioms Cascade.Phase3CascadeBridge.log_concave_superlevel_convex
+#print axioms Cascade.Phase3CascadeBridge.laplace_quadratic_sandwich
+#print axioms Cascade.Phase3CascadeBridge.f_divergence_dpi_finite
+#print axioms Cascade.Phase3CascadeBridge.tempered_ais_jarzynski_unbiased

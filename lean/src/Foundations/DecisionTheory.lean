@@ -3,7 +3,7 @@ import Foundations.DecisionTheorySpec
 /-!
 # Cascade vNext Phase 3 Wave 3 — Batch H: proofs
 
-Proofs of the eight frozen targets in `CascadeVNext.Phase3DecisionTheorySpec`.
+Proofs of the eight frozen targets in `Cascade.Phase3DecisionTheorySpec`.
 -/
 
 noncomputable section
@@ -11,15 +11,15 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext.Phase3DecisionTheory
+namespace Cascade.Phase3DecisionTheory
 
-open CascadeVNext.Phase3DecisionTheorySpec
+open Cascade.Phase3DecisionTheorySpec
 
 /-! ## H1 -/
 
 theorem brier_score_strictly_proper :
-    CascadeVNext.Phase3DecisionTheorySpec.brier_score_strictly_proper := by
-  unfold CascadeVNext.Phase3DecisionTheorySpec.brier_score_strictly_proper
+    Cascade.Phase3DecisionTheorySpec.brier_score_strictly_proper := by
+  unfold Cascade.Phase3DecisionTheorySpec.brier_score_strictly_proper
   intro p q
   dsimp only
   refine ⟨by ring, by nlinarith [sq_nonneg (q - p)], ?_⟩
@@ -34,8 +34,8 @@ theorem brier_score_strictly_proper :
 /-! ## H2 -/
 
 theorem log_score_strictly_proper :
-    CascadeVNext.Phase3DecisionTheorySpec.log_score_strictly_proper := by
-  unfold CascadeVNext.Phase3DecisionTheorySpec.log_score_strictly_proper
+    Cascade.Phase3DecisionTheorySpec.log_score_strictly_proper := by
+  unfold Cascade.Phase3DecisionTheorySpec.log_score_strictly_proper
   intro n p q hp hq hp1 hq1
   have hterm : ∀ i, p i * -Real.log (p i) ≤ p i * -Real.log (q i) + (q i - p i) := by
     intro i
@@ -77,8 +77,8 @@ theorem log_score_strictly_proper :
 /-! ## H3 -/
 
 theorem bayes_risk_optimal_action_finite :
-    CascadeVNext.Phase3DecisionTheorySpec.bayes_risk_optimal_action_finite := by
-  unfold CascadeVNext.Phase3DecisionTheorySpec.bayes_risk_optimal_action_finite
+    Cascade.Phase3DecisionTheorySpec.bayes_risk_optimal_action_finite := by
+  unfold Cascade.Phase3DecisionTheorySpec.bayes_risk_optimal_action_finite
   intro Θ X A _ _ joint L δStar δ _ h
   calc (∑ θ, ∑ x, joint θ x * L θ (δStar x))
       = ∑ x, ∑ θ, joint θ x * L θ (δStar x) := Finset.sum_comm
@@ -88,8 +88,8 @@ theorem bayes_risk_optimal_action_finite :
 /-! ## H4 -/
 
 theorem minimax_le_bayes_risk :
-    CascadeVNext.Phase3DecisionTheorySpec.minimax_le_bayes_risk := by
-  unfold CascadeVNext.Phase3DecisionTheorySpec.minimax_le_bayes_risk
+    Cascade.Phase3DecisionTheorySpec.minimax_le_bayes_risk := by
+  unfold Cascade.Phase3DecisionTheorySpec.minimax_le_bayes_risk
   intro Θ _ prior R M hp h1 hR
   calc (∑ θ, prior θ * R θ) ≤ ∑ θ, prior θ * M :=
         Finset.sum_le_sum fun θ _ => mul_le_mul_of_nonneg_left (hR θ) (hp θ)
@@ -116,8 +116,8 @@ private lemma pinball_pw_down (τ u q c : ℝ) (_h0 : 0 < τ) (_h1 : τ < 1) (hc
   split_ifs <;> nlinarith
 
 theorem quantile_loss_pinball_optimal :
-    CascadeVNext.Phase3DecisionTheorySpec.quantile_loss_pinball_optimal := by
-  unfold CascadeVNext.Phase3DecisionTheorySpec.quantile_loss_pinball_optimal
+    Cascade.Phase3DecisionTheorySpec.quantile_loss_pinball_optimal := by
+  unfold Cascade.Phase3DecisionTheorySpec.quantile_loss_pinball_optimal
   intro Ω _ μ _ X τ q c h0 h1 hX hInt hlow hup
   have hint : ∀ c : ℝ, Integrable (fun x => pinballLoss τ (X x - c)) μ := by
     intro c
@@ -185,8 +185,8 @@ theorem quantile_loss_pinball_optimal :
 /-! ## H6 -/
 
 theorem quadratic_loss_vector_mean :
-    CascadeVNext.Phase3DecisionTheorySpec.quadratic_loss_vector_mean := by
-  unfold CascadeVNext.Phase3DecisionTheorySpec.quadratic_loss_vector_mean
+    Cascade.Phase3DecisionTheorySpec.quadratic_loss_vector_mean := by
+  unfold Cascade.Phase3DecisionTheorySpec.quadratic_loss_vector_mean
   intro Ω _ μ _ d X c hX m
   have hi : ∀ j, Integrable (fun x => X x j) μ := fun j => (hX j).integrable one_le_two
   have hsq : ∀ (j : Fin d) (a : ℝ), Integrable (fun x => (X x j - a) ^ 2) μ :=
@@ -222,8 +222,8 @@ theorem quadratic_loss_vector_mean :
 /-! ## H7 -/
 
 theorem brier_calibration_refinement_finite :
-    CascadeVNext.Phase3DecisionTheorySpec.brier_calibration_refinement_finite := by
-  unfold CascadeVNext.Phase3DecisionTheorySpec.brier_calibration_refinement_finite
+    Cascade.Phase3DecisionTheorySpec.brier_calibration_refinement_finite := by
+  unfold Cascade.Phase3DecisionTheorySpec.brier_calibration_refinement_finite
   intro K w f ybar _ _
   dsimp only
   rw [← Finset.sum_add_distrib]
@@ -232,8 +232,8 @@ theorem brier_calibration_refinement_finite :
 /-! ## H8 -/
 
 theorem rao_blackwell_convex_loss_finite :
-    CascadeVNext.Phase3DecisionTheorySpec.rao_blackwell_convex_loss_finite := by
-  unfold CascadeVNext.Phase3DecisionTheorySpec.rao_blackwell_convex_loss_finite
+    Cascade.Phase3DecisionTheorySpec.rao_blackwell_convex_loss_finite := by
+  unfold Cascade.Phase3DecisionTheorySpec.rao_blackwell_convex_loss_finite
   intro n m p δ L hL hp
   dsimp only
   intro hpX
@@ -255,13 +255,13 @@ theorem rao_blackwell_convex_loss_finite :
         rw [Finset.mul_sum]
         exact Finset.sum_congr rfl fun j _ => by field_simp
 
-end CascadeVNext.Phase3DecisionTheory
+end Cascade.Phase3DecisionTheory
 
-#print axioms CascadeVNext.Phase3DecisionTheory.brier_score_strictly_proper
-#print axioms CascadeVNext.Phase3DecisionTheory.log_score_strictly_proper
-#print axioms CascadeVNext.Phase3DecisionTheory.bayes_risk_optimal_action_finite
-#print axioms CascadeVNext.Phase3DecisionTheory.minimax_le_bayes_risk
-#print axioms CascadeVNext.Phase3DecisionTheory.quantile_loss_pinball_optimal
-#print axioms CascadeVNext.Phase3DecisionTheory.quadratic_loss_vector_mean
-#print axioms CascadeVNext.Phase3DecisionTheory.brier_calibration_refinement_finite
-#print axioms CascadeVNext.Phase3DecisionTheory.rao_blackwell_convex_loss_finite
+#print axioms Cascade.Phase3DecisionTheory.brier_score_strictly_proper
+#print axioms Cascade.Phase3DecisionTheory.log_score_strictly_proper
+#print axioms Cascade.Phase3DecisionTheory.bayes_risk_optimal_action_finite
+#print axioms Cascade.Phase3DecisionTheory.minimax_le_bayes_risk
+#print axioms Cascade.Phase3DecisionTheory.quantile_loss_pinball_optimal
+#print axioms Cascade.Phase3DecisionTheory.quadratic_loss_vector_mean
+#print axioms Cascade.Phase3DecisionTheory.brier_calibration_refinement_finite
+#print axioms Cascade.Phase3DecisionTheory.rao_blackwell_convex_loss_finite

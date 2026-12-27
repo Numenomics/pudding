@@ -16,7 +16,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory Matrix
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext
+namespace Cascade
 
 namespace Coupled
 
@@ -397,4 +397,4 @@ theorem truncated_coupled_geometric_hazard_bound (η : ℝ) (hη : 0 < η) (hη1
 
 end Truncation
 
-end CascadeVNext
+end Cascade

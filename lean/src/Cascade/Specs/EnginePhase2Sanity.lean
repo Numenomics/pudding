@@ -16,9 +16,9 @@ Gauss–Markov hypotheses, the bridge hypotheses, and a 2-hop independent select
 
 noncomputable section
 
-namespace CascadeVNext.Sanity2
+namespace Cascade.Sanity2
 
-open CascadeVNext MeasureTheory Matrix
+open Cascade MeasureTheory Matrix
 open scoped ENNReal
 
 /-- A round-to-nearest function fixes representable numbers. -/
@@ -115,4 +115,4 @@ theorem greedy_selection_witness :
     Sched.select pathNb (fun _ => true) [0, 1, 2, 3] ∅ = [0, 3] := by
   decide
 
-end CascadeVNext.Sanity2
+end Cascade.Sanity2

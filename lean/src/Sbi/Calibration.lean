@@ -4,7 +4,7 @@ import Mathlib.Data.List.GetD
 /-!
 # Cascade vNext, Phase 1 — SBI calibration and CAP
 
-Proofs of the targets of section 6 of `CascadeVNext.Phase1Spec`
+Proofs of the targets of section 6 of `Cascade.Phase1Spec`
 (`numenomics-sbi/src/{calibration,cap,nn}.rs`):
 
 * **Split conformal calibration.** Order statistics by counting
@@ -29,9 +29,9 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal
 
-namespace CascadeVNext.SbiCalibration
+namespace Cascade.SbiCalibration
 
-open CascadeVNext
+open Cascade
 
 /-! ## Split conformal calibration -/
 
@@ -539,4 +539,4 @@ theorem sqrt_alloc_integer_step : Spec.sqrt_alloc_integer_step := by
     ring
   rw [← sub_nonneg, e, le_div_iff₀ hm1, zero_mul, sub_nonneg]
 
-end CascadeVNext.SbiCalibration
+end Cascade.SbiCalibration

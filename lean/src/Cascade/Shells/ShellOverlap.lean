@@ -5,7 +5,7 @@ For finite probability tables the stationary acceptance of an independence
 proposal is the overlap of two product laws. Prove a two-sided bound without
 division, including zero atoms. Continuous integration is separate.
 -/
-namespace CascadeVNext.ShellOverlap
+namespace Cascade.ShellOverlap
 
 structure Atom where
   p : Rat
@@ -129,4 +129,4 @@ theorem mixture_guard (p q x y ε : Rat) (hx : 0 ≤ x) (hy : 0 ≤ y)
   have := combine onX onY
   grind
 
-end CascadeVNext.ShellOverlap
+end Cascade.ShellOverlap

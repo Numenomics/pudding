@@ -2,8 +2,8 @@ import Cascade.Specs.EnginePhase2Spec
 /-!
 # Cascade vNext, Feynman-PoE-Bridge: Dirichlet ratio, quadratic completion, unbiasedness
 
-Proofs of the `poe_*` targets of `CascadeVNext.Phase2Spec` (§6), for
-`numenomics-vnext/src/tce/poe.rs`:
+Proofs of the `poe_*` targets of `Cascade.Phase2Spec` (§6), for
+`numenomics-cascade/src/tce/poe.rs`:
 
 * `poe_log_alpha_ratio`: `log_alpha_ratio` is the log of `Π_k A_k^{ν_k} / (Σ_k α_k A_k)^S`;
 * `poe_quadratic_completion`: `Σ_k w_k (θ - μ_k)ᵀ P_k (θ - μ_k)` is one quadratic form around
@@ -18,7 +18,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory Matrix
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext
+namespace Cascade
 
 namespace Poe
 
@@ -139,4 +139,4 @@ theorem poe_bridge_batch_unbiased : Spec2.poe_bridge_batch_unbiased := by
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_comm,
     ← mul_assoc, ENNReal.inv_mul_cancel hn0 (ENNReal.natCast_ne_top n), one_mul]
 
-end CascadeVNext
+end Cascade

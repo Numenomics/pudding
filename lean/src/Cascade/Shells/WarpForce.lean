@@ -5,7 +5,7 @@ Scalar algebra of the conditional HMC pullback (018). Repeat the transverse
 term per coordinate. The real chain rule, exponentials and the log-volume
 derivative are analytic premises. No numerical or mixing claim.
 -/
-namespace CascadeVNext.WarpForce
+namespace Cascade.WarpForce
 
 def warp (a z c s : Rat) := c * (a*a - 1) + s*z
 
@@ -41,4 +41,4 @@ theorem missing_volume (width g grad : Rat) (h : grad + width*g = 0) :
     grad = -(width*g) := by
   grind
 
-end CascadeVNext.WarpForce
+end Cascade.WarpForce

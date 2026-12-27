@@ -18,7 +18,7 @@
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
-namespace CascadeVNext.Phase3NonparamAndKernelSpec
+namespace Cascade.Phase3NonparamAndKernelSpec
 
 open scoped BigOperators
 
@@ -99,4 +99,4 @@ def DirichletProcessStickBreakingSumProp : Prop :=
     ((∑ k ∈ Finset.range m, w k) + (∏ k ∈ Finset.range m, (1 - v k)) = 1) ∧
     (∑ k ∈ Finset.range m, w k ≤ 1)
 
-end CascadeVNext.Phase3NonparamAndKernelSpec
+end Cascade.Phase3NonparamAndKernelSpec

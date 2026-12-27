@@ -5,7 +5,7 @@ import Mathlib.Algebra.Order.Chebyshev
 # Cascade vNext Phase 3 Wave 4 — Batch K proofs
 
 Each theorem has exactly the type of its frozen statement in
-`CascadeVNext.Phase3AsymptoticsSpec`.
+`Cascade.Phase3AsymptoticsSpec`.
 -/
 
 noncomputable section
@@ -13,7 +13,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext.Phase3Asymptotics
+namespace Cascade.Phase3Asymptotics
 
 /-! ## Shared helpers -/
 
@@ -65,7 +65,7 @@ private lemma discr_le_of_nonneg {a b c : ℝ} (ha : 0 ≤ a)
 /-! ## K1. Normal–Normal posterior variance contraction -/
 
 theorem bernstein_von_mises_normal_variance :
-    CascadeVNext.Phase3AsymptoticsSpec.bernstein_von_mises_normal_variance := by
+    Cascade.Phase3AsymptoticsSpec.bernstein_von_mises_normal_variance := by
   intro τ₀ τ n hτ₀ hτ hn
   dsimp only
   have hnR : (0 : ℝ) < n := by exact_mod_cast hn
@@ -79,7 +79,7 @@ theorem bernstein_von_mises_normal_variance :
 /-! ## K2. Exact frequentist MSE of Normal–Normal Bayes estimator -/
 
 theorem posterior_consistency_normal_mse :
-    CascadeVNext.Phase3AsymptoticsSpec.posterior_consistency_normal_mse := by
+    Cascade.Phase3AsymptoticsSpec.posterior_consistency_normal_mse := by
   intro Ω _ μ _ ybar θ μ₀ τ₀ τ n hτ₀ hτ hn hL2 hmean hvar
   dsimp only
   have hnR : (0 : ℝ) < n := by exact_mod_cast hn
@@ -146,7 +146,7 @@ private lemma kl_column {n : ℕ} (p q k : Fin n → ℝ)
   linarith
 
 theorem kl_data_processing_finite :
-    CascadeVNext.Phase3AsymptoticsSpec.kl_data_processing_finite := by
+    Cascade.Phase3AsymptoticsSpec.kl_data_processing_finite := by
   intro n m p q K hp hq hK hK1 hpK hqK
   have hcol : ∀ j, (∑ i, p i * K i j) * Real.log ((∑ i, p i * K i j) / (∑ i, q i * K i j)) ≤
       ∑ i, p i * K i j * Real.log (p i / q i) := fun j =>
@@ -163,7 +163,7 @@ theorem kl_data_processing_finite :
 /-! ## K4. Finite-state TV Data Processing Inequality -/
 
 theorem tv_data_processing_finite :
-    CascadeVNext.Phase3AsymptoticsSpec.tv_data_processing_finite := by
+    Cascade.Phase3AsymptoticsSpec.tv_data_processing_finite := by
   intro n m p q K hK hK1
   have hcol : ∀ j, |(∑ i, p i * K i j) - (∑ i, q i * K i j)| ≤ ∑ i, |p i - q i| * K i j := by
     intro j
@@ -202,7 +202,7 @@ private lemma integral_cs {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   linarith
 
 theorem cauchy_schwarz_cov_bound :
-    CascadeVNext.Phase3AsymptoticsSpec.cauchy_schwarz_cov_bound := by
+    Cascade.Phase3AsymptoticsSpec.cauchy_schwarz_cov_bound := by
   intro Ω _ μ _ X Y hX hY
   dsimp only
   exact integral_cs (hX.sub (memLp_const _)) (hY.sub (memLp_const _))
@@ -210,7 +210,7 @@ theorem cauchy_schwarz_cov_bound :
 /-! ## K6. Variance of a sum of pairwise uncorrelated L² random variables -/
 
 theorem variance_sum_uncorrelated :
-    CascadeVNext.Phase3AsymptoticsSpec.variance_sum_uncorrelated := by
+    Cascade.Phase3AsymptoticsSpec.variance_sum_uncorrelated := by
   intro Ω _ μ _ n X hX
   dsimp only
   intro hunc
@@ -234,7 +234,7 @@ theorem variance_sum_uncorrelated :
 /-! ## K7. Popoviciu's variance bound -/
 
 theorem popoviciu_variance_bound :
-    CascadeVNext.Phase3AsymptoticsSpec.popoviciu_variance_bound := by
+    Cascade.Phase3AsymptoticsSpec.popoviciu_variance_bound := by
   intro Ω _ μ _ X a b hab hXm hXab
   dsimp only
   set m := ∫ x, X x ∂μ with hmdef
@@ -260,7 +260,7 @@ theorem popoviciu_variance_bound :
 /-! ## K8. Dirichlet marginal variance bounds and sum identity -/
 
 theorem dirichlet_marginal_variance_sum :
-    CascadeVNext.Phase3AsymptoticsSpec.dirichlet_marginal_variance_sum := by
+    Cascade.Phase3AsymptoticsSpec.dirichlet_marginal_variance_sum := by
   intro K α hK hα
   dsimp only
   set α₀ : ℝ := ∑ k, α k with hα₀
@@ -300,13 +300,13 @@ theorem dirichlet_marginal_variance_sum :
       linarith
     linarith
 
-end CascadeVNext.Phase3Asymptotics
+end Cascade.Phase3Asymptotics
 
-#print axioms CascadeVNext.Phase3Asymptotics.bernstein_von_mises_normal_variance
-#print axioms CascadeVNext.Phase3Asymptotics.posterior_consistency_normal_mse
-#print axioms CascadeVNext.Phase3Asymptotics.kl_data_processing_finite
-#print axioms CascadeVNext.Phase3Asymptotics.tv_data_processing_finite
-#print axioms CascadeVNext.Phase3Asymptotics.cauchy_schwarz_cov_bound
-#print axioms CascadeVNext.Phase3Asymptotics.variance_sum_uncorrelated
-#print axioms CascadeVNext.Phase3Asymptotics.popoviciu_variance_bound
-#print axioms CascadeVNext.Phase3Asymptotics.dirichlet_marginal_variance_sum
+#print axioms Cascade.Phase3Asymptotics.bernstein_von_mises_normal_variance
+#print axioms Cascade.Phase3Asymptotics.posterior_consistency_normal_mse
+#print axioms Cascade.Phase3Asymptotics.kl_data_processing_finite
+#print axioms Cascade.Phase3Asymptotics.tv_data_processing_finite
+#print axioms Cascade.Phase3Asymptotics.cauchy_schwarz_cov_bound
+#print axioms Cascade.Phase3Asymptotics.variance_sum_uncorrelated
+#print axioms Cascade.Phase3Asymptotics.popoviciu_variance_bound
+#print axioms Cascade.Phase3Asymptotics.dirichlet_marginal_variance_sum

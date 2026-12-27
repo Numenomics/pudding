@@ -19,7 +19,7 @@ import Mathlib.Data.Matrix.Mul
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
-namespace CascadeVNext.Phase3LangevinDiffusionSpec
+namespace Cascade.Phase3LangevinDiffusionSpec
 
 /-- U1: 1D Störmer–Verlet / leapfrog symplectic area preservation.
 The Jacobian of one leapfrog step factors into three unit-determinant shear matrices,
@@ -107,4 +107,4 @@ def GaussianLogSobolevShiftEqualityProp : Prop :=
     let fisher : ℝ := (μ / σSq) ^ 2
     kl = (σSq / 2) * fisher ∧ 0 ≤ kl
 
-end CascadeVNext.Phase3LangevinDiffusionSpec
+end Cascade.Phase3LangevinDiffusionSpec

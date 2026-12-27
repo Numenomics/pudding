@@ -18,7 +18,7 @@
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
-namespace CascadeVNext.Phase3BayesInferenceSpec
+namespace Cascade.Phase3BayesInferenceSpec
 
 open scoped BigOperators
 
@@ -138,4 +138,4 @@ def EValueConvexAndProductClosureProp : Prop :=
       (∑ j, q j * E2 j ≤ 1) →
       ∑ i, ∑ j, (p i * q j) * (E1 i * E2 j) ≤ 1)
 
-end CascadeVNext.Phase3BayesInferenceSpec
+end Cascade.Phase3BayesInferenceSpec

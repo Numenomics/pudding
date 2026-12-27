@@ -14,7 +14,7 @@ This finite identity models the unlogged weight mean in depth1_is. It does
 not establish the conditional law of a pseudorandom implementation.
 -/
 
-namespace CascadeVNext
+namespace Cascade
 
 /-- On any event chosen by the pilot, the unnormalized expectation of the
 production estimate equals the target mass times the probability of the event.
@@ -47,4 +47,4 @@ theorem pilot_proposal_evidence
   simp_rw [one]
   simp [nsmul_eq_mul, hn]
 
-end CascadeVNext
+end Cascade

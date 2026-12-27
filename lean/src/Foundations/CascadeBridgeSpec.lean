@@ -24,7 +24,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext.Phase3CascadeVNextSpec
+namespace Cascade.Phase3CascadeBridgeSpec
 
 /-! ## G1. Meng–Wong optimal bridge sampling function -/
 
@@ -129,4 +129,4 @@ def tempered_ais_jarzynski_unbiased : Prop :=
     let Z₂ := ∑ i, γ₂ i
     (∑ i, ∑ j, (γ₀ i / Z₀) * K₁ i j * ((γ₁ i / γ₀ i) * (γ₂ j / γ₁ j))) = Z₂ / Z₀
 
-end CascadeVNext.Phase3CascadeVNextSpec
+end Cascade.Phase3CascadeBridgeSpec

@@ -6,7 +6,7 @@ to each coordinate in a fixed orthogonal frame. All values here are rational.
 Change of variables, Gaussian measure, convergence, fitting and rounding are
 outside these identities.
 -/
-namespace CascadeVNext.Residual
+namespace Cascade.Residual
 
 def move (a b x u : Rat) := a*x + b*u
 def reverseNoise (a b x u : Rat) := b*x - a*u
@@ -88,4 +88,4 @@ theorem excess (b best variance cov : Rat) (normal : best * variance = cov) :
       (b - best)^2 * variance := by
   grind
 
-end CascadeVNext.Residual
+end Cascade.Residual

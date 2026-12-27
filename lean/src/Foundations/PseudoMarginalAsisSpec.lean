@@ -6,7 +6,7 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 # Cascade vNext Phase 3 — Pseudo-Marginal ASIS (Frozen Spec)
 
 Five frozen `Prop` targets formalizing the mathematical invariants of the
-exact pseudo-marginal ASIS kernel in `numenomics-vnext`
+exact pseudo-marginal ASIS kernel in `numenomics-cascade`
 (`ilt_csir.rs` `pseudo_marginal_mh_step` / `pm_asis_sweep`, `laws.rs`
 `pseudo_marginal_log_z_var_cap`):
 
@@ -37,7 +37,7 @@ noncomputable section
 open Real MeasureTheory
 open scoped BigOperators
 
-namespace CascadeVNext.Phase3PseudoMarginalAsisSpec
+namespace Cascade.Phase3PseudoMarginalAsisSpec
 
 /-- 1. Extended-space detailed balance of pseudo-marginal MH. -/
 def pm_extended_detailed_balance : Prop :=
@@ -118,4 +118,4 @@ def pm_log_z_var_cap_pos_and_mono : Prop :=
   (∀ eps : ℝ, 0 < eps → 0 < 2 * Real.log (1 + eps)) ∧
   (∀ eps₁ eps₂ : ℝ, -1 < eps₁ → eps₁ < eps₂ → 2 * Real.log (1 + eps₁) < 2 * Real.log (1 + eps₂))
 
-end CascadeVNext.Phase3PseudoMarginalAsisSpec
+end Cascade.Phase3PseudoMarginalAsisSpec

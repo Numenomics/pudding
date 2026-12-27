@@ -9,7 +9,7 @@ import Mathlib.Tactic
 /-!
 # Cascade vNext Phase 3 Wave 2 Batch F — proofs of the eight frozen targets
 
-Proofs of the eight frozen `Prop` targets of `CascadeVNext.Phase3BayesMoreSpec`.
+Proofs of the eight frozen `Prop` targets of `Cascade.Phase3BayesMoreSpec`.
 Each theorem has exactly the type of its frozen statement:
 
 * **F1** `kl_pinsker_two_state`: the binary Pinsker inequality `2(p - q)² ≤ kl(p ‖ q)`,
@@ -32,12 +32,12 @@ noncomputable section
 open Real
 open scoped BigOperators
 
-namespace CascadeVNext
+namespace Cascade
 
 /-! ## F1. Exact 2-state Pinsker inequality -/
 
 theorem kl_pinsker_two_state :
-    CascadeVNext.Phase3BayesMoreSpec.kl_pinsker_two_state := by
+    Cascade.Phase3BayesMoreSpec.kl_pinsker_two_state := by
   intro p q hp0 hp1 hq0 hq1
   have hqne : q ≠ 0 := hq0.ne'
   have hq1ne : (1 : ℝ) - q ≠ 0 := by linarith
@@ -181,7 +181,7 @@ theorem kl_pinsker_two_state :
 /-! ## F2. 1D Jeffreys prior reparametrization invariance -/
 
 theorem jeffreys_prior_reparam_invariant :
-    CascadeVNext.Phase3BayesMoreSpec.jeffreys_prior_reparam_invariant := by
+    Cascade.Phase3BayesMoreSpec.jeffreys_prior_reparam_invariant := by
   intro I_psi dphi hI
   dsimp only
   rw [Real.sqrt_mul hI, Real.sqrt_sq_eq_abs]
@@ -189,7 +189,7 @@ theorem jeffreys_prior_reparam_invariant :
 /-! ## F3. Bayes factor transitivity, reciprocity & posterior odds -/
 
 theorem bayes_factor_transitivity :
-    CascadeVNext.Phase3BayesMoreSpec.bayes_factor_transitivity := by
+    Cascade.Phase3BayesMoreSpec.bayes_factor_transitivity := by
   intro Z₁ Z₂ Z₃ π₁ π₂ hZ₁ hZ₂ hZ₃ hπ₁ hπ₂
   dsimp only
   have hden : π₁ * Z₁ + π₂ * Z₂ ≠ 0 := by positivity
@@ -201,7 +201,7 @@ theorem bayes_factor_transitivity :
 /-! ## F4. K-category Dirichlet–Multinomial posterior mean -/
 
 theorem dirichlet_multinomial_posterior_mean :
-    CascadeVNext.Phase3BayesMoreSpec.dirichlet_multinomial_posterior_mean := by
+    Cascade.Phase3BayesMoreSpec.dirichlet_multinomial_posterior_mean := by
   intro K α n hα hK
   dsimp only
   intro hN
@@ -229,7 +229,7 @@ theorem dirichlet_multinomial_posterior_mean :
 /-! ## F5. Inverse-Gamma–Normal conjugate variance density identity -/
 
 theorem inverse_gamma_normal_variance_update :
-    CascadeVNext.Phase3BayesMoreSpec.inverse_gamma_normal_variance_update := by
+    Cascade.Phase3BayesMoreSpec.inverse_gamma_normal_variance_update := by
   intro n α β μ σ y hα hβ hσ
   dsimp only
   have hσ2 : 0 < σ ^ 2 := by positivity
@@ -273,7 +273,7 @@ theorem inverse_gamma_normal_variance_update :
 /-! ## F6. Law of total expectation & total variance on finite joints -/
 
 theorem law_of_total_variance_finite :
-    CascadeVNext.Phase3BayesMoreSpec.law_of_total_variance_finite := by
+    Cascade.Phase3BayesMoreSpec.law_of_total_variance_finite := by
   intro n m p X hp hsum
   dsimp only
   intro hpos
@@ -328,7 +328,7 @@ theorem law_of_total_variance_finite :
 /-! ## F7. Chain rule for finite-state KL divergence -/
 
 theorem kl_chain_rule_finite :
-    CascadeVNext.Phase3BayesMoreSpec.kl_chain_rule_finite := by
+    Cascade.Phase3BayesMoreSpec.kl_chain_rule_finite := by
   intro n m p q hp hq hm
   dsimp only
   have hP : ∀ i, 0 < ∑ j, p i j := fun i =>
@@ -387,7 +387,7 @@ theorem kl_chain_rule_finite :
 /-! ## F8. General finite-state f-divergence non-negativity -/
 
 theorem f_divergence_nonneg_finite :
-    CascadeVNext.Phase3BayesMoreSpec.f_divergence_nonneg_finite := by
+    Cascade.Phase3BayesMoreSpec.f_divergence_nonneg_finite := by
   intro n f p q hf hf1 hp hq hp1 hq1
   have hmem : ∀ i ∈ Finset.univ, p i / q i ∈ Set.Ioi (0 : ℝ) := by
     intro i _
@@ -404,13 +404,13 @@ theorem f_divergence_nonneg_finite :
   rw [harg, hf1] at hj
   simpa only [smul_eq_mul] using hj
 
-end CascadeVNext
+end Cascade
 
-#print axioms CascadeVNext.kl_pinsker_two_state
-#print axioms CascadeVNext.jeffreys_prior_reparam_invariant
-#print axioms CascadeVNext.bayes_factor_transitivity
-#print axioms CascadeVNext.dirichlet_multinomial_posterior_mean
-#print axioms CascadeVNext.inverse_gamma_normal_variance_update
-#print axioms CascadeVNext.law_of_total_variance_finite
-#print axioms CascadeVNext.kl_chain_rule_finite
-#print axioms CascadeVNext.f_divergence_nonneg_finite
+#print axioms Cascade.kl_pinsker_two_state
+#print axioms Cascade.jeffreys_prior_reparam_invariant
+#print axioms Cascade.bayes_factor_transitivity
+#print axioms Cascade.dirichlet_multinomial_posterior_mean
+#print axioms Cascade.inverse_gamma_normal_variance_update
+#print axioms Cascade.law_of_total_variance_finite
+#print axioms Cascade.kl_chain_rule_finite
+#print axioms Cascade.f_divergence_nonneg_finite

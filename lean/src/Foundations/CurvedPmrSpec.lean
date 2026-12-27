@@ -6,7 +6,7 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 # Cascade vNext Phase 3 — Curved PMR, Unimodal Fast-Path & Tail Coverage (Frozen Spec)
 
 Six frozen `Prop` targets formalizing the mathematical invariants of
-`numenomics-vnext` (`tce/hmc.rs`, `tce/stationary.rs`, `tce.rs`, `dispatcher.rs`):
+`numenomics-cascade` (`tce/hmc.rs`, `tce/stationary.rs`, `tce.rs`, `dispatcher.rs`):
 
 1. `pmr_gaussian_momentum_preservation`: orthogonal momentum rotation
    `p' = cos(phi) p + sin(phi) xi` preserves Gaussian momentum variance and
@@ -32,7 +32,7 @@ noncomputable section
 open Real MeasureTheory
 open scoped BigOperators
 
-namespace CascadeVNext.Phase3CurvedPmrSpec
+namespace Cascade.Phase3CurvedPmrSpec
 
 /-- 1. Orthogonal momentum rotation `p' = c * p + s * xi` (`c^2 + s^2 = 1`)
 preserves variance `v` when `p, xi` have variance `v` and zero covariance. -/
@@ -94,4 +94,4 @@ def laplace_box_tail_domination : Prop :=
     w * (M * Real.exp (-lam * r)) + w * (M * Real.exp (-lam * r)) =
       2 * w * M * Real.exp (-lam * r)
 
-end CascadeVNext.Phase3CurvedPmrSpec
+end Cascade.Phase3CurvedPmrSpec

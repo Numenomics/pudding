@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
-namespace CascadeVNext.Phase3ConcentrationSpec
+namespace Cascade.Phase3ConcentrationSpec
 
 open scoped BigOperators
 
@@ -122,4 +122,4 @@ For all `u : ℝ`, `exp u - 1 - u ≤ (u² / 2) * exp (max 0 u)`. -/
 def BennettExpQuadraticBoundProp : Prop :=
   ∀ u : ℝ, Real.exp u - 1 - u ≤ (u ^ 2 / 2) * Real.exp (max 0 u)
 
-end CascadeVNext.Phase3ConcentrationSpec
+end Cascade.Phase3ConcentrationSpec

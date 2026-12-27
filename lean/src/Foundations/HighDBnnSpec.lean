@@ -17,7 +17,7 @@
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
-namespace CascadeVNext.Phase3HighDBnnSpec
+namespace Cascade.Phase3HighDBnnSpec
 
 open scoped BigOperators
 
@@ -62,4 +62,4 @@ def HighDSymT2MixtureInvarianceProp : Prop :=
     (∀ b : Fin B, ∀ f : α → ℝ, π (K b f) = π f) →
     ∀ f : α → ℝ, π (fun x => ∑ b : Fin B, w b * K b f x) = π f
 
-end CascadeVNext.Phase3HighDBnnSpec
+end Cascade.Phase3HighDBnnSpec

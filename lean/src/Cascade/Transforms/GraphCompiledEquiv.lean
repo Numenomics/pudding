@@ -10,7 +10,7 @@ import Mathlib.Tactic
 # Compiled-Density Equivalence for `GraphTarget` and `GraphOracle`
 
 Formalizes the mathematical guarantees behind wiring `CompiledDensity` into `GraphTarget`
-(`numenomics-vnext`) and `GraphOracle` / `GraphEvaluator` (`numenomics-ir`):
+(`numenomics-cascade`) and `GraphOracle` / `GraphEvaluator` (`numenomics-ir`):
 
 1. **Exact constant-offset calibration & gradient preservation**:
    if a compiled log-density `g_c` agrees with the reference `FactorGraph` log-density `g_f` up to

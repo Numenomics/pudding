@@ -10,7 +10,7 @@ in the working note gives I = α A + β v vᵀ. This file checks the
 consequences over rationals after that analytic step. Each lowercase
 input for a vector denotes an arbitrary coordinate of that vector.
 -/
-namespace CascadeVNext.PeakWhitening
+namespace Cascade.PeakWhitening
 
 /-- The two offsets from a critical point are collinear. Here the
 weighted offsets satisfy a x + b y = 0, with y - x = w. -/
@@ -41,4 +41,4 @@ theorem anisotropic :
   · intro x y
     constructor <;> grind
 
-end CascadeVNext.PeakWhitening
+end Cascade.PeakWhitening

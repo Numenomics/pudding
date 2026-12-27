@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
-namespace CascadeVNext.Phase3HierWiringSpec
+namespace Cascade.Phase3HierWiringSpec
 
 open Real MeasureTheory Matrix
 open scoped BigOperators ENNReal
@@ -92,4 +92,4 @@ def BonferroniFGateMonotoneProp : Prop :=
     0 ≤ ((N : ℝ) - 2) * r1 / (1 - r1) ∧
     ((N : ℝ) - 2) * r1 / (1 - r1) ≤ ((N : ℝ) - 2) * r2 / (1 - r2)
 
-end CascadeVNext.Phase3HierWiringSpec
+end Cascade.Phase3HierWiringSpec

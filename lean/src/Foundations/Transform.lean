@@ -13,7 +13,7 @@ import Mathlib.Tactic.FieldSimp
 
 Formalizes the five mathematical invariants underlying Upgrade A (`FrozenTransform`
 $T = T_{\mathrm{nc}} \circ T_{\mathrm{aff}} \circ T_{\mathrm{qtm}}$ on the Split-Pilot
-boundary in `numenomics-vnext/src/tce.rs` and `TransformedTarget` in `src/target.rs`):
+boundary in `numenomics-cascade/src/tce.rs` and `TransformedTarget` in `src/target.rs`):
 
 1. `pushforward_pi_invariance` & `pushforward_evidence_invariant`:
    Exact change-of-variables $\pi$-invariance and normalizing-constant invariance under any
@@ -37,7 +37,7 @@ noncomputable section
 open Real MeasureTheory Matrix
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext
+namespace Cascade
 namespace Transform
 
 /-! ## 1. Exact pushforward / change-of-variables π-invariance -/
@@ -185,4 +185,4 @@ theorem log_weight_variance_gate_monotone
   exact ⟨hsqrt, mul_lt_mul_of_pos_left hsqrt hc⟩
 
 end Transform
-end CascadeVNext
+end Cascade

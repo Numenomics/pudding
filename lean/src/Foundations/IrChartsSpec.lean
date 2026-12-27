@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
-namespace CascadeVNext.Phase3IrChartsSpec
+namespace Cascade.Phase3IrChartsSpec
 
 open scoped BigOperators
 open MeasureTheory
@@ -88,4 +88,4 @@ def CrossedPlateConditionalIndependenceProp : Prop :=
       Real.exp (logPriorG + ∑ i : Fin I, logPriorU i) *
         ∏ j : Fin J, Real.exp (logPriorV j + ∑ i : Fin I, logLik i j))
 
-end CascadeVNext.Phase3IrChartsSpec
+end Cascade.Phase3IrChartsSpec

@@ -9,9 +9,9 @@ The variance bounds cover cost-weighted allocation and bounded stratified sample
 The work-ratio results use the minimum of a sum of two real powers.
 -/
 
-namespace CascadeVNext.CertAllocation
+namespace Cascade.CertAllocation
 
-open CascadeVNext MeasureTheory ProbabilityTheory
+open Cascade MeasureTheory ProbabilityTheory
 open scoped BigOperators NNReal
 
 theorem theoremA_lower : Spec.theoremA_lower := by
@@ -469,4 +469,4 @@ theorem work_ratio_N : Spec.work_ratio_N := by
           simpa only [Real.rpow_one] using hratio
         rw [hr, one_div, inv_inv]
 
-end CascadeVNext.CertAllocation
+end Cascade.CertAllocation

@@ -465,102 +465,102 @@ Imports every proof module and prints the axioms behind every exported theorem.
 Each must depend only on `propext`, `Classical.choice` and `Quot.sound`. No `sorryAx`,
 no custom axiom and no `Lean.ofReduceBool` (native code) may appear.
 
-Each audited theorem `CascadeVNext.<Module>.X` has exactly the type of its frozen
-statement `CascadeVNext.Spec.X` in `Phase1Spec.lean`.
+Each audited theorem `Cascade.<Module>.X` has exactly the type of its frozen
+statement `Cascade.Spec.X` in `Phase1Spec.lean`.
 -/
 
 /-! ## 1. `GirsanovWiener.lean` -/
 
-#print axioms CascadeVNext.GirsanovWiener.normalLpdf_eq_log_gaussianPDF
-#print axioms CascadeVNext.GirsanovWiener.drift_quadratic_exact
-#print axioms CascadeVNext.GirsanovWiener.cache_sufficient
-#print axioms CascadeVNext.GirsanovWiener.girsanov_square_completion
-#print axioms CascadeVNext.GirsanovWiener.girsanov_marginal
-#print axioms CascadeVNext.GirsanovWiener.girsanov_marginal_gaussian_form
-#print axioms CascadeVNext.GirsanovWiener.girsanov_restoration_density
-#print axioms CascadeVNext.GirsanovWiener.girsanov_restore_map
+#print axioms Cascade.GirsanovWiener.normalLpdf_eq_log_gaussianPDF
+#print axioms Cascade.GirsanovWiener.drift_quadratic_exact
+#print axioms Cascade.GirsanovWiener.cache_sufficient
+#print axioms Cascade.GirsanovWiener.girsanov_square_completion
+#print axioms Cascade.GirsanovWiener.girsanov_marginal
+#print axioms Cascade.GirsanovWiener.girsanov_marginal_gaussian_form
+#print axioms Cascade.GirsanovWiener.girsanov_restoration_density
+#print axioms Cascade.GirsanovWiener.girsanov_restore_map
 
 /-! ## 2. `SchurHoisting.lean` -/
 
-#print axioms CascadeVNext.SchurHoisting.hoist_stats
-#print axioms CascadeVNext.SchurHoisting.hoisted_eq_per_row
-#print axioms CascadeVNext.SchurHoisting.per_row_eq_loglik
-#print axioms CascadeVNext.SchurHoisting.hoisted_eq_full_likelihood
-#print axioms CascadeVNext.SchurHoisting.gaussian_marginal
-#print axioms CascadeVNext.SchurHoisting.gaussian_conditional_mean
-#print axioms CascadeVNext.SchurHoisting.gaussian_conditional_density
-#print axioms CascadeVNext.SchurHoisting.gaussian_conditional_normalized
-#print axioms CascadeVNext.SchurHoisting.woodbury_inverse
-#print axioms CascadeVNext.SchurHoisting.woodbury_quadform
-#print axioms CascadeVNext.SchurHoisting.woodbury_det
-#print axioms CascadeVNext.SchurHoisting.gp_f_collapse
-#print axioms CascadeVNext.SchurHoisting.hoisted_schur_eq_dense_marginal
+#print axioms Cascade.SchurHoisting.hoist_stats
+#print axioms Cascade.SchurHoisting.hoisted_eq_per_row
+#print axioms Cascade.SchurHoisting.per_row_eq_loglik
+#print axioms Cascade.SchurHoisting.hoisted_eq_full_likelihood
+#print axioms Cascade.SchurHoisting.gaussian_marginal
+#print axioms Cascade.SchurHoisting.gaussian_conditional_mean
+#print axioms Cascade.SchurHoisting.gaussian_conditional_density
+#print axioms Cascade.SchurHoisting.gaussian_conditional_normalized
+#print axioms Cascade.SchurHoisting.woodbury_inverse
+#print axioms Cascade.SchurHoisting.woodbury_quadform
+#print axioms Cascade.SchurHoisting.woodbury_det
+#print axioms Cascade.SchurHoisting.gp_f_collapse
+#print axioms Cascade.SchurHoisting.hoisted_schur_eq_dense_marginal
 
 /-! ## 3. `OrdinalAndWalls.lean` -/
 
-#print axioms CascadeVNext.OrdinalAndWalls.wall_chart_bijection
-#print axioms CascadeVNext.OrdinalAndWalls.wall_chart_deriv
-#print axioms CascadeVNext.OrdinalAndWalls.wall_chart_support
-#print axioms CascadeVNext.OrdinalAndWalls.wall_chart_subst
-#print axioms CascadeVNext.OrdinalAndWalls.wall_chart_log_jacobian
-#print axioms CascadeVNext.OrdinalAndWalls.wall_chart_pullback
-#print axioms CascadeVNext.OrdinalAndWalls.prefix_nonneg
-#print axioms CascadeVNext.OrdinalAndWalls.prefix_mono
-#print axioms CascadeVNext.OrdinalAndWalls.prefix_hasDerivAt
-#print axioms CascadeVNext.OrdinalAndWalls.prefix_pos
-#print axioms CascadeVNext.OrdinalAndWalls.prefix_backward_normalized
-#print axioms CascadeVNext.OrdinalAndWalls.prefix_telescoping
-#print axioms CascadeVNext.OrdinalAndWalls.prefix_uniform
-#print axioms CascadeVNext.OrdinalAndWalls.interval_add_sound
-#print axioms CascadeVNext.OrdinalAndWalls.interval_sub_sound
-#print axioms CascadeVNext.OrdinalAndWalls.interval_neg_sound
-#print axioms CascadeVNext.OrdinalAndWalls.interval_mul_sound
-#print axioms CascadeVNext.OrdinalAndWalls.interval_sq_sound
-#print axioms CascadeVNext.OrdinalAndWalls.interval_exp_sound
+#print axioms Cascade.OrdinalAndWalls.wall_chart_bijection
+#print axioms Cascade.OrdinalAndWalls.wall_chart_deriv
+#print axioms Cascade.OrdinalAndWalls.wall_chart_support
+#print axioms Cascade.OrdinalAndWalls.wall_chart_subst
+#print axioms Cascade.OrdinalAndWalls.wall_chart_log_jacobian
+#print axioms Cascade.OrdinalAndWalls.wall_chart_pullback
+#print axioms Cascade.OrdinalAndWalls.prefix_nonneg
+#print axioms Cascade.OrdinalAndWalls.prefix_mono
+#print axioms Cascade.OrdinalAndWalls.prefix_hasDerivAt
+#print axioms Cascade.OrdinalAndWalls.prefix_pos
+#print axioms Cascade.OrdinalAndWalls.prefix_backward_normalized
+#print axioms Cascade.OrdinalAndWalls.prefix_telescoping
+#print axioms Cascade.OrdinalAndWalls.prefix_uniform
+#print axioms Cascade.OrdinalAndWalls.interval_add_sound
+#print axioms Cascade.OrdinalAndWalls.interval_sub_sound
+#print axioms Cascade.OrdinalAndWalls.interval_neg_sound
+#print axioms Cascade.OrdinalAndWalls.interval_mul_sound
+#print axioms Cascade.OrdinalAndWalls.interval_sq_sound
+#print axioms Cascade.OrdinalAndWalls.interval_exp_sound
 
 /-! ## 4. `CertifiedCore.lean` -/
 
-#print axioms CascadeVNext.CertifiedCore.cell_mass_enclosure
-#print axioms CascadeVNext.CertifiedCore.tv_test_functions
-#print axioms CascadeVNext.CertifiedCore.tv_all_events
-#print axioms CascadeVNext.CertifiedCore.tv_cells
-#print axioms CascadeVNext.CertifiedCore.tv_restoration
-#print axioms CascadeVNext.CertifiedCore.tv_bound_range
-#print axioms CascadeVNext.CertifiedCore.theoremA_lower
-#print axioms CascadeVNext.CertifiedCore.theoremA_attained
-#print axioms CascadeVNext.CertifiedCore.theoremA_cell_local_lower
-#print axioms CascadeVNext.CertifiedCore.theoremA_cell_local_attained
-#print axioms CascadeVNext.CertifiedCore.theoremB_popoviciu
-#print axioms CascadeVNext.CertifiedCore.theoremB_unbiased
-#print axioms CascadeVNext.CertifiedCore.theoremB_stratified
-#print axioms CascadeVNext.CertifiedCore.theoremB_proportional
-#print axioms CascadeVNext.CertifiedCore.theoremB_hoeffding
-#print axioms CascadeVNext.CertifiedCore.work_ratio_h
-#print axioms CascadeVNext.CertifiedCore.work_ratio_clamp
-#print axioms CascadeVNext.CertifiedCore.work_ratio_N
+#print axioms Cascade.CertifiedCore.cell_mass_enclosure
+#print axioms Cascade.CertifiedCore.tv_test_functions
+#print axioms Cascade.CertifiedCore.tv_all_events
+#print axioms Cascade.CertifiedCore.tv_cells
+#print axioms Cascade.CertifiedCore.tv_restoration
+#print axioms Cascade.CertifiedCore.tv_bound_range
+#print axioms Cascade.CertifiedCore.theoremA_lower
+#print axioms Cascade.CertifiedCore.theoremA_attained
+#print axioms Cascade.CertifiedCore.theoremA_cell_local_lower
+#print axioms Cascade.CertifiedCore.theoremA_cell_local_attained
+#print axioms Cascade.CertifiedCore.theoremB_popoviciu
+#print axioms Cascade.CertifiedCore.theoremB_unbiased
+#print axioms Cascade.CertifiedCore.theoremB_stratified
+#print axioms Cascade.CertifiedCore.theoremB_proportional
+#print axioms Cascade.CertifiedCore.theoremB_hoeffding
+#print axioms Cascade.CertifiedCore.work_ratio_h
+#print axioms Cascade.CertifiedCore.work_ratio_clamp
+#print axioms Cascade.CertifiedCore.work_ratio_N
 
 /-! ## 5. `Spdmp.lean` -/
 
-#print axioms CascadeVNext.Spdmp.barrier_rate_is_energy_slope
-#print axioms CascadeVNext.Spdmp.barrier_time_solves
-#print axioms CascadeVNext.Spdmp.barrier_time_unique
-#print axioms CascadeVNext.Spdmp.barrier_never_hits
-#print axioms CascadeVNext.Spdmp.ising_face_flux_balance
-#print axioms CascadeVNext.Spdmp.ising_release_rate
-#print axioms CascadeVNext.Spdmp.ising_face_flux_balance_engine
-#print axioms CascadeVNext.Spdmp.ising_slab_partial
-#print axioms CascadeVNext.Spdmp.ising_ray_rate_affine
-#print axioms CascadeVNext.Spdmp.lookahead_bound
-#print axioms CascadeVNext.Spdmp.lookahead_unit_speed
+#print axioms Cascade.Spdmp.barrier_rate_is_energy_slope
+#print axioms Cascade.Spdmp.barrier_time_solves
+#print axioms Cascade.Spdmp.barrier_time_unique
+#print axioms Cascade.Spdmp.barrier_never_hits
+#print axioms Cascade.Spdmp.ising_face_flux_balance
+#print axioms Cascade.Spdmp.ising_release_rate
+#print axioms Cascade.Spdmp.ising_face_flux_balance_engine
+#print axioms Cascade.Spdmp.ising_slab_partial
+#print axioms Cascade.Spdmp.ising_ray_rate_affine
+#print axioms Cascade.Spdmp.lookahead_bound
+#print axioms Cascade.Spdmp.lookahead_unit_speed
 
 /-! ## Anti-vacuity witnesses (`Sanity.lean`) -/
 
-#print axioms CascadeVNext.Sanity.wiener_valid
-#print axioms CascadeVNext.Sanity.cholesky_witness
-#print axioms CascadeVNext.Sanity.outwardRounding
-#print axioms CascadeVNext.Sanity.exchangeable_witness
-#print axioms CascadeVNext.Sanity.capstone_hypotheses
-#print axioms CascadeVNext.Sanity.tv_hypotheses
+#print axioms Cascade.Sanity.wiener_valid
+#print axioms Cascade.Sanity.cholesky_witness
+#print axioms Cascade.Sanity.outwardRounding
+#print axioms Cascade.Sanity.exchangeable_witness
+#print axioms Cascade.Sanity.capstone_hypotheses
+#print axioms Cascade.Sanity.tv_hypotheses
 
 /-!
 # Axiom audit, Cascade vNext Phase 2
@@ -569,172 +569,172 @@ Imports every Phase 2 proof module and prints the axioms behind every exported t
 Each must depend only on `propext`, `Classical.choice` and `Quot.sound`. No `sorryAx`,
 no custom axiom and no `Lean.ofReduceBool` (native code) may appear.
 
-Each audited theorem `CascadeVNext.X` has exactly the type of its frozen statement
-`CascadeVNext.Spec2.X` in `Phase2Spec.lean`.
+Each audited theorem `Cascade.X` has exactly the type of its frozen statement
+`Cascade.Spec2.X` in `Phase2Spec.lean`.
 -/
 
 /-! ## 1. `TceEvidence.lean` (13) -/
 
-#print axioms CascadeVNext.smc_frozen_feynman_kac
-#print axioms CascadeVNext.smc_frozen_unbiased
-#print axioms CascadeVNext.smc_init_iid
-#print axioms CascadeVNext.resample_move_of_marginals
-#print axioms CascadeVNext.systematic_expected_offspring
-#print axioms CascadeVNext.tempered_flow
-#print axioms CascadeVNext.smc_tempered_unbiased
-#print axioms CascadeVNext.island_mean_unbiased
-#print axioms CascadeVNext.island_log_mean
-#print axioms CascadeVNext.depth0_fresh_unbiased
-#print axioms CascadeVNext.depth0_pilot_reuse_biased
-#print axioms CascadeVNext.completion_conditioning_biased
-#print axioms CascadeVNext.smc_valid_ladder_witness
+#print axioms Cascade.smc_frozen_feynman_kac
+#print axioms Cascade.smc_frozen_unbiased
+#print axioms Cascade.smc_init_iid
+#print axioms Cascade.resample_move_of_marginals
+#print axioms Cascade.systematic_expected_offspring
+#print axioms Cascade.tempered_flow
+#print axioms Cascade.smc_tempered_unbiased
+#print axioms Cascade.island_mean_unbiased
+#print axioms Cascade.island_log_mean
+#print axioms Cascade.depth0_fresh_unbiased
+#print axioms Cascade.depth0_pilot_reuse_biased
+#print axioms Cascade.completion_conditioning_biased
+#print axioms Cascade.smc_valid_ladder_witness
 
 /-! ## 2. `CoupledLag.lean` (8) -/
 
-#print axioms CascadeVNext.bc_count_exact
-#print axioms CascadeVNext.bc_count_lag_one
-#print axioms CascadeVNext.coupled_lag_telescope
-#print axioms CascadeVNext.coupled_single_sum_eq_time_average
-#print axioms CascadeVNext.coupled_weights_telescope
-#print axioms CascadeVNext.coupled_weights_limit
-#print axioms CascadeVNext.coupled_unbiased_bounded_meeting
-#print axioms CascadeVNext.tv_term_count
+#print axioms Cascade.bc_count_exact
+#print axioms Cascade.bc_count_lag_one
+#print axioms Cascade.coupled_lag_telescope
+#print axioms Cascade.coupled_single_sum_eq_time_average
+#print axioms Cascade.coupled_weights_telescope
+#print axioms Cascade.coupled_weights_limit
+#print axioms Cascade.coupled_unbiased_bounded_meeting
+#print axioms Cascade.tv_term_count
 
 /-! ## 3. `StateGraphMbar.lean` (8) -/
 
-#print axioms CascadeVNext.mbar_weight_shift_invariant
-#print axioms CascadeVNext.mbar_objective_shift_invariant
-#print axioms CascadeVNext.mbar_objective_hasDerivAt
-#print axioms CascadeVNext.mbar_selfconsistent_minimizes
-#print axioms CascadeVNext.mbar_minimizer_selfconsistent
-#print axioms CascadeVNext.mbar_fixed_point_form
-#print axioms CascadeVNext.mbar_unsampled_recovery
-#print axioms CascadeVNext.mbar_selfconsistent_witness
+#print axioms Cascade.mbar_weight_shift_invariant
+#print axioms Cascade.mbar_objective_shift_invariant
+#print axioms Cascade.mbar_objective_hasDerivAt
+#print axioms Cascade.mbar_selfconsistent_minimizes
+#print axioms Cascade.mbar_minimizer_selfconsistent
+#print axioms Cascade.mbar_fixed_point_form
+#print axioms Cascade.mbar_unsampled_recovery
+#print axioms Cascade.mbar_selfconsistent_witness
 
 /-! ## 4. `StateGraphGls.lean` (9) -/
 
-#print axioms CascadeVNext.gls_laplacian_eq_normal
-#print axioms CascadeVNext.gls_residual_orthogonal
-#print axioms CascadeVNext.gls_pythagoras
-#print axioms CascadeVNext.gls_normal_equations_optimal
-#print axioms CascadeVNext.gls_minimizer_normal
-#print axioms CascadeVNext.gls_gauss_markov
-#print axioms CascadeVNext.gls_zero_residual_iff
-#print axioms CascadeVNext.gls_conservative_zero_holonomy
-#print axioms CascadeVNext.gls_triangle_witness
+#print axioms Cascade.gls_laplacian_eq_normal
+#print axioms Cascade.gls_residual_orthogonal
+#print axioms Cascade.gls_pythagoras
+#print axioms Cascade.gls_normal_equations_optimal
+#print axioms Cascade.gls_minimizer_normal
+#print axioms Cascade.gls_gauss_markov
+#print axioms Cascade.gls_zero_residual_iff
+#print axioms Cascade.gls_conservative_zero_holonomy
+#print axioms Cascade.gls_triangle_witness
 
 /-! ## 5. `IltTransport.lean` (15) -/
 
-#print axioms CascadeVNext.ilt_scale_pos
-#print axioms CascadeVNext.ilt_scale_prior_dominated
-#print axioms CascadeVNext.ilt_x_affine
-#print axioms CascadeVNext.ilt_eps_x_inverse
-#print axioms CascadeVNext.ilt_joint_bijective
-#print axioms CascadeVNext.ilt_block_jacobian_det
-#print axioms CascadeVNext.ilt_log_det
-#print axioms CascadeVNext.ilt_pullback_integral
-#print axioms CascadeVNext.ilt_dln_scale
-#print axioms CascadeVNext.ilt_anchor_valid_witness
-#print axioms CascadeVNext.exp_wall_bijection
-#print axioms CascadeVNext.exp_wall_deriv
-#print axioms CascadeVNext.exp_wall_pullback
-#print axioms CascadeVNext.wall_ilt_composite_bijective
-#print axioms CascadeVNext.wall_ilt_log_jacobian
+#print axioms Cascade.ilt_scale_pos
+#print axioms Cascade.ilt_scale_prior_dominated
+#print axioms Cascade.ilt_x_affine
+#print axioms Cascade.ilt_eps_x_inverse
+#print axioms Cascade.ilt_joint_bijective
+#print axioms Cascade.ilt_block_jacobian_det
+#print axioms Cascade.ilt_log_det
+#print axioms Cascade.ilt_pullback_integral
+#print axioms Cascade.ilt_dln_scale
+#print axioms Cascade.ilt_anchor_valid_witness
+#print axioms Cascade.exp_wall_bijection
+#print axioms Cascade.exp_wall_deriv
+#print axioms Cascade.exp_wall_pullback
+#print axioms Cascade.wall_ilt_composite_bijective
+#print axioms Cascade.wall_ilt_log_jacobian
 
 /-! ## 6. `BlockCsir.lean` (4) -/
 
-#print axioms CascadeVNext.block_csir_invariant
-#print axioms CascadeVNext.block_csir_fresh_evidence_unbiased
-#print axioms CascadeVNext.block_csir_incumbent_bias
-#print axioms CascadeVNext.block_csir_state_dependent_k_breaks
+#print axioms Cascade.block_csir_invariant
+#print axioms Cascade.block_csir_fresh_evidence_unbiased
+#print axioms Cascade.block_csir_incumbent_bias
+#print axioms Cascade.block_csir_state_dependent_k_breaks
 
 /-! ## 7. `CdoKinetic.lean` (11) -/
 
-#print axioms CascadeVNext.cdo_sweep_invariant
-#print axioms CascadeVNext.cdo_production_invariant
-#print axioms CascadeVNext.cdo_budget_prefix
-#print axioms CascadeVNext.lifted_ordinal_acc_range
-#print axioms CascadeVNext.lifted_ordinal_skew_balance
-#print axioms CascadeVNext.lifted_ordinal_global_balance
-#print axioms CascadeVNext.suwa_todo_row_sum
-#print axioms CascadeVNext.suwa_todo_col_sum
-#print axioms CascadeVNext.suwa_todo_global_balance
-#print axioms CascadeVNext.suwa_todo_rejection_free
-#print axioms CascadeVNext.suwa_todo_perm_balance
+#print axioms Cascade.cdo_sweep_invariant
+#print axioms Cascade.cdo_production_invariant
+#print axioms Cascade.cdo_budget_prefix
+#print axioms Cascade.lifted_ordinal_acc_range
+#print axioms Cascade.lifted_ordinal_skew_balance
+#print axioms Cascade.lifted_ordinal_global_balance
+#print axioms Cascade.suwa_todo_row_sum
+#print axioms Cascade.suwa_todo_col_sum
+#print axioms Cascade.suwa_todo_global_balance
+#print axioms Cascade.suwa_todo_rejection_free
+#print axioms Cascade.suwa_todo_perm_balance
 
 /-! ## 8. `PoeBridge.lean` (5) -/
 
-#print axioms CascadeVNext.poe_log_alpha_ratio
-#print axioms CascadeVNext.poe_quadratic_completion
-#print axioms CascadeVNext.poe_c_alpha_nonneg
-#print axioms CascadeVNext.poe_bridge_unbiased
-#print axioms CascadeVNext.poe_bridge_batch_unbiased
+#print axioms Cascade.poe_log_alpha_ratio
+#print axioms Cascade.poe_quadratic_completion
+#print axioms Cascade.poe_c_alpha_nonneg
+#print axioms Cascade.poe_bridge_unbiased
+#print axioms Cascade.poe_bridge_batch_unbiased
 
 /-! ## 9. `DekkerDoubleFloat.lean` (14) -/
 
-#print axioms CascadeVNext.rn_error_representable
-#print axioms CascadeVNext.sterbenz
-#print axioms CascadeVNext.quick_two_sum_exact
-#print axioms CascadeVNext.two_sum_exact
-#print axioms CascadeVNext.df_add_error_identity
-#print axioms CascadeVNext.df_add_single_exact
-#print axioms CascadeVNext.df_sub_single_exact
-#print axioms CascadeVNext.df_normalized_sign
-#print axioms CascadeVNext.df_lt_exact_sign
-#print axioms CascadeVNext.df_lt_single_exact
-#print axioms CascadeVNext.df_lt_exact_of_small_error
-#print axioms CascadeVNext.from_f64_exact_iff
-#print axioms CascadeVNext.from_f64_truncates
-#print axioms CascadeVNext.exists_isRN
+#print axioms Cascade.rn_error_representable
+#print axioms Cascade.sterbenz
+#print axioms Cascade.quick_two_sum_exact
+#print axioms Cascade.two_sum_exact
+#print axioms Cascade.df_add_error_identity
+#print axioms Cascade.df_add_single_exact
+#print axioms Cascade.df_sub_single_exact
+#print axioms Cascade.df_normalized_sign
+#print axioms Cascade.df_lt_exact_sign
+#print axioms Cascade.df_lt_single_exact
+#print axioms Cascade.df_lt_exact_of_small_error
+#print axioms Cascade.from_f64_exact_iff
+#print axioms Cascade.from_f64_truncates
+#print axioms Cascade.exists_isRN
 
 /-! ## 10. `VerletReversibility.lean` (7) -/
 
-#print axioms CascadeVNext.verlet_rollout_eq_iterate
-#print axioms CascadeVNext.verlet_step_reversible
-#print axioms CascadeVNext.verlet_rollout_reversible
-#print axioms CascadeVNext.verlet_volume_preserving
-#print axioms CascadeVNext.verlet_direction_dependent_not_reversible
-#print axioms CascadeVNext.mh_involution_invariant
-#print axioms CascadeVNext.verlet_mh_exact
+#print axioms Cascade.verlet_rollout_eq_iterate
+#print axioms Cascade.verlet_step_reversible
+#print axioms Cascade.verlet_rollout_reversible
+#print axioms Cascade.verlet_volume_preserving
+#print axioms Cascade.verlet_direction_dependent_not_reversible
+#print axioms Cascade.mh_involution_invariant
+#print axioms Cascade.verlet_mh_exact
 
 /-! ## 11. `SpdmpCarryover.lean` (13) -/
 
-#print axioms CascadeVNext.sched_eval_stable
-#print axioms CascadeVNext.sched_round_eq_sequential
-#print axioms CascadeVNext.sched_greedy_two_hop_independent
-#print axioms CascadeVNext.sched_commute
-#print axioms CascadeVNext.sched_two_hop_iff
-#print axioms CascadeVNext.sched_two_hop_read_noncommute
-#print axioms CascadeVNext.sticky_flux_normalizer
-#print axioms CascadeVNext.sticky_release_density_eq_flux
-#print axioms CascadeVNext.sticky_release_density_normalized
-#print axioms CascadeVNext.sticky_release_survival
-#print axioms CascadeVNext.sticky_release_sampler
-#print axioms CascadeVNext.sticky_boundary_balance
-#print axioms CascadeVNext.sticky_gaussian_release_unbalanced
+#print axioms Cascade.sched_eval_stable
+#print axioms Cascade.sched_round_eq_sequential
+#print axioms Cascade.sched_greedy_two_hop_independent
+#print axioms Cascade.sched_commute
+#print axioms Cascade.sched_two_hop_iff
+#print axioms Cascade.sched_two_hop_read_noncommute
+#print axioms Cascade.sticky_flux_normalizer
+#print axioms Cascade.sticky_release_density_eq_flux
+#print axioms Cascade.sticky_release_density_normalized
+#print axioms Cascade.sticky_release_survival
+#print axioms Cascade.sticky_release_sampler
+#print axioms Cascade.sticky_boundary_balance
+#print axioms Cascade.sticky_gaussian_release_unbalanced
 
 /-! ## 12. `Sanity2.lean` (5 witnesses) -/
 
-#print axioms CascadeVNext.Sanity2.df_contract_witness
-#print axioms CascadeVNext.Sanity2.coupled_meeting_witness
-#print axioms CascadeVNext.Sanity2.gauss_markov_hypotheses
-#print axioms CascadeVNext.Sanity2.poe_bridge_hypotheses
-#print axioms CascadeVNext.Sanity2.greedy_selection_witness
+#print axioms Cascade.Sanity2.df_contract_witness
+#print axioms Cascade.Sanity2.coupled_meeting_witness
+#print axioms Cascade.Sanity2.gauss_markov_hypotheses
+#print axioms Cascade.Sanity2.poe_bridge_hypotheses
+#print axioms Cascade.Sanity2.greedy_selection_witness
 
 /-! ## Finite probability table overlap and stationary acceptance -/
 
-#print axioms CascadeVNext.ShellOverlap.point_lower
-#print axioms CascadeVNext.ShellOverlap.row_bounds
-#print axioms CascadeVNext.ShellOverlap.table_bounds
-#print axioms CascadeVNext.ShellOverlap.tv_sandwich
-#print axioms CascadeVNext.ShellOverlap.oracle_comparison
-#print axioms CascadeVNext.ShellOverlap.ceiling
-#print axioms CascadeVNext.ShellOverlap.tied_pair
-#print axioms CascadeVNext.ShellOverlap.paired_score
-#print axioms CascadeVNext.ShellOverlap.root_product
-#print axioms CascadeVNext.ShellOverlap.swapped_slope
-#print axioms CascadeVNext.ShellOverlap.symmetry_obstruction
-#print axioms CascadeVNext.ShellOverlap.mixture_guard
+#print axioms Cascade.ShellOverlap.point_lower
+#print axioms Cascade.ShellOverlap.row_bounds
+#print axioms Cascade.ShellOverlap.table_bounds
+#print axioms Cascade.ShellOverlap.tv_sandwich
+#print axioms Cascade.ShellOverlap.oracle_comparison
+#print axioms Cascade.ShellOverlap.ceiling
+#print axioms Cascade.ShellOverlap.tied_pair
+#print axioms Cascade.ShellOverlap.paired_score
+#print axioms Cascade.ShellOverlap.root_product
+#print axioms Cascade.ShellOverlap.swapped_slope
+#print axioms Cascade.ShellOverlap.symmetry_obstruction
+#print axioms Cascade.ShellOverlap.mixture_guard
 
 /-! ## Cascade v0.6 foundations (`SchurCollapseV06`, `AntitheticDefensiveV06`, `IntraLogSumExpAndTreeV06`) -/
 

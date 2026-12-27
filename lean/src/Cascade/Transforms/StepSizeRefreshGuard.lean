@@ -4,7 +4,7 @@ import Mathlib.Tactic
 /-!
 # Exhaustion-Safe Step-Size Refresh Guard
 
-When a warmup stage in Adaptive-WALNUTS (`numenomics-vnext/src/cascade/v06/adaptive_walnuts.rs`)
+When a warmup stage in Adaptive-WALNUTS (`numenomics-cascade/src/cascade/v06/adaptive_walnuts.rs`)
 reaches `warm_deadline` or `warm_stop`, `BudgetedTarget` refuses further evaluations by returning
 `-∞` and latching `exhausted = true`. Without a guard, calling `find_reasonable_step_size` at a
 Stage 0/1/2 metric barrier interprets every budget-refused call as `log_accept = -∞`, halves `eps`

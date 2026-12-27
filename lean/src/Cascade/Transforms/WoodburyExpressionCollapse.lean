@@ -46,7 +46,7 @@ open scoped BigOperators
 
 namespace Cascade.Transforms.WoodburyExpressionCollapse
 
-open CascadeVNext (halfLn2Pi normalLpdf)
+open Cascade (halfLn2Pi normalLpdf)
 
 /-! ## 1. Quadratic `dot_self` Equivalence -/
 
@@ -259,7 +259,7 @@ theorem woodbury_det_lemma {n p : ℕ}
   have hSS : S * Sinv = 1 := diag_mul_diag_inv σ2 hs
   have hDinv_unit : IsUnit Dinv.det := diag_det_isUnit _ fun j => inv_ne_zero (hd j)
   have hDinv_inv : Dinv⁻¹ = D := Matrix.inv_eq_right_inv hDD
-  have hwd := CascadeVNext.SchurHoisting.woodbury_det n p X S Sinv Dinv hSS hDinv_unit
+  have hwd := Cascade.SchurHoisting.woodbury_det n p X S Sinv Dinv hSS hDinv_unit
   rw [hDinv_inv] at hwd
   -- hwd : M.det * Dinv.det = S.det * P.det
   have hdet_prod : Dinv.det * D.det = 1 := by
@@ -699,14 +699,14 @@ theorem woodbury_joint_posterior_exact {n p : ℕ}
     let P := diagonal (fun j => (d j)⁻¹) + Xᵀ * diagonal (fun i => (σ2 i)⁻¹) * X
     let M := diagonal σ2 + X * D * Xᵀ
     let wStar := D *ᵥ g0 - D *ᵥ (Xᵀ *ᵥ (M⁻¹ *ᵥ (X *ᵥ (D *ᵥ g0))))
-    let q : CascadeVNext.Schur.Quadratic p := ⟨P, g0, c0⟩
+    let q : Cascade.Schur.Quadratic p := ⟨P, g0, c0⟩
     let logDetP := 2 * (∑ i, Real.log (L_M i i)) - (∑ i, Real.log (σ2 i)) - (∑ j, Real.log (d j))
     let lpMarg := q.eval wStar + (p : ℝ) * halfLn2Pi - (1 / 2 : ℝ) * logDetP
     (∫ w : Fin p → ℝ, Real.exp (q.eval w)) = Real.exp lpMarg ∧
       (∀ w : Fin p → ℝ,
-        Real.exp lpMarg * Real.exp (CascadeVNext.Schur.condLogDensity L_P wStar w) =
+        Real.exp lpMarg * Real.exp (Cascade.Schur.condLogDensity L_P wStar w) =
           Real.exp (q.eval w)) ∧
-      (∫ w : Fin p → ℝ, Real.exp (CascadeVNext.Schur.condLogDensity L_P wStar w)) = 1 := by
+      (∫ w : Fin p → ℝ, Real.exp (Cascade.Schur.condLogDensity L_P wStar w)) = 1 := by
   intro D P M wStar q logDetP lpMarg
   have hM_pos : 0 < M.det :=
     (Cascade.Transforms.SchurCollapseV06.cholesky_det_sq M L_M hLM_tri hLM_pos hM_chol).2
@@ -717,13 +717,13 @@ theorem woodbury_joint_posterior_exact {n p : ℕ}
   have hy : L_P *ᵥ yv = g0 := by
     dsimp only [yv]
     rw [Matrix.mulVec_mulVec, ← hP_chol, hPw]
-  have hLP : CascadeVNext.Schur.IsCholesky L_P q.P := ⟨hLP_tri, hLP_pos, hP_chol⟩
+  have hLP : Cascade.Schur.IsCholesky L_P q.P := ⟨hLP_tri, hLP_pos, hP_chol⟩
   have hlogP_M : Real.log P.det = logDetP :=
     (woodbury_log_det_cholesky X d σ2 L_M hd hs hLM_tri hLM_pos hM_chol).2
   have hlogP_LP : Real.log P.det = 2 * ∑ j, Real.log (L_P j j) :=
     Cascade.Transforms.SchurCollapseV06.cholesky_log_det P L_P hLP_tri hLP_pos hP_chol
-  have hlp_eq : lpMarg = CascadeVNext.Schur.marginalLogDensity q.c yv L_P := by
-    dsimp only [lpMarg, CascadeVNext.Schur.marginalLogDensity, CascadeVNext.Schur.Quadratic.eval, q]
+  have hlp_eq : lpMarg = Cascade.Schur.marginalLogDensity q.c yv L_P := by
+    dsimp only [lpMarg, Cascade.Schur.marginalLogDensity, Cascade.Schur.Quadratic.eval, q]
     have hquad_mode : dotProduct wStar (P *ᵥ wStar) = ∑ j, (yv j) ^ 2 := by
       dsimp only [P]
       rw [hP_chol, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
@@ -734,12 +734,12 @@ theorem woodbury_joint_posterior_exact {n p : ℕ}
     ring
   refine ⟨?_, ?_, ?_⟩
   · rw [hlp_eq]
-    exact CascadeVNext.SchurHoisting.gaussian_marginal p q L_P yv hLP hy
+    exact Cascade.SchurHoisting.gaussian_marginal p q L_P yv hLP hy
   · intro w
     rw [hlp_eq]
-    have hc := CascadeVNext.SchurHoisting.gaussian_conditional_density p q L_P yv wStar hLP hy rfl w
-    have hpos : 0 < Real.exp (CascadeVNext.Schur.marginalLogDensity q.c yv L_P) := Real.exp_pos _
+    have hc := Cascade.SchurHoisting.gaussian_conditional_density p q L_P yv wStar hLP hy rfl w
+    have hpos : 0 < Real.exp (Cascade.Schur.marginalLogDensity q.c yv L_P) := Real.exp_pos _
     rw [← hc, mul_div_cancel₀ _ hpos.ne']
-  · exact CascadeVNext.SchurHoisting.gaussian_conditional_normalized p L_P wStar hLP_tri hLP_pos
+  · exact Cascade.SchurHoisting.gaussian_conditional_normalized p L_P wStar hLP_tri hLP_pos
 
 end Cascade.Transforms.WoodburyExpressionCollapse

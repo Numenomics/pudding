@@ -5,7 +5,7 @@ Experiment 002. Algebra in exact rational log scores. The Gaussian normalizer
 and the determinant of the frozen affine map cancel in the difference.
 This file makes no assertion about floating point, mixing or pilot coverage.
 -/
-namespace CascadeVNext.Refresh
+namespace Cascade.Refresh
 
 variable {X : Type}
 
@@ -48,4 +48,4 @@ theorem missed_region (seen : X → Prop) [DecidablePred seen] (x y : X)
     simp only [ite_eq_left hy, ite_eq_right hx]
     grind
 
-end CascadeVNext.Refresh
+end Cascade.Refresh

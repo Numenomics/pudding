@@ -14,13 +14,13 @@ import Foundations.BayesianCoreSpec
 import Foundations.Cascade
 import Foundations.CascadeBounds
 import Foundations.CascadeBoundsSpec
+import Foundations.CascadeBridge
+import Foundations.CascadeBridgeSpec
 import Foundations.CascadeDeep
 import Foundations.CascadeDeepSpec
 import Foundations.CascadeDeepV2
 import Foundations.CascadeDeepV2Spec
 import Foundations.CascadeSpec
-import Foundations.CascadeVNext
-import Foundations.CascadeVNextSpec
 import Foundations.CellAggregation
 import Foundations.CellAggregationSpec
 import Foundations.Concentration

@@ -15,9 +15,9 @@ Proofs of the 5 frozen `Prop` targets in `Phase3AtlasSotaSpec`:
 noncomputable section
 
 open scoped BigOperators
-open CascadeVNext.Phase3AtlasSotaSpec
+open Cascade.Phase3AtlasSotaSpec
 
-namespace CascadeVNext.Phase3AtlasSota
+namespace Cascade.Phase3AtlasSota
 
 theorem stratified_mixture_is_unbiased_proof :
     Phase3AtlasSotaSpec.stratified_mixture_is_unbiased := by
@@ -173,4 +173,4 @@ theorem shrinkage_and_quantile_laws_monotone_proof :
     have hsq_lt : ε₁ ^ 2 < ε₂ ^ 2 := by nlinarith
     exact ⟨div_pos hc hsq₂, div_lt_div_of_pos_left hc hsq₁ hsq_lt⟩
 
-end CascadeVNext.Phase3AtlasSota
+end Cascade.Phase3AtlasSota

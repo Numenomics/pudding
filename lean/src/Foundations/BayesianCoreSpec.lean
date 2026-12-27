@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
-namespace CascadeVNext.Phase3BayesianCoreSpec
+namespace Cascade.Phase3BayesianCoreSpec
 
 open scoped BigOperators
 
@@ -144,4 +144,4 @@ def GammaPoissonShrinkageAndOverdispersionProp : Prop :=
     (μ₀ < μ₀ + μ₀ ^ 2 / α) ∧
     (μ₀ + μ₀ ^ 2 / α = (α / β) * (1 + 1 / β))
 
-end CascadeVNext.Phase3BayesianCoreSpec
+end Cascade.Phase3BayesianCoreSpec

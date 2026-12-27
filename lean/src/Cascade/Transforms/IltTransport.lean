@@ -5,7 +5,7 @@ import Cascade.Transforms.OrdinalAndWalls
 # Interior Laplace Transport and wall charts
 
 Proofs of the §4 ILT and wall-chart targets of `Phase2Spec.lean`
-(`numenomics-vnext/src/ilt_csir.rs`): positivity and the exact prior-dominated form of the
+(`numenomics-cascade/src/ilt_csir.rs`): positivity and the exact prior-dominated form of the
 anchor scales, the affine anchor map `x = m(phi) + S(phi) B eps` and its inverse, the
 bijectivity and block-triangular Jacobian of the joint map, the exact log-determinant and
 change of variables, the `scales_grad` derivative, the one-sided exponential wall chart, and
@@ -17,7 +17,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory Matrix
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext
+namespace Cascade
 
 namespace Ilt
 
@@ -313,4 +313,4 @@ theorem wall_ilt_log_jacobian : Spec2.wall_ilt_log_jacobian := by
   rw [Real.log_mul (mul_pos (hm k) (Real.sigmoid_pos _)).ne' (Real.sigmoid_pos _).ne',
     Real.log_mul (hm k).ne' (Real.sigmoid_pos _).ne']
 
-end CascadeVNext
+end Cascade

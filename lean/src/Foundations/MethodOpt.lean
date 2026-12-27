@@ -18,7 +18,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-namespace CascadeVNext.Phase3MethodOpt
+namespace Cascade.Phase3MethodOpt
 
 open scoped BigOperators Matrix
 open Finset
@@ -287,4 +287,4 @@ theorem laguerre_mass_balance_global_optimum {N K : ℕ} [NeZero K]
     rw [hbal k, sub_self, zero_mul]
   linarith
 
-end CascadeVNext.Phase3MethodOpt
+end Cascade.Phase3MethodOpt

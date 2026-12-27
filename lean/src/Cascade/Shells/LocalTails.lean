@@ -7,7 +7,7 @@ quantities the code below uses rational inputs. It assumes the analytic
 integral, the fitted coefficients and the log rules, and does not model
 rounding, gamma functions or the random generator.
 -/
-namespace CascadeVNext.LocalTails
+namespace Cascade.LocalTails
 
 structure Peak where
   height : Rat  -- log peak coefficient
@@ -58,4 +58,4 @@ theorem soft_assignment {X : Type} (xs : List X) (m r f g : X → Rat) (w : Rat)
     simp only [List.map_cons, List.sum_cons]
     rw [ih, bayes, Rat.mul_add, Rat.mul_assoc]
 
-end CascadeVNext.LocalTails
+end Cascade.LocalTails

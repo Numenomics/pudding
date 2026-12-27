@@ -5,7 +5,7 @@ Collapsing a base-measure-preserving pair. The two values on each orbit
 are unnormalized target-to-base ratios. Compare one independent proposal
 on the quotient to independent proposals on the original space.
 -/
-namespace CascadeVNext.ShellPair
+namespace Cascade.ShellPair
 
 /-- Four equally weighted orientations of two base pairs. -/
 def ordinary (a b c d : Rat) :=
@@ -68,4 +68,4 @@ theorem sign_variance (p q f g : Rat) (norm : p+q = 1)
   subst q
   grind
 
-end CascadeVNext.ShellPair
+end Cascade.ShellPair

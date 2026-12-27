@@ -13,7 +13,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory Matrix
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext
+namespace Cascade
 
 namespace Gls
 
@@ -237,4 +237,4 @@ theorem gls_triangle_witness : Spec2.gls_triangle_witness := by
   · rfl
   · norm_num [chi2, Gls.residual, Fin.sum_univ_three]
 
-end CascadeVNext
+end Cascade

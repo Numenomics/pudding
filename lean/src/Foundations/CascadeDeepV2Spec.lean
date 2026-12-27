@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
-namespace CascadeVNext.Phase3CascadeDeepV2Spec
+namespace Cascade.Phase3CascadeDeepV2Spec
 
 open MeasureTheory
 open scoped BigOperators
@@ -146,4 +146,4 @@ def KishEssBoundsProp : Prop :=
     let ess : ℝ := (∑ i, w i) ^ 2 / (∑ i, (w i) ^ 2)
     1 ≤ ess ∧ ess ≤ (n : ℝ)
 
-end CascadeVNext.Phase3CascadeDeepV2Spec
+end Cascade.Phase3CascadeDeepV2Spec

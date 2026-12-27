@@ -32,7 +32,7 @@ noncomputable section
 
 open Real
 
-namespace CascadeVNext.Phase3RosenbrockHsgpSpec
+namespace Cascade.Phase3RosenbrockHsgpSpec
 
 /-- 1. Exact Rosenbrock valley flattening under whitened quadratic shear. -/
 def rosenbrock_shear_flattening_exact : Prop :=
@@ -62,4 +62,4 @@ def hsgp_per_row_log_var_deriv : Prop :=
       (-(1 / 2 : ℝ) + (1 / 2 : ℝ) * Real.exp (-lv) * q)
       lv
 
-end CascadeVNext.Phase3RosenbrockHsgpSpec
+end Cascade.Phase3RosenbrockHsgpSpec

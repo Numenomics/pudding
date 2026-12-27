@@ -1,6 +1,6 @@
 /-
   Cascade vNext — Phase 3 Wave 7 Batch R proofs (R1–R8).
-  Proves the frozen specs in `CascadeVNext.Phase3VariationalSpec`.
+  Proves the frozen specs in `Cascade.Phase3VariationalSpec`.
 -/
 
 import Foundations.VariationalSpec
@@ -11,7 +11,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-namespace CascadeVNext.Phase3Variational
+namespace Cascade.Phase3Variational
 
 open MeasureTheory
 open scoped BigOperators
@@ -355,4 +355,4 @@ theorem laplace_evidence_gaussian_1d :
 #print axioms natural_gradient_reparam_invariance_1d
 #print axioms laplace_evidence_gaussian_1d
 
-end CascadeVNext.Phase3Variational
+end Cascade.Phase3Variational

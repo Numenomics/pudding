@@ -7,8 +7,8 @@ import Mathlib.Tactic
 # Progressive Basin Screening & Unimodal Warmup Allocation
 
 Formalizes the mathematical guarantees behind two-stage progressive basin
-screening (`numenomics-vnext/src/cascade/v06/basin_explorers.rs`) and unimodal
-warmup restoration (`numenomics-vnext/src/cascade/v06/adaptive_walnuts.rs`):
+screening (`numenomics-cascade/src/cascade/v06/basin_explorers.rs`) and unimodal
+warmup restoration (`numenomics-cascade/src/cascade/v06/adaptive_walnuts.rs`):
 
 1. **Non-discovery probability & Good-Turing bound honesty:**
    - For any unseen basin with per-start discovery probability `p ∈ [0, 1]`,

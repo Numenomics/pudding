@@ -3,7 +3,7 @@ import Cascade.Specs.EnginePhase1Spec
 /-!
 # Cascade vNext, `CertifiedCore`: mass enclosure and the TV certificate
 
-Proofs of the `CertifiedCore` total-variation targets of `CascadeVNext.Phase1Spec`:
+Proofs of the `CertifiedCore` total-variation targets of `Cascade.Phase1Spec`:
 
 * `cell_mass_enclosure`: `Q e^{lo} ≤ ∫_cell e^{r} ≤ Q e^{hi}`;
 * `tv_test_functions`: for a minorant `0 ≤ g ≤ f` with `0 < M ≤ ∫ g` and `∫ (f - g) ≤ U`,
@@ -17,9 +17,9 @@ The core inequality: with `F = ∫ f`, `G = ∫ g`, `a = ∫ φ f`, `b = ∫ φ 
 `0 ≤ b ≤ G`, `0 ≤ a - b ≤ F - G`, hence `|a/F - b/G| ≤ (F - G)/F ≤ U/(M + U)`.
 -/
 
-namespace CascadeVNext.CertTv
+namespace Cascade.CertTv
 
-open CascadeVNext
+open Cascade
 open Real MeasureTheory ProbabilityTheory
 
 theorem cell_mass_enclosure : Spec.cell_mass_enclosure := by
@@ -187,4 +187,4 @@ theorem tv_bound_range : Spec.tv_bound_range := by
   rw [div_le_div_iff₀ h1 h2]
   nlinarith [mul_le_mul_of_nonneg_left hUU' hM.le]
 
-end CascadeVNext.CertTv
+end Cascade.CertTv

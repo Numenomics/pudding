@@ -8,7 +8,7 @@ way to find a without scanning coordinate axes. No root search, sampling
 or differentiability theorem is assumed to have been verified.
 -/
 
-namespace CascadeVNext.FiberNormal
+namespace Cascade.FiberNormal
 
 /-- Component of the score at signed distance parameter s. The last
 term is entirely normal to the slice. -/
@@ -99,4 +99,4 @@ theorem signal_even (g : Rat → Rat) (h : Rat) : diff g (-h) = diff g h := by
   rw [Rat.neg_neg]
   grind
 
-end CascadeVNext.FiberNormal
+end Cascade.FiberNormal

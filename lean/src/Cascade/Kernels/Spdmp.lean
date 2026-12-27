@@ -3,7 +3,7 @@ import Cascade.Specs.EnginePhase1Spec
 /-!
 # `AutoHorizon-SPDMP` (`numenomics-cert-pdmp/src/spdmp.rs`)
 
-Proves the frozen `CascadeVNext.Spec` statements for the event engine: the exact
+Proves the frozen `Cascade.Spec` statements for the event engine: the exact
 analytic log-barrier hazard inversion (trajectories never reach the wall), the Ising
 inclusion-mask face-flux balance of the sticky release rate, the exact affine Zig-Zag
 rate of the lattice slab, and the Lubachevsky conservative lookahead bound.
@@ -11,9 +11,9 @@ rate of the lattice slab, and the Lubachevsky conservative lookahead bound.
 
 noncomputable section
 
-namespace CascadeVNext.Spdmp
+namespace Cascade.Spdmp
 
-open CascadeVNext Real MeasureTheory
+open Cascade Real MeasureTheory
 open scoped BigOperators
 
 /-! ## Analytic log-barrier -/
@@ -325,4 +325,4 @@ theorem lookahead_unit_speed : Spec.lookahead_unit_speed := by
   have := (lookahead_bound x v t Δ 1 hΔ hcont hderiv hbound s hs).2
   simpa using this
 
-end CascadeVNext.Spdmp
+end Cascade.Spdmp

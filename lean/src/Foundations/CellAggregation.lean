@@ -11,7 +11,7 @@ import Foundations.CellAggregationSpec
 # log-CDF primitives, and the exact cell-aggregation hoist
 
 Proofs of the six frozen `Prop` targets of
-`CascadeVNext.Phase3CellAggregationSpec`:
+`Cascade.Phase3CellAggregationSpec`:
 
 * **C1** is `Finset.sum_const` over each cell (`∑ _ : Fin n, l = n • l`).
 * **C2** is `HasDerivAt.const_mul`.
@@ -25,15 +25,15 @@ Proofs of the six frozen `Prop` targets of
 noncomputable section
 
 open Real MeasureTheory ProbabilityTheory
-open CascadeVNext.Phase3CellAggregationSpec
+open Cascade.Phase3CellAggregationSpec
 open scoped BigOperators
 
-namespace CascadeVNext
+namespace Cascade
 
 /-! ## C1. Exact cell-aggregation identity -/
 
 theorem cell_aggregation_identity :
-    CascadeVNext.Phase3CellAggregationSpec.cell_aggregation_identity := by
+    Cascade.Phase3CellAggregationSpec.cell_aggregation_identity := by
   intro K η counts
   refine Finset.sum_congr rfl fun c _ => ?_
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -41,14 +41,14 @@ theorem cell_aggregation_identity :
 /-! ## C2. Exact gradient scaling under aggregation -/
 
 theorem cell_aggregation_gradient :
-    CascadeVNext.Phase3CellAggregationSpec.cell_aggregation_gradient := by
+    Cascade.Phase3CellAggregationSpec.cell_aggregation_gradient := by
   intro f x d n hf
   exact hf.const_mul (n : ℝ)
 
 /-! ## C3. `log_diff_exp` algebraic identity -/
 
 theorem log_diff_exp_identity :
-    CascadeVNext.Phase3CellAggregationSpec.log_diff_exp_identity := by
+    Cascade.Phase3CellAggregationSpec.log_diff_exp_identity := by
   intro a b hb
   have hpos : 0 < Real.exp a - Real.exp b := by
     have h := Real.exp_lt_exp.mpr hb
@@ -64,7 +64,7 @@ theorem log_diff_exp_identity :
 /-! ## C4. `log_diff_exp` monotonicity and bound -/
 
 theorem log_diff_exp_monotone :
-    CascadeVNext.Phase3CellAggregationSpec.log_diff_exp_monotone := by
+    Cascade.Phase3CellAggregationSpec.log_diff_exp_monotone := by
   intro a₁ a₂ b hb hle
   have hpos₁ : 0 < Real.exp a₁ - Real.exp b := by
     have h := Real.exp_lt_exp.mpr hb
@@ -102,7 +102,7 @@ lemma integrable_normalPdf : Integrable normalPdf := by
   exact integrable_gaussianPDFReal 0 1
 
 theorem normal_cdf_symmetry :
-    CascadeVNext.Phase3CellAggregationSpec.normal_cdf_symmetry := by
+    Cascade.Phase3CellAggregationSpec.normal_cdf_symmetry := by
   intro x
   have htotal : (∫ t, normalPdf t) = 1 := by
     unfold normalPdf
@@ -115,9 +115,9 @@ theorem normal_cdf_symmetry :
   linarith [hsplit, htotal, htail]
 
 theorem normal_lccdf_symmetry :
-    CascadeVNext.Phase3CellAggregationSpec.normal_lccdf_symmetry := by
+    Cascade.Phase3CellAggregationSpec.normal_lccdf_symmetry := by
   intro x _
   unfold normalLccdf normalLcdf
   rw [normal_cdf_symmetry x]
 
-end CascadeVNext
+end Cascade

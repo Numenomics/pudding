@@ -43,7 +43,7 @@ noncomputable section
 
 open scoped BigOperators
 
-namespace CascadeVNext
+namespace Cascade
 
 namespace Phase3SymmetryNrptSpec
 
@@ -93,7 +93,7 @@ end Phase3SymmetryNrptSpec
 /-! ## Rank 1: fundamental-domain pushforward -/
 
 theorem fundamental_domain_pushforward_exact :
-    CascadeVNext.Phase3SymmetryNrptSpec.fundamental_domain_pushforward_exact := by
+    Cascade.Phase3SymmetryNrptSpec.fundamental_domain_pushforward_exact := by
   intro α G _ _ _ _ act F π f hπ hpart
   have hcard : (Fintype.card G : ℝ) ≠ 0 := by
     have : 0 < Fintype.card G := Fintype.card_pos
@@ -146,7 +146,7 @@ theorem fundamental_domain_pushforward_exact :
 /-! ## Rank 4: DEO swap invariance -/
 
 theorem deo_swap_preserves_product_measure :
-    CascadeVNext.Phase3SymmetryNrptSpec.deo_swap_preserves_product_measure := by
+    Cascade.Phase3SymmetryNrptSpec.deo_swap_preserves_product_measure := by
   constructor
   · -- Pairwise swap detailed balance: `min 1 r = r * min 1 (1 / r)`.
     intro β₁ β₂ ℓx ℓy p₀x p₀y _hx _hy
@@ -209,7 +209,7 @@ private theorem phi_tangent_le {a r : ℝ} (_ha0 : 0 ≤ a) (ha1 : a < 1)
   linarith [hid ▸ hnonneg]
 
 theorem syed_round_trip_rate_bound :
-    CascadeVNext.Phase3SymmetryNrptSpec.syed_round_trip_rate_bound := by
+    Cascade.Phase3SymmetryNrptSpec.syed_round_trip_rate_bound := by
   intro L r Λ hL hr hsum hΛL
   have hLpos : (0 : ℝ) < L := by exact_mod_cast hL
   have hΛ0 : 0 ≤ Λ := by
@@ -252,30 +252,30 @@ theorem syed_round_trip_rate_bound :
 
 namespace Phase3SymmetryNrpt
 
-/-- Alias of `CascadeVNext.fundamental_domain_pushforward_exact`. -/
+/-- Alias of `Cascade.fundamental_domain_pushforward_exact`. -/
 theorem fundamental_domain_pushforward_exact :
-    CascadeVNext.Phase3SymmetryNrptSpec.fundamental_domain_pushforward_exact :=
-  CascadeVNext.fundamental_domain_pushforward_exact
+    Cascade.Phase3SymmetryNrptSpec.fundamental_domain_pushforward_exact :=
+  Cascade.fundamental_domain_pushforward_exact
 
-/-- Alias of `CascadeVNext.deo_swap_preserves_product_measure`. -/
+/-- Alias of `Cascade.deo_swap_preserves_product_measure`. -/
 theorem deo_swap_preserves_product_measure :
-    CascadeVNext.Phase3SymmetryNrptSpec.deo_swap_preserves_product_measure :=
-  CascadeVNext.deo_swap_preserves_product_measure
+    Cascade.Phase3SymmetryNrptSpec.deo_swap_preserves_product_measure :=
+  Cascade.deo_swap_preserves_product_measure
 
-/-- Alias of `CascadeVNext.syed_round_trip_rate_bound`. -/
+/-- Alias of `Cascade.syed_round_trip_rate_bound`. -/
 theorem syed_round_trip_rate_bound :
-    CascadeVNext.Phase3SymmetryNrptSpec.syed_round_trip_rate_bound :=
-  CascadeVNext.syed_round_trip_rate_bound
+    Cascade.Phase3SymmetryNrptSpec.syed_round_trip_rate_bound :=
+  Cascade.syed_round_trip_rate_bound
 
 end Phase3SymmetryNrpt
 
-end CascadeVNext
+end Cascade
 
 end
 
-#print axioms CascadeVNext.fundamental_domain_pushforward_exact
-#print axioms CascadeVNext.deo_swap_preserves_product_measure
-#print axioms CascadeVNext.syed_round_trip_rate_bound
-#print axioms CascadeVNext.Phase3SymmetryNrpt.fundamental_domain_pushforward_exact
-#print axioms CascadeVNext.Phase3SymmetryNrpt.deo_swap_preserves_product_measure
-#print axioms CascadeVNext.Phase3SymmetryNrpt.syed_round_trip_rate_bound
+#print axioms Cascade.fundamental_domain_pushforward_exact
+#print axioms Cascade.deo_swap_preserves_product_measure
+#print axioms Cascade.syed_round_trip_rate_bound
+#print axioms Cascade.Phase3SymmetryNrpt.fundamental_domain_pushforward_exact
+#print axioms Cascade.Phase3SymmetryNrpt.deo_swap_preserves_product_measure
+#print axioms Cascade.Phase3SymmetryNrpt.syed_round_trip_rate_bound

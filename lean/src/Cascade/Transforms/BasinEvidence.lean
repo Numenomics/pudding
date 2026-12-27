@@ -10,7 +10,7 @@ import Mathlib.Tactic
 
 Chains that sit in different basins each look converged. Cascade weighs the basins against each
 other during warmup and drops those of negligible mass
-(`numenomics-vnext/src/cascade/v06/basin_evidence.rs`). This file proves what that rests on.
+(`numenomics-cascade/src/cascade/v06/basin_evidence.rs`). This file proves what that rests on.
 
 1. **Why the previous score fails.** Median log-density plus the logs of the coordinate scales is
    the log mass only up to a constant that depends on the shape of the basin (`basinScore_eq`).

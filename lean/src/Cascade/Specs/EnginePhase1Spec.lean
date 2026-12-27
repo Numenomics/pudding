@@ -11,8 +11,8 @@ import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 # Numenomics Cascade vNext, Phase 1 — frozen formal specification
 
 This file holds **only** data structures, definitions and target statements.
-Every target theorem is a `def … : Prop` in `CascadeVNext.Spec`. Each proof module
-must prove exactly `theorem X : CascadeVNext.Spec.X`, so a statement can never be
+Every target theorem is a `def … : Prop` in `Cascade.Spec`. Each proof module
+must prove exactly `theorem X : Cascade.Spec.X`, so a statement can never be
 weakened without editing this file. Edits here are logged as Spec Findings in
 `VNEXT_REPORT.md`.
 
@@ -39,7 +39,7 @@ noncomputable section
 open Real MeasureTheory ProbabilityTheory Matrix
 open scoped BigOperators ENNReal NNReal
 
-namespace CascadeVNext
+namespace Cascade
 
 /-- `special::HALF_LN_2PI = ln(2π) / 2`. -/
 def halfLn2Pi : ℝ := Real.log (2 * π) / 2
@@ -1172,4 +1172,4 @@ def sqrt_alloc_integer_step : Prop :=
 
 end Spec
 
-end CascadeVNext
+end Cascade
