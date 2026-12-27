@@ -12,19 +12,23 @@ import NumenomicsPPL.BijectorStability
 
 Formalizes Item 3 of `Numenomics/pudding#132`:
 
-* `lower_triangular_det_eq_prod` — the determinant of any lower-triangular `n × n` matrix
-  (`∀ i j, i < j → J i j = 0`) equals the product of its diagonal entries `∏ i, J i i`.
-* `lower_triangular_log_abs_det` — when all diagonal entries are strictly positive,
-  `Real.log |J.det| = ∑ i, Real.log (J i i)`.
-* `dependent_interval_log_jac_sum` — general `n`-step dependent-interval log-Jacobian under
-  topological ordering (`lo_i(x_{<i}) < hi_i(x_{<i})`) in tail-stable `log1pExp` form.
-* `garch11Forward`, `garch11Jac` — exact GARCH(1,1) dependent interval bijector
-  `α = sigmoid u₀ ∈ (0, 1)`, `β = (1 - α) * sigmoid u₁ ∈ (0, 1 - α)` and its lower-triangular
-  Jacobian matrix.
-* `garch11_hasFDerivAt` — exact Fréchet derivative proof matching `garch11Jac`.
-* `garch11_det_eq`, `garch11_det_pos` — `det J = a (1 - a)^2 s (1 - s) > 0`.
-* `garch11_log_abs_det` — exact identity `log |det J| = log a + 2 log(1 - a) + log s + log(1 - s)`.
-* `garch11_log_abs_det_stable` — tail-stable `log1pExp` form matching Pass 6 runtime.
+* `lower_triangular_det_eq_prod` & `lower_triangular_log_abs_det` — determinant and log-Jacobian
+  of any lower-triangular `n × n` matrix.
+* **First-principles DAG topological derivation** (deriving — not assuming — triangularity and
+  diagonal entries from DAG ordering):
+  * `DependsOnlyOnEarlier` — bound function `g : (Fin n → ℝ) → ℝ` depends only on strictly earlier
+    coordinates `k < i`.
+  * `hasFDerivAt_single_zero_of_depends_earlier` — proves partial derivative along `e_j` vanishes
+    for all `j ≥ i`.
+  * `dependentIntervalMap` & `dependentIntervalMap_hasFDerivAt` — exact Fréchet derivative of a
+    general `n`-step DAG dependent-interval bijector `x_i = lo_i(u_{<i}) + (hi_i(u_{<i}) - lo_i(u_{<i})) * sigmoid(u_i)`.
+  * `dependentIntervalMap_jacobian_lower` & `dependentIntervalMap_jacobian_diag` — **derives**
+    lower-triangularity and exact diagonal `(hi_i - lo_i) * sigmoid(u_i) * (1 - sigmoid(u_i))`
+    solely from DAG topological ordering.
+  * `dependentIntervalMap_log_abs_det` — derives the tail-stable `log1pExp` log-Jacobian sum
+    for any topologically ordered dependent-interval DAG.
+* **Concrete GARCH(1,1) instantiation:** `garch11Forward`, `garch11Jac`, `garch11_in_support`,
+  `garch11_hasFDerivAt`, `garch11_det_eq`, `garch11_log_abs_det`, `garch11_log_abs_det_stable`.
 -/
 
 noncomputable section
@@ -58,11 +62,7 @@ theorem lower_triangular_log_abs_det {n : ℕ} (J : Matrix (Fin n) (Fin n) ℝ)
     Finset.prod_pos fun i _ => hpos i
   rw [abs_of_pos hprod_pos, Real.log_prod fun i _ => (hpos i).ne']
 
-/-- General `n`-step dependent-interval change of variables under topological ordering:
-if each coordinate `i` maps `u_i ↦ lo_i + (hi_i - lo_i) * sigmoid(u_i)` where `lo_i < hi_i` depend
-only on strictly earlier coordinates `j < i`, then the Jacobian is lower-triangular with diagonal
-`(hi_i - lo_i) * sigmoid(u_i) * (1 - sigmoid(u_i))` and log-Jacobian
-`∑ i, (log(hi_i - lo_i) - log1pExp(-u_i) - log1pExp(u_i))`. -/
+/-- General `n`-step dependent-interval change of variables given a lower-triangular Jacobian. -/
 theorem dependent_interval_log_jac_sum {n : ℕ}
     (J : Matrix (Fin n) (Fin n) ℝ)
     (lo hi u : Fin n → ℝ)
@@ -102,6 +102,156 @@ theorem hasDerivAt_sigmoid (u : ℝ) :
   unfold sigmoid
   field_simp [hpos.ne']
   ring
+
+/-! ## First-Principles Derivation of Triangularity & Diagonal from DAG Topological Ordering -/
+
+/-- DAG topological ordering constraint on coordinate `i`: `g` depends only on strictly earlier
+coordinates `k < i`. -/
+def DependsOnlyOnEarlier {n : ℕ} (i : Fin n) (g : (Fin n → ℝ) → ℝ) : Prop :=
+  ∀ u v : Fin n → ℝ, (∀ k : Fin n, k < i → u k = v k) → g u = g v
+
+/-- Core DAG lemma: if `g` depends only on strictly earlier coordinates `k < i` and has Fréchet
+derivative `L` at `u`, then its partial derivative along every basis vector `e_j` with `i ≤ j`
+vanishes (`L (Pi.single j 1) = 0`). -/
+theorem hasFDerivAt_single_zero_of_depends_earlier {n : ℕ} {i j : Fin n}
+    {g : (Fin n → ℝ) → ℝ} {L : (Fin n → ℝ) →L[ℝ] ℝ} {u : Fin n → ℝ}
+    (hdep : DependsOnlyOnEarlier i g)
+    (hg : HasFDerivAt g L u)
+    (hij : i ≤ j) :
+    L (Pi.single j (1 : ℝ)) = 0 := by
+  let γ : ℝ → (Fin n → ℝ) := fun t => u + t • Pi.single j (1 : ℝ)
+  have hγ : HasDerivAt γ (Pi.single (M := fun _ : Fin n => ℝ) j (1 : ℝ)) 0 := by
+    have h1 :
+        HasDerivAt (fun t : ℝ => t • Pi.single (M := fun _ : Fin n => ℝ) j (1 : ℝ))
+          ((1 : ℝ) • Pi.single (M := fun _ : Fin n => ℝ) j (1 : ℝ)) 0 := by
+      simpa using (hasDerivAt_id (0 : ℝ)).smul_const (Pi.single (M := fun _ : Fin n => ℝ) j (1 : ℝ))
+    simpa [γ] using h1.const_add u
+  have hcomp : HasDerivAt (g ∘ γ) (L (Pi.single j (1 : ℝ))) 0 := by
+    have h0 : γ 0 = u := by simp [γ]
+    rw [← h0] at hg
+    exact hg.comp_hasDerivAt 0 hγ
+  have hconst : g ∘ γ = fun _ => g u := by
+    funext t
+    apply hdep
+    intro k hk
+    have hkj : k ≠ j := ne_of_lt (lt_of_lt_of_le hk hij)
+    simp [γ, Pi.single_eq_of_ne hkj]
+  rw [hconst] at hcomp
+  exact hcomp.unique (hasDerivAt_const (0 : ℝ) (g u))
+
+/-- General `n`-step dependent-interval forward bijector `u ↦ x` where coordinate `i` maps
+`u_i ↦ lo_i(u) + (hi_i(u) - lo_i(u)) * sigmoid(u_i)`. -/
+def dependentIntervalMap {n : ℕ}
+    (lo_fn hi_fn : Fin n → (Fin n → ℝ) → ℝ) (u : Fin n → ℝ) (i : Fin n) : ℝ :=
+  lo_fn i u + (hi_fn i u - lo_fn i u) * sigmoid (u i)
+
+/-- Continuous linear map for the exact Fréchet derivative of `dependentIntervalMap` at `u`. -/
+def dependentIntervalFDeriv {n : ℕ}
+    (lo_fn hi_fn : Fin n → (Fin n → ℝ) → ℝ)
+    (dLo dHi : Fin n → (Fin n → ℝ) →L[ℝ] ℝ)
+    (u : Fin n → ℝ) : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) :=
+  ContinuousLinearMap.pi fun i =>
+    dLo i
+      + (hi_fn i u - lo_fn i u) •
+          ((sigmoid (u i) * (1 - sigmoid (u i))) • ContinuousLinearMap.proj (R := ℝ) i)
+      + sigmoid (u i) • (dHi i - dLo i)
+
+/-- Exact Fréchet derivative of `dependentIntervalMap` at `u` for arbitrary differentiable bound
+functions `lo_fn`, `hi_fn`. -/
+theorem dependentIntervalMap_hasFDerivAt {n : ℕ}
+    (lo_fn hi_fn : Fin n → (Fin n → ℝ) → ℝ)
+    (dLo dHi : Fin n → (Fin n → ℝ) →L[ℝ] ℝ)
+    (u : Fin n → ℝ)
+    (hLo : ∀ i, HasFDerivAt (lo_fn i) (dLo i) u)
+    (hHi : ∀ i, HasFDerivAt (hi_fn i) (dHi i) u) :
+    HasFDerivAt (dependentIntervalMap lo_fn hi_fn)
+      (dependentIntervalFDeriv lo_fn hi_fn dLo dHi u) u := by
+  refine hasFDerivAt_pi.mpr fun i => ?_
+  have hwidth : HasFDerivAt (fun x => hi_fn i x - lo_fn i x) (dHi i - dLo i) u :=
+    (hHi i).sub (hLo i)
+  have hproj : HasFDerivAt (fun x : Fin n → ℝ => x i)
+      (ContinuousLinearMap.proj (R := ℝ) i) u :=
+    hasFDerivAt_apply i u
+  have hsig : HasFDerivAt (fun x : Fin n → ℝ => sigmoid (x i))
+      ((sigmoid (u i) * (1 - sigmoid (u i))) • ContinuousLinearMap.proj (R := ℝ) i) u :=
+    HasDerivAt.comp_hasFDerivAt (h₂ := sigmoid) u (hasDerivAt_sigmoid (u i)) hproj
+  have hmul := hwidth.mul hsig
+  have hadd := (hLo i).add hmul
+  change HasFDerivAt
+    (fun x => lo_fn i x + (hi_fn i x - lo_fn i x) * sigmoid (x i)) _ u
+  refine hadd.congr_fderiv ?_
+  ext v
+  simp [add_assoc]
+
+/-- Matrix representation `(J)_{i,j} = (DF (e_j))_i` of a linear map `DF : ℝ^n →L ℝ^n`. -/
+def jacobianMatrix {n : ℕ} (DF : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) : Matrix (Fin n) (Fin n) ℝ :=
+  Matrix.of fun i j => DF (Pi.single j (1 : ℝ)) i
+
+/-- **Derived lower-triangularity:** under DAG topological ordering (`lo_fn i`, `hi_fn i` depend
+only on strictly earlier coordinates `k < i`), every strictly upper-triangular entry `(i < j)` of
+the Fréchet Jacobian vanishes. -/
+theorem dependentIntervalMap_jacobian_lower {n : ℕ}
+    (lo_fn hi_fn : Fin n → (Fin n → ℝ) → ℝ)
+    (dLo dHi : Fin n → (Fin n → ℝ) →L[ℝ] ℝ)
+    (u : Fin n → ℝ)
+    (hLo : ∀ i, HasFDerivAt (lo_fn i) (dLo i) u)
+    (hHi : ∀ i, HasFDerivAt (hi_fn i) (dHi i) u)
+    (hLo_dep : ∀ i, DependsOnlyOnEarlier i (lo_fn i))
+    (hHi_dep : ∀ i, DependsOnlyOnEarlier i (hi_fn i)) :
+    ∀ i j : Fin n, i < j →
+      jacobianMatrix (dependentIntervalFDeriv lo_fn hi_fn dLo dHi u) i j = 0 := by
+  intro i j hij
+  have hlo0 : dLo i (Pi.single j (1 : ℝ)) = 0 :=
+    hasFDerivAt_single_zero_of_depends_earlier (hLo_dep i) (hLo i) (le_of_lt hij)
+  have hhi0 : dHi i (Pi.single j (1 : ℝ)) = 0 :=
+    hasFDerivAt_single_zero_of_depends_earlier (hHi_dep i) (hHi i) (le_of_lt hij)
+  have hne : i ≠ j := ne_of_lt hij
+  simp [jacobianMatrix, dependentIntervalFDeriv, hlo0, hhi0, Pi.single_eq_of_ne hne]
+
+/-- **Derived diagonal formula:** under DAG topological ordering, the `i`-th diagonal entry of the
+Fréchet Jacobian equals `(hi_fn i u - lo_fn i u) * sigmoid(u i) * (1 - sigmoid(u i))`. -/
+theorem dependentIntervalMap_jacobian_diag {n : ℕ}
+    (lo_fn hi_fn : Fin n → (Fin n → ℝ) → ℝ)
+    (dLo dHi : Fin n → (Fin n → ℝ) →L[ℝ] ℝ)
+    (u : Fin n → ℝ)
+    (hLo : ∀ i, HasFDerivAt (lo_fn i) (dLo i) u)
+    (hHi : ∀ i, HasFDerivAt (hi_fn i) (dHi i) u)
+    (hLo_dep : ∀ i, DependsOnlyOnEarlier i (lo_fn i))
+    (hHi_dep : ∀ i, DependsOnlyOnEarlier i (hi_fn i)) :
+    ∀ i : Fin n,
+      jacobianMatrix (dependentIntervalFDeriv lo_fn hi_fn dLo dHi u) i i =
+        (hi_fn i u - lo_fn i u) * sigmoid (u i) * (1 - sigmoid (u i)) := by
+  intro i
+  have hlo0 : dLo i (Pi.single i (1 : ℝ)) = 0 :=
+    hasFDerivAt_single_zero_of_depends_earlier (hLo_dep i) (hLo i) le_rfl
+  have hhi0 : dHi i (Pi.single i (1 : ℝ)) = 0 :=
+    hasFDerivAt_single_zero_of_depends_earlier (hHi_dep i) (hHi i) le_rfl
+  simp [jacobianMatrix, dependentIntervalFDeriv, hlo0, hhi0, Pi.single_eq_same]
+  ring
+
+/-- **End-to-end DAG dependent-interval change-of-variables theorem:**
+from ONLY DAG topological ordering (`DependsOnlyOnEarlier`), differentiability of the bound maps,
+and strict ordering `lo_fn i u < hi_fn i u`, derives the exact tail-stable `log1pExp` log-Jacobian
+of the Fréchet derivative matrix without assuming triangularity or the diagonal formula. -/
+theorem dependentIntervalMap_log_abs_det {n : ℕ}
+    (lo_fn hi_fn : Fin n → (Fin n → ℝ) → ℝ)
+    (dLo dHi : Fin n → (Fin n → ℝ) →L[ℝ] ℝ)
+    (u : Fin n → ℝ)
+    (hLo : ∀ i, HasFDerivAt (lo_fn i) (dLo i) u)
+    (hHi : ∀ i, HasFDerivAt (hi_fn i) (dHi i) u)
+    (hLo_dep : ∀ i, DependsOnlyOnEarlier i (lo_fn i))
+    (hHi_dep : ∀ i, DependsOnlyOnEarlier i (hi_fn i))
+    (hbounds : ∀ i, lo_fn i u < hi_fn i u) :
+    Real.log |(jacobianMatrix (dependentIntervalFDeriv lo_fn hi_fn dLo dHi u)).det| =
+      ∑ i : Fin n, (Real.log (hi_fn i u - lo_fn i u) - log1pExp (-u i) - log1pExp (u i)) :=
+  dependent_interval_log_jac_sum
+    (jacobianMatrix (dependentIntervalFDeriv lo_fn hi_fn dLo dHi u))
+    (fun i => lo_fn i u)
+    (fun i => hi_fn i u)
+    u
+    (dependentIntervalMap_jacobian_lower lo_fn hi_fn dLo dHi u hLo hHi hLo_dep hHi_dep)
+    hbounds
+    (dependentIntervalMap_jacobian_diag lo_fn hi_fn dLo dHi u hLo hHi hLo_dep hHi_dep)
 
 /-! ## Exact GARCH(1,1) Dependent Interval Bijector (`β ∈ (0, 1 - α)`) -/
 
