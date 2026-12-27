@@ -93,6 +93,19 @@ import Cascade.Certificates.ProgressiveBasinScreen
 import Cascade.Certificates.UndiscoveredBasins
 import Cascade.Certificates.PairSearch
 import Cascade.Transforms.MaskedBranchBatch
+import Cascade.Bridges.DiagonalChartAndRqmc
+import Cascade.Certificates.CrownOsSweepLineBsp
+import Cascade.Kernels.LogisticHessianCv
+import Cascade.Kernels.PdmpColumnFactorization
+import Cascade.Kernels.SoaParallelInvariance
+import Cascade.Transforms.AlgoBlas3Identities
+import Cascade.Transforms.AlgoCurlCrownSteinIdentities
+import Cascade.Transforms.CascadeSbiFastIdentities
+import Cascade.Transforms.CondGaussianFlatTop
+import Cascade.Transforms.FusedBasisPullback
+import Cascade.Transforms.IrDiscreteAndJetIdentities
+import Cascade.Transforms.IrQuadratureAndIntervalIdentities
+import Cascade.Transforms.OdeScalarAndImqKsd
 
 /-!
 # Axiom audit
@@ -1824,3 +1837,281 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.Bridges.CrossFitBridgeAndImhThin.imh_thinned_iat_le
 #print axioms Cascade.Bridges.CrossFitBridgeAndImhThin.imh_thinned_iat_le_two
 #print axioms Cascade.Bridges.CrossFitBridgeAndImhThin.imh_thinned_iat_le_five_fourths
+
+
+/-! ## Fused orthogonal-basis pullback & Cholesky-Gram equivalence (`FusedBasisPullback`) -/
+
+#print axioms Cascade.Transforms.FusedBasisPullback.fusedBasis_forward_eq
+#print axioms Cascade.Transforms.FusedBasisPullback.fusedBasis_affine_forward_eq
+#print axioms Cascade.Transforms.FusedBasisPullback.fusedBasis_vjp_eq
+#print axioms Cascade.Transforms.FusedBasisPullback.fusedBasis_vjp_dot_eq
+#print axioms Cascade.Transforms.FusedBasisPullback.fusedBasis_hasFDerivAt
+#print axioms Cascade.Transforms.FusedBasisPullback.fusedBasis_gram_eq
+#print axioms Cascade.Transforms.FusedBasisPullback.fusedBasis_gram_det_eq
+#print axioms Cascade.Transforms.FusedBasisPullback.fusedBasis_orthonormal
+#print axioms Cascade.Transforms.FusedBasisPullback.fusedBasis_orthonormal_det
+#print axioms Cascade.Transforms.FusedBasisPullback.cholGram_gram_isUnit
+#print axioms Cascade.Transforms.FusedBasisPullback.cholGram_gram_inv_eq
+#print axioms Cascade.Transforms.FusedBasisPullback.cholGram_orthonormal
+#print axioms Cascade.Transforms.FusedBasisPullback.cholGram_reconstruct
+#print axioms Cascade.Transforms.FusedBasisPullback.cholGram_range_eq
+#print axioms Cascade.Transforms.FusedBasisPullback.cholGram_projector_eq
+#print axioms Cascade.Transforms.FusedBasisPullback.cholGram_projector_symm
+#print axioms Cascade.Transforms.FusedBasisPullback.cholGram_projector_idempotent
+#print axioms Cascade.Transforms.FusedBasisPullback.cholGram_equiv_qr_projector
+#print axioms Cascade.Transforms.FusedBasisPullback.sqrt_p_eq_inv_sqrt_p_inv
+#print axioms Cascade.Transforms.FusedBasisPullback.inv_p_eq_inv_sqrt_p_sq
+#print axioms Cascade.Transforms.FusedBasisPullback.exp_s_over_p_eq_mul
+
+/-! ## Diagonal Chart Equivalence, Zero-Weight Pruning & RQMC Replicate Invariance (`DiagonalChartAndRqmc`) -/
+
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.diagonal_det_pos
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.diagonal_inv_eq
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.diagonal_log_det_eq
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.diagonal_forward_eq
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.diagonal_transpose_mulVec_eq
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.diagonal_inv_transpose_mulVec_eq
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.diagonal_whitened_eq
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.diagonal_quadForm_eq
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.diagonal_chart_equivalence
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.diagonal_cholesky_sqrt
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.responsibility_nonneg
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.score_sub_prunedScore
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.responsibility_pruning_norm_bound
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.responsibility_pruning_exact_of_zero
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.exp_sub_logSumExp_eq_responsibility
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.responsibility_pruning_log_threshold_bound
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.pooledMean_perm_invariant
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.sampleVar_perm_invariant
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.pooledLogEvidence_perm_invariant
+#print axioms Cascade.Bridges.DiagonalChartAndRqmc.relVar_perm_invariant
+
+/-! ## CPU SoA Parallel Schedule Invariance & Waste-Free Carry-Over (`SoaParallelInvariance`) -/
+
+#print axioms Cascade.Kernels.SoaParallelInvariance.soaIndex_mod
+#print axioms Cascade.Kernels.SoaParallelInvariance.soaIndex_div
+#print axioms Cascade.Kernels.SoaParallelInvariance.soaIndex_injective
+#print axioms Cascade.Kernels.SoaParallelInvariance.soaIndex_disjoint_chains
+#print axioms Cascade.Kernels.SoaParallelInvariance.soaIndex_lt_backing
+#print axioms Cascade.Kernels.SoaParallelInvariance.writeLane_self
+#print axioms Cascade.Kernels.SoaParallelInvariance.writeLane_other_chain
+#print axioms Cascade.Kernels.SoaParallelInvariance.writeLane_comm
+#print axioms Cascade.Kernels.SoaParallelInvariance.chainStep_comm
+#print axioms Cascade.Kernels.SoaParallelInvariance.runSchedule_perm_eq
+#print axioms Cascade.Kernels.SoaParallelInvariance.parallel_perm_schedule_eq_sequential
+#print axioms Cascade.Kernels.SoaParallelInvariance.chunked_parallel_eq_sequential
+#print axioms Cascade.Kernels.SoaParallelInvariance.coord_outer_eq_chain_outer
+#print axioms Cascade.Kernels.SoaParallelInvariance.multi_step_schedule_invariant
+#print axioms Cascade.Kernels.SoaParallelInvariance.lockstep_batch_eval_calls
+#print axioms Cascade.Kernels.SoaParallelInvariance.hmcTransition_preserves_cache
+#print axioms Cascade.Kernels.SoaParallelInvariance.wasteFree_carryOver_eq_naive
+#print axioms Cascade.Kernels.SoaParallelInvariance.wasteFree_carryOver_eval_savings
+
+/-! ## PDMP Column Factorization, Incremental Updates, Lazy BPS Sync & Stuck-Clock Invariance (`PdmpColumnFactorization`) -/
+
+#print axioms Cascade.Kernels.PdmpColumnFactorization.trace_scatter_cholesky_eq_col_sum
+#print axioms Cascade.Kernels.PdmpColumnFactorization.trace_scatter_cholesky_lowerTri
+#print axioms Cascade.Kernels.PdmpColumnFactorization.cholesky_logDet_eq_two_sum_diag
+#print axioms Cascade.Kernels.PdmpColumnFactorization.cholesky_potential_col_decomp
+#print axioms Cascade.Kernels.PdmpColumnFactorization.colPotential_hasDerivAt
+#print axioms Cascade.Kernels.PdmpColumnFactorization.cholesky_partial_deriv_exact
+#print axioms Cascade.Kernels.PdmpColumnFactorization.cholesky_partial_deriv_col_independent
+#print axioms Cascade.Kernels.PdmpColumnFactorization.affine_trajectory_mulVec
+#print axioms Cascade.Kernels.PdmpColumnFactorization.affine_trajectory_mulVec_entry
+#print axioms Cascade.Kernels.PdmpColumnFactorization.coord_vel_update_mulVec
+#print axioms Cascade.Kernels.PdmpColumnFactorization.affine_rate_from_cached_mulVec
+#print axioms Cascade.Kernels.PdmpColumnFactorization.lazy_bps_pos_sync_identity
+#print axioms Cascade.Kernels.PdmpColumnFactorization.lazy_bps_first_moment_split
+#print axioms Cascade.Kernels.PdmpColumnFactorization.lazy_bps_second_moment_split
+#print axioms Cascade.Kernels.PdmpColumnFactorization.lazy_bps_single_coord_event_equiv
+#print axioms Cascade.Kernels.PdmpColumnFactorization.bps_diag_quad_ray_bound_update
+#print axioms Cascade.Kernels.PdmpColumnFactorization.exp_survival_memoryless
+#print axioms Cascade.Kernels.PdmpColumnFactorization.constant_sticky_clock_independent_of_neighbors
+#print axioms Cascade.Kernels.PdmpColumnFactorization.state_dependent_sticky_clock_not_invariant
+
+/-! ## `numenomics-ir` discrete forward-backward, elementwise 2-jet locality & ODE decoupling (`IrDiscreteAndJetIdentities`) -/
+
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.chainMarginal_eq_alpha_mul_beta
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.chainPartition_eq_sum_alpha_mul_beta
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.chainPartition_invariant
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.chainNormalizedMarginal_eq
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.chainNormalizedMarginal_sum_one
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.chainPartition_pos
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.elemMap_ray_off_diag
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.elemMap_ray_diag
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.elemLogJac_ray_jet
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.coupled_ode_projects_to_state
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.coupled_ode_state_eq_decoupled
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.rk_step_state_decoupled
+
+/-! ## Logistic Hessian Control Variate & Godambe/Lyddon Trace Identities (`LogisticHessianCv`) -/
+
+#print axioms Cascade.Kernels.LogisticHessianCv.sigmoid_pos
+#print axioms Cascade.Kernels.LogisticHessianCv.sigmoid_lt_one
+#print axioms Cascade.Kernels.LogisticHessianCv.hasDerivAt_sigmoid
+#print axioms Cascade.Kernels.LogisticHessianCv.hasDerivAt_sigmoid_deriv
+#print axioms Cascade.Kernels.LogisticHessianCv.logistic_cubic_sq_bound
+#print axioms Cascade.Kernels.LogisticHessianCv.logistic_cubic_abs_le
+#print axioms Cascade.Kernels.LogisticHessianCv.abs_sigmoid_second_deriv_le
+#print axioms Cascade.Kernels.LogisticHessianCv.sigmoid_taylor2_remainder_le
+#print axioms Cascade.Kernels.LogisticHessianCv.sigmoid_taylor2_remainder_linear_le
+#print axioms Cascade.Kernels.LogisticHessianCv.importance_sample_unbiased
+#print axioms Cascade.Kernels.LogisticHessianCv.hessian_cv_one_row_unbiased
+#print axioms Cascade.Kernels.LogisticHessianCv.hessian_cv_envelope_dominates
+#print axioms Cascade.Kernels.LogisticHessianCv.cholesky_inv_right
+#print axioms Cascade.Kernels.LogisticHessianCv.cholesky_inv_left
+#print axioms Cascade.Kernels.LogisticHessianCv.trace_transpose_mul_self
+#print axioms Cascade.Kernels.LogisticHessianCv.godambe_trace_factorization
+#print axioms Cascade.Kernels.LogisticHessianCv.lyddon_trace_factorization
+
+/-! ## CROWN-OS* Sweep-Line Balanced BSP & Blockwise CertifiedCore Invariance (`CrownOsSweepLineBsp`) -/
+
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.sweep_active_eq_straddling_card
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.sweep_active_eq_zero_iff_guillotine
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.sweep_closed_open_partition_card
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.guillotine_partition_disjoint
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.guillotine_cross_disjoint
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.leaf_duplicate_implies_overlap
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.clamped_cut_overlap_iff
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.clamped_cut_cover_iff
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.clamped_cut_exact_partition_iff
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.guillotine_exact_partition_iff
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.blockwise_prod_perm_invariant
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.blockwise_log_sum_perm_invariant
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.blockwise_log_prod_eq_sum_log
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.blockwise_tv_survival_perm_invariant
+#print axioms Cascade.Certificates.CrownOsSweepLineBsp.blockwise_ordered_collection_invariant
+
+/-! ## Win #20 (`10WH`): BLAS-3 algebraic identities (`AlgoBlas3Identities`) -/
+
+#print axioms Cascade.Transforms.AlgoBlas3Identities.frobInner_eq_trace_transpose_mul
+#print axioms Cascade.Transforms.AlgoBlas3Identities.frobSq_eq_trace_transpose_mul
+#print axioms Cascade.Transforms.AlgoBlas3Identities.gram_quadForm_eq_sum_sq
+#print axioms Cascade.Transforms.AlgoBlas3Identities.genbayes_cyclic_trace
+#print axioms Cascade.Transforms.AlgoBlas3Identities.genbayes_weighted_gram
+#print axioms Cascade.Transforms.AlgoBlas3Identities.genbayes_mbar_fixed_point
+#print axioms Cascade.Transforms.AlgoBlas3Identities.genbayes_mbar_hessian_symm
+#print axioms Cascade.Transforms.AlgoBlas3Identities.inla_schur_cholesky
+#print axioms Cascade.Transforms.AlgoBlas3Identities.inla_batched_trsm_col
+#print axioms Cascade.Transforms.AlgoBlas3Identities.spectral_reconstruction
+#print axioms Cascade.Transforms.AlgoBlas3Identities.fep_residual_gram
+#print axioms Cascade.Transforms.AlgoBlas3Identities.cascade_opt_trace_frob_duality
+#print axioms Cascade.Transforms.AlgoBlas3Identities.cascade_opt_rank_mu_update
+
+/-! ## Win #29: Flat scalar ODE RHS, row-wise LogSumExp shift invariance, & BLAS-3 IMQ-KSD (`OdeScalarAndImqKsd`) -/
+
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.dot_comm
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.sqDist_nonneg
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.sqDist_self
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.sqDist_symm
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.sqDist_eq_gram
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.scoreDiff_dot_stateDiff_eq_gram
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.imqKsdKernelGram_eq_imqKsdKernel
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.imqKsdKernel_symm
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.imqKsd_quadForm_eq
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.rowMax_ge
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.shiftedRowLse_eq_rowLse
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.shiftedRowLse_rowMax_eq
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.exp_shifted_mem_Ioc
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.exp_sub_rowMax_mem_Ioc
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.rowSoftmax_shift_invariant
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.rowSoftmax_sum_one
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.execFlat_flattenBatch_eq
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.execFlat_program_eq
+#print axioms Cascade.Transforms.OdeScalarAndImqKsd.ode_coupled_rhs_outputs_eq
+
+/-! ## IR Quadrature, IEEE-754 ULP Enclosure, and Structural Cell-Aggregation (`IrQuadratureAndIntervalIdentities`) -/
+
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.single_panel_terminates
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.single_panel_sum_eq_val
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.single_panel_sorted_sum_eq_val
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.const_shift_cancel
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.exp_const_shift_cancel
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.quadrature_const_shift_invariant
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.wiener_log_drift_hoist_eq
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.stepUpN_eq_iterate
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.stepDownN_eq_iterate
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.stepUpN_mono
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.stepDownN_mono
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.toRank_fromRankUp
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.toRank_fromRankDown
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.nextUpN_eq_iterate
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.nextDownN_eq_iterate
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.toRank_nextUpN
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.toRank_nextDownN
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.ulp_interval_enclosure
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.same_key_iff_same_rendered
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.groupOf_render_eq_groupOf_key
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.groupList_render_eq_groupList_key
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.partition_image_eq
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.aggregated_cell_sum_eq
+#print axioms Cascade.Transforms.IrQuadratureAndIntervalIdentities.total_sum_eq_sum_over_cells
+
+/-! ## Algorithmic identities for `levy_curl`, `crown_os`, and `stein_sos` (`AlgoCurlCrownSteinIdentities`) -/
+
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.J_checker_diag
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.J_checker_skew
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.J_checker_transpose
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.J_checker_trace_zero
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.J_checker_quadForm_zero
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.J_checker_mulVec_prefix_suffix
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.scanRange_of_ge
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.scanRange_add
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.foldBatch_map_range_eq_scanRange
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.runBatches_eq_scanRange
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.batched_rejection_prefix_exact
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.tilted_inv_cdf_precomp_eq
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.tilted_inv_cdf_pos_precomp_eq
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.tilted_inv_cdf_branches_agree
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.woodbury_admm_right_inv
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.woodbury_admm_solve
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.psd_proj_factor_eq
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.psd_proj_factor_symm
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.psd_proj_quadForm_eq_sq_norm
+#print axioms Cascade.Transforms.AlgoCurlCrownSteinIdentities.psd_proj_quadForm_nonneg
+
+/-! ## Fast SBI acceleration identities (`CascadeSbiFastIdentities`) -/
+
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.matmul_forward_duality
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.matmul_forward_duality_symm
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.matmul_backward_dx_duality
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.matmul_backward_dw_duality
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.batched_rot_row_eq
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.rqs_softmax_pullback_dot
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.rqs_softmax_pullback_sum_zero
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.rqs_active_bin_locality
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.sigmoid_pos
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.sigmoid_lt_one
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.hasDerivAt_sigmoid
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.hasDerivAt_silu
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.deriv_silu
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.mdn_affine_precision_fusion
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.mdn_affine_precision_fusion_batch
+
+/-! ## `CondGaussianTransport` `C^2` flat-top saturation map (`CondGaussianFlatTop`) -/
+
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTop_eq_id_of_abs_le
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTop_zero
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTop_neg
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTopDeriv_neg
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTopDeriv2_neg
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTop_at_junctions
+#print axioms Cascade.Transforms.CondGaussianFlatTop.abs_flatTop_lt
+#print axioms Cascade.Transforms.CondGaussianFlatTop.abs_two_k_flatTop_lt
+#print axioms Cascade.Transforms.CondGaussianFlatTop.exp_neg_two_k_flatTop_bounds
+#print axioms Cascade.Transforms.CondGaussianFlatTop.hasDerivAt_posWing
+#print axioms Cascade.Transforms.CondGaussianFlatTop.hasDerivAt_posWingDeriv
+#print axioms Cascade.Transforms.CondGaussianFlatTop.hasDerivAt_flatTop
+#print axioms Cascade.Transforms.CondGaussianFlatTop.hasDerivAt_flatTopDeriv
+#print axioms Cascade.Transforms.CondGaussianFlatTop.continuous_flatTopDeriv2
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTopDeriv_mem_Ioc
+#print axioms Cascade.Transforms.CondGaussianFlatTop.strictMono_flatTop
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTop_injective
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTop_lipschitz
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTopInv_flatTop
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTop_flatTopInv
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTop_distortion_zero_on_core
+#print axioms Cascade.Transforms.CondGaussianFlatTop.tanh_lt_self_of_pos
+#print axioms Cascade.Transforms.CondGaussianFlatTop.bareTanh_strictly_distorts_pos
+#print axioms Cascade.Transforms.CondGaussianFlatTop.hasDerivAt_logPrecision_flatTop
+#print axioms Cascade.Transforms.CondGaussianFlatTop.logPrecision_flatTop_on_core

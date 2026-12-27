@@ -131,3 +131,16 @@ import Cascade.Transforms.Transform
 import Cascade.Transforms.UncollapsedGpCollapse
 import Cascade.Transforms.WarmupPreconditioningInvariants
 import Cascade.Transforms.WoodburyExpressionCollapse
+import Cascade.Bridges.DiagonalChartAndRqmc
+import Cascade.Certificates.CrownOsSweepLineBsp
+import Cascade.Kernels.LogisticHessianCv
+import Cascade.Kernels.PdmpColumnFactorization
+import Cascade.Kernels.SoaParallelInvariance
+import Cascade.Transforms.AlgoBlas3Identities
+import Cascade.Transforms.AlgoCurlCrownSteinIdentities
+import Cascade.Transforms.CascadeSbiFastIdentities
+import Cascade.Transforms.CondGaussianFlatTop
+import Cascade.Transforms.FusedBasisPullback
+import Cascade.Transforms.IrDiscreteAndJetIdentities
+import Cascade.Transforms.IrQuadratureAndIntervalIdentities
+import Cascade.Transforms.OdeScalarAndImqKsd
