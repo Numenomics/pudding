@@ -146,3 +146,4 @@ import Cascade.Transforms.IrQuadratureAndIntervalIdentities
 import Cascade.Transforms.OdeScalarAndImqKsd
 import Cascade.Bridges.BudgetLeaseAndPathfinder
 import Cascade.Transforms.Stage0GaussianFastPaths
+import Cascade.Transforms.TakahashiSelectedInverse
