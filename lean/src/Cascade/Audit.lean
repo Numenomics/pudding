@@ -58,6 +58,7 @@ import Cascade.Transforms.MultiParentFunnelAndBasinV06
 import Cascade.Transforms.LaplaceEvidenceV06
 import Cascade.Transforms.StructuralPassAndContractV06
 import Cascade.Transforms.PrincipledFixesV063
+import Cascade.Bridges.CrossFitBridgeAndImhThin
 import Cascade.Transforms.BasinEvidence
 import Cascade.Transforms.SelectedWindow
 import Cascade.Transforms.CascadeV070
@@ -1807,3 +1808,19 @@ Each audited theorem `CascadeVNext.X` has exactly the type of its frozen stateme
 #print axioms Cascade.Certificates.PairSearch.pair_quadratic_sub
 #print axioms Cascade.Certificates.PairSearch.redrawn_offset_keeps_worse_point
 #print axioms Cascade.Certificates.PairSearch.redrawn_offset_can_cycle
+#print axioms Cascade.Bridges.CrossFitBridgeAndImhThin.bridgeF1_bounds
+#print axioms Cascade.Bridges.CrossFitBridgeAndImhThin.bridgeF2_bounds
+#print axioms Cascade.Bridges.CrossFitBridgeAndImhThin.bridge_pointwise_identity
+#print axioms Cascade.Bridges.CrossFitBridgeAndImhThin.logF1_strictMono
+#print axioms Cascade.Bridges.CrossFitBridgeAndImhThin.logF2_strictAnti
+#print axioms Cascade.Bridges.CrossFitBridgeAndImhThin.bridgeScore_strictAnti
+#print axioms Cascade.Bridges.CrossFitBridgeAndImhThin.bridgeScore_shift_invariant
+#print axioms Cascade.Bridges.CrossFitBridgeAndImhThin.popoviciu_var_bound
+#print axioms Cascade.Bridges.CrossFitBridgeAndImhThin.cross_fit_var_eq
+#print axioms Cascade.Bridges.CrossFitBridgeAndImhThin.cross_fit_var_le_avg
+#print axioms Cascade.Bridges.CrossFitBridgeAndImhThin.two_component_mixture_valid
+#print axioms Cascade.Bridges.CrossFitBridgeAndImhThin.markov_pow_invariant
+#print axioms Cascade.Bridges.CrossFitBridgeAndImhThin.imh_thinned_autocorr_le
+#print axioms Cascade.Bridges.CrossFitBridgeAndImhThin.imh_thinned_iat_le
+#print axioms Cascade.Bridges.CrossFitBridgeAndImhThin.imh_thinned_iat_le_two
+#print axioms Cascade.Bridges.CrossFitBridgeAndImhThin.imh_thinned_iat_le_five_fourths

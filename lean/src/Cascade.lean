@@ -5,6 +5,7 @@ import Cascade.Bridges.Chi2
 import Cascade.Bridges.CompiledParallelAffinity
 import Cascade.Bridges.CoupledCensoring
 import Cascade.Bridges.CoupledLag
+import Cascade.Bridges.CrossFitBridgeAndImhThin
 import Cascade.Bridges.CycleGraphHolonomy
 import Cascade.Bridges.DefensiveIS
 import Cascade.Bridges.FactorizedLiftAndFrozenIsV06
