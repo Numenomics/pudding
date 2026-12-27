@@ -5,6 +5,7 @@ import NumenomicsPPL.LogQuadMv
 import NumenomicsPPL.NonCenter
 import NumenomicsPPL.HmmMarginal
 import NumenomicsPPL.FpRewrite
+import NumenomicsPPL.BijectorStability
 
 /-!
 # NumenomicsPPL
