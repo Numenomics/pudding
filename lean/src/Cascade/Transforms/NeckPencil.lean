@@ -38,14 +38,15 @@ Formalizes the mathematical foundations of `NeckPencilTransport` (`neck_pencil.r
    `fiber_marginal_prior_eq`, `fiber_marginal_likelihood_eq`, `neck_weight_tendsto_zero_of_lt_one`,
    `neck_weight_retains_mass_iff`, `hasDerivAt_blockLogDensity_on_neck`, `neckMassRate_on_neck`,
    `neckMassRate_prior_eq`, `neckMassRate_likelihood_eq`, `neckMassRate_midpoint_separation`,
-   `hasDerivAt_quadEnergyVec_on_neck`, `hasDerivAt_blockLogDensityVec_on_neck`,
-   `neckMassRate_affine_invariant`): for a rank-`n` scale-coupled quadratic block with normalizer
-   coefficient `α`, the `x`-fiber marginal weight scales as `exp((1 - α) n t) · exp(g(t))` (mass is
-   retained as `t → -∞` iff `α = 1`, true scale prior, and decays like `exp(n t)` when `α = 0`,
-   likelihood block), and along the neck `C x = d` the rate `κ/n := 1 + (∂_t log p)/n` equals
-   `(1 - α) + g'(t)/n`, separating priors (`< 1/2`) from likelihoods (`> 1/2`) at the exact
-   midpoint `1/2` whenever `|g'(t)|/n < 1/2`, invariantly under any invertible affine
-   reparameterization.
+   `neckMassRate_prior_abs_lt_half`, `hasDerivAt_quadEnergyVec_on_neck`,
+   `hasDerivAt_blockLogDensityVec_on_neck`, `neckMassRate_affine_invariant`): for a rank-`n`
+   scale-coupled quadratic block with normalizer coefficient `α`, the `x`-fiber marginal weight
+   equals `exp((1 - α) n t) · exp(g(t)) · Z_n`, where the fiber scaling factor `exp((1 - α) n t)`
+   retains constant unit weight as `t → -∞` iff `α = 1` (true scale prior) and decays
+   exponentially like `exp(n t)` when `α = 0` (likelihood block). Along the neck `C x = d`, the
+   rate `κ/n := 1 + (∂_t log p)/n` equals `(1 - α) + g'(t)/n`, separating priors (`< 1/2`) from
+   likelihoods (`> 1/2`) at the exact midpoint `1/2` whenever `|g'(t)|/n < 1/2`, invariantly
+   under invertible linear coordinate maps on a given direction `v`.
 -/
 
 noncomputable section
@@ -564,8 +565,8 @@ theorem fiber_marginal_lintegral (n : ℕ) (d_vec : Fin n → ℝ) (α : ℝ) (g
   ring
 
 /-- For a true scale prior (`α = 1`), the fiber volume factor `exp(n t)` cancels the prior
-log-normalizer `-n t` identically, so the marginal weight is `exp(g(t)) · Z_n` (the neck retains
-mass as `t → -∞`). -/
+log-normalizer `-n t` identically, so the fiber scaling factor `exp((1 - α) n t)` is identically
+`1` and the marginal weight simplifies to `exp(g(t)) · Z_n`. -/
 theorem fiber_marginal_prior_eq (n : ℕ) (d_vec : Fin n → ℝ) (g : ℝ → ℝ) (t : ℝ) :
     ∫⁻ s : Fin n → ℝ,
       ENNReal.ofReal (Real.exp (blockLogDensity (1 : Matrix (Fin n) (Fin n) ℝ) d_vec 1 g t s)) =
@@ -573,8 +574,9 @@ theorem fiber_marginal_prior_eq (n : ℕ) (d_vec : Fin n → ℝ) (g : ℝ → �
   rw [fiber_marginal_lintegral]
   simp
 
-/-- For a likelihood block (`α = 0`, no `-n t` normalizer), the marginal fiber weight carries an
-uncancelled volume factor `exp(n t)` and decays exponentially as `t → -∞`. -/
+/-- For a likelihood block (`α = 0`, no `-n t` normalizer), the marginal fiber weight equals
+`exp(n t) · exp(g(t)) · Z_n`, where the uncancelled fiber scaling factor `exp(n t)` decays
+exponentially as `t → -∞`. -/
 theorem fiber_marginal_likelihood_eq (n : ℕ) (d_vec : Fin n → ℝ) (g : ℝ → ℝ) (t : ℝ) :
     ∫⁻ s : Fin n → ℝ,
       ENNReal.ofReal (Real.exp (blockLogDensity (1 : Matrix (Fin n) (Fin n) ℝ) d_vec 0 g t s)) =
@@ -672,9 +674,10 @@ theorem neckMassRate_midpoint_separation {n : ℕ} (hn : 0 < n) {g' : ℝ}
   constructor <;> linarith
 
 /-- Two-sided bound for a true scale prior (`α = 1`): whenever `|g'(t)| / n < 1/2` (`n > 0`),
-the normalized neck-mass rate lies strictly inside `(-1/2, 1/2)`, i.e. `|κ/n| < 1/2`,
-rejecting both likelihood blocks (`κ/n > 1/2`) and diverging/corrupted directions
-(`κ/n ≤ -1/2`). -/
+the normalized neck-mass rate lies strictly inside `(-1/2, 1/2)`, i.e. `|κ/n| < 1/2`. This
+two-sided bound depends on the hypothesis `|g'(t)| / n < 1/2`; a genuine scale prior with a
+strongly negative remainder slope `g'(t) / n ≤ -1/2` legitimately has `κ/n ≤ -1/2` (and still
+satisfies the one-sided prior gate `κ/n < 1/2`). -/
 theorem neckMassRate_prior_abs_lt_half {n : ℕ} (hn : 0 < n) {g' : ℝ}
     (hrem : |g'| / (n : ℝ) < (1 / 2 : ℝ)) :
     |neckMassRate n (-(1 : ℝ) * (n : ℝ) + g')| < (1 / 2 : ℝ) := by
@@ -756,10 +759,11 @@ theorem hasDerivAt_blockLogDensityVec_on_neck {n d : ℕ} (a : Fin d → ℝ)
   refine hcomb.congr_deriv ?_
   ring
 
-/-- Affine invariance of the neck-mass probe: under any invertible linear reparameterization
-`z = A u` (`A * A_inv = 1`), pulling back `a' = Aᵀ a`, `v' = A_inv v`, `C' = C A`, and
-`x₀' = A_inv x₀` preserves `a · v`, the neck equation `C x₀ = d`, and the entire 1D profile
-`τ ↦ log p(x₀ + τ v)` identically, so `κ/n` is affine-invariant. -/
+/-- Linear-coordinate invariance of the neck-mass probe for a given direction `v`: under any
+invertible linear coordinate map `z = A u` (`A * A_inv = 1`), pulling back `a' = Aᵀ a`,
+`v' = A_inv v`, `C' = C A`, and `x₀' = A_inv x₀` preserves `a · v`, the neck equation `C x₀ = d`,
+and the entire 1D profile `τ ↦ log p(x₀ + τ v)` identically (hence preserving its directional
+derivative at `τ = 0` and `neckMassRate n`). -/
 theorem neckMassRate_affine_invariant {n d : ℕ}
     (A A_inv : Matrix (Fin d) (Fin d) ℝ) (hAA : A * A_inv = 1)
     (a : Fin d → ℝ) (C : Matrix (Fin n) (Fin d) ℝ) (d_vec : Fin n → ℝ)
