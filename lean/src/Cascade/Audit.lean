@@ -1766,6 +1766,7 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.Transforms.NeckPencil.neckMassRate_prior_eq
 #print axioms Cascade.Transforms.NeckPencil.neckMassRate_likelihood_eq
 #print axioms Cascade.Transforms.NeckPencil.neckMassRate_midpoint_separation
+#print axioms Cascade.Transforms.NeckPencil.neckMassRate_prior_abs_lt_half
 #print axioms Cascade.Transforms.NeckPencil.hasDerivAt_quadEnergyVec_on_neck
 #print axioms Cascade.Transforms.NeckPencil.hasDerivAt_blockLogDensityVec_on_neck
 #print axioms Cascade.Transforms.NeckPencil.neckMassRate_affine_invariant

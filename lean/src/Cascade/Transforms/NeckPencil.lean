@@ -658,8 +658,8 @@ theorem neckMassRate_likelihood_eq {n : ℕ} (hn : n ≠ 0) (g' : ℝ) :
   ring
 
 /-- Exact midpoint separation theorem at `κ/n = 1/2`: whenever the remainder slope satisfies
-`|g'(t)| / n < 1/2` (for `n > 0`), every true scale prior (`α = 1`) satisfies `κ/n < 1/2` and
-every likelihood block (`α = 0`) satisfies `κ/n > 1/2`. -/
+`|g'(t)| / n < 1/2` (for `n > 0`), every true scale prior (`α = 1`) satisfies `|κ/n| < 1/2`
+(in particular `κ/n < 1/2`) and every likelihood block (`α = 0`) satisfies `κ/n > 1/2`. -/
 theorem neckMassRate_midpoint_separation {n : ℕ} (hn : 0 < n) {g' : ℝ}
     (hrem : |g'| / (n : ℝ) < (1 / 2 : ℝ)) :
     neckMassRate n (-(1 : ℝ) * (n : ℝ) + g') < (1 / 2 : ℝ) ∧
@@ -670,6 +670,17 @@ theorem neckMassRate_midpoint_separation {n : ℕ} (hn : 0 < n) {g' : ℝ}
     exact hrem
   rw [neckMassRate_prior_eq hn.ne', neckMassRate_likelihood_eq hn.ne']
   constructor <;> linarith
+
+/-- Two-sided bound for a true scale prior (`α = 1`): whenever `|g'(t)| / n < 1/2` (`n > 0`),
+the normalized neck-mass rate lies strictly inside `(-1/2, 1/2)`, i.e. `|κ/n| < 1/2`,
+rejecting both likelihood blocks (`κ/n > 1/2`) and diverging/corrupted directions
+(`κ/n ≤ -1/2`). -/
+theorem neckMassRate_prior_abs_lt_half {n : ℕ} (hn : 0 < n) {g' : ℝ}
+    (hrem : |g'| / (n : ℝ) < (1 / 2 : ℝ)) :
+    |neckMassRate n (-(1 : ℝ) * (n : ℝ) + g')| < (1 / 2 : ℝ) := by
+  have hnr_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.2 hn
+  rw [neckMassRate_prior_eq hn.ne', abs_div, abs_of_pos hnr_pos]
+  exact hrem
 
 /-- Coordinate-free quadratic energy `(1/2) exp(-2 aᵀ z) ‖C z - d‖²` in `ℝᵈ`. -/
 def quadEnergyVec {n d : ℕ} (a : Fin d → ℝ) (C : Matrix (Fin n) (Fin d) ℝ)
