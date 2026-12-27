@@ -335,4 +335,116 @@ def hmm_marginal_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ)
         rw [hν]
         exact base.sound }
 
+/-! ## Exact Marginalized HMM Deletion Likelihood (LOO-CV) -/
+
+/-- Emission table with observation at step `k` deleted (replaced by likelihood `1` while
+retaining the initial weight `π` and every transition `A`). -/
+def hmmDeleteEmission {n S : ℕ} (e : Fin (n + 1) → Fin S → ℝ≥0∞) (k : Fin (n + 1)) :
+    Fin (n + 1) → Fin S → ℝ≥0∞ :=
+  fun t s => if t = k then 1 else e t s
+
+/-- Exact single-step emission factorization: the full joint path weight equals the
+step-`k`-deleted path weight multiplied by the held-out emission `e k (z k)`. -/
+theorem hmmJointWeight_eq_delete_mul {n S : ℕ}
+    (π : Fin S → ℝ≥0∞) (A : Fin S → Fin S → ℝ≥0∞) (e : Fin (n + 1) → Fin S → ℝ≥0∞)
+    (k : Fin (n + 1)) (z : Fin (n + 1) → Fin S) :
+    hmmJointWeight π A e z =
+      hmmJointWeight π A (hmmDeleteEmission e k) z * e k (z k) := by
+  unfold hmmJointWeight hmmDeleteEmission
+  refine Fin.cases ?_ ?_ k
+  · simp only [↓reduceIte, mul_one]
+    have hprod :
+        ∏ t : Fin n, A (z t.castSucc) (z t.succ) * (if t.succ = 0 then 1 else e t.succ (z t.succ)) =
+          ∏ t : Fin n, A (z t.castSucc) (z t.succ) * e t.succ (z t.succ) := by
+      refine Finset.prod_congr rfl fun t _ => ?_
+      simp [Fin.succ_ne_zero]
+    rw [hprod]
+    ring
+  · intro j
+    have h0 : (0 : Fin (n + 1)) ≠ j.succ := (Fin.succ_ne_zero j).symm
+    simp only [h0, ↓reduceIte]
+    have hprod :
+        (∏ t : Fin n,
+            A (z t.castSucc) (z t.succ) *
+              (if t.succ = j.succ then 1 else e t.succ (z t.succ))) * e j.succ (z j.succ) =
+          ∏ t : Fin n, A (z t.castSucc) (z t.succ) * e t.succ (z t.succ) := by
+      rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ j),
+        ← Finset.mul_prod_erase Finset.univ
+          (fun t : Fin n => A (z t.castSucc) (z t.succ) * e t.succ (z t.succ))
+          (Finset.mem_univ j)]
+      have herase :
+          ∏ t ∈ Finset.univ.erase j,
+              A (z t.castSucc) (z t.succ) *
+                (if t.succ = j.succ then 1 else e t.succ (z t.succ)) =
+            ∏ t ∈ Finset.univ.erase j, A (z t.castSucc) (z t.succ) * e t.succ (z t.succ) := by
+        refine Finset.prod_congr rfl fun t ht => ?_
+        have hne : t.succ ≠ j.succ := fun h =>
+          (Finset.ne_of_mem_erase ht) (Fin.succ_injective _ h)
+        simp [hne]
+      rw [herase]
+      simp only [↓reduceIte, mul_one]
+      ring
+    rw [← hprod]
+    ring
+
+/-- Exact marginalized HMM leave-one-out predictive identity:
+`∑ z, P(z | y_{-k}, θ) * e_k(z_k) = Z(y; θ) / Z(y_{-k}; θ)`,
+justifying `log p(y_k | y_{-k}, θ) = ℓ_marg(y; θ) - ℓ_marg(y_{-k}; θ)` where `y_{-k}` retains
+all Markov transitions at step `k` and replaces only the step-`k` emission with `1`. -/
+theorem hmm_deletion_loo_identity {n S : ℕ} [NeZero S]
+    (π : Fin S → ℝ≥0∞) (A : Fin S → Fin S → ℝ≥0∞) (e : Fin (n + 1) → Fin S → ℝ≥0∞)
+    (k : Fin (n + 1))
+    (hpos : ∑ s : Fin S, hmmForwardVec π A n (hmmDeleteEmission e k) s ≠ 0)
+    (hfin : ∑ s : Fin S, hmmForwardVec π A n (hmmDeleteEmission e k) s ≠ ⊤) :
+    (∑ s : Fin S, hmmForwardVec π A n e s) /
+        (∑ s : Fin S, hmmForwardVec π A n (hmmDeleteEmission e k) s) =
+      ∑ z : Fin (n + 1) → Fin S,
+        discretePosteriorProb (fun (_ : Unit) => hmmJointWeight π A (hmmDeleteEmission e k)) () z *
+          e k (z k) := by
+  rw [hmm_forward_eq_sum π A e, hmm_forward_eq_sum π A (hmmDeleteEmission e k)]
+  have hpos' : ∑ z : Fin (n + 1) → Fin S, hmmJointWeight π A (hmmDeleteEmission e k) z ≠ 0 := by
+    rwa [← hmm_forward_eq_sum]
+  have hfin' : ∑ z : Fin (n + 1) → Fin S, hmmJointWeight π A (hmmDeleteEmission e k) z ≠ ⊤ := by
+    rwa [← hmm_forward_eq_sum]
+  simp_rw [hmmJointWeight_eq_delete_mul π A e k]
+  unfold discretePosteriorProb
+  simp only [hpos', ↓reduceIte, ENNReal.div_eq_inv_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun z _ => ?_
+  ring
+
+/-- Grouping the deleted-emission marginal by state `z k = s` shows that the single-sweep
+forward-backward product `∑ s, α_pred(k, s) * β(k, s)` equals `Z(y_{-k}; θ)` while
+`∑ s, α_pred(k, s) * e_k(s) * β(k, s)` equals `Z(y; θ)`. -/
+theorem hmm_deletion_state_marginal {n S : ℕ}
+    (π : Fin S → ℝ≥0∞) (A : Fin S → Fin S → ℝ≥0∞) (e : Fin (n + 1) → Fin S → ℝ≥0∞)
+    (k : Fin (n + 1)) :
+    (∑ s : Fin S,
+        (∑ z : Fin (n + 1) → Fin S,
+            if z k = s then hmmJointWeight π A (hmmDeleteEmission e k) z else 0) * e k s) =
+      ∑ s : Fin S, hmmForwardVec π A n e s ∧
+    (∑ s : Fin S,
+        ∑ z : Fin (n + 1) → Fin S,
+          if z k = s then hmmJointWeight π A (hmmDeleteEmission e k) z else 0) =
+      ∑ s : Fin S, hmmForwardVec π A n (hmmDeleteEmission e k) s := by
+  constructor
+  · rw [hmm_forward_eq_sum]
+    simp_rw [Finset.sum_mul]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun z _ => ?_
+    rw [hmmJointWeight_eq_delete_mul π A e k z]
+    have hpick :
+        (∑ s : Fin S,
+            (if z k = s then hmmJointWeight π A (hmmDeleteEmission e k) z else 0) * e k s) =
+          ∑ s : Fin S,
+            if s = z k then hmmJointWeight π A (hmmDeleteEmission e k) z * e k s else 0 := by
+      refine Finset.sum_congr rfl fun s _ => ?_
+      by_cases h : z k = s
+      · simp [h]
+      · simp [h, Ne.symm h]
+    rw [hpick]
+    simp
+  · rw [hmm_forward_eq_sum, Finset.sum_comm]
+    refine Finset.sum_congr rfl fun z _ => ?_
+    simp
+
 end NumenomicsPPL

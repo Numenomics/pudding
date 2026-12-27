@@ -7,6 +7,9 @@ import NumenomicsPPL.NonCenter
 import NumenomicsPPL.HmmMarginal
 import NumenomicsPPL.FpRewrite
 import NumenomicsPPL.BijectorStability
+import NumenomicsPPL.PassCerts
+import NumenomicsPPL.DependentBijector
+import NumenomicsPPL.SoaReversibility
 
 /-!
 # NumenomicsPPL
