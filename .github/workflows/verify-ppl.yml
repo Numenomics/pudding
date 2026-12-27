@@ -32,8 +32,211 @@ defaults:
     shell: bash
 
 jobs:
-  lean-ppl:
-    name: Build & Verify NumenomicsPPL
+  slean-pr:
+    name: Fast Verify NumenomicsPPL (slean PR)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Restore elan cache
+        id: cache-elan
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain') }}
+
+      - name: Install elan
+        run: |
+          set -euo pipefail
+          if [ ! -x "${HOME}/.elan/bin/lake" ]; then
+            curl -fsSL \
+              -o "${RUNNER_TEMP}/elan-init.sh" \
+              "https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh"
+            sh "${RUNNER_TEMP}/elan-init.sh" -y --default-toolchain none
+          fi
+          echo "${HOME}/.elan/bin" >> "${GITHUB_PATH}"
+          "${HOME}/.elan/bin/elan" --version
+
+      - name: Save elan cache
+        if: steps.cache-elan.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain') }}
+
+      - name: Resolve and install slean toolchain
+        id: resolve-slean
+        env:
+          SLEAN_TAG_OVERRIDE: ${{ vars.SLEAN_TAG }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          toolchain_spec="$(tr -d '[:space:]' < lean/lean-toolchain)"
+          lean_ver="${toolchain_spec##*:}"
+          slean_tag="${SLEAN_TAG_OVERRIDE:-}"
+
+          if [ -z "${slean_tag}" ]; then
+            releases_json="${RUNNER_TEMP}/slean_releases.json"
+            curl_args=(-fsSL -H "Accept: application/vnd.github+json")
+            if [ -n "${GH_TOKEN:-}" ]; then
+              curl_args+=(-H "Authorization: Bearer ${GH_TOKEN}")
+            fi
+            if curl "${curl_args[@]}" \
+              "https://api.github.com/repos/vjeux/slean/releases?per_page=30" \
+              -o "${releases_json}"; then
+              slean_tag="$(python3 - "${releases_json}" "${lean_ver}" <<'PY'
+          import json, pathlib, sys
+
+          releases_path, lean_ver = sys.argv[1], sys.argv[2]
+          try:
+              data = json.loads(pathlib.Path(releases_path).read_text(encoding="utf-8"))
+          except Exception:
+              sys.exit(0)
+          if not isinstance(data, list):
+              sys.exit(0)
+          prefix = f"{lean_ver}-slean."
+          for rel in data:
+              if not isinstance(rel, dict) or rel.get("draft"):
+                  continue
+              tag = rel.get("tag_name", "")
+              if isinstance(tag, str) and tag.startswith(prefix):
+                  print(tag)
+                  sys.exit(0)
+          PY
+              )"
+            else
+              echo "::notice::GitHub API query for vjeux/slean releases failed (rate limit or network); falling back to stock ${toolchain_spec}."
+            fi
+          fi
+
+          if [ -z "${slean_tag}" ]; then
+            echo "::notice::No vjeux/slean release matching ${lean_ver}-slean.* found; falling back to stock ${toolchain_spec}."
+            echo "using_slean=false" >> "${GITHUB_OUTPUT}"
+            (cd lean && "${HOME}/.elan/bin/lake" --version)
+            exit 0
+          fi
+
+          if "${HOME}/.elan/bin/elan" toolchain install "vjeux/slean:${slean_tag}"; then
+            echo "ELAN_TOOLCHAIN=vjeux/slean:${slean_tag}" >> "${GITHUB_ENV}"
+            echo "using_slean=true" >> "${GITHUB_OUTPUT}"
+            echo "Installed vjeux/slean:${slean_tag}"
+            (cd lean && ELAN_TOOLCHAIN="vjeux/slean:${slean_tag}" "${HOME}/.elan/bin/lake" --version)
+          else
+            echo "::notice::Failed to install vjeux/slean:${slean_tag}; falling back to stock ${toolchain_spec}."
+            echo "using_slean=false" >> "${GITHUB_OUTPUT}"
+            (cd lean && "${HOME}/.elan/bin/lake" --version)
+          fi
+
+      - name: Restore Lake packages cache
+        id: cache-lake-packages
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lean/.lake/packages
+          key: lake-packages-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+
+      - name: Fetch Mathlib cache
+        if: steps.cache-lake-packages.outputs.cache-hit != 'true'
+        working-directory: lean
+        run: lake exe cache get
+
+      - name: Save Lake packages cache
+        if: steps.cache-lake-packages.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lean/.lake/packages
+          key: lake-packages-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+
+      - name: Restore slean build cache
+        id: cache-slean-build
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lean/.lake/build
+          key: slean-build-ppl-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            slean-build-ppl-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-
+            lean-build-ppl-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-
+            lean-build-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-
+
+      - name: Build NumenomicsPPL Lean library
+        working-directory: lean
+        run: lake build NumenomicsPPL
+
+      - name: Assert zero sorry across NumenomicsPPL
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, re, sys
+
+          def strip_lean_comments_and_strings(text: str) -> str:
+              out = []
+              i, n, depth = 0, len(text), 0
+              while i < n:
+                  if depth == 0 and text[i] == '"':
+                      out.append(" ")
+                      i += 1
+                      while i < n:
+                          if text[i] == "\\" and i + 1 < n:
+                              out.append(" ")
+                              i += 2
+                          elif text[i] == '"':
+                              out.append(" ")
+                              i += 1
+                              break
+                          else:
+                              out.append(text[i])
+                              i += 1
+                  elif depth == 0 and text[i : i + 2] == "--":
+                      out.append(" ")
+                      while i < n and text[i] != "\n":
+                          i += 1
+                  elif text[i : i + 2] == "/-":
+                      if depth == 0:
+                          out.append(" ")
+                      depth += 1
+                      i += 2
+                  elif depth > 0 and text[i : i + 2] == "-/":
+                      depth -= 1
+                      i += 2
+                  else:
+                      if depth == 0:
+                          out.append(text[i])
+                      i += 1
+              return "".join(out)
+
+          files = sorted(pathlib.Path("lean/src/NumenomicsPPL").rglob("*.lean"))
+          root_mod = pathlib.Path("lean/src/NumenomicsPPL.lean")
+          if root_mod.exists():
+              files.append(root_mod)
+          assert files, "No Lean files found under lean/src/NumenomicsPPL"
+
+          pattern = re.compile(r"\b(sorry|admit)\b")
+          failures = []
+          for path in files:
+              stripped = strip_lean_comments_and_strings(path.read_text(encoding="utf-8"))
+              for match in pattern.finditer(stripped):
+                  failures.append(f"{path}: forbidden token `{match.group(1)}`")
+
+          if failures:
+              for line in failures:
+                  print(line, file=sys.stderr)
+              sys.exit(1)
+          print(f"Verified 0 sorry/admit across {len(files)} NumenomicsPPL Lean files.")
+          PY
+
+      - name: Save slean build cache
+        if: steps.resolve-slean.outputs.using_slean == 'true' && steps.cache-slean-build.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lean/.lake/build
+          key: slean-build-ppl-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-${{ github.sha }}
+
+  lean-main:
+    name: Authoritative Verify NumenomicsPPL (Lean 4 main)
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -160,6 +363,75 @@ jobs:
                   print(line, file=sys.stderr)
               sys.exit(1)
           print(f"Verified 0 sorry/admit across {len(files)} NumenomicsPPL Lean files.")
+          PY
+
+      - name: Verify standard-only axioms for core soundness theorems
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          out="${RUNNER_TEMP}/ppl_axioms.txt"
+          err="${RUNNER_TEMP}/ppl_axioms_err.txt"
+          if ! lake env lean --stdin >"${out}" 2>"${err}" <<'LEAN'
+          import NumenomicsPPL
+
+          #print axioms NumenomicsPPL.logQuad_blockDiag_sound
+          #print axioms NumenomicsPPL.logQuad_blockDiag_mv_sound
+          #print axioms NumenomicsPPL.nonCenter_sound
+          #print axioms NumenomicsPPL.hmm_marginal_sound
+          LEAN
+          then
+            cat "${out}"
+            cat "${err}" >&2
+            exit 1
+          fi
+          cat "${out}"
+          if [ -s "${err}" ]; then
+            cat "${err}" >&2
+          fi
+          python3 - "${out}" <<'PY'
+          import pathlib, re, sys
+
+          expected = [
+              "NumenomicsPPL.logQuad_blockDiag_sound",
+              "NumenomicsPPL.logQuad_blockDiag_mv_sound",
+              "NumenomicsPPL.nonCenter_sound",
+              "NumenomicsPPL.hmm_marginal_sound",
+          ]
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          text = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+          pattern = re.compile(
+              r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",
+              re.S,
+          )
+          seen = {}
+          for m in pattern.finditer(text):
+              name = m.group(1)
+              ax_body = m.group(2)
+              axioms = (
+                  {a.strip() for a in ax_body.split(",") if a.strip()}
+                  if ax_body is not None
+                  else set()
+              )
+              seen[name] = axioms
+
+          missing = [t for t in expected if t not in seen]
+          bad = []
+          for name in expected:
+              if name in seen:
+                  extra = sorted(seen[name] - allowed)
+                  if extra:
+                      bad.append((name, extra))
+          remainder = pattern.sub("", text).strip()
+
+          if missing or bad or remainder:
+              print(
+                  f"Axiom audit failed: missing={missing}, bad={bad}, remainder={remainder!r}",
+                  file=sys.stderr,
+              )
+              sys.exit(1)
+          print(
+              f"OK: all {len(expected)} core NumenomicsPPL soundness theorems depend strictly on {sorted(allowed)}"
+          )
           PY
 
       - name: Save Lean build cache
