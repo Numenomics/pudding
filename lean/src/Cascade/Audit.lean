@@ -106,6 +106,7 @@ import Cascade.Transforms.FusedBasisPullback
 import Cascade.Transforms.IrDiscreteAndJetIdentities
 import Cascade.Transforms.IrQuadratureAndIntervalIdentities
 import Cascade.Transforms.OdeScalarAndImqKsd
+import Cascade.Bridges.BudgetLeaseAndPathfinder
 
 /-!
 # Axiom audit
@@ -2115,3 +2116,30 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.Transforms.CondGaussianFlatTop.bareTanh_strictly_distorts_pos
 #print axioms Cascade.Transforms.CondGaussianFlatTop.hasDerivAt_logPrecision_flatTop
 #print axioms Cascade.Transforms.CondGaussianFlatTop.logPrecision_flatTop_on_core
+
+
+/-! ## Chunked-lease budget safety, zero-solve affine densities & extended-horizon upper bounds (`BudgetLeaseAndPathfinder`) -/
+
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.LeaseState.init_valid
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.LeaseState.total_spent_le_cap
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.adaptiveChunk_take_bounds
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.LeaseState.reserve_valid
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.LeaseState.consume_valid
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.LeaseState.consume_one_valid
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.LeaseState.returnToLease_valid
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.LeaseState.refund_valid
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.LeaseState.all_refunded_reserved_eq_spent
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.LeaseState.step_valid
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.LeaseState.trace_valid
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.LeaseState.trace_total_spent_le_cap
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.affine_whiten_cancel
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.affine_whiten_norm_sq
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.gaussian_log_prob_zero_solve
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.scaled_affine_whiten_cancel
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.scaled_affine_whiten_norm_sq
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.studentT_log_density_zero_solve
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.compact_lbfgs_factor_mul_transpose
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.cappedUpper_antitone
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.cappedUpper_finite_of_witness
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.cappedUpper_ge_true
+#print axioms Cascade.Bridges.BudgetLeaseAndPathfinder.cappedUpper_markov_sound
