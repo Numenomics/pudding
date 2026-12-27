@@ -5,31 +5,38 @@ import Mathlib.Tactic
 /-!
 # Cross-Fitted Optimal Bridge Sampling & Frozen IMH Thinning (`numenomics#231`, `numenomics#232`)
 
-Formalizes the mathematical guarantees behind Cascade's cross-fitted bridge-sampling evidence
-estimator (`#231`) and frozen pilot-calibrated IMH thinning (`#232`):
+Formalizes the algebraic and finite-space structural identities used by Cascade's cross-fitted
+log-scale bridge-sampling evidence estimator (`#231`) and frozen pilot-calibrated IMH thinning
+(`#232`):
 
-1. **Optimal bridge sampling bounds & uniqueness (`#231`)**:
+1. **Meng–Wong bridge identities, monotonicity, and finite-space variance bounds (`#231`)**:
    - `bridgeF1_bounds`, `bridgeF2_bounds`: for all `s₁, s₂ > 0`, `r ≥ 0`, `Z > 0`, the Meng–Wong
-     bridge integrands lie strictly inside `(0, 1/s₂]` and `[0, 1/s₁)`, guaranteeing finite
-     variance even when `p / q` is unbounded (e.g., 10D centered funnels).
+     bridge integrands lie in `(0, 1/s₂]` and `[0, 1/s₁)`, ensuring bounded summands even when
+     `p / q` is unbounded.
    - `bridge_pointwise_identity`: exact pointwise identity `q * f₂(p/q; Z) = (p/Z) * f₁(p/q; Z)`.
-   - `logF1_strictMono`, `logF2_strictAnti`, `bridgeScore_strictAnti`: the empirical log-bridge
-     score `c ↦ log(mean f₂(l₂; c)) - log(mean f₁(l₁; c))` is strictly decreasing on `ℝ`,
-     guaranteeing uniqueness of the Meng–Wong root.
-   - `bridgeScore_shift_invariant`: adding a constant `Δ` to all log-ratios shifts the root by `Δ`.
-   - `popoviciu_var_bound`: any `[0, B]`-bounded observable has variance `≤ B² / 4`.
+   - `logF1_strictMono`, `logF2_strictAnti`, `bridgeScore_strictAnti`: for finite log-ratios, the
+     empirical log-bridge score `c ↦ log(mean f₂(l₂; c)) - log(mean f₁(l₁; c))` is strictly
+     decreasing on `ℝ`, establishing uniqueness of any Meng–Wong root.
+   - `bridgeScore_shift_invariant`: adding a constant `Δ` to all log-ratios shifts the score by
+     the exact log-scale offset `Δ`.
+   - `popoviciu_var_bound`: on a finite probability space, any `[0, B]`-bounded observable has
+     variance `≤ B² / 4`.
    - `cross_fit_var_eq`, `cross_fit_var_le_avg`: exact variance identity and correlation-safe
-     upper bound `Var((X₀ + X₁)/2) ≤ (Var X₀ + Var X₁)/2` for 2-fold cross-fitting.
-   - `two_component_mixture_valid`: convex two-component neck+mouth mixture preserves normalization
-     and dominates each component pointwise.
+     upper bound `Var((X₀ + X₁)/2) ≤ (Var X₀ + Var X₁)/2` for a 2-fold average `(X₀ + X₁)/2`.
+   - `two_component_mixture_valid`: a convex two-component mixture preserves normalization and
+     dominates each weighted component pointwise.
+   (Note: these theorems do not claim finite-sample unbiasedness of the nonlinear bridge root or
+   of the cross-fitted log-scale average.)
 
-2. **Frozen pilot-calibrated IMH thinning (`#232`)**:
-   - `markov_pow_invariant`: any `k`-step composition of a `π`-invariant Markov kernel preserves `π`.
-   - `imh_thinned_autocorr_le`, `imh_thinned_iat_le`, `imh_thinned_iat_strict_lt`: thinning a
-     geometrically mixing IMH chain by `k ≥ 1` reduces lag-1 autocorrelation from `ρ` to `ρ^k` and
-     integrated autocorrelation time from `(1 + ρ)/(1 - ρ)` to `(1 + ρ^k)/(1 - ρ^k)`.
-   - `imh_thinned_iat_le_two`, `imh_thinned_iat_le_five_fourths`: choosing frozen `k` with
-     `ρ^k ≤ 1/3` (resp. `ρ^k ≤ 1/9`) guarantees `IAT ≤ 2` (resp. `IAT ≤ 1.25`, `ESS ≥ 0.8 N`).
+2. **Frozen IMH `k`-step invariance and geometric IAT bounds (`#232`)**:
+   - `markov_pow_invariant`: conditional on a fixed `p`-invariant Markov kernel `P` (determined
+     before production sampling starts), its `k`-step composition `P^k` preserves `p`.
+   - `imh_thinned_autocorr_le`, `imh_thinned_iat_le`: for a geometric lag-`t` autocorrelation
+     model `ρ^t` (`0 ≤ ρ < 1`) and `k ≥ 1`, `ρ^k ≤ ρ` and `geomIat (ρ^k) ≤ geomIat ρ`.
+   - `imh_thinned_iat_le_two`, `imh_thinned_iat_le_five_fourths`: whenever `0 ≤ ρ` and
+     `ρ^k ≤ 1/3` (resp. `ρ^k ≤ 1/9`), `geomIat (ρ^k) ≤ 2` (resp. `geomIat (ρ^k) ≤ 5/4`).
+   (Note: the IAT bounds apply to a geometric lag-`t` autocorrelation rate `ρ`, not directly to
+   empirical pilot-rate dominance on arbitrary non-geometric chains.)
 -/
 
 noncomputable section
