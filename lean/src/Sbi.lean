@@ -9,3 +9,4 @@ import Sbi.Prism.ExactRuntimeIdentities
 import Sbi.Prism.StackingAndPriorShift
 import Sbi.Prism.StructuredSummary
 import Sbi.Prism.SupportBijection
+import Sbi.Pfn.ArSufficientStats

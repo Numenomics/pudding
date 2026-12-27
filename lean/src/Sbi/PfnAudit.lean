@@ -2,6 +2,7 @@ import Sbi.Calibration
 import Sbi.Pfn.Spec
 import Sbi.Pfn.Core
 import Sbi.Pfn.V2
+import Sbi.Pfn.ArSufficientStats
 
 /-! # SBI calibration and epistemic PFN axiom and specification audit -/
 
@@ -110,3 +111,18 @@ example : Cascade.PriorFittedNetworkV2Spec.polynomial_kernel_psd :=
 #print axioms Cascade.PriorFittedNetworkV2.protected_mixture_log_regret_bound
 #print axioms Cascade.PriorFittedNetworkV2.ar1_covariance_spectral_floor
 #print axioms Cascade.PriorFittedNetworkV2.polynomial_kernel_psd
+
+
+-- AR(1) sufficient-statistic telescoping, quadratic-form expansion, and Student-t caching
+#print axioms Cascade.ArSufficientStats.ar1_Q2_eq_sub
+#print axioms Cascade.ArSufficientStats.ar1_energy_sufficient_stats
+#print axioms Cascade.ArSufficientStats.ar1_energy_nonneg
+#print axioms Cascade.ArSufficientStats.gramMat_isSymm
+#print axioms Cascade.ArSufficientStats.lag1SymMat_isSymm
+#print axioms Cascade.ArSufficientStats.innerGramMat_isSymm
+#print axioms Cascade.ArSufficientStats.ar1_Q0_quadratic_expansion
+#print axioms Cascade.ArSufficientStats.ar1_Q1_quadratic_expansion
+#print axioms Cascade.ArSufficientStats.ar1_Q2_quadratic_expansion
+#print axioms Cascade.ArSufficientStats.ar1CombinedMat_isSymm
+#print axioms Cascade.ArSufficientStats.ar1_energy_quadratic_form
+#print axioms Cascade.ArSufficientStats.student_t_cached_log_prob_eq
