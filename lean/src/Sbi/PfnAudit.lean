@@ -3,6 +3,7 @@ import Sbi.Pfn.Spec
 import Sbi.Pfn.Core
 import Sbi.Pfn.V2
 import Sbi.Pfn.ArSufficientStats
+import Sbi.Pfn.FastRuntimeIdentities
 
 /-! # SBI calibration and epistemic PFN axiom and specification audit -/
 
@@ -126,3 +127,26 @@ example : Cascade.PriorFittedNetworkV2Spec.polynomial_kernel_psd :=
 #print axioms Cascade.ArSufficientStats.ar1CombinedMat_isSymm
 #print axioms Cascade.ArSufficientStats.ar1_energy_quadratic_form
 #print axioms Cascade.ArSufficientStats.student_t_cached_log_prob_eq
+
+
+
+-- SBI fast runtime identities (6)
+example : Cascade.SbiFastRuntimeSpec.student_t3_cdf_deriv :=
+  Cascade.SbiFastRuntime.student_t3_cdf_deriv
+example : Cascade.SbiFastRuntimeSpec.student_t3_cdf_properties :=
+  Cascade.SbiFastRuntime.student_t3_cdf_properties
+example : Cascade.SbiFastRuntimeSpec.student_t3_tail_inv_formula :=
+  Cascade.SbiFastRuntime.student_t3_tail_inv_formula
+example : Cascade.SbiFastRuntimeSpec.student_t1_cdf_properties :=
+  Cascade.SbiFastRuntime.student_t1_cdf_properties
+example : Cascade.SbiFastRuntimeSpec.cap_block_csir_context_caching :=
+  Cascade.SbiFastRuntime.cap_block_csir_context_caching
+example : Cascade.SbiFastRuntimeSpec.tailflow_factorized_ratio_layer :=
+  Cascade.SbiFastRuntime.tailflow_factorized_ratio_layer
+
+#print axioms Cascade.SbiFastRuntime.student_t3_cdf_deriv
+#print axioms Cascade.SbiFastRuntime.student_t3_cdf_properties
+#print axioms Cascade.SbiFastRuntime.student_t3_tail_inv_formula
+#print axioms Cascade.SbiFastRuntime.student_t1_cdf_properties
+#print axioms Cascade.SbiFastRuntime.cap_block_csir_context_caching
+#print axioms Cascade.SbiFastRuntime.tailflow_factorized_ratio_layer
