@@ -32,6 +32,20 @@ Formalizes the mathematical foundations of `NeckPencilTransport` (`neck_pencil.r
 5. **Multi-driver saturated transport bijectivity, change of variables, and `C²` flat-top
    saturation** (`neckPencil_bijective`, `neckPencil_lintegral`, `flatTopSat_eq_id`,
    `flatTopSat_abs_lt`, `hasDerivAt_flatTopSat_core`, `hasDerivAt_flatTopSat_pos_wing`).
+6. **Block-orthogonal gauge invariance** (`orthogonal_preserves_norm_sq`,
+   `orthogonal_abs_det_one`, `orthogonal_commutes_group_scale`).
+7. **Neck-mass scaling (`κ/n`) prior-vs-likelihood separation** (`fiber_marginal_lintegral`,
+   `fiber_marginal_prior_eq`, `fiber_marginal_likelihood_eq`, `neck_weight_tendsto_zero_of_lt_one`,
+   `neck_weight_retains_mass_iff`, `hasDerivAt_blockLogDensity_on_neck`, `neckMassRate_on_neck`,
+   `neckMassRate_prior_eq`, `neckMassRate_likelihood_eq`, `neckMassRate_midpoint_separation`,
+   `hasDerivAt_quadEnergyVec_on_neck`, `hasDerivAt_blockLogDensityVec_on_neck`,
+   `neckMassRate_affine_invariant`): for a rank-`n` scale-coupled quadratic block with normalizer
+   coefficient `α`, the `x`-fiber marginal weight scales as `exp((1 - α) n t) · exp(g(t))` (mass is
+   retained as `t → -∞` iff `α = 1`, true scale prior, and decays like `exp(n t)` when `α = 0`,
+   likelihood block), and along the neck `C x = d` the rate `κ/n := 1 + (∂_t log p)/n` equals
+   `(1 - α) + g'(t)/n`, separating priors (`< 1/2`) from likelihoods (`> 1/2`) at the exact
+   midpoint `1/2` whenever `|g'(t)|/n < 1/2`, invariantly under any invertible affine
+   reparameterization.
 -/
 
 noncomputable section
@@ -458,5 +472,313 @@ theorem orthogonal_commutes_group_scale {m : ℕ} (Q : Matrix (Fin m) (Fin m) �
     (s : ℝ) (q : Fin m → ℝ) :
     Qᵀ *ᵥ (Real.exp s • q) = Real.exp s • (Qᵀ *ᵥ q) :=
   Matrix.mulVec_smul Qᵀ (Real.exp s) q
+
+/-! ## 7. Neck-Mass Scaling (`κ/n`) Criterion: Prior vs. Likelihood Separation -/
+
+/-- Rank-`n` Gaussian quadratic energy `(1/2) exp(-2 t) ‖C x - d‖²` at log-scale `t` and
+coordinate `x`. -/
+def quadEnergy {n d : ℕ} (C : Matrix (Fin n) (Fin d) ℝ) (d_vec : Fin n → ℝ)
+    (t : ℝ) (x : Fin d → ℝ) : ℝ :=
+  (1 / 2 : ℝ) * Real.exp (-2 * t) * ((C *ᵥ x - d_vec) ⬝ᵥ (C *ᵥ x - d_vec))
+
+/-- Model log-density for a rank-`n` scale-coupled quadratic block with normalizer coefficient
+`α ∈ ℝ` and driver prior/remainder `g : ℝ → ℝ`:
+`log p(t, x) = -α n t - (1/2) exp(-2 t) ‖C x - d‖² + g(t)`.
+A true scale prior has `α = 1` (carrying log-normalizer `-n t`); a likelihood block has `α = 0`
+(no `-n t` normalizer). -/
+def blockLogDensity {n d : ℕ} (C : Matrix (Fin n) (Fin d) ℝ) (d_vec : Fin n → ℝ)
+    (α : ℝ) (g : ℝ → ℝ) (t : ℝ) (x : Fin d → ℝ) : ℝ :=
+  -α * (n : ℝ) * t - quadEnergy C d_vec t x + g t
+
+/-- Standard `n`-dimensional isotropic Gaussian integral `Z_n = ∫⁻ y, exp(-(1/2) ‖y‖²) dy`. -/
+def stdGaussianMass (n : ℕ) : ℝ≥0∞ :=
+  ∫⁻ y : Fin n → ℝ, ENNReal.ofReal (Real.exp (-(1 / 2 : ℝ) * (y ⬝ᵥ y)))
+
+/-- Exact marginal weight of the `n`-dimensional child fiber `s ∈ ℝⁿ`:
+integrating out `s` yields `exp((1 - α) n t) · exp(g(t)) · Z_n`. -/
+theorem fiber_marginal_lintegral (n : ℕ) (d_vec : Fin n → ℝ) (α : ℝ) (g : ℝ → ℝ) (t : ℝ) :
+    ∫⁻ s : Fin n → ℝ,
+      ENNReal.ofReal (Real.exp (blockLogDensity (1 : Matrix (Fin n) (Fin n) ℝ) d_vec α g t s)) =
+      ENNReal.ofReal (Real.exp ((1 - α) * (n : ℝ) * t) * Real.exp (g t)) * stdGaussianMass n := by
+  let f : (Fin n → ℝ) → ℝ≥0∞ := fun s =>
+    ENNReal.ofReal (Real.exp (blockLogDensity (1 : Matrix (Fin n) (Fin n) ℝ) d_vec α g t s))
+  have hf_meas : Measurable f := by
+    have hquad : Measurable (fun s : Fin n → ℝ =>
+        (s - d_vec) ⬝ᵥ (s - d_vec)) := by
+      simp only [dotProduct, Pi.sub_apply]
+      exact Finset.measurable_sum _ fun j _ =>
+        ((measurable_pi_apply j).sub measurable_const).mul
+          ((measurable_pi_apply j).sub measurable_const)
+    have hlog : Measurable (fun s : Fin n → ℝ =>
+        blockLogDensity (1 : Matrix (Fin n) (Fin n) ℝ) d_vec α g t s) := by
+      unfold blockLogDensity quadEnergy
+      simp only [Matrix.one_mulVec]
+      exact (measurable_const.sub (measurable_const.mul hquad)).add measurable_const
+    exact ENNReal.measurable_ofReal.comp (Real.measurable_exp.comp hlog)
+  have hstd_meas : Measurable (fun y : Fin n → ℝ =>
+      ENNReal.ofReal (Real.exp (-(1 / 2 : ℝ) * (y ⬝ᵥ y)))) := by
+    have hdot : Measurable (fun y : Fin n → ℝ => y ⬝ᵥ y) := by
+      simp only [dotProduct]
+      exact Finset.measurable_sum _ fun j _ => (measurable_pi_apply j).mul (measurable_pi_apply j)
+    exact ENNReal.measurable_ofReal.comp (Real.measurable_exp.comp (measurable_const.mul hdot))
+  change ∫⁻ s, f s = _
+  rw [← Cascade.Transforms.ChildFunnels.lintegral_scale_shift (fun _ : Fin n => t) d_vec f hf_meas]
+  unfold stdGaussianMass
+  rw [← lintegral_const_mul _ hstd_meas]
+  refine lintegral_congr fun y => ?_
+  have hsum : (∑ _ : Fin n, t) = (n : ℝ) * t := by
+    simp [Finset.sum_const, nsmul_eq_mul]
+  have hdot_scale :
+      ((fun j : Fin n => d_vec j + Real.exp t * y j) - d_vec) ⬝ᵥ
+        ((fun j : Fin n => d_vec j + Real.exp t * y j) - d_vec) =
+      Real.exp (2 * t) * (y ⬝ᵥ y) := by
+    simp only [dotProduct, Pi.sub_apply, add_sub_cancel_left]
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    have hexp2 : Real.exp t * Real.exp t = Real.exp (2 * t) := by
+      rw [← Real.exp_add]
+      congr 1
+      ring
+    calc (Real.exp t * y j) * (Real.exp t * y j)
+        = (Real.exp t * Real.exp t) * (y j * y j) := by ring
+      _ = Real.exp (2 * t) * (y j * y j) := by rw [hexp2]
+  have hquad_y :
+      quadEnergy (1 : Matrix (Fin n) (Fin n) ℝ) d_vec t
+        (fun j => d_vec j + Real.exp t * y j) = (1 / 2 : ℝ) * (y ⬝ᵥ y) := by
+    unfold quadEnergy
+    rw [Matrix.one_mulVec, hdot_scale]
+    have hcancel : Real.exp (-2 * t) * Real.exp (2 * t) = 1 := by
+      rw [← Real.exp_add]
+      have : -2 * t + 2 * t = 0 := by ring
+      rw [this, Real.exp_zero]
+    calc (1 / 2 : ℝ) * Real.exp (-2 * t) * (Real.exp (2 * t) * (y ⬝ᵥ y))
+        = (1 / 2 : ℝ) * (Real.exp (-2 * t) * Real.exp (2 * t)) * (y ⬝ᵥ y) := by ring
+      _ = (1 / 2 : ℝ) * (y ⬝ᵥ y) := by rw [hcancel, mul_one]
+  dsimp only [f]
+  rw [hsum, ← ENNReal.ofReal_mul (Real.exp_nonneg _),
+    ← ENNReal.ofReal_mul (mul_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _))]
+  congr 1
+  unfold blockLogDensity
+  rw [hquad_y, ← Real.exp_add, ← Real.exp_add, ← Real.exp_add]
+  congr 1
+  ring
+
+/-- For a true scale prior (`α = 1`), the fiber volume factor `exp(n t)` cancels the prior
+log-normalizer `-n t` identically, so the marginal weight is `exp(g(t)) · Z_n` (the neck retains
+mass as `t → -∞`). -/
+theorem fiber_marginal_prior_eq (n : ℕ) (d_vec : Fin n → ℝ) (g : ℝ → ℝ) (t : ℝ) :
+    ∫⁻ s : Fin n → ℝ,
+      ENNReal.ofReal (Real.exp (blockLogDensity (1 : Matrix (Fin n) (Fin n) ℝ) d_vec 1 g t s)) =
+      ENNReal.ofReal (Real.exp (g t)) * stdGaussianMass n := by
+  rw [fiber_marginal_lintegral]
+  simp
+
+/-- For a likelihood block (`α = 0`, no `-n t` normalizer), the marginal fiber weight carries an
+uncancelled volume factor `exp(n t)` and decays exponentially as `t → -∞`. -/
+theorem fiber_marginal_likelihood_eq (n : ℕ) (d_vec : Fin n → ℝ) (g : ℝ → ℝ) (t : ℝ) :
+    ∫⁻ s : Fin n → ℝ,
+      ENNReal.ofReal (Real.exp (blockLogDensity (1 : Matrix (Fin n) (Fin n) ℝ) d_vec 0 g t s)) =
+      ENNReal.ofReal (Real.exp ((n : ℝ) * t) * Real.exp (g t)) * stdGaussianMass n := by
+  rw [fiber_marginal_lintegral]
+  simp
+
+/-- Whenever `n > 0` and `α < 1` (in particular for a likelihood block `α = 0`), the neck fiber
+scaling factor `exp((1 - α) n t)` vanishes exponentially as `t → -∞`. -/
+theorem neck_weight_tendsto_zero_of_lt_one {n : ℕ} (hn : 0 < n) {α : ℝ} (hα : α < 1) :
+    Filter.Tendsto (fun t : ℝ => Real.exp ((1 - α) * (n : ℝ) * t)) Filter.atBot (nhds 0) := by
+  have hc : 0 < (1 - α) * (n : ℝ) := mul_pos (sub_pos.2 hα) (Nat.cast_pos.2 hn)
+  exact Real.tendsto_exp_atBot.comp (Filter.Tendsto.const_mul_atBot hc Filter.tendsto_id)
+
+/-- Exact mass-retention characterization: for any rank `n > 0`, the neck fiber scaling weight
+`exp((1 - α) n t)` retains constant unit mass (`→ 1`) as `t → -∞` if and only if `α = 1`
+(the block carries the true Gaussian scale-prior normalizer `-n t`). -/
+theorem neck_weight_retains_mass_iff {n : ℕ} (hn : 0 < n) (α : ℝ) :
+    Filter.Tendsto (fun t : ℝ => Real.exp ((1 - α) * (n : ℝ) * t)) Filter.atBot (nhds 1) ↔
+      α = 1 := by
+  constructor
+  · intro h
+    rcases lt_trichotomy α 1 with hlt | heq | hgt
+    · have h0 := neck_weight_tendsto_zero_of_lt_one hn hlt
+      have : (1 : ℝ) = 0 := tendsto_nhds_unique h h0
+      norm_num at this
+    · exact heq
+    · have hc : (1 - α) * (n : ℝ) < 0 :=
+        mul_neg_of_neg_of_pos (sub_neg.2 hgt) (Nat.cast_pos.2 hn)
+      have htop : Filter.Tendsto (fun t : ℝ => Real.exp ((1 - α) * (n : ℝ) * t))
+          Filter.atBot Filter.atTop :=
+        Real.tendsto_exp_atTop.comp (Filter.Tendsto.const_mul_atBot_of_neg hc Filter.tendsto_id)
+      have hlt2 : ∀ᶠ t in Filter.atBot, Real.exp ((1 - α) * (n : ℝ) * t) < 2 :=
+        h.eventually (gt_mem_nhds (by norm_num))
+      have hgt2 : ∀ᶠ t in Filter.atBot, (2 : ℝ) < Real.exp ((1 - α) * (n : ℝ) * t) :=
+        htop.eventually (Filter.eventually_gt_atTop 2)
+      obtain ⟨t, ht1, ht2⟩ := (hlt2.and hgt2).exists
+      linarith
+  · intro hα
+    subst hα
+    simp
+
+/-- Along the neck `C x = d`, the quadratic energy vanishes identically in `t`, so the derivative
+of `log p(t, x)` with respect to `t` equals `-α n + g'(t)`. -/
+theorem hasDerivAt_blockLogDensity_on_neck {n d : ℕ}
+    (C : Matrix (Fin n) (Fin d) ℝ) (d_vec : Fin n → ℝ) (α : ℝ) (g : ℝ → ℝ) {g' t : ℝ}
+    (x : Fin d → ℝ) (hneck : C *ᵥ x = d_vec) (hg : HasDerivAt g g' t) :
+    HasDerivAt (fun s : ℝ => blockLogDensity C d_vec α g s x) (-α * (n : ℝ) + g') t := by
+  have heq : (fun s : ℝ => blockLogDensity C d_vec α g s x) =
+      fun s : ℝ => (-α * (n : ℝ)) * s + g s := by
+    funext s
+    unfold blockLogDensity quadEnergy
+    simp [hneck]
+  rw [heq]
+  have hlin : HasDerivAt (fun s : ℝ => (-α * (n : ℝ)) * s) (-α * (n : ℝ)) t := by
+    simpa using (hasDerivAt_id t).const_mul (-α * (n : ℝ))
+  exact hlin.add hg
+
+/-- Normalized neck-mass scaling rate `κ/n := 1 + (∂_t log p) / n`. -/
+def neckMassRate (n : ℕ) (dlogp : ℝ) : ℝ :=
+  1 + dlogp / (n : ℝ)
+
+/-- Along the neck `C x = d` of a rank-`n` block (`n ≠ 0`), `κ/n = (1 - α) + g'(t) / n`. -/
+theorem neckMassRate_on_neck {n : ℕ} (hn : n ≠ 0) (α g' : ℝ) :
+    neckMassRate n (-α * (n : ℝ) + g') = (1 - α) + g' / (n : ℝ) := by
+  have hnr : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hn
+  unfold neckMassRate
+  field_simp [hnr]
+  ring
+
+/-- For a true scale prior (`α = 1`, `n ≠ 0`), `κ/n = g'(t) / n` (centered at `0`). -/
+theorem neckMassRate_prior_eq {n : ℕ} (hn : n ≠ 0) (g' : ℝ) :
+    neckMassRate n (-(1 : ℝ) * (n : ℝ) + g') = g' / (n : ℝ) := by
+  rw [neckMassRate_on_neck hn]
+  ring
+
+/-- For a likelihood block (`α = 0`, `n ≠ 0`), `κ/n = 1 + g'(t) / n` (centered at `1`). -/
+theorem neckMassRate_likelihood_eq {n : ℕ} (hn : n ≠ 0) (g' : ℝ) :
+    neckMassRate n (-(0 : ℝ) * (n : ℝ) + g') = 1 + g' / (n : ℝ) := by
+  rw [neckMassRate_on_neck hn]
+  ring
+
+/-- Exact midpoint separation theorem at `κ/n = 1/2`: whenever the remainder slope satisfies
+`|g'(t)| / n < 1/2` (for `n > 0`), every true scale prior (`α = 1`) satisfies `κ/n < 1/2` and
+every likelihood block (`α = 0`) satisfies `κ/n > 1/2`. -/
+theorem neckMassRate_midpoint_separation {n : ℕ} (hn : 0 < n) {g' : ℝ}
+    (hrem : |g'| / (n : ℝ) < (1 / 2 : ℝ)) :
+    neckMassRate n (-(1 : ℝ) * (n : ℝ) + g') < (1 / 2 : ℝ) ∧
+      (1 / 2 : ℝ) < neckMassRate n (-(0 : ℝ) * (n : ℝ) + g') := by
+  have hnr_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.2 hn
+  have hbounds : -(1 / 2 : ℝ) < g' / (n : ℝ) ∧ g' / (n : ℝ) < (1 / 2 : ℝ) := by
+    rw [← abs_lt, abs_div, abs_of_pos hnr_pos]
+    exact hrem
+  rw [neckMassRate_prior_eq hn.ne', neckMassRate_likelihood_eq hn.ne']
+  constructor <;> linarith
+
+/-- Coordinate-free quadratic energy `(1/2) exp(-2 aᵀ z) ‖C z - d‖²` in `ℝᵈ`. -/
+def quadEnergyVec {n d : ℕ} (a : Fin d → ℝ) (C : Matrix (Fin n) (Fin d) ℝ)
+    (d_vec : Fin n → ℝ) (z : Fin d → ℝ) : ℝ :=
+  (1 / 2 : ℝ) * Real.exp (-2 * (a ⬝ᵥ z)) * ((C *ᵥ z - d_vec) ⬝ᵥ (C *ᵥ z - d_vec))
+
+/-- Coordinate-free block log-density `-α n (aᵀ z) - (1/2) exp(-2 aᵀ z) ‖C z - d‖² + g(z)` in
+`ℝᵈ`. -/
+def blockLogDensityVec {n d : ℕ} (a : Fin d → ℝ) (C : Matrix (Fin n) (Fin d) ℝ)
+    (d_vec : Fin n → ℝ) (α : ℝ) (g : (Fin d → ℝ) → ℝ) (z : Fin d → ℝ) : ℝ :=
+  -α * (n : ℝ) * (a ⬝ᵥ z) - quadEnergyVec a C d_vec z + g z
+
+/-- At any neck point `x₀` satisfying `C x₀ = d`, the directional derivative of the quadratic
+energy `quadEnergyVec` vanishes identically along ANY direction `v ∈ ℝᵈ` (even if `C v ≠ 0`),
+because `C (x₀ + τ v) - d = τ (C v)` is `O(τ²)` in squared norm. -/
+theorem hasDerivAt_quadEnergyVec_on_neck {n d : ℕ} (a : Fin d → ℝ)
+    (C : Matrix (Fin n) (Fin d) ℝ) (d_vec : Fin n → ℝ) (x₀ v : Fin d → ℝ)
+    (hneck : C *ᵥ x₀ = d_vec) :
+    HasDerivAt (fun τ : ℝ => quadEnergyVec a C d_vec (x₀ + τ • v)) 0 0 := by
+  set c : ℝ := (C *ᵥ v) ⬝ᵥ (C *ᵥ v)
+  have heq : (fun τ : ℝ => quadEnergyVec a C d_vec (x₀ + τ • v)) =
+      fun τ : ℝ => ((1 / 2 : ℝ) * Real.exp (-2 * (a ⬝ᵥ x₀) + (-2 * (a ⬝ᵥ v)) * τ)) *
+        (c * (τ * τ)) := by
+    funext τ
+    unfold quadEnergyVec
+    have hCv : C *ᵥ (x₀ + τ • v) - d_vec = τ • (C *ᵥ v) := by
+      rw [Matrix.mulVec_add, Matrix.mulVec_smul, hneck, add_sub_cancel_left]
+    have hdot : (τ • (C *ᵥ v)) ⬝ᵥ (τ • (C *ᵥ v)) = c * (τ * τ) := by
+      rw [smul_dotProduct, dotProduct_smul]
+      dsimp only [c, smul_eq_mul]
+      ring
+    have hadot : -2 * (a ⬝ᵥ (x₀ + τ • v)) = -2 * (a ⬝ᵥ x₀) + (-2 * (a ⬝ᵥ v)) * τ := by
+      rw [dotProduct_add, dotProduct_smul]
+      simp only [smul_eq_mul]
+      ring
+    rw [hCv, hdot, hadot]
+  rw [heq]
+  have hexp_arg : HasDerivAt (fun τ : ℝ => -2 * (a ⬝ᵥ x₀) + (-2 * (a ⬝ᵥ v)) * τ)
+      (-2 * (a ⬝ᵥ v)) 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).const_mul (-2 * (a ⬝ᵥ v))).const_add (-2 * (a ⬝ᵥ x₀))
+  have hf1 : HasDerivAt
+      (fun τ : ℝ => (1 / 2 : ℝ) * Real.exp (-2 * (a ⬝ᵥ x₀) + (-2 * (a ⬝ᵥ v)) * τ))
+      ((1 / 2 : ℝ) * (Real.exp (-2 * (a ⬝ᵥ x₀) + (-2 * (a ⬝ᵥ v)) * 0) * (-2 * (a ⬝ᵥ v)))) 0 :=
+    hexp_arg.exp.const_mul (1 / 2 : ℝ)
+  have hf2 : HasDerivAt (fun τ : ℝ => c * (τ * τ)) (c * (1 * 0 + 0 * 1)) 0 :=
+    ((hasDerivAt_id (0 : ℝ)).mul (hasDerivAt_id (0 : ℝ))).const_mul c
+  have hprod := hf1.mul hf2
+  refine hprod.congr_deriv ?_
+  ring
+
+/-- Coordinate-free directional derivative along the neck: at any `x₀` with `C x₀ = d` and any
+dual driver direction `v` with `a · v = 1`, the directional derivative of `blockLogDensityVec`
+along `v` is `-α n + g'`. -/
+theorem hasDerivAt_blockLogDensityVec_on_neck {n d : ℕ} (a : Fin d → ℝ)
+    (C : Matrix (Fin n) (Fin d) ℝ) (d_vec : Fin n → ℝ) (α : ℝ) (g : (Fin d → ℝ) → ℝ)
+    {g' : ℝ} (x₀ v : Fin d → ℝ) (hneck : C *ᵥ x₀ = d_vec) (hav : a ⬝ᵥ v = 1)
+    (hg : HasDerivAt (fun τ : ℝ => g (x₀ + τ • v)) g' 0) :
+    HasDerivAt (fun τ : ℝ => blockLogDensityVec a C d_vec α g (x₀ + τ • v))
+      (-α * (n : ℝ) + g') 0 := by
+  have hlin : HasDerivAt (fun τ : ℝ => -α * (n : ℝ) * (a ⬝ᵥ (x₀ + τ • v)))
+      (-α * (n : ℝ)) 0 := by
+    have heq : (fun τ : ℝ => -α * (n : ℝ) * (a ⬝ᵥ (x₀ + τ • v))) =
+        fun τ : ℝ => (-α * (n : ℝ) * (a ⬝ᵥ x₀)) + (-α * (n : ℝ)) * τ := by
+      funext τ
+      rw [dotProduct_add, dotProduct_smul, hav]
+      simp only [smul_eq_mul]
+      ring
+    rw [heq]
+    simpa using ((hasDerivAt_id (0 : ℝ)).const_mul (-α * (n : ℝ))).const_add
+      (-α * (n : ℝ) * (a ⬝ᵥ x₀))
+  have hq := hasDerivAt_quadEnergyVec_on_neck a C d_vec x₀ v hneck
+  have hcomb := (hlin.sub hq).add hg
+  refine hcomb.congr_deriv ?_
+  ring
+
+/-- Affine invariance of the neck-mass probe: under any invertible linear reparameterization
+`z = A u` (`A * A_inv = 1`), pulling back `a' = Aᵀ a`, `v' = A_inv v`, `C' = C A`, and
+`x₀' = A_inv x₀` preserves `a · v`, the neck equation `C x₀ = d`, and the entire 1D profile
+`τ ↦ log p(x₀ + τ v)` identically, so `κ/n` is affine-invariant. -/
+theorem neckMassRate_affine_invariant {n d : ℕ}
+    (A A_inv : Matrix (Fin d) (Fin d) ℝ) (hAA : A * A_inv = 1)
+    (a : Fin d → ℝ) (C : Matrix (Fin n) (Fin d) ℝ) (d_vec : Fin n → ℝ)
+    (α : ℝ) (g : (Fin d → ℝ) → ℝ) (x₀ v : Fin d → ℝ) :
+    let a' := Aᵀ *ᵥ a
+    let v' := A_inv *ᵥ v
+    let C' := C * A
+    let x₀' := A_inv *ᵥ x₀
+    a' ⬝ᵥ v' = a ⬝ᵥ v ∧
+      C' *ᵥ x₀' = C *ᵥ x₀ ∧
+      ∀ τ : ℝ,
+        blockLogDensityVec a' C' d_vec α (fun u => g (A *ᵥ u)) (x₀' + τ • v') =
+          blockLogDensityVec a C d_vec α g (x₀ + τ • v) := by
+  intro a' v' C' x₀'
+  have hAx : ∀ w : Fin d → ℝ, A *ᵥ (A_inv *ᵥ w) = w := fun w => by
+    rw [Matrix.mulVec_mulVec, hAA, Matrix.one_mulVec]
+  have hadot : ∀ w : Fin d → ℝ, a' ⬝ᵥ w = a ⬝ᵥ (A *ᵥ w) := fun w => by
+    dsimp only [a']
+    rw [← Matrix.vecMul_transpose, Matrix.transpose_transpose, Matrix.dotProduct_mulVec]
+  have hCmul : ∀ w : Fin d → ℝ, C' *ᵥ w = C *ᵥ (A *ᵥ w) := fun w => by
+    dsimp only [C']
+    rw [Matrix.mulVec_mulVec]
+  refine ⟨?_, ?_, ?_⟩
+  · rw [hadot, hAx]
+  · rw [hCmul, hAx]
+  · intro τ
+    have hpt : A *ᵥ (x₀' + τ • v') = x₀ + τ • v := by
+      rw [Matrix.mulVec_add, Matrix.mulVec_smul, hAx, hAx]
+    unfold blockLogDensityVec quadEnergyVec
+    dsimp only
+    rw [hadot, hCmul, hpt]
 
 end Cascade.Transforms.NeckPencil

@@ -1756,6 +1756,19 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.Transforms.NeckPencil.orthogonal_preserves_norm_sq
 #print axioms Cascade.Transforms.NeckPencil.orthogonal_abs_det_one
 #print axioms Cascade.Transforms.NeckPencil.orthogonal_commutes_group_scale
+#print axioms Cascade.Transforms.NeckPencil.fiber_marginal_lintegral
+#print axioms Cascade.Transforms.NeckPencil.fiber_marginal_prior_eq
+#print axioms Cascade.Transforms.NeckPencil.fiber_marginal_likelihood_eq
+#print axioms Cascade.Transforms.NeckPencil.neck_weight_tendsto_zero_of_lt_one
+#print axioms Cascade.Transforms.NeckPencil.neck_weight_retains_mass_iff
+#print axioms Cascade.Transforms.NeckPencil.hasDerivAt_blockLogDensity_on_neck
+#print axioms Cascade.Transforms.NeckPencil.neckMassRate_on_neck
+#print axioms Cascade.Transforms.NeckPencil.neckMassRate_prior_eq
+#print axioms Cascade.Transforms.NeckPencil.neckMassRate_likelihood_eq
+#print axioms Cascade.Transforms.NeckPencil.neckMassRate_midpoint_separation
+#print axioms Cascade.Transforms.NeckPencil.hasDerivAt_quadEnergyVec_on_neck
+#print axioms Cascade.Transforms.NeckPencil.hasDerivAt_blockLogDensityVec_on_neck
+#print axioms Cascade.Transforms.NeckPencil.neckMassRate_affine_invariant
 
 /-! ## Start mass that leads to basins no search has found (`UndiscoveredBasins`) -/
 
