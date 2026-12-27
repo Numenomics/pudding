@@ -25,16 +25,20 @@ Formalizes Items 2 and 4 of `Numenomics/pudding#132`:
 
 * **Part 2 — Support-Matched Normalization Admission Predicate (`NormalizationProvenance::Exact`):**
   * `DistFamily`, `SupportKind`, `FactorModifier`, `familyMatchesSupport`, `PriorFactor`,
-    `PriorModel`, and `AdmittedExactNormalization` — explicitly model all structural admission
-    conditions checked by `audit_normalization_provenance` (no raw potentials, no factor modifiers,
-    unique prior per variable, family/support match, and DAG topological order).
-  * `admittedJointMeasure` & `exact_normalization_of_admitted_model` — constructs the iterated
-    joint prior measure from atomic factor densities and derives total mass `= 1` by induction
-    from `AdmittedExactNormalization`.
+    `PriorFactor.eval`, `PriorModel`, `PriorModel.factorProductMeasure`, and
+    `AdmittedExactNormalization` — explicitly model all structural admission conditions checked by
+    `audit_normalization_provenance` (no raw potentials, no factor modifiers, index-unique prior
+    per variable ruling out duplicate `[f, f]`, family/support match, and DAG topological order).
+  * `factorIndexEquiv` — constructs a bijection `Fin n ≃ Fin M.factors.length` directly from
+    `no_raw_potentials` and index-unique `unique_prior`.
+  * `factorProductMeasure_eq_admittedPrefixMeasure` & `exact_normalization_of_admitted_model` —
+    proves by induction on `k ≤ n` that the unnormalized factor-product model measure over all
+    `f ∈ M.factors` equals the iterated `withDensity` conditional measure and has exact total mass
+    `1`.
   * Necessity counterexamples for every rejected condition: support mismatch
-    (`truncated_normal_positive_mass_eq_half`), duplicate prior
-    (`duplicate_standard_normal_mass_ne_one`), and unnormalized raw potential
-    (`raw_potential_shift_mass_ne_one`).
+    (`normal_on_positive_rejected`, `truncated_normal_positive_mass_eq_half`), duplicate identical
+    factor list (`duplicate_factor_list_rejected`, `duplicate_standard_normal_mass_ne_one`), and
+    unnormalized raw potential (`raw_potential_shift_mass_ne_one`).
 -/
 
 noncomputable section
@@ -349,13 +353,19 @@ def PriorFactor.targets {n : ℕ} (i : Fin n) : PriorFactor n → Prop
   | .priorDist t _ _ _ => t = i
   | .rawPotential _ => False
 
+/-- Log-density contribution of a single factor `f` evaluated at joint state `x : Fin n → ℝ`. -/
+def PriorFactor.eval {n : ℕ} : PriorFactor n → (Fin n → ℝ) → ℝ
+  | .priorDist t _ _ logp, x =>
+    logp (fun k : Fin t.val => x ⟨k.val, lt_trans k.isLt t.isLt⟩) (x t)
+  | .rawPotential logp, x => logp x
+
 /-- A prior-only hierarchical model over `n` topologically ordered variables, together with the
 library soundness contract that every unmodified support-matched distribution family integrates
 to `1` over its matching support. -/
 structure PriorModel (n : ℕ) where
   /-- Declared support of each variable `i : Fin n`. -/
   varSupport : Fin n → SupportKind
-  /-- List of factors in the model IR. -/
+  /-- List of factors in the model IR (with multiplicity). -/
   factors : List (PriorFactor n)
   /-- Library normalization soundness for unmodified, support-matched built-in distributions. -/
   dist_measurable :
@@ -371,30 +381,53 @@ structure PriorModel (n : ℕ) where
         ∫⁻ x in supportSet (varSupport t),
           ENNReal.ofReal (Real.exp (logp parents x)) ∂(volume : Measure ℝ) = 1
 
+/-- Declared joint support base measure `∏ i, volume.restrict (supportSet (M.varSupport i))`. -/
+def PriorModel.baseMeasure {n : ℕ} (M : PriorModel n) : Measure (Fin n → ℝ) :=
+  Measure.pi fun i : Fin n => (volume : Measure ℝ).restrict (supportSet (M.varSupport i))
+
+/-- Sum of log-densities over all factors in `M.factors` (counting multiplicity). -/
+def PriorModel.jointLogDensity {n : ℕ} (M : PriorModel n) (x : Fin n → ℝ) : ℝ :=
+  ∑ idx : Fin M.factors.length, (M.factors.get idx).eval x
+
+/-- Unnormalized factor-product density `∏ idx, exp((M.factors.get idx).eval x)` over all factors
+in `M.factors` (counting multiplicity). -/
+def PriorModel.jointDensity {n : ℕ} (M : PriorModel n) (x : Fin n → ℝ) : ℝ≥0∞ :=
+  ∏ idx : Fin M.factors.length, ENNReal.ofReal (Real.exp ((M.factors.get idx).eval x))
+
+theorem PriorModel.jointDensity_eq_exp_sum {n : ℕ} (M : PriorModel n) (x : Fin n → ℝ) :
+    M.jointDensity x = ENNReal.ofReal (Real.exp (M.jointLogDensity x)) := by
+  unfold PriorModel.jointDensity PriorModel.jointLogDensity
+  rw [Real.exp_sum, ENNReal.ofReal_prod_of_nonneg (fun _ _ => (Real.exp_pos _).le)]
+
+/-- Unnormalized factor-product model measure defined directly over all `f ∈ M.factors`
+with respect to the declared support product measure `M.baseMeasure`. -/
+def PriorModel.factorProductMeasure {n : ℕ} (M : PriorModel n) : Measure (Fin n → ℝ) :=
+  M.baseMeasure.withDensity M.jointDensity
+
 /-- Explicit structural admission predicate for `NormalizationProvenance::Exact`:
 1. No raw `potential(...)` factors.
 2. No factor modifiers (`trunc`, `cens`, `weight`, `mi`).
-3. Every variable `i : Fin n` has a **unique** `priorDist` factor targeting `i` (no flat/missing
-   priors and no duplicate double-priors).
-4. Every variable's prior family matches its declared support (`familyMatchesSupport = true`). -/
+3. Every variable `i : Fin n` is targeted by a **unique factor index** `idx : Fin M.factors.length`
+   (ruling out both missing priors and duplicate identical factors `[f, f]`).
+4. Every distribution factor matches the declared support of its target variable. -/
 structure AdmittedExactNormalization {n : ℕ} (M : PriorModel n) : Prop where
   /-- No unnormalized raw `potential` factors. -/
-  no_raw_potentials : ∀ f ∈ M.factors, ∀ lp, f ≠ PriorFactor.rawPotential lp
+  no_raw_potentials :
+    ∀ idx : Fin M.factors.length, ∀ lp, M.factors.get idx ≠ PriorFactor.rawPotential lp
   /-- No factor modifiers (`trunc`, `cens`, `weight`, `mi`). -/
   no_modifiers :
-    ∀ f ∈ M.factors, ∀ t fam mod lp,
-      f = PriorFactor.priorDist t fam mod lp → mod = FactorModifier.none
-  /-- Every variable `i : Fin n` is targeted by a unique factor in `M.factors`. -/
-  unique_prior : ∀ i : Fin n, ∃! f, f ∈ M.factors ∧ f.targets i
+    ∀ idx : Fin M.factors.length, ∀ t fam mod lp,
+      M.factors.get idx = PriorFactor.priorDist t fam mod lp → mod = FactorModifier.none
+  /-- Every variable `i : Fin n` is targeted by a unique factor index in `M.factors`. -/
+  unique_prior : ∀ i : Fin n, ∃! idx : Fin M.factors.length, (M.factors.get idx).targets i
   /-- Every distribution factor matches the declared support of its target variable. -/
   support_matched :
-    ∀ t fam mod lp,
-      PriorFactor.priorDist t fam mod lp ∈ M.factors →
+    ∀ idx : Fin M.factors.length, ∀ t fam mod lp,
+      M.factors.get idx = PriorFactor.priorDist t fam mod lp →
       familyMatchesSupport fam (M.varSupport t) = true
 
-/-- Helper: given a measurable conditional log-density `logp : Θ → ℝ → ℝ` that integrates to `1`
-over `S ⊆ ℝ` for every parent `θ : Θ`, build the conditional probability kernel on `ℝ` via
-`withDensity` on `volume.restrict S` and prove it is a Markov kernel. -/
+/-- Helper: given a measurable conditional log-density `logp : Θ → ℝ → ℝ` on support `S ⊆ ℝ`,
+build the conditional kernel on `ℝ` via `withDensity` on `volume.restrict S`. -/
 def conditionalPriorKernel {Θ : Type*} [MeasurableSpace Θ]
     (S : Set ℝ)
     (logp : Θ → ℝ → ℝ)
@@ -439,28 +472,106 @@ theorem conditionalPriorKernel_isMarkov {Θ : Type*} [MeasurableSpace Θ]
   rw [conditionalPriorKernel_apply S logp hmeas θ MeasurableSet.univ, Set.univ_inter]
   exact hnorm θ
 
-/-- Extract the unique admitted conditional density `(fam, logp)` for variable `i : Fin n` from
-`AdmittedExactNormalization M`, deriving measurability and support-matched normalization directly
-from the structural admission predicates. -/
+/-- Target variable of factor slot `idx` in an admitted model (load-bearing use of
+`no_raw_potentials`). -/
+def factorTarget {n : ℕ} (M : PriorModel n) (hadmit : AdmittedExactNormalization M)
+    (idx : Fin M.factors.length) : Fin n :=
+  match hf : M.factors.get idx with
+  | .priorDist t _ _ _ => t
+  | .rawPotential lp => absurd hf (hadmit.no_raw_potentials idx lp)
+
+lemma factorTarget_targets {n : ℕ} (M : PriorModel n) (hadmit : AdmittedExactNormalization M)
+    (idx : Fin M.factors.length) :
+    (M.factors.get idx).targets (factorTarget M hadmit idx) := by
+  unfold factorTarget
+  split
+  · rename_i t fam mod lp hf
+    rw [hf]
+    rfl
+  · rename_i lp hf
+    exact absurd hf (hadmit.no_raw_potentials idx lp)
+
+lemma factorTarget_eq_of_targets {n : ℕ} (M : PriorModel n) (hadmit : AdmittedExactNormalization M)
+    {idx : Fin M.factors.length} {i : Fin n} (h : (M.factors.get idx).targets i) :
+    factorTarget M hadmit idx = i := by
+  unfold factorTarget
+  split
+  · rename_i t fam mod lp hf
+    rw [hf] at h
+    exact h
+  · rename_i lp hf
+    exact absurd hf (hadmit.no_raw_potentials idx lp)
+
+/-- Exact bijection `Fin n ≃ Fin M.factors.length` between model variables and factor list
+positions, derived directly from `no_raw_potentials` and index-unique `unique_prior`. -/
+def factorIndexEquiv {n : ℕ} (M : PriorModel n) (hadmit : AdmittedExactNormalization M) :
+    Fin n ≃ Fin M.factors.length where
+  toFun i := (hadmit.unique_prior i).choose
+  invFun idx := factorTarget M hadmit idx
+  left_inv i := factorTarget_eq_of_targets M hadmit (hadmit.unique_prior i).choose_spec.1
+  right_inv idx := by
+    have htgt := factorTarget_targets M hadmit idx
+    exact ((hadmit.unique_prior (factorTarget M hadmit idx)).choose_spec.2 idx htgt).symm
+
+lemma factorIndexEquiv_targets {n : ℕ} (M : PriorModel n) (hadmit : AdmittedExactNormalization M)
+    (i : Fin n) :
+    (M.factors.get (factorIndexEquiv M hadmit i)).targets i :=
+  (hadmit.unique_prior i).choose_spec.1
+
+/-- Extract the unique admitted conditional density `logp` for variable `i : Fin n` from
+`AdmittedExactNormalization M`, linking it directly to factor slot `factorIndexEquiv M hadmit i`
+and deriving measurability and support-matched normalization from `no_modifiers` and
+`support_matched`. -/
 theorem admitted_step_spec {n : ℕ} (M : PriorModel n) (hadmit : AdmittedExactNormalization M)
     (i : Fin n) :
     ∃ (logp : (Fin i.val → ℝ) → ℝ → ℝ),
+      (∀ x : Fin n → ℝ,
+        (M.factors.get (factorIndexEquiv M hadmit i)).eval x =
+          logp (fun k : Fin i.val => x ⟨k.val, lt_trans k.isLt i.isLt⟩) (x i)) ∧
       Measurable (fun p : (Fin i.val → ℝ) × ℝ => logp p.1 p.2) ∧
       ∀ parents : Fin i.val → ℝ,
         ∫⁻ x in supportSet (M.varSupport i),
           ENNReal.ofReal (Real.exp (logp parents x)) ∂(volume : Measure ℝ) = 1 := by
-  obtain ⟨f, ⟨hf_mem, hf_tgt⟩, _⟩ := hadmit.unique_prior i
-  cases f with
+  have hmem : M.factors.get (factorIndexEquiv M hadmit i) ∈ M.factors := List.get_mem _ _
+  have htgt : (M.factors.get (factorIndexEquiv M hadmit i)).targets i :=
+    factorIndexEquiv_targets M hadmit i
+  cases hf : M.factors.get (factorIndexEquiv M hadmit i) with
   | rawPotential lp =>
-    exact absurd rfl (hadmit.no_raw_potentials _ hf_mem lp)
+    exact absurd hf (hadmit.no_raw_potentials (factorIndexEquiv M hadmit i) lp)
   | priorDist t fam mod lp =>
-    simp only [PriorFactor.targets] at hf_tgt
-    subst hf_tgt
-    have hmod : mod = FactorModifier.none := hadmit.no_modifiers _ hf_mem t fam mod lp rfl
+    rw [hf] at htgt hmem
+    simp only [PriorFactor.targets] at htgt
+    subst htgt
+    have hmod : mod = FactorModifier.none :=
+      hadmit.no_modifiers (factorIndexEquiv M hadmit t) t fam mod lp hf
     subst hmod
     have hmatch : familyMatchesSupport fam (M.varSupport t) = true :=
-      hadmit.support_matched t fam .none lp hf_mem
-    exact ⟨lp, M.dist_measurable t fam lp hf_mem hmatch, M.dist_normalized t fam lp hf_mem hmatch⟩
+      hadmit.support_matched (factorIndexEquiv M hadmit t) t fam .none lp hf
+    refine ⟨lp, ?_, M.dist_measurable t fam lp hmem hmatch, M.dist_normalized t fam lp hmem hmatch⟩
+    intro x
+    simp [PriorFactor.eval]
+
+/-- Conditional log-density for variable `i` in an admitted model. -/
+def stepLogp {n : ℕ} (M : PriorModel n) (hadmit : AdmittedExactNormalization M) (i : Fin n) :
+    (Fin i.val → ℝ) → ℝ → ℝ :=
+  (admitted_step_spec M hadmit i).choose
+
+lemma stepLogp_eval {n : ℕ} (M : PriorModel n) (hadmit : AdmittedExactNormalization M)
+    (i : Fin n) (x : Fin n → ℝ) :
+    (M.factors.get (factorIndexEquiv M hadmit i)).eval x =
+      stepLogp M hadmit i (fun k : Fin i.val => x ⟨k.val, lt_trans k.isLt i.isLt⟩) (x i) :=
+  (admitted_step_spec M hadmit i).choose_spec.1 x
+
+lemma stepLogp_measurable {n : ℕ} (M : PriorModel n) (hadmit : AdmittedExactNormalization M)
+    (i : Fin n) :
+    Measurable (fun p : (Fin i.val → ℝ) × ℝ => stepLogp M hadmit i p.1 p.2) :=
+  (admitted_step_spec M hadmit i).choose_spec.2.1
+
+lemma stepLogp_normalized {n : ℕ} (M : PriorModel n) (hadmit : AdmittedExactNormalization M)
+    (i : Fin n) (parents : Fin i.val → ℝ) :
+    ∫⁻ x in supportSet (M.varSupport i),
+      ENNReal.ofReal (Real.exp (stepLogp M hadmit i parents x)) ∂(volume : Measure ℝ) = 1 :=
+  (admitted_step_spec M hadmit i).choose_spec.2.2 parents
 
 /-- Extend a `(k)`-dimensional prefix vector with a new coordinate `x : ℝ` to get a
 `(k + 1)`-dimensional vector `Fin (k + 1) → ℝ`. -/
@@ -474,6 +585,84 @@ theorem measurable_snocCoord {k : ℕ} : Measurable (snocCoord (k := k)) := by
   · intro i
     simpa [snocCoord, Function.comp_def] using (measurable_pi_apply i).comp measurable_fst
 
+/-- Pushing the product measure `(Measure.pi (fun j => μ j.castSucc)).prod (μ (Fin.last k))`
+forward along `snocCoord` recovers `Measure.pi μ`. -/
+theorem snocCoord_map_prod {k : ℕ} (μ : Fin (k + 1) → Measure ℝ) [∀ j, SigmaFinite (μ j)] :
+    ((Measure.pi (fun j : Fin k => μ j.castSucc)).prod (μ (Fin.last k))).map snocCoord =
+      Measure.pi μ := by
+  refine (Measure.pi_eq fun s hs => ?_).symm
+  rw [Measure.map_apply measurable_snocCoord (MeasurableSet.univ_pi hs)]
+  have hpre : snocCoord ⁻¹' Set.univ.pi s =
+      (Set.univ.pi fun j : Fin k => s j.castSucc) ×ˢ s (Fin.last k) := by
+    ext ⟨y, z⟩
+    simp only [Set.mem_preimage, Set.mem_univ_pi, Set.mem_prod, snocCoord]
+    constructor
+    · intro h
+      refine ⟨fun j => ?_, ?_⟩
+      · simpa using h j.castSucc
+      · simpa using h (Fin.last k)
+    · rintro ⟨hy, hz⟩ j
+      refine Fin.lastCases ?_ ?_ j
+      · simpa using hz
+      · intro i
+        simpa using hy i
+  rw [hpre, Measure.prod_prod, Measure.pi_pi, Fin.prod_univ_castSucc]
+
+/-- On `Fin 0 → ℝ`, the product measure equals `Measure.dirac Fin.elim0`. -/
+theorem pi_fin_zero_eq_dirac (μ : Fin 0 → Measure ℝ) :
+    Measure.pi μ = Measure.dirac Fin.elim0 := by
+  have : ∀ i : Fin 0, SigmaFinite (μ i) := fun i => Fin.elim0 i
+  ext A _
+  by_cases h : Fin.elim0 ∈ A
+  · have hA : A = Set.univ := by
+      ext x
+      simp only [Set.mem_univ, iff_true]
+      rwa [Subsingleton.elim x Fin.elim0]
+    rw [hA, Measure.pi_univ, Finset.univ_eq_empty, Finset.prod_empty,
+      Measure.dirac_apply' _ MeasurableSet.univ]
+    simp
+  · have hA : A = ∅ := by
+      ext x
+      simp only [Set.mem_empty_iff_false, iff_false]
+      rwa [Subsingleton.elim x Fin.elim0]
+    rw [hA]
+    simp
+
+/-- Prefix support base measure over the first `k ≤ n` variables. -/
+def prefixBaseMeasure {n : ℕ} (M : PriorModel n) (k : ℕ) (hk : k ≤ n) : Measure (Fin k → ℝ) :=
+  Measure.pi fun j : Fin k =>
+    (volume : Measure ℝ).restrict (supportSet (M.varSupport ⟨j.val, lt_of_lt_of_le j.isLt hk⟩))
+
+instance prefixBaseMeasure_sigmaFinite {n : ℕ} (M : PriorModel n) (k : ℕ) (hk : k ≤ n) :
+    SigmaFinite (prefixBaseMeasure M k hk) := by
+  unfold prefixBaseMeasure
+  infer_instance
+
+/-- Prefix factor-product density over the first `k ≤ n` variables. -/
+def prefixDensity {n : ℕ} (M : PriorModel n) (hadmit : AdmittedExactNormalization M)
+    (k : ℕ) (hk : k ≤ n) (x : Fin k → ℝ) : ℝ≥0∞ :=
+  ∏ j : Fin k,
+    ENNReal.ofReal (Real.exp (stepLogp M hadmit ⟨j.val, lt_of_lt_of_le j.isLt hk⟩
+      (fun m : Fin j.val => x ⟨m.val, lt_trans m.isLt j.isLt⟩) (x j)))
+
+theorem measurable_prefixDensity {n : ℕ} (M : PriorModel n) (hadmit : AdmittedExactNormalization M)
+    (k : ℕ) (hk : k ≤ n) :
+    Measurable (prefixDensity M hadmit k hk) := by
+  unfold prefixDensity
+  refine Finset.measurable_prod Finset.univ fun j _ => ?_
+  have harg :
+      Measurable (fun x : Fin k → ℝ =>
+        ((fun m : Fin j.val => x ⟨m.val, lt_trans m.isLt j.isLt⟩), x j)) :=
+    (measurable_pi_iff.mpr fun m => measurable_pi_apply _).prodMk (measurable_pi_apply j)
+  exact ENNReal.measurable_ofReal.comp
+    (Real.measurable_exp.comp
+      ((stepLogp_measurable M hadmit ⟨j.val, lt_of_lt_of_le j.isLt hk⟩).comp harg))
+
+/-- Prefix factor-product measure `(prefixBaseMeasure M k hk).withDensity (prefixDensity M hadmit k hk)`. -/
+def prefixProductMeasure {n : ℕ} (M : PriorModel n) (hadmit : AdmittedExactNormalization M)
+    (k : ℕ) (hk : k ≤ n) : Measure (Fin k → ℝ) :=
+  (prefixBaseMeasure M k hk).withDensity (prefixDensity M hadmit k hk)
+
 /-- Iterated joint prior measure of an admitted `PriorModel n` over its first `k ≤ n` variables,
 built directly from the atomic `withDensity` conditional factors (not assuming a Markov kernel). -/
 def admittedPrefixMeasure {n : ℕ} (M : PriorModel n) (hadmit : AdmittedExactNormalization M) :
@@ -482,14 +671,13 @@ def admittedPrefixMeasure {n : ℕ} (M : PriorModel n) (hadmit : AdmittedExactNo
   | k + 1, hk =>
     let prev := admittedPrefixMeasure M hadmit k (Nat.le_of_succ_le hk)
     let i : Fin n := ⟨k, hk⟩
-    let hspec := admitted_step_spec M hadmit i
     let κ := conditionalPriorKernel (supportSet (M.varSupport i))
-      hspec.choose hspec.choose_spec.1
+      (stepLogp M hadmit i) (stepLogp_measurable M hadmit i)
     (prev ⊗ₘ κ).map snocCoord
 
 /-- Inductive normalization theorem derived directly from the structural admission predicate
-`AdmittedExactNormalization M`: for every prefix `k ≤ n`, the joint prior measure built from the
-atomic factor densities is a probability measure with exact total mass `1`. -/
+`AdmittedExactNormalization M`: for every prefix `k ≤ n`, the iterated conditional prior measure
+is a probability measure with exact total mass `1`. -/
 theorem exact_normalization_prefix_of_admitted {n : ℕ} (M : PriorModel n)
     (hadmit : AdmittedExactNormalization M) :
     ∀ (k : ℕ) (hk : k ≤ n), IsProbabilityMeasure (admittedPrefixMeasure M hadmit k hk)
@@ -500,28 +688,206 @@ theorem exact_normalization_prefix_of_admitted {n : ℕ} (M : PriorModel n)
     have hprev : IsProbabilityMeasure (admittedPrefixMeasure M hadmit k (Nat.le_of_succ_le hk)) :=
       exact_normalization_prefix_of_admitted M hadmit k (Nat.le_of_succ_le hk)
     let i : Fin n := ⟨k, hk⟩
-    let hspec := admitted_step_spec M hadmit i
     have hmarkov : IsMarkovKernel (conditionalPriorKernel (supportSet (M.varSupport i))
-        hspec.choose hspec.choose_spec.1) :=
-      conditionalPriorKernel_isMarkov _ _ hspec.choose_spec.1 hspec.choose_spec.2
+        (stepLogp M hadmit i) (stepLogp_measurable M hadmit i)) :=
+      conditionalPriorKernel_isMarkov _ _ (stepLogp_measurable M hadmit i)
+        (stepLogp_normalized M hadmit i)
     have hcomp : IsProbabilityMeasure
         (admittedPrefixMeasure M hadmit k (Nat.le_of_succ_le hk) ⊗ₘ
           conditionalPriorKernel (supportSet (M.varSupport i))
-            hspec.choose hspec.choose_spec.1) := inferInstance
+            (stepLogp M hadmit i) (stepLogp_measurable M hadmit i)) := inferInstance
     unfold admittedPrefixMeasure
     refine ⟨?_⟩
     rw [Measure.map_apply measurable_snocCoord MeasurableSet.univ, Set.preimage_univ]
     exact hcomp.measure_univ
 
-/-- Full-model normalization theorem: every `PriorModel n` satisfying the structural admission
-predicate `AdmittedExactNormalization M` (no raw potentials, no modifiers, unique prior per
-variable, family/support match, DAG topological order) has exact total prior mass `1`
-(`NormalizationProvenance::Exact`). -/
+/-- Abstract single-step Tonelli / `withDensity` identity for pushing forward `(μα.withDensity fα) ⊗ₘ κ`
+along any measurable map `φ : α × β → γ`. -/
+private lemma withDensity_map_eq_compProd_map {α β γ : Type*}
+    [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ]
+    (μα : Measure α) [SigmaFinite μα]
+    (μβ : Measure β) [SigmaFinite μβ]
+    (fα : α → ℝ≥0∞) (hfα : Measurable fα)
+    [SFinite (μα.withDensity fα)]
+    (g : α → β → ℝ≥0∞) (hg : Measurable (fun p : α × β => g p.1 p.2))
+    (κ : Kernel α β) [IsSFiniteKernel κ]
+    (hκ : ∀ a {B : Set β}, MeasurableSet B → κ a B = ∫⁻ b in B, g a b ∂μβ)
+    (φ : α × β → γ) (hφ : Measurable φ)
+    (μγ : Measure γ) (hmap : (μα.prod μβ).map φ = μγ)
+    (fγ : γ → ℝ≥0∞) (hfγ : Measurable fγ)
+    (hsplit : ∀ p : α × β, fγ (φ p) = fα p.1 * g p.1 p.2) :
+    μγ.withDensity fγ = ((μα.withDensity fα) ⊗ₘ κ).map φ := by
+  ext A hA
+  have hpreA : MeasurableSet (φ ⁻¹' A) := hφ hA
+  have hprod_meas : Measurable (fun p : α × β => fα p.1 * g p.1 p.2) :=
+    (hfα.comp measurable_fst).mul hg
+  rw [withDensity_apply _ hA, ← lintegral_indicator hA, ← hmap,
+    lintegral_map (hfγ.indicator hA) hφ,
+    Measure.map_apply hφ hA, Measure.compProd_apply hpreA,
+    lintegral_withDensity_eq_lintegral_mul _ hfα (Kernel.measurable_kernel_prodMk_left hpreA)]
+  have hstep1 :
+      (∫⁻ p, A.indicator fγ (φ p) ∂(μα.prod μβ)) =
+      ∫⁻ p, (φ ⁻¹' A).indicator (fun p => fα p.1 * g p.1 p.2) p ∂(μα.prod μβ) := by
+    refine lintegral_congr fun p => ?_
+    by_cases hp : φ p ∈ A
+    · have hp' : p ∈ φ ⁻¹' A := hp
+      rw [Set.indicator_of_mem hp, Set.indicator_of_mem hp', hsplit p]
+    · have hp' : p ∉ φ ⁻¹' A := hp
+      rw [Set.indicator_of_notMem hp, Set.indicator_of_notMem hp']
+  rw [hstep1, lintegral_prod _ (hprod_meas.indicator hpreA).aemeasurable]
+  refine lintegral_congr fun y => ?_
+  have hyA : MeasurableSet (Prod.mk y ⁻¹' (φ ⁻¹' A)) := measurable_prodMk_left hpreA
+  have hky :
+      κ y (Prod.mk y ⁻¹' (φ ⁻¹' A)) =
+      ∫⁻ z, (Prod.mk y ⁻¹' (φ ⁻¹' A)).indicator (fun z => g y z) z ∂μβ := by
+    rw [hκ y hyA, lintegral_indicator hyA]
+  have hgy : Measurable (fun z : β => g y z) :=
+    hg.comp (measurable_const.prodMk measurable_id)
+  simp only [Pi.mul_apply]
+  rw [hky, ← lintegral_const_mul _ (hgy.indicator hyA)]
+  refine lintegral_congr fun z => ?_
+  by_cases hmem : (y, z) ∈ φ ⁻¹' A
+  · have hmem' : z ∈ Prod.mk y ⁻¹' (φ ⁻¹' A) := hmem
+    rw [Set.indicator_of_mem hmem, Set.indicator_of_mem hmem']
+  · have hmem' : z ∉ Prod.mk y ⁻¹' (φ ⁻¹' A) := hmem
+    rw [Set.indicator_of_notMem hmem, Set.indicator_of_notMem hmem', mul_zero]
+
+/-- Inductive identity: for every prefix `k ≤ n`, the unnormalized factor-product measure over
+the first `k` admitted factors equals the iterated conditional Markov measure
+`admittedPrefixMeasure M hadmit k hk`. -/
+theorem prefixProductMeasure_eq_admittedPrefixMeasure {n : ℕ} (M : PriorModel n)
+    (hadmit : AdmittedExactNormalization M) :
+    ∀ (k : ℕ) (hk : k ≤ n),
+      prefixProductMeasure M hadmit k hk = admittedPrefixMeasure M hadmit k hk
+  | 0, hk => by
+    unfold prefixProductMeasure prefixBaseMeasure prefixDensity admittedPrefixMeasure
+    rw [pi_fin_zero_eq_dirac]
+    ext A hA
+    simp
+  | k + 1, hk => by
+    have hk' : k ≤ n := Nat.le_of_succ_le hk
+    have ih := prefixProductMeasure_eq_admittedPrefixMeasure M hadmit k hk'
+    have hprev_prob : IsProbabilityMeasure (admittedPrefixMeasure M hadmit k hk') :=
+      exact_normalization_prefix_of_admitted M hadmit k hk'
+    have hfk_prob :
+        IsProbabilityMeasure
+          ((prefixBaseMeasure M k hk').withDensity (prefixDensity M hadmit k hk')) := by
+      rwa [show (prefixBaseMeasure M k hk').withDensity (prefixDensity M hadmit k hk') =
+        admittedPrefixMeasure M hadmit k hk' from ih]
+    have hmarkov :
+        IsMarkovKernel (conditionalPriorKernel (supportSet (M.varSupport ⟨k, hk⟩))
+          (stepLogp M hadmit ⟨k, hk⟩) (stepLogp_measurable M hadmit ⟨k, hk⟩)) :=
+      conditionalPriorKernel_isMarkov _ _ (stepLogp_measurable M hadmit ⟨k, hk⟩)
+        (stepLogp_normalized M hadmit ⟨k, hk⟩)
+    have hκ_apply :
+        ∀ (y : Fin k → ℝ) {B : Set ℝ}, MeasurableSet B →
+          conditionalPriorKernel (supportSet (M.varSupport ⟨k, hk⟩))
+            (stepLogp M hadmit ⟨k, hk⟩) (stepLogp_measurable M hadmit ⟨k, hk⟩) y B =
+          ∫⁻ z in B, ENNReal.ofReal (Real.exp (stepLogp M hadmit ⟨k, hk⟩ y z))
+            ∂((volume : Measure ℝ).restrict (supportSet (M.varSupport ⟨k, hk⟩))) := by
+      intro y B hB
+      rw [conditionalPriorKernel_apply _ _ _ y hB, Measure.restrict_restrict hB]
+    have hmap :
+        ((prefixBaseMeasure M k hk').prod
+          ((volume : Measure ℝ).restrict (supportSet (M.varSupport ⟨k, hk⟩)))).map snocCoord =
+        prefixBaseMeasure M (k + 1) hk := by
+      simpa [prefixBaseMeasure] using
+        snocCoord_map_prod (fun j : Fin (k + 1) =>
+          (volume : Measure ℝ).restrict (supportSet (M.varSupport ⟨j.val, lt_of_lt_of_le j.isLt hk⟩)))
+    have hsplit : ∀ p : (Fin k → ℝ) × ℝ,
+        prefixDensity M hadmit (k + 1) hk (snocCoord p) =
+          prefixDensity M hadmit k hk' p.1 *
+            ENNReal.ofReal (Real.exp (stepLogp M hadmit ⟨k, hk⟩ p.1 p.2)) := by
+      intro ⟨y, z⟩
+      unfold prefixDensity
+      rw [Fin.prod_univ_castSucc]
+      congr 1
+      · refine Finset.prod_congr rfl fun j _ => ?_
+        have h1 : (fun m : Fin j.val => snocCoord (y, z) ⟨m.val, lt_trans m.isLt j.castSucc.isLt⟩) =
+            (fun m : Fin j.val => y ⟨m.val, lt_trans m.isLt j.isLt⟩) := by
+          funext m
+          simp [snocCoord, Fin.snoc, lt_trans m.isLt j.isLt]
+        have h2 : snocCoord (y, z) j.castSucc = y j := by simp [snocCoord]
+        simp only [Fin.val_castSucc, h1, h2]
+      · have h1 : (fun m : Fin k => snocCoord (y, z) ⟨m.val, Nat.lt_succ_of_lt m.isLt⟩) = y := by
+          funext m
+          simp [snocCoord, Fin.snoc, m.isLt]
+        have h2 : snocCoord (y, z) (Fin.last k) = z := by simp [snocCoord]
+        simp only [Fin.val_last, h1, h2]
+    have hmain := withDensity_map_eq_compProd_map
+      (prefixBaseMeasure M k hk')
+      ((volume : Measure ℝ).restrict (supportSet (M.varSupport ⟨k, hk⟩)))
+      (prefixDensity M hadmit k hk')
+      (measurable_prefixDensity M hadmit k hk')
+      (fun y z => ENNReal.ofReal (Real.exp (stepLogp M hadmit ⟨k, hk⟩ y z)))
+      (ENNReal.measurable_ofReal.comp (Real.measurable_exp.comp (stepLogp_measurable M hadmit ⟨k, hk⟩)))
+      (conditionalPriorKernel (supportSet (M.varSupport ⟨k, hk⟩))
+        (stepLogp M hadmit ⟨k, hk⟩) (stepLogp_measurable M hadmit ⟨k, hk⟩))
+      hκ_apply
+      snocCoord
+      measurable_snocCoord
+      (prefixBaseMeasure M (k + 1) hk)
+      hmap
+      (prefixDensity M hadmit (k + 1) hk)
+      (measurable_prefixDensity M hadmit (k + 1) hk)
+      hsplit
+    simpa [prefixProductMeasure, admittedPrefixMeasure, ← ih] using hmain
+
+/-- **Factor-product equality theorem:** for any model `M` satisfying
+`AdmittedExactNormalization M`, the unnormalized factor-product model measure over ALL factors in
+`M.factors` (counting multiplicity) equals the iterated Markov prior measure
+`admittedPrefixMeasure M hadmit n le_rfl`. Every structural admission condition
+(`no_raw_potentials`, `no_modifiers`, index-unique `unique_prior`, `support_matched`) is
+load-bearing in this identity. -/
+theorem factorProductMeasure_eq_admittedPrefixMeasure {n : ℕ} (M : PriorModel n)
+    (hadmit : AdmittedExactNormalization M) :
+    M.factorProductMeasure = admittedPrefixMeasure M hadmit n le_rfl := by
+  have hdens : M.jointDensity = prefixDensity M hadmit n le_rfl := by
+    funext x
+    unfold PriorModel.jointDensity prefixDensity
+    rw [← Fintype.prod_equiv (factorIndexEquiv M hadmit)
+      (fun i => ENNReal.ofReal (Real.exp ((M.factors.get (factorIndexEquiv M hadmit i)).eval x)))
+      (fun idx => ENNReal.ofReal (Real.exp ((M.factors.get idx).eval x)))
+      (fun _ => rfl)]
+    refine Finset.prod_congr rfl fun i _ => ?_
+    rw [stepLogp_eval M hadmit i x]
+  have hbase : M.baseMeasure = prefixBaseMeasure M n le_rfl := rfl
+  calc
+    M.factorProductMeasure = M.baseMeasure.withDensity M.jointDensity := rfl
+    _ = prefixProductMeasure M hadmit n le_rfl := by
+      unfold prefixProductMeasure
+      rw [hbase, hdens]
+    _ = admittedPrefixMeasure M hadmit n le_rfl :=
+      prefixProductMeasure_eq_admittedPrefixMeasure M hadmit n le_rfl
+
+/-- Full-model normalization theorem: for every `PriorModel n` satisfying the structural admission
+predicate `AdmittedExactNormalization M` (no raw potentials, no modifiers, index-unique prior per
+variable, family/support match, DAG topological order), the **actual factor-product model measure**
+`M.factorProductMeasure` has exact total mass `1` (`NormalizationProvenance::Exact`). -/
 theorem exact_normalization_of_admitted_model {n : ℕ} (M : PriorModel n)
     (hadmit : AdmittedExactNormalization M) :
-    admittedPrefixMeasure M hadmit n le_rfl Set.univ = 1 :=
-  @IsProbabilityMeasure.measure_univ _ _ _
+    M.factorProductMeasure Set.univ = 1 := by
+  rw [factorProductMeasure_eq_admittedPrefixMeasure M hadmit]
+  exact @IsProbabilityMeasure.measure_univ _ _ _
     (exact_normalization_prefix_of_admitted M hadmit n le_rfl)
+
+/-- Index-uniqueness rejects duplicate identical priors `M.factors = [f, f]`. -/
+theorem duplicate_factor_list_rejected (f : PriorFactor 1) (hf : f.targets 0)
+    (M : PriorModel 1) (hfac : M.factors = [f, f]) :
+    ¬ AdmittedExactNormalization M := by
+  intro hadmit
+  obtain ⟨idx, _, huniq⟩ := hadmit.unique_prior 0
+  let i0 : Fin M.factors.length := ⟨0, by simp [hfac]⟩
+  let i1 : Fin M.factors.length := ⟨1, by simp [hfac]⟩
+  have h0 : (M.factors.get i0).targets 0 := by
+    have : M.factors.get i0 = f := by simp [i0, hfac]
+    rwa [this]
+  have h1 : (M.factors.get i1).targets 0 := by
+    have : M.factors.get i1 = f := by simp [i1, hfac]
+    rwa [this]
+  have heq : i0 = i1 := (huniq i0 h0).trans (huniq i1 h1).symm
+  have : (0 : ℕ) = 1 := congrArg Fin.val heq
+  omega
 
 /-- Inductive DAG step (composing a normalized parent measure with a Markov conditional prior). -/
 theorem exact_normalization_dag_step {Θ X : Type*} [MeasurableSpace Θ] [MeasurableSpace X]
