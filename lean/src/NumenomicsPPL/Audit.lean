@@ -1,0 +1,352 @@
+import NumenomicsPPL.IR
+import NumenomicsPPL.SoundRewrite
+import NumenomicsPPL.FpRewrite
+import NumenomicsPPL.HmmMarginal
+import NumenomicsPPL.LogQuad
+import NumenomicsPPL.LogQuadMv
+import NumenomicsPPL.LogQuadNonCentered
+import NumenomicsPPL.LogQuadMultiObsMasked
+import NumenomicsPPL.NonCenter
+import NumenomicsPPL.OrderedSoftplus
+import NumenomicsPPL.NumericalKernels
+import NumenomicsPPL.PassCerts
+import NumenomicsPPL.DependentBijector
+import NumenomicsPPL.SoaReversibility
+import NumenomicsPPL.BijectorStability
+
+/-!
+# NumenomicsPPL axiom audit
+
+Audits all 8 certified `SoundRewrite` passes and all exported theorems and lemmas
+across all 15 `NumenomicsPPL` modules.
+Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
+-/
+
+-- IR
+#print axioms NumenomicsPPL.DensitySpec.measurable_totalLogDensity
+#print axioms NumenomicsPPL.DensitySpec.measurable_density
+#print axioms NumenomicsPPL.DensitySpec.denote_nil
+#print axioms NumenomicsPPL.DensitySpec.denote_append
+#print axioms NumenomicsPPL.DensitySpec.denote_perm
+#print axioms NumenomicsPPL.DensitySpec.denote_const_factor
+#print axioms NumenomicsPPL.DensitySpec.soundRewrite_perm
+#print axioms NumenomicsPPL.normal_logQuad_eq
+
+-- SoundRewrite
+#print axioms NumenomicsPPL.SoundRewrite.refl
+#print axioms NumenomicsPPL.SoundRewrite.comp
+#print axioms NumenomicsPPL.SoundRewrite.preserves_univ
+#print axioms NumenomicsPPL.SoundRewrite.ofDeterministic
+
+-- FpRewrite
+#print axioms NumenomicsPPL.denote_expr_congr
+#print axioms NumenomicsPPL.soundRewrite_expr_congr
+#print axioms NumenomicsPPL.fp_log_one_add
+#print axioms NumenomicsPPL.fp_log_add_one
+#print axioms NumenomicsPPL.fp_exp_sub_one
+#print axioms NumenomicsPPL.fp_log_one_add_exp
+#print axioms NumenomicsPPL.fp_log_exp_add_one
+#print axioms NumenomicsPPL.fp_log1p_exp
+#print axioms NumenomicsPPL.fp_log_add_exp_shift
+#print axioms NumenomicsPPL.fp_log1pExp_branch
+#print axioms NumenomicsPPL.fp_log1pExp_exponent_nonpos
+#print axioms NumenomicsPPL.fp_log_sigmoid
+#print axioms NumenomicsPPL.fp_log_one_sub_sigmoid
+#print axioms NumenomicsPPL.fp_log_add_exp_select
+#print axioms NumenomicsPPL.fp_log_add_exp_arg_nonpos
+#print axioms NumenomicsPPL.fp_log_diff_exp_arg_neg
+#print axioms NumenomicsPPL.fp_log_diff_exp_stable
+#print axioms NumenomicsPPL.fp_log_diff_exp_log1p
+#print axioms NumenomicsPPL.fp_log_div_one_sub
+#print axioms NumenomicsPPL.fp_cloglog_inv
+#print axioms NumenomicsPPL.fp_log_mix_stable
+#print axioms NumenomicsPPL.fp_log_mix_exponents_nonpos
+#print axioms NumenomicsPPL.logQuadMv_centered_identity
+#print axioms NumenomicsPPL.logQuadMv_regression_eval
+#print axioms NumenomicsPPL.logQuadMv_centered_solve
+#print axioms NumenomicsPPL.logQuadMv_centered_mean
+#print axioms NumenomicsPPL.logQuadMv_marginal_at_mean
+#print axioms NumenomicsPPL.logQuadMv_residual_marginal
+#print axioms NumenomicsPPL.logQuadMv_centered_marginal
+#print axioms NumenomicsPPL.qr_augmented_solution_eq
+#print axioms NumenomicsPPL.qr_augmented_residual_eq
+#print axioms NumenomicsPPL.qr_augmented_residual_norm_sq
+#print axioms NumenomicsPPL.qr_augmented_normal_eq
+
+-- HmmMarginal
+#print axioms NumenomicsPPL.hmmJointWeight_snoc
+#print axioms NumenomicsPPL.hmm_forward_vec_eq_sum
+#print axioms NumenomicsPPL.hmm_forward_eq_sum
+#print axioms NumenomicsPPL.discrete_marginal_sound
+#print axioms NumenomicsPPL.hmm_marginal_sound
+#print axioms NumenomicsPPL.hmmJointWeight_eq_delete_mul
+#print axioms NumenomicsPPL.hmm_deletion_loo_identity
+#print axioms NumenomicsPPL.hmm_deletion_state_marginal
+
+-- LogQuad
+#print axioms NumenomicsPPL.sufficient_stats_normal_sum
+#print axioms NumenomicsPPL.logQuad_add
+#print axioms NumenomicsPPL.logQuad_complete_square
+#print axioms NumenomicsPPL.sufficient_stats_normal_weighted
+#print axioms NumenomicsPPL.weighted_scatter_shift
+#print axioms NumenomicsPPL.weighted_mean_moment
+#print axioms NumenomicsPPL.sufficient_stats_normal_weighted_centered
+#print axioms NumenomicsPPL.sufficient_stats_normal_weighted_empty
+#print axioms NumenomicsPPL.west_weighted_scatter_step
+#print axioms NumenomicsPPL.west_weighted_stats_exact
+#print axioms NumenomicsPPL.west_weighted_stats_perm
+#print axioms NumenomicsPPL.conditional_mean_obs_anchored
+#print axioms NumenomicsPPL.conditional_mean_obs_anchored_eq_precision
+#print axioms NumenomicsPPL.conditional_var_obs_anchored
+#print axioms NumenomicsPPL.conditional_var_obs_anchored_eq_precision
+#print axioms NumenomicsPPL.exp_logQuad_eval_eq_marginal_mul_gaussianPDFReal
+#print axioms NumenomicsPPL.ofReal_exp_logQuad_eval_eq
+#print axioms NumenomicsPPL.logQuad_integral_eq
+#print axioms NumenomicsPPL.logQuad_lintegral_eq
+#print axioms NumenomicsPPL.gaussBlockKernel_apply
+#print axioms NumenomicsPPL.logQuad_eliminate_sound
+#print axioms NumenomicsPPL.logQuad_blockDiag_sound
+
+-- LogQuadMv
+#print axioms NumenomicsPPL.sum_quadForm_eq_trace_outer
+#print axioms NumenomicsPPL.logQuadMv_group_prior_hoist
+#print axioms NumenomicsPPL.logQuadMv_add
+#print axioms NumenomicsPPL.logQuadMv_complete_square
+#print axioms NumenomicsPPL.logQuadMv_lintegral_eq
+#print axioms NumenomicsPPL.logQuad_blockDiag_mv_sound
+
+-- LogQuadNonCentered
+#print axioms NumenomicsPPL.nonCentered_normal_logQuad_eq
+#print axioms NumenomicsPPL.nonCentered_precision_ge_one
+#print axioms NumenomicsPPL.nonCentered_precision_pos
+#print axioms NumenomicsPPL.nonCentered_marginalLogZ_centered_eq
+#print axioms NumenomicsPPL.nonCentered_marginalLogZ_eq_centered
+#print axioms NumenomicsPPL.nonCentered_conditional_mean_eq
+#print axioms NumenomicsPPL.nonCentered_conditional_var_eq
+#print axioms NumenomicsPPL.nonCentered_conditional_pushforward_eq
+#print axioms NumenomicsPPL.nonCenteredGroupLogQuad_precision_pos
+#print axioms NumenomicsPPL.nonCentered_grouped_logQuad_eq
+#print axioms NumenomicsPPL.logQuad_nonCentered_blockDiag_sound
+#print axioms NumenomicsPPL.nonCentered_mv_logQuad_eq
+#print axioms NumenomicsPPL.nonCentered_mv_prec_symm
+#print axioms NumenomicsPPL.nonCentered_mv_prec_posDef
+#print axioms NumenomicsPPL.nonCentered_mv_residual_marginal
+#print axioms NumenomicsPPL.nonCentered_mv_conditional_mean_equiv
+#print axioms NumenomicsPPL.nonCentered_mv_conditional_cov_equiv
+#print axioms NumenomicsPPL.nonCentered_mv_grouped_logQuad_eq
+#print axioms NumenomicsPPL.logQuad_nonCentered_blockDiag_mv_sound
+
+-- LogQuadMultiObsMasked
+#print axioms NumenomicsPPL.obsWeight_mem
+#print axioms NumenomicsPPL.obsWeight_nonneg
+#print axioms NumenomicsPPL.maskedNormalLogPdf_missing
+#print axioms NumenomicsPPL.maskedNormalLogPdf_eq_weight_mul
+#print axioms NumenomicsPPL.maskedAffineObsLogQuad_eval
+#print axioms NumenomicsPPL.multiObsMaskedLogQuad_P_eq_weight
+#print axioms NumenomicsPPL.multiObsMaskedLogQuad_b_eq_weight
+#print axioms NumenomicsPPL.multiObsMasked_logQuad_eq
+#print axioms NumenomicsPPL.multiObsMasked_precision_ge_prior
+#print axioms NumenomicsPPL.multiObsMasked_precision_pos
+#print axioms NumenomicsPPL.multiObsMasked_missing_indep_of_y
+#print axioms NumenomicsPPL.multiObsMasked_all_missing_eq_prior
+#print axioms NumenomicsPPL.multiObsMasked_all_missing_marginalLogZ
+#print axioms NumenomicsPPL.multiObsMasked_all_missing_conditional
+#print axioms NumenomicsPPL.multiObsMasked_complete_square
+#print axioms NumenomicsPPL.multiObsMasked_density_factorization
+#print axioms NumenomicsPPL.multiObsMaskedGroupLogQuad_precision_pos
+#print axioms NumenomicsPPL.multiObsMaskedGroupLogQuad_all_missing
+#print axioms NumenomicsPPL.multiObsMasked_grouped_logQuad_eq
+#print axioms NumenomicsPPL.multiObsMasked_grouped_density_factorization
+#print axioms NumenomicsPPL.logQuad_multiObsMasked_blockDiag_sound
+#print axioms NumenomicsPPL.logQuad_multiObsMasked_blockDiag_marginal_lintegral
+
+-- NonCenter
+#print axioms NumenomicsPPL.grouped_observation_sum
+#print axioms NumenomicsPPL.grouped_bernoulli_logit_sum
+#print axioms NumenomicsPPL.grouped_poisson_log_sum
+#print axioms NumenomicsPPL.grouped_normal_centered_sum
+#print axioms NumenomicsPPL.nonCenter_logDensity_jacobian
+#print axioms NumenomicsPPL.nonCenter_pushforward_normal
+#print axioms NumenomicsPPL.nonCenter_pushforward_normal_plate
+#print axioms NumenomicsPPL.nonCenter_sound_1d
+#print axioms NumenomicsPPL.nonCenter_plate_sound
+#print axioms NumenomicsPPL.nonCenter_sound
+
+-- OrderedSoftplus
+#print axioms NumenomicsPPL.softplus_pos
+#print axioms NumenomicsPPL.sigmoidSp_pos
+#print axioms NumenomicsPPL.sigmoidSp_lt_one
+#print axioms NumenomicsPPL.hasDerivAt_sigmoidSp
+#print axioms NumenomicsPPL.sigmoidSp_mul_one_sub_le_quarter
+#print axioms NumenomicsPPL.log_sigmoidSp_eq_neg_softplus_neg
+#print axioms NumenomicsPPL.hasDerivAt_softplus
+#print axioms NumenomicsPPL.deriv_softplus_eq_sigmoidSp
+#print axioms NumenomicsPPL.hasDerivAt_deriv_softplus
+#print axioms NumenomicsPPL.softplus_softplusInv
+#print axioms NumenomicsPPL.softplusInv_softplus
+#print axioms NumenomicsPPL.cumSoftplus_zero
+#print axioms NumenomicsPPL.cumSoftplus_step
+#print axioms NumenomicsPPL.orderedSoftplus_step
+#print axioms NumenomicsPPL.orderedSoftplus_strictMono
+#print axioms NumenomicsPPL.orderedSoftplus_mean
+#print axioms NumenomicsPPL.orderedSoftplus_left_inv
+#print axioms NumenomicsPPL.orderedSoftplus_right_inv
+#print axioms NumenomicsPPL.firstDiffMatrix_det
+#print axioms NumenomicsPPL.firstDiff_mul_orderedCenter_det
+#print axioms NumenomicsPPL.orderedCenterMatrix_det
+#print axioms NumenomicsPPL.orderedSoftplusJac_det
+#print axioms NumenomicsPPL.orderedSoftplusJac_log_abs_det
+#print axioms NumenomicsPPL.sum_cumSoftplus
+#print axioms NumenomicsPPL.orderedSoftplus_eq_mulVec
+#print axioms NumenomicsPPL.orderedSoftplus_hasFDerivAt
+#print axioms NumenomicsPPL.orderedSoftplusFDeriv_eq_mulVec
+#print axioms NumenomicsPPL.orderedSoftplusFDeriv_matrix_eq_jac
+#print axioms NumenomicsPPL.orderedSoftplus_fderiv_det
+#print axioms NumenomicsPPL.orderedSoftplus_fderiv_log_abs_det
+
+-- NumericalKernels
+#print axioms NumenomicsPPL.arctan_add_arctan_inv_of_pos
+#print axioms NumenomicsPPL.arctan_add_arctan_inv_of_neg
+#print axioms NumenomicsPPL.cauchitInv_neg_tail
+#print axioms NumenomicsPPL.cauchitInv_neg_mem_Ioo
+#print axioms NumenomicsPPL.cauchitInv_mem_Ioo
+#print axioms NumenomicsPPL.cauchitInv_pos_complement
+#print axioms NumenomicsPPL.hasDerivAt_cauchitInv
+#print axioms NumenomicsPPL.hasDerivAt_cauchitInv_neg_tail
+#print axioms NumenomicsPPL.studentT_log1p_sqrt_ratio
+#print axioms NumenomicsPPL.studentT_log1p_large_z
+#print axioms NumenomicsPPL.studentT_log1p_large_z_sqrt
+#print axioms NumenomicsPPL.cauchy_log1p_large_z
+#print axioms NumenomicsPPL.cauchy_log1p_large_z_recip
+#print axioms NumenomicsPPL.studentT_log1p_deriv_eq
+#print axioms NumenomicsPPL.cauchy_log1p_deriv_eq
+#print axioms NumenomicsPPL.hasDerivAt_studentT_log1p
+#print axioms NumenomicsPPL.hasDerivAt_studentT_log1p_large
+#print axioms NumenomicsPPL.kumaraswamy_log_arg_neg
+#print axioms NumenomicsPPL.kumaraswamy_icdf_log_space
+#print axioms NumenomicsPPL.kumaraswamy_icdf_mem_Ioo
+#print axioms NumenomicsPPL.kumaraswamy_icdf_logDiffExp
+#print axioms NumenomicsPPL.kumaraswamy_lpdf_tail_eq_logDiffExp
+#print axioms NumenomicsPPL.kumaraswamy_lpdf_tail_branches
+#print axioms NumenomicsPPL.softplus_shift_identity
+#print axioms NumenomicsPPL.softplus_max_abs_split
+#print axioms NumenomicsPPL.log_sigmoid_eq_sub_softplus
+#print axioms NumenomicsPPL.hasDerivAt_log_sigmoid
+#print axioms NumenomicsPPL.log_softplus_asymp_split
+#print axioms NumenomicsPPL.log_softplus_ratio_mem_Ioo
+#print axioms NumenomicsPPL.log_one_add_ge_sub_half_sq
+#print axioms NumenomicsPPL.log_softplus_ratio_lower_bound
+#print axioms NumenomicsPPL.log_softplus_neg_tail_bound
+#print axioms NumenomicsPPL.log_softplus_pos_tail_bound
+#print axioms NumenomicsPPL.log_add_exp_max_abs
+#print axioms NumenomicsPPL.log_diff_exp_both_branches
+
+-- PassCerts
+#print axioms NumenomicsPPL.supportIndependent_of_passAdmission
+#print axioms NumenomicsPPL.set_eq_prod_univ_of_supportIndependent
+#print axioms NumenomicsPPL.jointSupport_eq_base_prod_univ
+#print axioms NumenomicsPPL.fiberwise_apply_inter_prod_univ
+#print axioms NumenomicsPPL.SoundRewrite.restrictSupport_of_fst
+#print axioms NumenomicsPPL.SoundRewrite.restrictSupport_of_passAdmission
+#print axioms NumenomicsPPL.SoundRewrite.restrictSupport_deterministic_fst
+#print axioms NumenomicsPPL.SoundRewrite.restrictSupport_deterministic_of_passAdmission
+#print axioms NumenomicsPPL.dependent_support_couples_marginal
+#print axioms NumenomicsPPL.exact_normalization_single
+#print axioms NumenomicsPPL.measurableSet_supportSet
+#print axioms NumenomicsPPL.PriorModel.jointDensity_eq_exp_sum
+#print axioms NumenomicsPPL.conditionalPriorKernel_apply
+#print axioms NumenomicsPPL.conditionalPriorKernel_isMarkov
+#print axioms NumenomicsPPL.factorTarget_targets
+#print axioms NumenomicsPPL.factorTarget_eq_of_targets
+#print axioms NumenomicsPPL.factorIndexEquiv_targets
+#print axioms NumenomicsPPL.admitted_step_spec
+#print axioms NumenomicsPPL.stepLogp_eval
+#print axioms NumenomicsPPL.stepLogp_measurable
+#print axioms NumenomicsPPL.stepLogp_normalized
+#print axioms NumenomicsPPL.measurable_snocCoord
+#print axioms NumenomicsPPL.snocCoord_map_prod
+#print axioms NumenomicsPPL.pi_fin_zero_eq_dirac
+#print axioms NumenomicsPPL.measurable_prefixDensity
+#print axioms NumenomicsPPL.exact_normalization_prefix_of_admitted
+#print axioms NumenomicsPPL.prefixProductMeasure_eq_admittedPrefixMeasure
+#print axioms NumenomicsPPL.factorProductMeasure_eq_admittedPrefixMeasure
+#print axioms NumenomicsPPL.exact_normalization_of_admitted_model
+#print axioms NumenomicsPPL.duplicate_factor_list_rejected
+#print axioms NumenomicsPPL.exact_normalization_dag_step
+#print axioms NumenomicsPPL.exact_normalization_plate
+#print axioms NumenomicsPPL.normal_on_positive_rejected
+#print axioms NumenomicsPPL.truncated_normal_positive_mass_eq_half
+#print axioms NumenomicsPPL.truncated_normal_positive_mass_ne_one
+#print axioms NumenomicsPPL.duplicate_standard_normal_mass_ne_one
+#print axioms NumenomicsPPL.raw_potential_shift_mass_ne_one
+
+-- DependentBijector
+#print axioms NumenomicsPPL.lower_triangular_det_eq_prod
+#print axioms NumenomicsPPL.lower_triangular_log_abs_det
+#print axioms NumenomicsPPL.dependent_interval_log_jac_sum
+#print axioms NumenomicsPPL.hasDerivAt_sigmoid
+#print axioms NumenomicsPPL.hasFDerivAt_single_zero_of_depends_earlier
+#print axioms NumenomicsPPL.dependentIntervalMap_hasFDerivAt
+#print axioms NumenomicsPPL.dependentIntervalMap_jacobian_lower
+#print axioms NumenomicsPPL.dependentIntervalMap_jacobian_diag
+#print axioms NumenomicsPPL.dependentIntervalMap_log_abs_det
+#print axioms NumenomicsPPL.garch11_in_support
+#print axioms NumenomicsPPL.garch11_hasFDerivAt
+#print axioms NumenomicsPPL.garch11Jac_lower
+#print axioms NumenomicsPPL.garch11_det_eq
+#print axioms NumenomicsPPL.garch11_det_pos
+#print axioms NumenomicsPPL.garch11_log_abs_det
+#print axioms NumenomicsPPL.garch11_log_abs_det_stable
+
+-- SoaReversibility
+#print axioms NumenomicsPPL.momFlip_involutive
+#print axioms NumenomicsPPL.leapfrogStep_reversible
+#print axioms NumenomicsPPL.leapfrogRollout_reversible
+#print axioms NumenomicsPPL.stateDependentGate_breaks_reversibility
+#print axioms NumenomicsPPL.kickShear_measurePreserving
+#print axioms NumenomicsPPL.driftShear_measurePreserving
+#print axioms NumenomicsPPL.leapfrogStep_measurePreserving
+#print axioms NumenomicsPPL.leapfrogRollout_measurePreserving
+#print axioms NumenomicsPPL.midpointUniform23_index_lt
+#print axioms NumenomicsPPL.midpointUniform23_eq_dyadic24
+#print axioms NumenomicsPPL.midpointUniform23_pos
+#print axioms NumenomicsPPL.midpointUniform23_le_max
+#print axioms NumenomicsPPL.midpointUniform23_lt_one
+
+-- BijectorStability
+#print axioms NumenomicsPPL.sech_pos
+#print axioms NumenomicsPPL.sech_eq_inv_cosh
+#print axioms NumenomicsPPL.sech_sq_eq_one_sub_tanh_sq
+#print axioms NumenomicsPPL.sqrt_one_sub_tanh_sq_eq_sech
+#print axioms NumenomicsPPL.logSech_eq_log_sech
+#print axioms NumenomicsPPL.two_logSech_eq_log_one_sub_tanh_sq
+#print axioms NumenomicsPPL.hasDerivAt_sech
+#print axioms NumenomicsPPL.hasDerivAt_tanh_sech
+#print axioms NumenomicsPPL.chol_corr_row_diag_pos
+#print axioms NumenomicsPPL.chol_corr_row_unit_norm
+#print axioms NumenomicsPPL.chol_corr_jacobian_weight_eq
+#print axioms NumenomicsPPL.chol_corr_vjp_prefix_identity
+#print axioms NumenomicsPPL.chol_corr_vjp_step
+#print axioms NumenomicsPPL.sigmoid_pos
+#print axioms NumenomicsPPL.one_sub_sigmoid
+#print axioms NumenomicsPPL.exp_logStick_eq_sigmoid
+#print axioms NumenomicsPPL.exp_logOneSubStick_eq_one_sub_sigmoid
+#print axioms NumenomicsPPL.logStick_sub_logOneSubStick
+#print axioms NumenomicsPPL.simplex_entries_pos
+#print axioms NumenomicsPPL.simplex_log_stick_sum_one
+#print axioms NumenomicsPPL.simplex_log_stick_inverse
+#print axioms NumenomicsPPL.simplex_log_jacobian_identity
+#print axioms NumenomicsPPL.interval_upper_branch
+#print axioms NumenomicsPPL.interval_in_open
+#print axioms NumenomicsPPL.interval_log_jac
+#print axioms NumenomicsPPL.interval_inverse_exact
+#print axioms NumenomicsPPL.ordered_step_pos
+#print axioms NumenomicsPPL.ordered_inverse_step
+#print axioms NumenomicsPPL.zero_sum_forward_zero
+#print axioms NumenomicsPPL.zero_sum_forward_succ
+#print axioms NumenomicsPPL.zero_sum_helmert_sum_zero
+#print axioms NumenomicsPPL.zero_sum_helmert_isometry
+#print axioms NumenomicsPPL.zero_sum_helmert_orthonormal
+#print axioms NumenomicsPPL.zero_sum_helmert_inverse
+#print axioms NumenomicsPPL.zero_sum_helmert_volume_factor
+#print axioms NumenomicsPPL.zero_sum_helmert_log_jac
