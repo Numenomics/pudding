@@ -3,31 +3,35 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
-# Verified Real Identities for Herbie-Audited FP64 Numerical Kernels
+# Verified Real Identities & Tail Bounds for Herbie-Audited FP64 Numerical Kernels
 
-Proves the exact real-arithmetic equivalences, derivative identities, and strict range
-invariants for every floating-point stability rewrite adopted from the Herbie + 250-bit
-oracle FP64 kernel audit:
+Proves the exact real-arithmetic equivalences, derivative identities, strict range
+invariants, and quantitative asymptotic truncation bounds for every floating-point
+stability rewrite adopted from the Herbie + 250-bit oracle FP64 kernel audit:
 
-1. **Cauchit inverse link (`cauchit_inv`)**: negative-tail reciprocal rewrite
+1. **Cauchit inverse link (`cauchit_inv`)**: exact negative-tail reciprocal rewrite
    `1/2 + arctan(x)/π = arctan(-1/x)/π` for `x < 0`, positive-tail complement
    `1 - (1/2 + arctan(x)/π) = arctan(1/x)/π` for `x > 0`, strict open range `(0, 1/2)`
    on `(-∞, 0)` and `(0, 1)` on `ℝ`, and matching derivative `1 / (π (1 + x²))`.
-2. **Cauchy & Student-t large-`|z|` overflow-free rewrite**:
-   `log(1 + z²/ν) = 2 log|z| - log ν + log(1 + ν/z²)` for `z ≠ 0, ν > 0`,
-   the `z / √ν` scaled form `log(1 + (z / √ν)²) = log(1 + z²/ν)`,
+2. **Cauchy & Student-t large-`|z|` overflow-free rewrite**: exact identities
+   `log(1 + z²/ν) = 2 log|z| - log ν + log(1 + (√ν / |z|)²)` for `z ≠ 0, ν > 0`
+   (where forming `√ν / |z|` and `1 / |z|` before squaring avoids FP64 `z²` overflow
+   for `|z| > 1.34e154`), the `z / √ν` scaled form `log(1 + (z / √ν)²) = log(1 + z²/ν)`,
    the Cauchy specialization `ν = 1`, and exact derivative agreement
    `(2 z / ν) / (1 + z² / ν) = (2 / z) / (1 + ν / z²)`.
-3. **Kumaraswamy inverse CDF & log-PDF tail**:
-   log-space / `logDiffExp` rewrite `(1 - (1 - u)^(1/b))^(1/a) = exp(logDiffExp 0 (log(1 - u) / b) / a)`
+3. **Kumaraswamy inverse CDF & log-PDF tail**: exact log-space / `logDiffExp` rewrite
+   `(1 - (1 - u)^(1/b))^(1/a) = exp(logDiffExp 0 (log(1 - u) / b) / a)`
    with strict membership in `(0, 1)` for all `u ∈ (0, 1), a > 0, b > 0`, and
    `log(1 - y^a) = logDiffExp 0 (a log y)` for `y ∈ (0, 1), a > 0`.
-4. **Logistic & log-space regime-split identities**:
-   `log1pExp x = max x 0 + log1p(exp(-|x|))`,
+4. **Logistic & log-space regime splits and asymptotic truncation bounds**:
+   exact identities `log1pExp x = max x 0 + log1p(exp(-|x|))`,
    `log(sigmoid x) = -log1pExp(-x) = x - log1pExp x` with derivative `sigmoid(-x)`,
-   `log(log1pExp x) = x + log(log1p(exp x) / exp x)` with ratio in `(0, 1)`,
    `log(exp a + exp b) = max a b + log1pExp(-|a - b|)`, and both Mächler branches of
-   `logDiffExp a b`.
+   `logDiffExp a b`; plus exact quantitative truncation bounds for the asymptotic
+   branches of `log_softplus(x) = log(log1pExp x)`:
+   `log(1 - exp x / 2) ≤ log(log1pExp x) - x < 0` for `exp x < 2` (justifying the
+   `x < -37` branch `x`) and `0 < log(log1pExp x) - log x ≤ exp(-x) / x` for `x > 0`
+   (justifying the `x > 37` branch `log x`).
 
 As in `NumenomicsPPL.FpRewrite` and `NumenomicsPPL.BijectorStability`, all theorems are
 over `ℝ`; IEEE-754 rounding and subnormal flush thresholds are audited numerically.
@@ -149,8 +153,10 @@ theorem studentT_log1p_sqrt_ratio {z ν : ℝ} (hν : 0 < ν) :
     Real.log (1 + (z / Real.sqrt ν) ^ 2) = Real.log (1 + z ^ 2 / ν) := by
   rw [div_pow, Real.sq_sqrt hν.le]
 
-/-- Overflow-free large-`|z|` identity for Student-t log-density:
-for `z ≠ 0` and `ν > 0`, `log(1 + z²/ν) = 2 log|z| - log ν + log(1 + ν/z²)`. -/
+/-- Algebraic large-`|z|` identity for Student-t log-density:
+for `z ≠ 0` and `ν > 0`, `log(1 + z²/ν) = 2 log|z| - log ν + log(1 + ν/z²)`.
+See `studentT_log1p_large_z_sqrt` for the `(√ν / |z|)²` form that avoids FP64 `z²` overflow
+for `|z| > 1.34e154`. -/
 theorem studentT_log1p_large_z {z ν : ℝ} (hz : z ≠ 0) (hν : 0 < ν) :
     Real.log (1 + z ^ 2 / ν) =
       2 * Real.log |z| - Real.log ν + Real.log (1 + ν / z ^ 2) := by
@@ -162,22 +168,26 @@ theorem studentT_log1p_large_z {z ν : ℝ} (hz : z ≠ 0) (hν : 0 < ν) :
     Real.log_div hz2.ne' hν.ne', ← sq_abs z, Real.log_pow]
   norm_num
 
-/-- Equivalent square-root-ratio form used in `CompiledDensity` and `RefInterpreter`:
-`log(1 + z²/ν) = 2 log|z| - log ν + log(1 + (√ν / |z|)²)`. -/
+/-- Overflow-free square-root-ratio form used in `CompiledDensity` and `RefInterpreter`:
+`log(1 + z²/ν) = 2 log|z| - log ν + log(1 + (√ν / |z|)²)`, forming `√ν / |z|` before squaring
+so `|z| > 1.34e154` never overflows `z²` in FP64. -/
 theorem studentT_log1p_large_z_sqrt {z ν : ℝ} (hz : z ≠ 0) (hν : 0 < ν) :
     Real.log (1 + z ^ 2 / ν) =
       2 * Real.log |z| - Real.log ν + Real.log (1 + (Real.sqrt ν / |z|) ^ 2) := by
   rw [div_pow, Real.sq_sqrt hν.le, sq_abs]
   exact studentT_log1p_large_z hz hν
 
-/-- Overflow-free large-`|z|` identity for Cauchy log-density (`ν = 1`):
-for `z ≠ 0`, `log(1 + z²) = 2 log|z| + log(1 + 1/z²)`. -/
+/-- Algebraic large-`|z|` identity for Cauchy log-density (`ν = 1`):
+for `z ≠ 0`, `log(1 + z²) = 2 log|z| + log(1 + 1/z²)`.
+See `cauchy_log1p_large_z_recip` for the `(1 / |z|)²` form that avoids FP64 `z²` overflow
+for `|z| > 1.34e154`. -/
 theorem cauchy_log1p_large_z {z : ℝ} (hz : z ≠ 0) :
     Real.log (1 + z ^ 2) = 2 * Real.log |z| + Real.log (1 + 1 / z ^ 2) := by
   simpa [Real.log_one] using studentT_log1p_large_z hz one_pos
 
-/-- Equivalent reciprocal-square form for Cauchy:
-for `z ≠ 0`, `log(1 + z²) = 2 log|z| + log(1 + (1 / |z|)²)`. -/
+/-- Overflow-free reciprocal-square form for Cauchy:
+for `z ≠ 0`, `log(1 + z²) = 2 log|z| + log(1 + (1 / |z|)²)`, forming `1 / |z|` before squaring
+so `|z| > 1.34e154` never overflows `z²` in FP64. -/
 theorem cauchy_log1p_large_z_recip {z : ℝ} (hz : z ≠ 0) :
     Real.log (1 + z ^ 2) = 2 * Real.log |z| + Real.log (1 + (1 / |z|) ^ 2) := by
   rw [div_pow, one_pow, sq_abs]
@@ -209,8 +219,9 @@ theorem hasDerivAt_studentT_log1p {ν : ℝ} (hν : 0 < ν) (z : ℝ) :
   have hpos : (1 : ℝ) + z ^ 2 / ν ≠ 0 := by positivity
   exact hinner.log hpos
 
-/-- Exact derivative of the overflow-free rewrite `z ↦ 2 log|z| - log ν + log(1 + ν / z²)`
-for `z ≠ 0, ν > 0`, matching `(2 / z) / (1 + ν / z²)`. -/
+/-- Exact derivative of the large-`|z|` algebraic rewrite `z ↦ 2 log|z| - log ν + log(1 + ν / z²)`
+for `z ≠ 0, ν > 0`, matching `(2 / z) / (1 + ν / z²)`. (By `studentT_log1p_large_z_sqrt`, the
+runtime evaluates `ν / z²` as `(√ν / |z|)²` to avoid `z²` overflow in FP64.) -/
 theorem hasDerivAt_studentT_log1p_large {ν : ℝ} (hν : 0 < ν) {z : ℝ} (hz : z ≠ 0) :
     HasDerivAt (fun t => 2 * Real.log |t| - Real.log ν + Real.log (1 + ν / t ^ 2))
       ((2 / z) / (1 + ν / z ^ 2)) z := by
@@ -349,8 +360,10 @@ theorem hasDerivAt_log_sigmoid (x : ℝ) :
   field_simp [he]
   ring
 
-/-- Asymptotic log-softplus decomposition:
-`log(log1pExp x) = x + log(log1p(exp x) / exp x)`, showing `log_softplus(x) ≈ x` as `x → -∞`. -/
+/-- Exact decomposition of `log(log1pExp x)`:
+`log(log1pExp x) = x + log(log1p(exp x) / exp x)`.
+Combined with `log_softplus_neg_tail_bound`, this quantifies the truncation error of the
+asymptotic branch `x` for `x < -37`. -/
 theorem log_softplus_asymp_split (x : ℝ) :
     Real.log (log1pExp x) = x + Real.log (log1p (Real.exp x) / Real.exp x) := by
   have he : 0 < Real.exp x := Real.exp_pos x
@@ -368,6 +381,85 @@ theorem log_softplus_ratio_mem_Ioo (x : ℝ) :
   have hlt := Real.log_lt_sub_one_of_pos (by linarith : (0 : ℝ) < 1 + Real.exp x)
     (by linarith : (1 : ℝ) + Real.exp x ≠ 1)
   linarith
+
+/-- Second-order lower bound `t - t² / 2 ≤ log(1 + t)` for all `t ≥ 0`. -/
+theorem log_one_add_ge_sub_half_sq {t : ℝ} (ht : 0 ≤ t) :
+    t - t ^ 2 / 2 ≤ Real.log (1 + t) := by
+  let f : ℝ → ℝ := fun u => Real.log (1 + u) - (u - u ^ 2 / 2)
+  have hderiv : ∀ u ∈ Set.Ici (0 : ℝ), HasDerivAt f (u ^ 2 / (1 + u)) u := by
+    intro u hu
+    have hpos : (1 : ℝ) + u ≠ 0 := by linarith [Set.mem_Ici.mp hu]
+    have hlog : HasDerivAt (fun v : ℝ => Real.log (1 + v)) (1 / (1 + u)) u := by
+      simpa using ((hasDerivAt_id u).const_add (1 : ℝ)).log hpos
+    have hpoly : HasDerivAt (fun v : ℝ => v - v ^ 2 / 2) (1 - u) u := by
+      have hsq : HasDerivAt (fun v : ℝ => v ^ 2 / 2) u u := by
+        convert (hasDerivAt_pow 2 u).div_const (2 : ℝ) using 1
+        ring
+      exact (hasDerivAt_id u).sub hsq
+    convert hlog.sub hpoly using 1
+    field_simp [hpos]
+    ring
+  have hmono : MonotoneOn f (Set.Ici 0) := by
+    apply monotoneOn_of_deriv_nonneg (convex_Ici (0 : ℝ))
+    · exact fun u hu => (hderiv u hu).continuousAt.continuousWithinAt
+    · intro u hu
+      exact (hderiv u (interior_subset hu)).differentiableAt.differentiableWithinAt
+    · intro u hu
+      have hu0 : 0 ≤ u := Set.mem_Ici.mp (interior_subset hu)
+      rw [(hderiv u hu0).deriv]
+      positivity
+  have h0 : f 0 ≤ f t := hmono (Set.mem_Ici.mpr le_rfl) ht ht
+  simp only [f, add_zero, Real.log_one, zero_pow two_ne_zero, zero_div, sub_zero] at h0
+  linarith
+
+/-- Quantitative lower bound on the `log_softplus` correction ratio:
+`1 - exp x / 2 ≤ log(1 + exp x) / exp x` for all `x ∈ ℝ`. -/
+theorem log_softplus_ratio_lower_bound (x : ℝ) :
+    1 - Real.exp x / 2 ≤ log1p (Real.exp x) / Real.exp x := by
+  have he : 0 < Real.exp x := Real.exp_pos x
+  have h := log_one_add_ge_sub_half_sq he.le
+  rw [le_div_iff₀ he, log1p]
+  nlinarith
+
+/-- Quantitative negative-tail truncation bound for `log_softplus(x)`:
+whenever `exp x < 2` (in particular for all `x ≤ 0`),
+`log(1 - exp x / 2) ≤ log(log1pExp x) - x < 0`.
+At `x < -37`, `exp x / 2 < 4.3e-17`, justifying returning `x` in FP64. -/
+theorem log_softplus_neg_tail_bound {x : ℝ} (hx : Real.exp x < 2) :
+    Real.log (1 - Real.exp x / 2) ≤ Real.log (log1pExp x) - x ∧
+      Real.log (log1pExp x) - x < 0 := by
+  have hsplit := log_softplus_asymp_split x
+  have hratio_mem := log_softplus_ratio_mem_Ioo x
+  have hratio_lb := log_softplus_ratio_lower_bound x
+  have h1m : 0 < 1 - Real.exp x / 2 := by linarith
+  have hdiff : Real.log (log1pExp x) - x = Real.log (log1p (Real.exp x) / Real.exp x) := by
+    linarith
+  rw [hdiff]
+  exact ⟨Real.log_le_log h1m hratio_lb, Real.log_neg hratio_mem.1 hratio_mem.2⟩
+
+/-- Quantitative positive-tail truncation bound for `log_softplus(x)`:
+for all `x > 0`, `0 < log(log1pExp x) - log x ≤ exp(-x) / x`.
+At `x > 37`, `exp(-x) / x < 2.3e-18`, justifying returning `log x` in FP64. -/
+theorem log_softplus_pos_tail_bound {x : ℝ} (hx : 0 < x) :
+    0 < Real.log (log1pExp x) - Real.log x ∧
+      Real.log (log1pExp x) - Real.log x ≤ Real.exp (-x) / x := by
+  have hsp_eq : log1pExp x = x + log1p (Real.exp (-x)) := softplus_shift_identity x
+  have htail_pos : 0 < log1p (Real.exp (-x)) := Real.log_pos (by linarith [Real.exp_pos (-x)])
+  have hsp_gt : x < log1pExp x := by linarith
+  have hsp_pos : 0 < log1pExp x := by linarith
+  constructor
+  · linarith [Real.log_lt_log hx hsp_gt]
+  · have hdiv : log1pExp x / x = 1 + log1p (Real.exp (-x)) / x := by
+      rw [hsp_eq, add_div, div_self hx.ne']
+    rw [← Real.log_div hsp_pos.ne' hx.ne', hdiv]
+    have hlog1 : Real.log (1 + log1p (Real.exp (-x)) / x) ≤ log1p (Real.exp (-x)) / x := by
+      have h := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < 1 + log1p (Real.exp (-x)) / x)
+      linarith
+    have hlog2 : log1p (Real.exp (-x)) ≤ Real.exp (-x) := by
+      have h := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < 1 + Real.exp (-x))
+      rw [log1p]
+      linarith
+    exact hlog1.trans (div_le_div_of_nonneg_right hlog2 hx.le)
 
 /-- Symmetric `max` / `abs` form of `log_add_exp`:
 `log(exp a + exp b) = max a b + log1pExp(-|a - b|)`. -/
