@@ -23,17 +23,21 @@ formal foundation for Lean-certified zero-slack `[log Z_lb, log Z_ub]` enclosure
      exact constant `evidenceLogConst J p = log (2 / π) + (1 / 2) * log p - (J / 2) * log (2 * π)`
      after applying the half-Cauchy tangent substitution `τ = s * tan u` on `u ∈ (0, π / 2)`.
 
-2. **Zero-Slack Certified Enclosure Theorems:**
-   * `enclosure_sound` — exact zero-slack linear-space and log-space enclosure soundness on any
-     finite measurable partition covering `(0, π / 2)` (up to null sets, covering both `Ioo` and
-     `Ico` partitions), including zero lower bound on the terminal bin.
-   * `collapsedCore_enclosure_sound` — end-to-end zero-slack certified `[log Z_lb, log Z_ub]`
-     enclosure for the exact full hierarchical model (`centered` and `non-centered`).
+2. **Zero-Slack Certified Enclosure Theorems (exact real-arithmetic bounds):**
+   * `enclosure_sound` — exact real-arithmetic zero-slack linear-space and log-space enclosure
+     soundness on any finite measurable partition covering `(0, π / 2)` (up to null sets, covering
+     both `Ioo` and `Ico` partitions), including zero lower bound on the terminal bin. Accepts
+     outward-rounded `L`/`U` given exact widths `w`; floating-point evaluation of `w`, `L`, `U`,
+     `log`, and `C` is outside scope.
+   * `collapsedCore_enclosure_sound` — end-to-end exact real-arithmetic zero-slack certified
+     `[log Z_lb, log Z_ub]` enclosure for the full hierarchical model (`centered` and
+     `non-centered`).
    * `enclosure_width_bound` — certified gap bound
      `log Z_ub - log Z_lb ≤ (∑ w_k * (U_k - L_k)) / (∑ w_k * L_k)` via `log(1 + x) ≤ x`.
    * `enclosure_refinement_monotone` & `collapsedCore_split_bounds_tighten` — splitting any bin
-     `[a, b]` at `c ∈ (a, b)` monotonically increases `log Z_lb`, decreases `log Z_ub`, and
-     shrinks the enclosure width.
+     `[a, b]` at `c ∈ (a, b)` yields non-strict (`≤`) monotonic tightening (`log Z_lb` is
+     non-decreasing, `log Z_ub` is non-increasing, and the enclosure width does not widen), with
+     `collapsedCore_split_bounds_tighten` discharging the four bound-tightening hypotheses.
 
 3. **Concrete 2-School Non-Vacuity Witness:**
    * `witness_two_school_enclosure` — instantiates the full hierarchical bridge and zero-slack
@@ -347,14 +351,16 @@ theorem centered_eq_nonCentered_plate_marginal {ι : Type*} [Fintype ι]
       (f := fun j x => normalPDF 0 1 x * normalPDF (μ + τ * x) (σ j ^ 2) (y j))]
     exact Finset.prod_congr rfl fun j _ => nonCentered_school_marginal_integral μ τ (σ j) (y j) (hσ j)
 
-/-- Full hierarchical model evidence in centered parameterization:
+/-- Full hierarchical model evidence in centered parameterization, formulated as the iterated
+integral `∫τ ∫μ ∫θ` with Bochner inner integrals:
 `∫_{τ > 0} HalfCauchy(τ | s) * ∫_{μ ∈ ℝ} N(μ | m₀, p⁻¹) * (∫_{θ ∈ ℝ^ι} ∏_j N(θ_j | μ, τ²) N(y_j | θ_j, σ_j²) dθ) dμ dτ`. -/
 def centeredFullEvidence {ι : Type*} [Fintype ι] (p m₀ s : ℝ) (σ y : ι → ℝ) : ℝ :=
   ∫ τ in Ioi (0 : ℝ), halfCauchyPDF s τ *
     ∫ μ : ℝ, normalPDF m₀ p⁻¹ μ *
       ∫ θ : ι → ℝ, ∏ j : ι, normalPDF μ (τ ^ 2) (θ j) * normalPDF (θ j) (σ j ^ 2) (y j)
 
-/-- Full hierarchical model evidence in non-centered parameterization:
+/-- Full hierarchical model evidence in non-centered parameterization, formulated as the iterated
+integral `∫τ ∫μ ∫η` with Bochner inner integrals:
 `∫_{τ > 0} HalfCauchy(τ | s) * ∫_{μ ∈ ℝ} N(μ | m₀, p⁻¹) * (∫_{η ∈ ℝ^ι} ∏_j N(η_j | 0, 1) N(y_j | μ + τ η_j, σ_j²) dη) dμ dτ`. -/
 def nonCenteredFullEvidence {ι : Type*} [Fintype ι] (p m₀ s : ℝ) (σ y : ι → ℝ) : ℝ :=
   ∫ τ in Ioi (0 : ℝ), halfCauchyPDF s τ *
@@ -382,9 +388,11 @@ private lemma integrableOn_exp_ell {ι : Type*} [Fintype ι] [Nonempty ι]
   exact Real.exp_le_exp.mpr
     (terminal_bin_bounds p σ y hp hσ hs le_rfl ⟨hu.1.le, hu.2⟩).2
 
-/-- Exact `ENNReal` full hierarchical evidence bridge (closing `CollapsedCore.lean:164`):
+/-- Exact `ENNReal` full hierarchical evidence bridge for the **centered** iterated integral
+`∫⁻τ (∫μ ∫θ ...)` with Bochner inner integrals (closing `CollapsedCore.lean:164`; equivalence
+with the non-centered parameterization is proved in `hierarchical_full_evidence_real_eq`):
 applying the half-Cauchy tangent substitution `τ = s * tan u` (`u ∈ (0, π / 2)`) and Gaussian
-marginalization over `θ` (centered or non-centered) and `μ` produces the exact constant
+marginalization over `θ` and `μ` produces the exact constant
 `evidenceLogConst (Fintype.card ι) p = log(2 / π) + (1 / 2) * log p - (J / 2) * log(2 * π)`
 multiplying `∫⁻_{u ∈ (0, π/2)} exp(ell p σ (y - m₀) s u) du`. -/
 theorem hierarchical_full_evidence_lintegral_eq {ι : Type*} [Fintype ι]
@@ -572,9 +580,12 @@ theorem hierarchical_full_evidence_eq_targetMass {ι κ : Type*} [Fintype ι] [N
 
 /-! ## Part 2: Zero-Slack Certified Enclosure Theorems -/
 
-/-- Zero-slack certified enclosure soundness on any finite measurable partition covering
-`(0, π / 2)` (up to null sets, covering both `Ioo 0 (π / 2)` and `Ico 0 (π / 2)` partitions).
-Allows `L_k = 0` on the terminal bin as long as `0 < ∑ k, w_k * L_k`. -/
+/-- Zero-slack certified enclosure soundness in exact real arithmetic (`ℝ`) on any finite
+measurable partition covering `(0, π / 2)` (up to null sets, covering both `Ioo 0 (π / 2)` and
+`Ico 0 (π / 2)` partitions). Allows `L_k = 0` on the terminal bin as long as `0 < ∑ k, w_k * L_k`.
+Floating-point evaluation of `w`, `L`, `U`, `log`, and `C` is outside the scope of this theorem;
+however, `enclosure_sound` accepts any outward-rounded bin bounds `L` and `U` satisfying
+`0 ≤ L_k ≤ f(u) ≤ U_k` given exact bin widths `w_k = (volume (I k)).toReal`. -/
 theorem enclosure_sound {κ : Type*} [Fintype κ]
     (I : κ → Set ℝ) (L U : κ → ℝ) (f : ℝ → ℝ) (C : ℝ)
     (hm : ∀ k, MeasurableSet (I k))
@@ -638,9 +649,11 @@ theorem enclosure_sound {κ : Type*} [Fintype κ]
   · rw [hlogZ]
     linarith [Real.log_le_log hZ_pos hZ_ub]
 
-/-- End-to-end zero-slack certified `[log Z_lb, log Z_ub]` enclosure for the full hierarchical
-model (both centered and non-centered) using `CollapsedCore.binLower` and `CollapsedCore.binUpper`
-on any finite partition `⋃ k, Ico (a k) (b k) = Ico 0 (π / 2)`. -/
+/-- End-to-end exact real-arithmetic (`ℝ`) zero-slack certified `[log Z_lb, log Z_ub]` enclosure
+for the full hierarchical model (both centered and non-centered) using `CollapsedCore.binLower`
+and `CollapsedCore.binUpper` on any finite partition `⋃ k, Ico (a k) (b k) = Ico 0 (π / 2)`.
+Floating-point evaluation of `w`, `L`, `U`, `log`, and `C` is outside the scope of this theorem
+(see `enclosure_sound` for outward-rounded `L`/`U` given exact widths `w`). -/
 theorem collapsedCore_enclosure_sound {ι κ : Type*} [Fintype ι] [Nonempty ι] [Fintype κ]
     (p m₀ s : ℝ) (σ y : ι → ℝ) (hp : 0 < p) (hσ : ∀ j, 0 < σ j) (hs : 0 < s)
     (a b : κ → ℝ) (ha : ∀ k, 0 ≤ a k) (hb : ∀ k, b k ≤ Real.pi / 2)
@@ -713,9 +726,10 @@ theorem enclosure_width_bound {κ : Type*} [Fintype κ]
     _ = (Z_ub - Z_lb) / Z_lb := by rw [sub_div, div_self hpos.ne']
     _ = (∑ k, w k * (U k - L k)) / Z_lb := by rw [hsub]
 
-/-- Monotonicity of `[log Z_lb, log Z_ub]` under bin refinement: splitting bin `k₀` of width
-`w k₀ = b - a` at `c ∈ [a, b]` with tighter sub-bin bounds `L k₀ ≤ L₁, L₂` and `U₁, U₂ ≤ U k₀`
-monotonically increases `log Z_lb`, decreases `log Z_ub`, and narrows the enclosure width. -/
+/-- Non-strict (`≤`) monotonicity of `[log Z_lb, log Z_ub]` under bin refinement: splitting bin
+`k₀` of width `w k₀ = b - a` at `c ∈ [a, b]` with tighter sub-bin bounds `L k₀ ≤ L₁, L₂` and
+`U₁, U₂ ≤ U k₀` keeps `log Z_lb` non-decreasing, `log Z_ub` non-increasing, and ensures the
+enclosure width does not widen (`≤`). -/
 theorem enclosure_refinement_monotone {κ : Type*} [Fintype κ] [DecidableEq κ]
     (w L U : κ → ℝ) (k₀ : κ) (a c b L₁ L₂ U₁ U₂ C : ℝ)
     (hw : ∀ k, 0 ≤ w k) (hw0 : w k₀ = b - a)
@@ -798,8 +812,9 @@ private lemma rising_le_limit {ι : Type*} [Fintype ι] (p : ℝ) (σ y : ι →
   linarith [Real.log_le_log hp hPge]
 
 /-- Splitting ANY `CollapsedCore` bin `[a, b]` (either finite `b < π / 2` or terminal `b = π / 2`)
-at `c` with `0 ≤ a ≤ c < b ≤ π / 2` automatically satisfies the tightening hypotheses of
-`enclosure_refinement_monotone`. -/
+at `c` with `0 ≤ a ≤ c < b ≤ π / 2` discharges all four bound-tightening hypotheses
+(`L k₀ ≤ L₁`, `L k₀ ≤ L₂`, `U₁ ≤ U k₀`, `U₂ ≤ U k₀`) of `enclosure_refinement_monotone`, yielding
+non-strict (`≤`) refinement monotonicity (the enclosure does not widen). -/
 theorem collapsedCore_split_bounds_tighten {ι : Type*} [Fintype ι] [Nonempty ι]
     (p : ℝ) (σ y : ι → ℝ) (hp : 0 < p) (hσ : ∀ j, 0 < σ j)
     {s a c b : ℝ} (hs : 0 < s) (ha : 0 ≤ a) (hac : a ≤ c) (hcb : c < b) (hb : b ≤ Real.pi / 2) :

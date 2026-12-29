@@ -20,7 +20,8 @@ constant / model evidence `Z`), `log Z`, unnormalized density integrals, and
 * `SoundRewritePipeline`, `SoundRewritePipeline.compose`, `soundRewritePipeline_totalMass_eq` —
   arbitrary-length heterogeneous pass pipelines preserve `Set.univ` identically.
 * `soundRewrite_logEvidence_ennreal_eq` / `soundRewrite_logEvidence_real_eq` /
-  `soundRewritePipeline_logEvidence_real_eq` — exact `log Z` preservation.
+  `soundRewritePipeline_logEvidence_ennreal_eq` / `soundRewritePipeline_logEvidence_real_eq` —
+  exact `log Z` preservation (with `*_ennreal_eq` distinguishing `0`, `1`, and `⊤`).
 * `soundRewrite_density_lintegral_eq` / `soundRewrite_density_integral_eq` /
   `soundRewrite_densitySpec_totalMass_eq` — exact preservation for `exp(logp)` densities and
   `DensitySpec` denotations.
@@ -58,13 +59,17 @@ theorem soundRewrite_comp_totalMass_eq {X Y Z : Type*}
     (r₁.comp r₂).ν Set.univ = μ Set.univ :=
   (r₁.comp r₂).preserves_univ
 
-/-- Exact log-evidence preservation in `EReal` (`ENNReal.log`) for any `SoundRewrite`. -/
+/-- Exact log-evidence preservation in `EReal` (`ENNReal.log`) for any `SoundRewrite`,
+distinguishing `0` (`⊥`), `1` (`0`), and `⊤` (`⊤`). -/
 theorem soundRewrite_logEvidence_ennreal_eq {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     {μ : Measure X} (r : SoundRewrite X Y μ) :
     ENNReal.log (r.ν Set.univ) = ENNReal.log (μ Set.univ) :=
   congrArg ENNReal.log (soundRewrite_totalMass_eq r)
 
-/-- Exact real-valued `log Z` preservation for any `SoundRewrite`. -/
+/-- Exact real-valued `log Z` preservation for any `SoundRewrite`.
+Note: `Real.log (Z.toReal)` is meaningful only when `0 < Z < ⊤`, since
+`Real.log 0 = Real.log (⊤ : ℝ≥0∞).toReal = 0`; use `soundRewrite_totalMass_eq` or
+`soundRewrite_logEvidence_ennreal_eq` to distinguish `0`, `1`, and `⊤`. -/
 theorem soundRewrite_logEvidence_real_eq {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     {μ : Measure X} (r : SoundRewrite X Y μ) :
     Real.log (r.ν Set.univ).toReal = Real.log (μ Set.univ).toReal :=
@@ -103,7 +108,18 @@ theorem soundRewritePipeline_totalMass_eq {X Y : Type u} [MeasurableSpace X] [Me
   rw [← hr]
   exact soundRewrite_totalMass_eq r
 
-/-- Any finite `SoundRewritePipeline` preserves `Real.log Z` identically. -/
+/-- Any finite `SoundRewritePipeline` preserves log-evidence in `EReal` (`ENNReal.log`),
+cleanly distinguishing `0` (`⊥`), `1` (`0`), and `⊤` (`⊤`). -/
+theorem soundRewritePipeline_logEvidence_ennreal_eq {X Y : Type u}
+    [MeasurableSpace X] [MeasurableSpace Y]
+    {μ : Measure X} {ν : Measure Y} (p : SoundRewritePipeline μ ν) :
+    ENNReal.log (ν Set.univ) = ENNReal.log (μ Set.univ) :=
+  congrArg ENNReal.log (soundRewritePipeline_totalMass_eq p)
+
+/-- Any finite `SoundRewritePipeline` preserves `Real.log Z` identically.
+Note: `Real.log (Z.toReal)` is meaningful only when `0 < Z < ⊤`, since
+`Real.log 0 = Real.log (⊤ : ℝ≥0∞).toReal = 0`; use `soundRewritePipeline_totalMass_eq` or
+`soundRewritePipeline_logEvidence_ennreal_eq` to distinguish `0`, `1`, and `⊤`. -/
 theorem soundRewritePipeline_logEvidence_real_eq {X Y : Type u}
     [MeasurableSpace X] [MeasurableSpace Y]
     {μ : Measure X} {ν : Measure Y} (p : SoundRewritePipeline μ ν) :

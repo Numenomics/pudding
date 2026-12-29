@@ -364,6 +364,7 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.soundRewrite_logEvidence_real_eq
 #print axioms NumenomicsPPL.SoundRewritePipeline.compose
 #print axioms NumenomicsPPL.soundRewritePipeline_totalMass_eq
+#print axioms NumenomicsPPL.soundRewritePipeline_logEvidence_ennreal_eq
 #print axioms NumenomicsPPL.soundRewritePipeline_logEvidence_real_eq
 #print axioms NumenomicsPPL.soundRewrite_density_lintegral_eq
 #print axioms NumenomicsPPL.soundRewrite_density_integral_eq
