@@ -181,7 +181,7 @@ theorem mcse_ess_scaling_bound : McseEssScalingBoundProp := by
   rw [div_le_iff₀ hs1]
   exact le_mul_of_one_le_right hσ.le h1'
 
-/-! ## Geometric Tempering Kish ESS Strict Monotonicity (Han & Gelman 2025) -/
+/-! ## Geometric Tempering Kish ESS Strict Monotonicity (Motivated by Han & Gelman 2025, arXiv:2501.07685) -/
 
 /-- Kish effective sample size for a finite weight vector `w : Fin R → ℝ`. -/
 noncomputable def kishEss {R : ℕ} (w : Fin R → ℝ) : ℝ :=

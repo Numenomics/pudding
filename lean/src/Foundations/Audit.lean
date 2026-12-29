@@ -1064,7 +1064,9 @@ end
 #print axioms Foundations.QuantitativeSbc.contest_signed_upper_bound
 #print axioms Foundations.QuantitativeSbc.contest_signed_beats_nonneg
 
--- LgoMarginalizationDpi (3)
+-- LgoMarginalizationDpi (5)
 #print axioms Foundations.LgoMarginalizationDpi.lgo_marginalization_chi2_dpi
 #print axioms Foundations.LgoMarginalizationDpi.normal_lgo_precision_threshold
 #print axioms Foundations.LgoMarginalizationDpi.normal_lgo_conditional_infinite_vs_marginal_finite
+#print axioms Foundations.LgoMarginalizationDpi.normal_lgo_conjugate_likelihood_ratio
+#print axioms Foundations.LgoMarginalizationDpi.normal_lgo_conditional_finite_below_threshold

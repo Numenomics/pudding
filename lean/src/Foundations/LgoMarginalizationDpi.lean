@@ -16,10 +16,14 @@ conditional and marginalized leave-group-out (LGO) importance sampling in hierar
 models (Han & Gelman 2025, `arXiv:2501.07685`):
 1. `lgo_marginalization_chi2_dpi`: finite-kernel χ²-DPI, strict variance reduction on
    non-constant fibers, and weak/strict population Kish/IS ESS dominance.
-2. `normal_lgo_precision_threshold` & `normal_lgo_conditional_infinite_vs_marginal_finite`:
+2. `normal_lgo_precision_threshold`, `normal_lgo_conjugate_likelihood_ratio`,
+   `normal_lgo_conditional_infinite_vs_marginal_finite`, and
+   `normal_lgo_conditional_finite_below_threshold`:
    1D Normal-Normal witness where conditional LGO is unbiased yet has infinite second moment
-   for `v_prior ≥ 2 * v_post` (`τ_lik ≥ τ_prior`), while marginalized LGO has unit finite
-   second moment on the fiber.
+   iff `v_prior ≥ 2 * v_post` (`τ_lik ≥ τ_prior`), while marginalized LGO eliminates the fiber
+   factor (constant `1` on the fiber) with unit finite second moment. This is the fixed-φ factor
+   only; finiteness of the joint marginalized second moment additionally requires
+   `∫ (qΦ/pΦ)² pΦ < ∞`, which is not proved here.
 -/
 
 noncomputable section
@@ -57,7 +61,9 @@ private lemma isEss_eq_inv_one_add_var {ι : Type*} [Fintype ι] (p w : ι → �
     rw [hw, hp] at hv; linarith
   dsimp only [isEss]; rw [hw, one_pow, hsq]
 
-/-- **Discrete / Finite-Kernel LGO χ²-Divergence Data Processing Inequality.** -/
+/-- **Discrete / Finite-Kernel LGO χ²-Divergence Data Processing Inequality.**
+The χ²-divergence reading assumes nonnegative target weights `qΦ, k' ≥ 0` (the algebraic
+decomposition and strict inequality on non-constant fibers hold more generally). -/
 theorem lgo_marginalization_chi2_dpi {Φ Θ : ℕ}
     (pΦ qΦ : Fin Φ → ℝ) (k k' : Fin Φ → Fin Θ → ℝ)
     (hpΦ : ∀ φ, 0 < pΦ φ) (hpΦ_sum : ∑ φ, pΦ φ = 1)
@@ -189,7 +195,9 @@ theorem normal_lgo_precision_threshold {τ_prior τ_lik : ℝ}
 Whenever `v_prior ≥ 2 * v_post` (`τ_lik ≥ τ_prior`), the conditional LGO weight
 `w_cond(θ) = p_prior(θ) / p_post(θ)` is unbiased (`∫ w_cond * p_post = 1`) yet its second
 moment diverges to `+∞` (`lintegral = ⊤`, `¬ Integrable`), whereas Pass-4 marginalized LGO
-replaces the fiber factor with `1`, yielding finite unit second moment (`∫⁻ = 1`, `∫ = 1`). -/
+replaces the fiber factor with `1`, yielding finite unit second moment (`∫⁻ = 1`, `∫ = 1`).
+This is the fixed-φ factor only; finiteness of the joint marginalized second moment additionally
+requires `∫ (qΦ/pΦ)² pΦ < ∞`, which is not proved here. -/
 theorem normal_lgo_conditional_infinite_vs_marginal_finite
     (μ_prior μ_post v_prior v_post : ℝ)
     (hv_post : 0 < v_post) (h_ratio : 2 * v_post ≤ v_prior) :
@@ -263,8 +271,82 @@ theorem normal_lgo_conditional_infinite_vs_marginal_finite
       hmarg_bochner, ENNReal.ofReal_one]
   exact ⟨hunbiased, hlint_top, hnot_int, hmarg_int, hmarg_lint, hmarg_bochner⟩
 
+/-- Conjugate Normal-Normal likelihood-ratio identity: the conditional LGO density ratio
+`p_prior(θ) / p_post(θ)` equals the marginal evidence divided by the group likelihood,
+`N(y; μ_prior, v_prior + v_lik) / N(y; θ, v_lik)`. -/
+theorem normal_lgo_conjugate_likelihood_ratio
+    (μ_prior y v_prior v_lik θ : ℝ) (hv_prior : 0 < v_prior) (hv_lik : 0 < v_lik) :
+    gaussianDensity μ_prior v_prior θ /
+      gaussianDensity ((μ_prior * v_lik + y * v_prior) / (v_prior + v_lik))
+        (v_prior * v_lik / (v_prior + v_lik)) θ =
+    gaussianDensity μ_prior (v_prior + v_lik) y / gaussianDensity θ v_lik y := by
+  have p1 : gaussianDensity ((μ_prior * v_lik + y * v_prior) / (v_prior + v_lik))
+      (v_prior * v_lik / (v_prior + v_lik)) θ ≠ 0 :=
+    (gaussianDensity_pos _ _ θ (by positivity)).ne'
+  have p2 : gaussianDensity θ v_lik y ≠ 0 := (gaussianDensity_pos θ v_lik y hv_lik).ne'
+  rw [div_eq_div_iff p1 p2]
+  unfold gaussianDensity
+  have hs : Real.sqrt (2 * Real.pi * v_prior) * Real.sqrt (2 * Real.pi * v_lik) =
+      Real.sqrt (2 * Real.pi * (v_prior + v_lik)) *
+      Real.sqrt (2 * Real.pi * (v_prior * v_lik / (v_prior + v_lik))) := by
+    rw [← Real.sqrt_mul (by positivity), ← Real.sqrt_mul (by positivity)]
+    congr 1; field_simp
+  have he : Real.exp (-(θ - μ_prior) ^ 2 / (2 * v_prior)) *
+        Real.exp (-(y - θ) ^ 2 / (2 * v_lik)) =
+      Real.exp (-(y - μ_prior) ^ 2 / (2 * (v_prior + v_lik))) *
+      Real.exp (-(θ - (μ_prior * v_lik + y * v_prior) / (v_prior + v_lik)) ^ 2 /
+        (2 * (v_prior * v_lik / (v_prior + v_lik)))) := by
+    rw [← Real.exp_add, ← Real.exp_add]; congr 1; field_simp; ring
+  calc
+    (1 / Real.sqrt (2 * Real.pi * v_prior) * Real.exp (-(θ - μ_prior) ^ 2 / (2 * v_prior))) *
+        (1 / Real.sqrt (2 * Real.pi * v_lik) * Real.exp (-(y - θ) ^ 2 / (2 * v_lik)))
+      = (1 / (Real.sqrt (2 * Real.pi * v_prior) * Real.sqrt (2 * Real.pi * v_lik))) *
+        (Real.exp (-(θ - μ_prior) ^ 2 / (2 * v_prior)) *
+          Real.exp (-(y - θ) ^ 2 / (2 * v_lik))) := by field_simp
+    _ = _ := by rw [hs, he]; field_simp
+
+/-- Converse finiteness strictly below the threshold (`v_prior < 2 * v_post`):
+when `0 < v_prior < 2 * v_post`, the conditional LGO second moment is integrable,
+making `2 * v_post ≤ v_prior` an exact sharp boundary. -/
+theorem normal_lgo_conditional_finite_below_threshold
+    (μ_prior μ_post v_prior v_post : ℝ)
+    (hv_prior : 0 < v_prior) (hv_post : 0 < v_post) (h_lt : v_prior < 2 * v_post) :
+    Integrable (fun θ =>
+      (gaussianDensity μ_prior v_prior θ / gaussianDensity μ_post v_post θ) ^ 2 *
+        gaussianDensity μ_post v_post θ) volume := by
+  set c := 1 / v_prior - 1 / (2 * v_post) with hc
+  have hc0 : 0 < c := sub_pos.mpr (one_div_lt_one_div_of_lt hv_prior h_lt)
+  set s := (μ_prior / v_prior - μ_post / (2 * v_post)) / c with hs
+  have hi := ((integrable_exp_neg_mul_sq hc0).comp_sub_right s).const_mul
+    ((Real.sqrt (2 * Real.pi * v_post) / (2 * Real.pi * v_prior)) *
+      Real.exp (c * s ^ 2 + μ_post ^ 2 / (2 * v_post) - μ_prior ^ 2 / v_prior))
+  refine hi.congr (Filter.Eventually.of_forall fun θ => ?_)
+  have hsq : Real.sqrt (2 * Real.pi * v_prior) ^ 2 = 2 * Real.pi * v_prior :=
+    Real.sq_sqrt (by positivity)
+  have hcs : c * s = μ_prior / v_prior - μ_post / (2 * v_post) := by rw [hs]; field_simp
+  have hE : Real.exp (c * s ^ 2 + μ_post ^ 2 / (2 * v_post) - μ_prior ^ 2 / v_prior) *
+        Real.exp (-c * (θ - s) ^ 2) =
+      Real.exp (-(θ - μ_prior) ^ 2 / (2 * v_prior)) ^ 2 /
+        Real.exp (-(θ - μ_post) ^ 2 / (2 * v_post)) := by
+    rw [← Real.exp_add, sq (Real.exp _), ← Real.exp_add, ← Real.exp_sub]
+    congr 1
+    have hlin : c * s ^ 2 + μ_post ^ 2 / (2 * v_post) - μ_prior ^ 2 / v_prior + -c * (θ - s) ^ 2 =
+        μ_post ^ 2 / (2 * v_post) - μ_prior ^ 2 / v_prior - c * θ ^ 2 + 2 * (c * s) * θ := by ring
+    rw [hlin, hcs, hc]; field_simp; ring
+  beta_reduce
+  rw [mul_assoc, hE]
+  unfold gaussianDensity
+  have he : Real.exp (-(θ - μ_post) ^ 2 / (2 * v_post)) ≠ 0 := (Real.exp_pos _).ne'
+  have ha' : Real.sqrt (2 * Real.pi * v_prior) ≠ 0 := by positivity
+  have hb' : Real.sqrt (2 * Real.pi * v_post) ≠ 0 := by positivity
+  rw [show Real.sqrt (2 * Real.pi * v_post) / (2 * Real.pi * v_prior) =
+    Real.sqrt (2 * Real.pi * v_post) / Real.sqrt (2 * Real.pi * v_prior) ^ 2 by rw [hsq]]
+  field_simp
+
 end Foundations.LgoMarginalizationDpi
 
 #print axioms Foundations.LgoMarginalizationDpi.lgo_marginalization_chi2_dpi
 #print axioms Foundations.LgoMarginalizationDpi.normal_lgo_precision_threshold
 #print axioms Foundations.LgoMarginalizationDpi.normal_lgo_conditional_infinite_vs_marginal_finite
+#print axioms Foundations.LgoMarginalizationDpi.normal_lgo_conjugate_likelihood_ratio
+#print axioms Foundations.LgoMarginalizationDpi.normal_lgo_conditional_finite_below_threshold
