@@ -10,24 +10,36 @@ specification or proof:
    ARITH 2025, `hal-04875749`): defines `ulpGrid p b a` (`a ∈ ulp_p(b) ℤ`), proves
    `ulpGrid_of_abs_ge` (`|b| ≤ |a|` implies `ulpGrid p b a`), and proves
    `quickTwoSum_exact_of_ulpGrid` under arbitrary radix-2 round-to-nearest (`IsRN`).
-2. **Discharging `df_add` contracts for all normalized double-floats:** proves
-   `df_add_ulp_contract_discharged` and `df_add_error_identity_of_normalized` for all
-   RN-normalized inputs (`p ≥ 3`) — including heavy cancellation where the classical
-   magnitude contract `DfContract` fails (`df_contract_fails_on_cancellation`) — as
-   well as `df_add_contract_discharged_no_cancel` and an explicit `O(u²)` RN error
-   bound `df_add_rn_err_bound`.
-3. **Faithful-rounding (`IsFaithful`) error bounds (closing the WGSL §15.7 rounding gap):**
-   defines `IsFaithful p fl`, proves `IsRN → IsFaithful`, and proves tight `O(u²)` error
-   bounds `quickTwoSum_faithful_err`, `twoSum_faithful_err_abs_sum`, `twoSum_faithful_err`,
-   and `df_add_faithful_err` (`≤ (31/2) u² (|val a| + |val b|)` for all `p ≥ 10`),
-   instantiated at binary32 (`p = 24`) as `df_add_faithful_err_f32` (`≤ (31/32) · 2⁻⁴⁴`,
-   strictly `< 2⁻⁴⁴` on nonzero inputs).
+2. **Discharging `df_add` contracts and RN closure for all normalized double-floats:**
+   proves `df_add_ulp_contract_discharged`, `df_add_isNormalized`, and
+   `df_add_error_identity_of_normalized` for all RN-normalized inputs (`p ≥ 3`) — including
+   heavy cancellation where the classical magnitude contract `DfContract` fails
+   (`df_contract_fails_on_cancellation`) — as well as `df_add_contract_discharged_no_cancel`
+   and an explicit `O(u²)` RN error bound `df_add_rn_err_bound`.
+3. **Faithful-rounding (`IsFaithful`) closure and explicit error bounds for `df_add`:**
+   defines `IsFaithful p fl` (deterministic, value-dependent faithful choice of bracketing
+   float) and the closed faithful normalization invariant `IsFaithfulNormalized p a`
+   (`|a.2| ≤ 2 · 2^(-p) · |a.1|`), proves `IsRN → IsFaithful`, faithful closure
+   (`quickTwoSum_faithfulNormalized`, `df_add_faithfulNormalized`), and explicit `O(u²)`
+   error bounds `quickTwoSum_faithful_err`, `twoSum_faithful_err_abs_sum`,
+   `twoSum_faithful_err`, and `df_add_faithful_err` (`≤ 15 · u² · (|val a| + |val b|)`
+   for all `p ≥ 10`), instantiated at binary32 (`p = 24`) as `df_add_faithful_err_f32`
+   (`≤ (15 / 16) · 2⁻⁴⁴ · (|val a| + |val b|)`, strictly `< 2⁻⁴⁴ · (|val a| + |val b|)`
+   on nonzero inputs).
 4. **Non-vacuity witnesses:** instantiates `quickTwoSum_exact_of_ulpGrid` on both a
-   cancellation case and an inexact-sum case with `|a| < |b|`, and instantiates
-   `df_add_faithful_err_f32` on concrete `p = 24` inputs.
+   cancellation case and an inexact-sum case with `|a| < |b|`, constructs a genuinely
+   non-RN faithful rounding (`flAway 24`), and instantiates `df_add_faithful_err_f32_lt`
+   with non-RN `IsFaithful 24` and `IsFaithfulNormalized 24` inputs.
 
-**Scope note:** All theorems assume the shader/compiler preserves the written
-parenthesization of `b - (s - a)` (no algebraic reassociation; see `TRUSTED.md`).
+**Scope note:** These results assume an unbounded exponent (`Fmt p` — no subnormals,
+flush-to-zero, overflow, or NaN) and no algebraic reassociation or FMA fusion (preserving
+the written parenthesization of `b - (s - a)`). `IsFaithful p fl` models any deterministic,
+value-dependent faithful choice of bracketing float (not independent per-operation rounding
+of equal exact values). Exactness theorems (`DekkerDoubleFloat` and
+`quickTwoSum_exact_of_ulpGrid`) require round-to-nearest (`IsRN`), which WGSL §15.7 does
+not guarantee; under faithful rounding only the stated explicit `O(u²)` bounds hold.
+Coverage is currently for `df_add` only (`df_two_prod` and `df_mul` are not yet proved
+under faithful rounding); see `TRUSTED.md`.
 -/
 
 noncomputable section
@@ -181,10 +193,13 @@ private theorem sub_exact {p : ℕ} {x y : ℝ} (hx : x ∈ Fmt p) (hy : y ∈ F
 private theorem neg_add' (a b : ℝ) : -a + -b = -(a + b) := by ring
 private theorem neg_sub' (a b : ℝ) : -a - -b = -(a - b) := by ring
 
-/-- Faithful rounding into `Fmt p`: every result is representable and no representable
-value lies strictly between `x` and `fl x` (and exact values in `Fmt p` are fixed).
-This strictly generalizes `IsRN`, covering IEEE-754 directed roundings (`RD`, `RU`, `RZ`),
-arbitrary per-operation mixed rounding, and WGSL §15.7 faithful floating-point results. -/
+/-- Deterministic faithful rounding into `Fmt p`: every result is representable and no
+representable value lies strictly between `x` and `fl x` (and exact values in `Fmt p` are
+fixed). This strictly generalizes `IsRN` and models any deterministic, value-dependent
+faithful choice of bracketing float — including IEEE-754 directed roundings (`RD`, `RU`,
+`RZ`) and non-monotone value-dependent choices — covering deterministic faithful rounding
+(without reassociation or FMA fusion) for `df_add`, though not independent per-operation
+rounding of equal exact values. -/
 structure IsFaithful (p : ℕ) (fl : ℝ → ℝ) : Prop where
   /-- Results are representable. -/
   mem : ∀ x, fl x ∈ Fmt p
@@ -1130,6 +1145,25 @@ theorem df_add_ulp_contract_discharged {p : ℕ} {rn : ℝ → ℝ} (hp : 3 ≤ 
             linarith [mul_le_mul_of_nonneg_right hu_le (abs_nonneg v_hi)]
         _ = |v_hi| := by ring
 
+/-- **RN normalization closure for `df_add`:** for all `p ≥ 3`, `dfAdd rn a b` of
+RN-normalized inputs is again RN-normalized (`IsNormalized p rn (dfAdd rn a b)`). -/
+theorem df_add_isNormalized {p : ℕ} {rn : ℝ → ℝ} (hp : 3 ≤ p) (hr : IsRN p rn)
+    {a b : ℝ × ℝ} (ha : IsNormalized p rn a) (hb : IsNormalized p rn b) :
+    IsNormalized p rn (dfAdd rn a b) := by
+  have hp1 : 1 ≤ p := by omega
+  obtain ⟨_, hW⟩ := df_add_ulp_contract_discharged hp hr ha hb
+  have hout := quickTwoSum_exact_of_ulpGrid hp1 hr (hr.mem _) (hr.mem _) hW
+  change (quickTwoSum rn (dfAddV rn a b).1 (dfAddW rn a b)).1 +
+      (quickTwoSum rn (dfAddV rn a b).1 (dfAddW rn a b)).2 =
+      (dfAddV rn a b).1 + dfAddW rn a b ∧
+    (quickTwoSum rn (dfAddV rn a b).1 (dfAddW rn a b)).1 =
+      rn ((dfAddV rn a b).1 + dfAddW rn a b) at hout
+  exact ⟨hr.mem _, hr.mem _, by
+    change rn ((quickTwoSum rn (dfAddV rn a b).1 (dfAddW rn a b)).1 +
+      (quickTwoSum rn (dfAddV rn a b).1 (dfAddW rn a b)).2) =
+      (quickTwoSum rn (dfAddV rn a b).1 (dfAddW rn a b)).1
+    rw [hout.1, ← hout.2]⟩
+
 /-- **Unconditional `df_add` error identity for all RN-normalized inputs (`p ≥ 3`):**
 discharges the `DfContract` obligation completely using `quickTwoSum_exact_of_ulpGrid`. -/
 theorem df_add_error_identity_of_normalized {p : ℕ} {rn : ℝ → ℝ} (hp : 3 ≤ p) (hr : IsRN p rn)
@@ -1264,7 +1298,7 @@ theorem df_add_rn_err_bound {p : ℕ} {rn : ℝ → ℝ} (hp : 3 ≤ p) (hr : Is
 /-- **Why `ulpGrid` is strictly needed:** on the RN-normalized cancellation input
 `a = (1, 2⁻²⁶)`, `b = (-1, 2⁻²⁶)` in `f32` (`p = 24`), the classical magnitude contract
 `DfContract rn a b` fails (`|c| = 2⁻²⁵ > 0 = |s_hi|`), whereas `DfUlpContract 24 rn a b`
-holds and `df_add` is exact. -/
+holds. -/
 theorem df_contract_fails_on_cancellation (rn : ℝ → ℝ) (hr : IsRN 24 rn) :
     let a : ℝ × ℝ := (1, (2 : ℝ) ^ (-26 : ℤ))
     let b : ℝ × ℝ := (-1, (2 : ℝ) ^ (-26 : ℤ))
@@ -1423,21 +1457,259 @@ private theorem b_sub_v_faithful {p : ℕ} {fl : ℝ → ℝ} (hp : 3 ≤ p) (hf
   have hvu : fl (fl (a + b) - a) ≤ 2 * b := fl_upper hf (fmt_two_mul hb) (by linarith)
   exact sub_exact hb (hf.mem _) (by linarith) (by linarith)
 
+/-- Helper for `twoSum_faithful_large_pos`: in the non-representable `a - w1 ∉ Fmt p` case
+when `s ≠ b`, the intermediate rounding `v = fl (s - a)` must equal `b`. -/
+private theorem twoSum_v_eq_b_of_ne {p : ℕ} {fl : ℝ → ℝ} (hp : 3 ≤ p) (hf : IsFaithful p fl)
+    {a b : ℝ} (hb : b ∈ Fmt p) (hbpos : 0 < b) {k : ℤ}
+    (hkl : pow2 k ≤ fl (a + b) - a) (hku : fl (a + b) - a < pow2 (k + 1))
+    (hsb : fl (a + b) ≠ b)
+    (hcase_vw :
+      (0 < a ∧ fl (fl (a + b) - a) = fl (a + b) - pow2 (k + 1 - (p : ℤ))
+        ∧ fl (a + b) - fl (fl (a + b) - a) = pow2 (k + 1 - (p : ℤ))
+        ∧ a < pow2 (k + 1 - (p : ℤ)) / 2 ∧ pow2 k ≤ fl (a + b)) ∨
+      (a < 0 ∧ fl (fl (a + b) - a) = fl (a + b) + pow2 (k + 1 - (p : ℤ))
+        ∧ fl (a + b) - fl (fl (a + b) - a) = -pow2 (k + 1 - (p : ℤ))
+        ∧ -a < pow2 (k + 1 - (p : ℤ)) / 2 ∧ pow2 k ≤ fl (a + b))) :
+    fl (fl (a + b) - a) = b := by
+  have hp1 : 1 ≤ p := by omega
+  let s := fl (a + b)
+  let v := fl (s - a)
+  let d := pow2 (k + 1 - (p : ℤ))
+  have hd_pos : 0 < d := pow2_pos _
+  change v = b
+  obtain ⟨j, hjl, hju⟩ := exists_mem_Ico_zpow hbpos (by norm_num : (1 : ℝ) < 2)
+  rcases hcase_vw with ⟨hapos, hv_eq, _, ha_half, hs_ge_k⟩ | ⟨haneg, hv_eq, _, hma_half, hs_ge_k⟩
+  · change v = s - d at hv_eq
+    have hs_gt_b : b < s := lt_of_le_of_ne (fl_lower hf hb (by linarith)) (Ne.symm hsb)
+    have hj_le_k : j ≤ k := by
+      by_contra! hgt
+      have hb_ge : pow2 (k + 1) ≤ b := (pow2_mono (by omega : k + 1 ≤ j)).trans hjl
+      have hs_le : s < pow2 (k + 1) + d / 2 := by linarith
+      have hs_grid : OnGrid (k + 2 - (p : ℤ)) s := by
+        apply grid_of_fmt_of_large (hf.mem _)
+        rw [show (p : ℤ) + (k + 2 - (p : ℤ)) - 1 = k + 1 by omega,
+          abs_of_pos ((pow2_pos (k + 1)).trans_le (hb_ge.trans hs_gt_b.le))]
+        exact hb_ge.trans hs_gt_b.le
+      have hb_grid : OnGrid (k + 2 - (p : ℤ)) b := by
+        apply grid_of_fmt_of_large hb
+        rw [show (p : ℤ) + (k + 2 - (p : ℤ)) - 1 = k + 1 by omega,
+          abs_of_pos hbpos]
+        exact hb_ge
+      have hdiff : pow2 (k + 2 - (p : ℤ)) ≤ s - b := by
+        have hg := grid_sub hs_grid hb_grid
+        have h := grid_abs_ge_of_ne_zero hg (by linarith)
+        rwa [abs_of_pos (by linarith)] at h
+      have h2d : pow2 (k + 2 - (p : ℤ)) = 2 * d := by
+        dsimp [d]; rw [show k + 2 - (p : ℤ) = 1 + (k + 1 - (p : ℤ)) by omega, pow2_add]
+        norm_num [pow2]
+      linarith
+    have hj_ge_k : k ≤ j := by
+      by_contra! hlt
+      have hb_lt_k : b < pow2 k := hju.trans_le (pow2_mono (by omega))
+      have hb_le : b ≤ pow2 k - d / 2 := by
+        by_cases hge1 : pow2 (k - 1) ≤ b
+        · have hb_grid : OnGrid (k - (p : ℤ)) b := by
+            apply grid_of_fmt_of_large hb
+            rw [show (p : ℤ) + (k - (p : ℤ)) - 1 = k - 1 by omega, abs_of_pos hbpos]
+            exact hge1
+          have h2k : pow2 k = ((2 ^ p : ℤ) : ℝ) * pow2 (k - (p : ℤ)) := by
+            rw [← pow2_nat, ← pow2_add]; congr 1; omega
+          obtain ⟨mb, hmb⟩ := hb_grid
+          have hmblt : mb < 2 ^ p := by
+            rw [hmb, h2k] at hb_lt_k
+            exact_mod_cast lt_of_mul_lt_mul_right hb_lt_k (pow2_pos _).le
+          have hd2 : d / 2 = pow2 (k - (p : ℤ)) := by
+            dsimp [d]; rw [show k + 1 - (p : ℤ) = (k - (p : ℤ)) + 1 by omega, pow2_add]
+            norm_num [pow2]
+          rw [hmb, h2k, hd2]
+          have hmb' : (mb : ℝ) ≤ ((2 ^ p : ℤ) : ℝ) - 1 := by
+            have : (mb : ℝ) ≤ ((2 ^ p - 1 : ℤ) : ℝ) := by exact_mod_cast (by omega : mb ≤ 2 ^ p - 1)
+            simpa only [Int.cast_sub, Int.cast_one] using this
+          nlinarith [pow2_pos (k - (p : ℤ))]
+        · push Not at hge1
+          have hd_le : d / 2 ≤ pow2 (k - 1) := by
+            have : d / 2 = pow2 (k - (p : ℤ)) := by
+              dsimp [d]; rw [show k + 1 - (p : ℤ) = (k - (p : ℤ)) + 1 by omega, pow2_add]
+              norm_num [pow2]
+            rw [this]; exact pow2_mono (by omega)
+          have : pow2 k = 2 * pow2 (k - 1) := by
+            rw [show k = 1 + (k - 1) by omega, pow2_add]; norm_num [pow2]
+          linarith
+      have hs_le_k : s ≤ pow2 k := fl_upper hf (fmt_pow2 hp1 k) (by linarith)
+      linarith
+    have hjk : j = k := le_antisymm hj_le_k hj_ge_k
+    subst hjk
+    have hb_grid : OnGrid (j + 1 - (p : ℤ)) b := by
+      apply grid_of_fmt_of_large hb
+      rw [show (p : ℤ) + (j + 1 - (p : ℤ)) - 1 = j by omega, abs_of_pos hbpos]
+      exact hjl
+    obtain ⟨mb, hmb⟩ := hb_grid
+    have h2p : (2 : ℝ) ^ (j + 1) = ((2 ^ p : ℤ) : ℝ) * d := by
+      dsimp [d]; rw [← pow2_nat, ← pow2_add]; congr 1; omega
+    have hmb0 : 0 ≤ mb := by
+      have hb' : 0 < (mb : ℝ) * d := hmb ▸ hbpos
+      exact_mod_cast (pos_of_mul_pos_left hb' hd_pos.le).le
+    have hmblt : mb < 2 ^ p := by
+      rw [hmb, h2p] at hju
+      exact_mod_cast lt_of_mul_lt_mul_right hju hd_pos.le
+    have hbd_mem : b + d ∈ Fmt p := by
+      rw [hmb, show (mb : ℝ) * d + d = ((mb + 1 : ℤ) : ℝ) * d by push_cast; ring]
+      exact fmt_of_grid_le hp1 (by omega) (by omega)
+    have hs_le : s ≤ b + d := fl_upper hf hbd_mem (by linarith)
+    have hs_grid : OnGrid (j + 1 - (p : ℤ)) s := by
+      apply grid_of_fmt_of_large (hf.mem _)
+      rw [show (p : ℤ) + (j + 1 - (p : ℤ)) - 1 = j by omega,
+        abs_of_pos ((pow2_pos j).trans_le hs_ge_k)]
+      exact hs_ge_k
+    obtain ⟨ms, hms⟩ := hs_grid
+    have hms_gt : mb < ms := by
+      rw [hmb, hms] at hs_gt_b
+      exact_mod_cast lt_of_mul_lt_mul_right hs_gt_b hd_pos.le
+    have hms_le : ms ≤ mb + 1 := by
+      rw [hmb, hms] at hs_le
+      have : (ms : ℝ) * d ≤ ((mb + 1 : ℤ) : ℝ) * d := by push_cast; linarith
+      exact_mod_cast le_of_mul_le_mul_right this hd_pos
+    have hs_eq : s = b + d := by
+      rw [hms, hmb, show ms = mb + 1 by omega]; push_cast; ring
+    rw [hv_eq, hs_eq]; ring
+  · change v = s + d at hv_eq
+    have hs_lt_b : s < b := lt_of_le_of_ne (fl_upper hf hb (by linarith)) hsb
+    have hk_le_j : k ≤ j := by
+      by_contra! hgt
+      have : pow2 (j + 1) ≤ pow2 k := pow2_mono (by omega)
+      linarith
+    rcases hjl.eq_or_lt with hb_eq | hb_gt
+    · -- `b = 2^j`
+      let d_m := pow2 (j - (p : ℤ))
+      have hdm_mem : b - d_m ∈ Fmt p := by
+        rw [← hb_eq]
+        have h2j : (2 : ℝ) ^ j = ((2 ^ p : ℤ) : ℝ) * d_m := by
+          dsimp [d_m]; rw [← pow2_nat, ← pow2_add]; congr 1; omega
+        rw [h2j, show ((2 ^ p : ℤ) : ℝ) * d_m - d_m = ((2 ^ p - 1 : ℤ) : ℝ) * d_m by
+          push_cast; ring]
+        have h1le : (1 : ℤ) ≤ 2 ^ p := one_le_pow₀ (by norm_num)
+        exact fmt_of_grid_le hp1 (by omega) (by omega)
+      have hma_lt_dm : -a < d_m := by
+        have hd2_le : d / 2 ≤ d_m := by
+          have : d / 2 = pow2 (k - (p : ℤ)) := by
+            dsimp [d]; rw [show k + 1 - (p : ℤ) = (k - (p : ℤ)) + 1 by omega, pow2_add]
+            norm_num [pow2]
+          rw [this]; exact pow2_mono (by omega)
+        linarith
+      have hs_ge : b - d_m ≤ s := fl_lower hf hdm_mem (by linarith)
+      have hs_ge_j1 : pow2 (j - 1) ≤ s := by
+        have : d_m ≤ pow2 (j - 1) := pow2_mono (by omega)
+        have : pow2 j = 2 * pow2 (j - 1) := by
+          rw [show j = 1 + (j - 1) by omega, pow2_add]; norm_num [pow2]
+        linarith
+      have hs_grid : OnGrid (j - (p : ℤ)) s := by
+        apply grid_of_fmt_of_large (hf.mem _)
+        rw [show (p : ℤ) + (j - (p : ℤ)) - 1 = j - 1 by omega,
+          abs_of_pos ((pow2_pos (j - 1)).trans_le hs_ge_j1)]
+        exact hs_ge_j1
+      obtain ⟨ms, hms⟩ := hs_grid
+      have h2j : b = ((2 ^ p : ℤ) : ℝ) * d_m := by
+        rw [← hb_eq]; dsimp [d_m]; rw [← pow2_nat, ← pow2_add]; congr 1; omega
+      have hms_lt : ms < 2 ^ p := by
+        rw [hms, h2j] at hs_lt_b
+        exact_mod_cast lt_of_mul_lt_mul_right hs_lt_b (pow2_pos _).le
+      have hms_ge : 2 ^ p - 1 ≤ ms := by
+        rw [hms, h2j] at hs_ge
+        have : ((2 ^ p - 1 : ℤ) : ℝ) * d_m ≤ (ms : ℝ) * d_m := by
+          rw [Int.cast_sub, Int.cast_one]; linarith
+        exact_mod_cast le_of_mul_le_mul_right this (pow2_pos _)
+      have hs_eq : s = b - d_m := by
+        rw [hms, show ms = 2 ^ p - 1 by omega, h2j]; push_cast; ring
+      have hsa_lt_j : s - a < pow2 j := by linarith [hs_eq, hma_lt_dm, hb_eq]
+      have hkj1 : k = j - 1 := by
+        have hk_lt_j : k < j := by
+          by_contra! hge
+          have : pow2 j ≤ pow2 k := pow2_mono hge
+          linarith
+        have hge : j - 1 ≤ k := by
+          by_contra! hlt
+          have : pow2 (k + 1) ≤ pow2 (j - 1) := pow2_mono (by omega)
+          linarith
+        omega
+      have hd_eq : d = d_m := by dsimp [d, d_m]; congr 1; omega
+      rw [hv_eq, hs_eq, hd_eq]; ring
+    · -- `2^j < b < 2^(j+1)`
+      let d_j := pow2 (j + 1 - (p : ℤ))
+      have hb_grid : OnGrid (j + 1 - (p : ℤ)) b := by
+        apply grid_of_fmt_of_large hb
+        rw [show (p : ℤ) + (j + 1 - (p : ℤ)) - 1 = j by omega, abs_of_pos hbpos]
+        exact hjl
+      obtain ⟨mb, hmb⟩ := hb_grid
+      have h2j : (2 : ℝ) ^ j = ((2 ^ (p - 1) : ℤ) : ℝ) * d_j := by
+        dsimp [d_j]; rw [← pow2_nat, ← pow2_add]; congr 1; omega
+      have h2j1 : (2 : ℝ) ^ (j + 1) = ((2 ^ p : ℤ) : ℝ) * d_j := by
+        dsimp [d_j]; rw [← pow2_nat, ← pow2_add]; congr 1; omega
+      have hmb_gt : (2 : ℤ) ^ (p - 1) < mb := by
+        rw [hmb, h2j] at hb_gt
+        exact_mod_cast lt_of_mul_lt_mul_right hb_gt (pow2_pos _).le
+      have hmb_lt : mb < 2 ^ p := by
+        rw [hmb, h2j1] at hju
+        exact_mod_cast lt_of_mul_lt_mul_right hju (pow2_pos _).le
+      have hbd_mem : b - d_j ∈ Fmt p := by
+        rw [hmb, show (mb : ℝ) * d_j - d_j = ((mb - 1 : ℤ) : ℝ) * d_j by push_cast; ring]
+        have h0 : (0 : ℤ) ≤ 2 ^ (p - 1) := by positivity
+        exact fmt_of_grid_le hp1 (by omega) (by omega)
+      have hbd_ge_j : pow2 j ≤ b - d_j := by
+        change (2 : ℝ) ^ j ≤ b - d_j
+        rw [hmb, h2j]
+        have hmb' : ((2 ^ (p - 1) : ℤ) : ℝ) ≤ (mb : ℝ) - 1 := by
+          have : ((2 ^ (p - 1) : ℤ) : ℝ) ≤ ((mb - 1 : ℤ) : ℝ) := by
+            exact_mod_cast (by omega : (2 : ℤ) ^ (p - 1) ≤ mb - 1)
+          simpa only [Int.cast_sub, Int.cast_one] using this
+        nlinarith [pow2_pos (j + 1 - (p : ℤ))]
+      have hma_lt_dj : -a < d_j := by
+        have hd_le : d ≤ d_j := pow2_mono (by omega)
+        linarith
+      have hs_ge : b - d_j ≤ s := fl_lower hf hbd_mem (by linarith)
+      have hs_ge_j : pow2 j ≤ s := hbd_ge_j.trans hs_ge
+      have hs_grid : OnGrid (j + 1 - (p : ℤ)) s := by
+        apply grid_of_fmt_of_large (hf.mem _)
+        rw [show (p : ℤ) + (j + 1 - (p : ℤ)) - 1 = j by omega,
+          abs_of_pos ((pow2_pos j).trans_le hs_ge_j)]
+        exact hs_ge_j
+      obtain ⟨ms, hms⟩ := hs_grid
+      have hms_lt : ms < mb := by
+        rw [hms, hmb] at hs_lt_b
+        exact_mod_cast lt_of_mul_lt_mul_right hs_lt_b (pow2_pos _).le
+      have hms_ge : mb - 1 ≤ ms := by
+        rw [hms, hmb] at hs_ge
+        have : ((mb - 1 : ℤ) : ℝ) * d_j ≤ (ms : ℝ) * d_j := by push_cast; linarith
+        exact_mod_cast le_of_mul_le_mul_right this (pow2_pos _)
+      have hs_eq : s = b - d_j := by
+        rw [hms, show ms = mb - 1 by omega, hmb]; push_cast; ring
+      have hkj : k = j := by
+        have hk_ge_j : j ≤ k := by
+          by_contra! hlt
+          have : pow2 (k + 1) ≤ pow2 j := pow2_mono (by omega)
+          linarith
+        omega
+      have hd_eq : d = d_j := by dsimp [d, d_j]; congr 1; omega
+      rw [hv_eq, hs_eq, hd_eq]; ring
+
 /-- Core case analysis of `twoSum fl a b` when `0 < b` and `-b / 2 < a < b`:
 either `a - (s - v) ∈ Fmt p` (so `e = fl (a + b - s)`), OR `v = b` (same), OR
 `s = b` with `e1 + e2 ∈ Fmt p` and `|s + e - (a + b)| ≤ 2 u² · 2^k` where `2^k ≤ b`
-and `(1 - u) · 2^k < a + b`. -/
+and `(1 - u) · 2^k < a + b`. Also yields sharp binade bounds on `(twoSum fl a b).2`
+and the error whenever `|a| + |b| < 2^M` or `|a + b| ≤ 2^M`. -/
 private theorem twoSum_faithful_large_pos {p : ℕ} {fl : ℝ → ℝ} (hp : 3 ≤ p) (hf : IsFaithful p fl)
     {a b : ℝ} (ha : a ∈ Fmt p) (hb : b ∈ Fmt p) (hbpos : 0 < b) (hab : |a| < b) :
     |(twoSum fl a b).1 + (twoSum fl a b).2 - (a + b)| ≤
         2 * (2 : ℝ) ^ (-2 * (p : ℤ)) * (|a| + |b|)
       ∧ |(twoSum fl a b).1 + (twoSum fl a b).2 - (a + b)| ≤
-        (2 * (2 : ℝ) ^ (-2 * (p : ℤ)) / (1 - (2 : ℝ) ^ (-(p : ℤ)))) * |a + b| := by
+        (2 * (2 : ℝ) ^ (-2 * (p : ℤ)) / (1 - (2 : ℝ) ^ (-(p : ℤ)))) * |a + b|
+      ∧ (∀ M : ℤ, |a| + |b| < pow2 M →
+          |(twoSum fl a b).2| ≤ pow2 (M - (p : ℤ))
+            ∧ |(twoSum fl a b).1 + (twoSum fl a b).2 - (a + b)| < pow2 (M - 2 * (p : ℤ)))
+      ∧ (∀ M : ℤ, |a + b| ≤ pow2 M → |(twoSum fl a b).2| ≤ pow2 (M - (p : ℤ))) := by
   have hp1 : 1 ≤ p := by omega
   have hu_pos : 0 < pow2 (-(p : ℤ)) := pow2_pos _
-  have hu_le : pow2 (-(p : ℤ)) ≤ 1 / 8 := by
-    have : pow2 (-(p : ℤ)) ≤ pow2 (-3) := pow2_mono (by omega)
-    norm_num [pow2] at this ⊢; exact this
+  have hu_le : pow2 (-(p : ℤ)) ≤ 1 / 8 :=
+    (pow2_mono (by omega : -(p : ℤ) ≤ -3)).trans_eq (by norm_num [pow2])
   have h1mu : 0 < 1 - pow2 (-(p : ℤ)) := by linarith
   obtain ⟨hal, hau⟩ := abs_lt.mp hab
   by_cases hster : a ≤ -b / 2
@@ -1451,7 +1723,8 @@ private theorem twoSum_faithful_large_pos {p : ℕ} {fl : ℝ → ℝ} (hp : 3 �
         show a + b - b = a by ring, fl_fix hf ha, sub_self, h0, zero_add, sub_self, h0, h0]
     rw [hts]
     simp only [add_zero, sub_self, abs_zero]
-    exact ⟨by positivity, by positivity⟩
+    exact ⟨by positivity, by positivity, fun _ _ => ⟨(pow2_pos _).le, pow2_pos _⟩,
+      fun _ _ => (pow2_pos _).le⟩
   · push Not at hster
     let s := fl (a + b)
     let v := fl (s - a)
@@ -1471,17 +1744,33 @@ private theorem twoSum_faithful_large_pos {p : ℕ} {fl : ℝ → ℝ} (hp : 3 �
     have hfrom_res : ∀ (heq : e = fl (a + b - s)),
         |s + e - (a + b)| ≤ 2 * pow2 (-2 * (p : ℤ)) * (|a| + |b|)
           ∧ |s + e - (a + b)| ≤
-            (2 * pow2 (-2 * (p : ℤ)) / (1 - pow2 (-(p : ℤ)))) * |a + b| := by
+            (2 * pow2 (-2 * (p : ℤ)) / (1 - pow2 (-(p : ℤ)))) * |a + b|
+          ∧ (∀ M : ℤ, |a| + |b| < pow2 M →
+              |e| ≤ pow2 (M - (p : ℤ)) ∧ |s + e - (a + b)| < pow2 (M - 2 * (p : ℤ)))
+          ∧ (∀ M : ℤ, |a + b| ≤ pow2 M → |e| ≤ pow2 (M - (p : ℤ))) := by
       intro heq
       have h1 : |s + e - (a + b)| ≤ 2 * pow2 (-2 * (p : ℤ)) * |a + b| := by
         rw [heq, show s + fl (a + b - s) - (a + b) = fl (a + b - s) - (a + b - s) by ring]
         exact hres_bound
-      constructor
-      · exact h1.trans (mul_le_mul_of_nonneg_left (abs_add_le a b) (by positivity))
+      refine ⟨h1.trans (mul_le_mul_of_nonneg_left (abs_add_le a b) (by positivity)), ?_, ?_, ?_⟩
       · refine h1.trans (mul_le_mul_of_nonneg_right ?_ (abs_nonneg _))
         rw [le_div_iff₀ h1mu]
         have : 0 ≤ 2 * pow2 (-2 * (p : ℤ)) := by positivity
         nlinarith
+      · intro M hM
+        have habM : |a + b| < pow2 M := (abs_add_le a b).trans_lt hM
+        have hrem : |a + b - s| < pow2 (M - (p : ℤ)) := by
+          rw [abs_sub_comm]; exact fl_err_lt_of_abs_lt_pow2 hp1 hf habM
+        rw [heq]
+        refine ⟨fl_abs_le hf (fmt_pow2 hp1 _) hrem.le, ?_⟩
+        rw [show s + fl (a + b - s) - (a + b) = fl (a + b - s) - (a + b - s) by ring]
+        simpa only [show M - (p : ℤ) - (p : ℤ) = M - 2 * (p : ℤ) by omega] using
+          fl_err_lt_of_abs_lt_pow2 hp1 hf hrem
+      · intro M hM
+        have hrem : |a + b - s| < pow2 (M - (p : ℤ)) := by
+          rw [abs_sub_comm]; exact fl_err_lt_of_abs_le_pow2 hp1 hf hM
+        rw [heq]
+        exact fl_abs_le hf (fmt_pow2 hp1 _) hrem.le
     by_cases hfmt : a - w1 ∈ Fmt p
     · apply hfrom_res
       dsimp [e, e1, e2, w1]
@@ -1791,248 +2080,69 @@ private theorem twoSum_faithful_large_pos {p : ℕ} {fl : ℝ → ℝ} (hp : 3 �
           rcases hcase_vw with ⟨hapos, _, hw1_eq, ha_half, _⟩ | ⟨haneg, _, hw1_eq, hma_half, _⟩
           · rw [hw1_eq, abs_of_neg (by linarith)]; linarith
           · rw [hw1_eq, abs_of_pos (by linarith)]; linarith
-        have he1_err : |e1 - (a - w1)| < pow2 (k + 1 - 2 * (p : ℤ)) := by
+        have he_le_d2 : |e| ≤ d / 2 := by
+          rw [he_eq]
+          rcases hcase_vw with ⟨hapos, _, hw1_eq, ha_half, _⟩ | ⟨haneg, _, hw1_eq, hma_half, _⟩
+          · have he1_lo : -d ≤ e1 := fl_lower hf (fmt_neg (fmt_pow2 hp1 _)) (by rw [hw1_eq]; linarith)
+            have he1_hi : e1 ≤ -d / 2 := fl_upper hf
+              (by simpa only [neg_div] using fmt_neg (fmt_half (fmt_pow2 hp1 (k + 1 - (p : ℤ)))))
+              (by rw [hw1_eq]; linarith)
+            rw [he2_eq, hw1_eq, abs_of_nonneg (by linarith)]; linarith
+          · have he1_lo : d / 2 ≤ e1 := fl_lower hf (fmt_half (fmt_pow2 hp1 _))
+              (by rw [hw1_eq]; linarith)
+            have he1_hi : e1 ≤ d := fl_upper hf (fmt_pow2 hp1 _) (by rw [hw1_eq]; linarith)
+            rw [he2_eq, hw1_eq, abs_of_nonpos (by linarith)]; linarith
+        have hd2_pow : d / 2 = pow2 (k - (p : ℤ)) := by
+          dsimp [d]; rw [show k + 1 - (p : ℤ) = (k - (p : ℤ)) + 1 by omega, pow2_add]
+          norm_num [pow2]
+        have he1_err_pow : |e1 - (a - w1)| < pow2 (k + 1 - 2 * (p : ℤ)) := by
           simpa only [show k + 1 - (p : ℤ) - (p : ℤ) = k + 1 - 2 * (p : ℤ) by omega] using
             fl_err_lt_of_abs_lt_pow2 hp1 hf haw_lt
-        have hpow_u2 : pow2 (k + 1 - 2 * (p : ℤ)) = 2 * pow2 (-2 * (p : ℤ)) * pow2 k := by
-          rw [show k + 1 - 2 * (p : ℤ) = 1 + (-2 * (p : ℤ) + k) by omega, pow2_add, pow2_add]
-          norm_num [pow2]; ring
-        rw [hpow_u2] at he1_err
+        have he1_err : |e1 - (a - w1)| < 2 * pow2 (-2 * (p : ℤ)) * pow2 k := by
+          have hpow_u2 : pow2 (k + 1 - 2 * (p : ℤ)) = 2 * pow2 (-2 * (p : ℤ)) * pow2 k := by
+            rw [show k + 1 - 2 * (p : ℤ) = 1 + (-2 * (p : ℤ) + k) by omega, pow2_add, pow2_add]
+            norm_num [pow2]; ring
+          rwa [← hpow_u2]
         have hk_le_b : pow2 k ≤ b := by
           rcases hcase_vw with ⟨_, _, _, _, h⟩ | ⟨_, _, _, _, h⟩ <;> rwa [hsb] at h
-        constructor
+        have ha_half_abs : |a| < d / 2 := by
+          rcases hcase_vw with ⟨hapos, _, _, h, _⟩ | ⟨haneg, _, _, h, _⟩
+          · rwa [abs_of_pos hapos]
+          · rwa [abs_of_neg haneg]
+        have hd2_eq : d / 2 = pow2 (-(p : ℤ)) * pow2 k := by
+          dsimp [d]
+          rw [show k + 1 - (p : ℤ) = 1 + (-(p : ℤ) + k) by omega, pow2_add, pow2_add]
+          norm_num [pow2]
+        have hab_ge : (1 - pow2 (-(p : ℤ))) * pow2 k ≤ |a + b| := by
+          rw [abs_of_pos hab_pos]
+          have := (abs_lt.mp ha_half_abs).1
+          nlinarith
+        refine ⟨?_, ?_, ?_, ?_⟩
         · have : pow2 k ≤ |a| + |b| := by rw [abs_of_pos hbpos]; linarith [abs_nonneg a]
           exact he1_err.le.trans (mul_le_mul_of_nonneg_left this (by positivity))
-        · have ha_half_abs : |a| < d / 2 := by
-            rcases hcase_vw with ⟨hapos, _, _, h, _⟩ | ⟨haneg, _, _, h, _⟩
-            · rwa [abs_of_pos hapos]
-            · rwa [abs_of_neg haneg]
-          have hd2_eq : d / 2 = pow2 (-(p : ℤ)) * pow2 k := by
-            dsimp [d]
-            rw [show k + 1 - (p : ℤ) = 1 + (-(p : ℤ) + k) by omega, pow2_add, pow2_add]
-            norm_num [pow2]
-          have hab_ge : (1 - pow2 (-(p : ℤ))) * pow2 k ≤ |a + b| := by
-            rw [abs_of_pos hab_pos]
-            have := (abs_lt.mp ha_half_abs).1
-            nlinarith
-          have hk_le : pow2 k ≤ |a + b| / (1 - pow2 (-(p : ℤ))) := (le_div_iff₀ h1mu).mpr (by linarith)
+        · have hk_le : pow2 k ≤ |a + b| / (1 - pow2 (-(p : ℤ))) := (le_div_iff₀ h1mu).mpr (by linarith)
           calc |e1 - (a - w1)| ≤ 2 * pow2 (-2 * (p : ℤ)) * pow2 k := he1_err.le
             _ ≤ 2 * pow2 (-2 * (p : ℤ)) * (|a + b| / (1 - pow2 (-(p : ℤ)))) :=
                 mul_le_mul_of_nonneg_left hk_le (by positivity)
             _ = (2 * pow2 (-2 * (p : ℤ)) / (1 - pow2 (-(p : ℤ)))) * |a + b| := by ring
+        · intro M hM
+          have hkM : k + 1 ≤ M := by
+            by_contra! hgt
+            have hle : pow2 M ≤ pow2 k := pow2_mono (by omega)
+            rw [abs_of_pos hbpos] at hM
+            linarith [abs_nonneg a]
+          refine ⟨(he_le_d2.trans_eq hd2_pow).trans (pow2_mono (by omega)),
+            he1_err_pow.trans_le (pow2_mono (by omega))⟩
+        · intro M hM
+          have hkM : k ≤ M := by
+            by_contra! hgt
+            have hle : pow2 (M + 1) ≤ pow2 k := pow2_mono (by omega)
+            have h2M : pow2 (M + 1) = 2 * pow2 M := by
+              rw [show M + 1 = 1 + M by omega, pow2_add]; norm_num [pow2]
+            nlinarith [pow2_pos M]
+          exact (he_le_d2.trans_eq hd2_pow).trans (pow2_mono (by omega))
       · -- `s ≠ b`: we show `v = b`, so `e2 = 0` and `e = fl (a + b - s)`!
-        have hvb : v = b := by
-          obtain ⟨j, hjl, hju⟩ := exists_mem_Ico_zpow hbpos (by norm_num : (1 : ℝ) < 2)
-          rcases hcase_vw with ⟨hapos, hv_eq, _, ha_half, hs_ge_k⟩ | ⟨haneg, hv_eq, _, hma_half, hs_ge_k⟩
-          · have hs_gt_b : b < s := lt_of_le_of_ne (fl_lower hf hb (by linarith)) (Ne.symm hsb)
-            have hj_le_k : j ≤ k := by
-              by_contra! hgt
-              have hb_ge : pow2 (k + 1) ≤ b := (pow2_mono (by omega : k + 1 ≤ j)).trans hjl
-              have hs_le : s < pow2 (k + 1) + d / 2 := by linarith
-              have hs_grid : OnGrid (k + 2 - (p : ℤ)) s := by
-                apply grid_of_fmt_of_large (hf.mem _)
-                rw [show (p : ℤ) + (k + 2 - (p : ℤ)) - 1 = k + 1 by omega,
-                  abs_of_pos ((pow2_pos (k + 1)).trans_le (hb_ge.trans hs_gt_b.le))]
-                exact hb_ge.trans hs_gt_b.le
-              have hb_grid : OnGrid (k + 2 - (p : ℤ)) b := by
-                apply grid_of_fmt_of_large hb
-                rw [show (p : ℤ) + (k + 2 - (p : ℤ)) - 1 = k + 1 by omega,
-                  abs_of_pos hbpos]
-                exact hb_ge
-              have hdiff : pow2 (k + 2 - (p : ℤ)) ≤ s - b := by
-                have hg := grid_sub hs_grid hb_grid
-                have h := grid_abs_ge_of_ne_zero hg (by linarith)
-                rwa [abs_of_pos (by linarith)] at h
-              have h2d : pow2 (k + 2 - (p : ℤ)) = 2 * d := by
-                dsimp [d]; rw [show k + 2 - (p : ℤ) = 1 + (k + 1 - (p : ℤ)) by omega, pow2_add]
-                norm_num [pow2]
-              linarith
-            have hj_ge_k : k ≤ j := by
-              by_contra! hlt
-              have hb_lt_k : b < pow2 k := hju.trans_le (pow2_mono (by omega))
-              have hb_le : b ≤ pow2 k - d / 2 := by
-                by_cases hge1 : pow2 (k - 1) ≤ b
-                · have hb_grid : OnGrid (k - (p : ℤ)) b := by
-                    apply grid_of_fmt_of_large hb
-                    rw [show (p : ℤ) + (k - (p : ℤ)) - 1 = k - 1 by omega, abs_of_pos hbpos]
-                    exact hge1
-                  have h2k : pow2 k = ((2 ^ p : ℤ) : ℝ) * pow2 (k - (p : ℤ)) := by
-                    rw [← pow2_nat, ← pow2_add]; congr 1; omega
-                  obtain ⟨mb, hmb⟩ := hb_grid
-                  have hmblt : mb < 2 ^ p := by
-                    rw [hmb, h2k] at hb_lt_k
-                    exact_mod_cast lt_of_mul_lt_mul_right hb_lt_k (pow2_pos _).le
-                  have hd2 : d / 2 = pow2 (k - (p : ℤ)) := by
-                    dsimp [d]; rw [show k + 1 - (p : ℤ) = (k - (p : ℤ)) + 1 by omega, pow2_add]
-                    norm_num [pow2]
-                  rw [hmb, h2k, hd2]
-                  have hmb' : (mb : ℝ) ≤ ((2 ^ p : ℤ) : ℝ) - 1 := by
-                    have : (mb : ℝ) ≤ ((2 ^ p - 1 : ℤ) : ℝ) := by exact_mod_cast (by omega : mb ≤ 2 ^ p - 1)
-                    simpa only [Int.cast_sub, Int.cast_one] using this
-                  nlinarith [pow2_pos (k - (p : ℤ))]
-                · push Not at hge1
-                  have hd_le : d / 2 ≤ pow2 (k - 1) := by
-                    have : d / 2 = pow2 (k - (p : ℤ)) := by
-                      dsimp [d]; rw [show k + 1 - (p : ℤ) = (k - (p : ℤ)) + 1 by omega, pow2_add]
-                      norm_num [pow2]
-                    rw [this]; exact pow2_mono (by omega)
-                  have : pow2 k = 2 * pow2 (k - 1) := by
-                    rw [show k = 1 + (k - 1) by omega, pow2_add]; norm_num [pow2]
-                  linarith
-              have hs_le_k : s ≤ pow2 k := fl_upper hf (fmt_pow2 hp1 k) (by linarith)
-              linarith
-            have hjk : j = k := le_antisymm hj_le_k hj_ge_k
-            subst hjk
-            have hb_grid : OnGrid (j + 1 - (p : ℤ)) b := by
-              apply grid_of_fmt_of_large hb
-              rw [show (p : ℤ) + (j + 1 - (p : ℤ)) - 1 = j by omega, abs_of_pos hbpos]
-              exact hjl
-            obtain ⟨mb, hmb⟩ := hb_grid
-            have h2p : (2 : ℝ) ^ (j + 1) = ((2 ^ p : ℤ) : ℝ) * d := by
-              dsimp [d]; rw [← pow2_nat, ← pow2_add]; congr 1; omega
-            have hmb0 : 0 ≤ mb := by
-              have hb' : 0 < (mb : ℝ) * d := hmb ▸ hbpos
-              exact_mod_cast (pos_of_mul_pos_left hb' hd_pos.le).le
-            have hmblt : mb < 2 ^ p := by
-              rw [hmb, h2p] at hju
-              exact_mod_cast lt_of_mul_lt_mul_right hju hd_pos.le
-            have hbd_mem : b + d ∈ Fmt p := by
-              rw [hmb, show (mb : ℝ) * d + d = ((mb + 1 : ℤ) : ℝ) * d by push_cast; ring]
-              exact fmt_of_grid_le hp1 (by omega) (by omega)
-            have hs_le : s ≤ b + d := fl_upper hf hbd_mem (by linarith)
-            have hs_grid : OnGrid (j + 1 - (p : ℤ)) s := by
-              apply grid_of_fmt_of_large (hf.mem _)
-              rw [show (p : ℤ) + (j + 1 - (p : ℤ)) - 1 = j by omega,
-                abs_of_pos ((pow2_pos j).trans_le hs_ge_k)]
-              exact hs_ge_k
-            obtain ⟨ms, hms⟩ := hs_grid
-            have hms_gt : mb < ms := by
-              rw [hmb, hms] at hs_gt_b
-              exact_mod_cast lt_of_mul_lt_mul_right hs_gt_b hd_pos.le
-            have hms_le : ms ≤ mb + 1 := by
-              rw [hmb, hms] at hs_le
-              have : (ms : ℝ) * d ≤ ((mb + 1 : ℤ) : ℝ) * d := by push_cast; linarith
-              exact_mod_cast le_of_mul_le_mul_right this hd_pos
-            have hs_eq : s = b + d := by
-              rw [hms, hmb, show ms = mb + 1 by omega]; push_cast; ring
-            rw [hv_eq, hs_eq]; ring
-          · have hs_lt_b : s < b := lt_of_le_of_ne (fl_upper hf hb (by linarith)) hsb
-            have hk_le_j : k ≤ j := by
-              by_contra! hgt
-              have : pow2 (j + 1) ≤ pow2 k := pow2_mono (by omega)
-              linarith
-            rcases hjl.eq_or_lt with hb_eq | hb_gt
-            · -- `b = 2^j`
-              let d_m := pow2 (j - (p : ℤ))
-              have hdm_mem : b - d_m ∈ Fmt p := by
-                rw [← hb_eq]
-                have h2j : (2 : ℝ) ^ j = ((2 ^ p : ℤ) : ℝ) * d_m := by
-                  dsimp [d_m]; rw [← pow2_nat, ← pow2_add]; congr 1; omega
-                rw [h2j, show ((2 ^ p : ℤ) : ℝ) * d_m - d_m = ((2 ^ p - 1 : ℤ) : ℝ) * d_m by
-                  push_cast; ring]
-                have h1le : (1 : ℤ) ≤ 2 ^ p := one_le_pow₀ (by norm_num)
-                exact fmt_of_grid_le hp1 (by omega) (by omega)
-              have hma_lt_dm : -a < d_m := by
-                have hd2_le : d / 2 ≤ d_m := by
-                  have : d / 2 = pow2 (k - (p : ℤ)) := by
-                    dsimp [d]; rw [show k + 1 - (p : ℤ) = (k - (p : ℤ)) + 1 by omega, pow2_add]
-                    norm_num [pow2]
-                  rw [this]; exact pow2_mono (by omega)
-                linarith
-              have hs_ge : b - d_m ≤ s := fl_lower hf hdm_mem (by linarith)
-              have hs_ge_j1 : pow2 (j - 1) ≤ s := by
-                have : d_m ≤ pow2 (j - 1) := pow2_mono (by omega)
-                have : pow2 j = 2 * pow2 (j - 1) := by
-                  rw [show j = 1 + (j - 1) by omega, pow2_add]; norm_num [pow2]
-                linarith
-              have hs_grid : OnGrid (j - (p : ℤ)) s := by
-                apply grid_of_fmt_of_large (hf.mem _)
-                rw [show (p : ℤ) + (j - (p : ℤ)) - 1 = j - 1 by omega,
-                  abs_of_pos ((pow2_pos (j - 1)).trans_le hs_ge_j1)]
-                exact hs_ge_j1
-              obtain ⟨ms, hms⟩ := hs_grid
-              have h2j : b = ((2 ^ p : ℤ) : ℝ) * d_m := by
-                rw [← hb_eq]; dsimp [d_m]; rw [← pow2_nat, ← pow2_add]; congr 1; omega
-              have hms_lt : ms < 2 ^ p := by
-                rw [hms, h2j] at hs_lt_b
-                exact_mod_cast lt_of_mul_lt_mul_right hs_lt_b (pow2_pos _).le
-              have hms_ge : 2 ^ p - 1 ≤ ms := by
-                rw [hms, h2j] at hs_ge
-                have : ((2 ^ p - 1 : ℤ) : ℝ) * d_m ≤ (ms : ℝ) * d_m := by
-                  rw [Int.cast_sub, Int.cast_one]; linarith
-                exact_mod_cast le_of_mul_le_mul_right this (pow2_pos _)
-              have hs_eq : s = b - d_m := by
-                rw [hms, show ms = 2 ^ p - 1 by omega, h2j]; push_cast; ring
-              have hsa_lt_j : s - a < pow2 j := by linarith [hs_eq, hma_lt_dm, hb_eq]
-              have hkj1 : k = j - 1 := by
-                have hk_lt_j : k < j := by
-                  by_contra! hge
-                  have : pow2 j ≤ pow2 k := pow2_mono hge
-                  linarith
-                have hge : j - 1 ≤ k := by
-                  by_contra! hlt
-                  have : pow2 (k + 1) ≤ pow2 (j - 1) := pow2_mono (by omega)
-                  linarith
-                omega
-              have hd_eq : d = d_m := by dsimp [d, d_m]; congr 1; omega
-              rw [hv_eq, hs_eq, hd_eq]; ring
-            · -- `2^j < b < 2^(j+1)`
-              let d_j := pow2 (j + 1 - (p : ℤ))
-              have hb_grid : OnGrid (j + 1 - (p : ℤ)) b := by
-                apply grid_of_fmt_of_large hb
-                rw [show (p : ℤ) + (j + 1 - (p : ℤ)) - 1 = j by omega, abs_of_pos hbpos]
-                exact hjl
-              obtain ⟨mb, hmb⟩ := hb_grid
-              have h2j : (2 : ℝ) ^ j = ((2 ^ (p - 1) : ℤ) : ℝ) * d_j := by
-                dsimp [d_j]; rw [← pow2_nat, ← pow2_add]; congr 1; omega
-              have h2j1 : (2 : ℝ) ^ (j + 1) = ((2 ^ p : ℤ) : ℝ) * d_j := by
-                dsimp [d_j]; rw [← pow2_nat, ← pow2_add]; congr 1; omega
-              have hmb_gt : (2 : ℤ) ^ (p - 1) < mb := by
-                rw [hmb, h2j] at hb_gt
-                exact_mod_cast lt_of_mul_lt_mul_right hb_gt (pow2_pos _).le
-              have hmb_lt : mb < 2 ^ p := by
-                rw [hmb, h2j1] at hju
-                exact_mod_cast lt_of_mul_lt_mul_right hju (pow2_pos _).le
-              have hbd_mem : b - d_j ∈ Fmt p := by
-                rw [hmb, show (mb : ℝ) * d_j - d_j = ((mb - 1 : ℤ) : ℝ) * d_j by push_cast; ring]
-                have h0 : (0 : ℤ) ≤ 2 ^ (p - 1) := by positivity
-                exact fmt_of_grid_le hp1 (by omega) (by omega)
-              have hbd_ge_j : pow2 j ≤ b - d_j := by
-                change (2 : ℝ) ^ j ≤ b - d_j
-                rw [hmb, h2j]
-                have hmb' : ((2 ^ (p - 1) : ℤ) : ℝ) ≤ (mb : ℝ) - 1 := by
-                  have : ((2 ^ (p - 1) : ℤ) : ℝ) ≤ ((mb - 1 : ℤ) : ℝ) := by
-                    exact_mod_cast (by omega : (2 : ℤ) ^ (p - 1) ≤ mb - 1)
-                  simpa only [Int.cast_sub, Int.cast_one] using this
-                nlinarith [pow2_pos (j + 1 - (p : ℤ))]
-              have hma_lt_dj : -a < d_j := by
-                have hd_le : d ≤ d_j := pow2_mono (by omega)
-                linarith
-              have hs_ge : b - d_j ≤ s := fl_lower hf hbd_mem (by linarith)
-              have hs_ge_j : pow2 j ≤ s := hbd_ge_j.trans hs_ge
-              have hs_grid : OnGrid (j + 1 - (p : ℤ)) s := by
-                apply grid_of_fmt_of_large (hf.mem _)
-                rw [show (p : ℤ) + (j + 1 - (p : ℤ)) - 1 = j by omega,
-                  abs_of_pos ((pow2_pos j).trans_le hs_ge_j)]
-                exact hs_ge_j
-              obtain ⟨ms, hms⟩ := hs_grid
-              have hms_lt : ms < mb := by
-                rw [hms, hmb] at hs_lt_b
-                exact_mod_cast lt_of_mul_lt_mul_right hs_lt_b (pow2_pos _).le
-              have hms_ge : mb - 1 ≤ ms := by
-                rw [hms, hmb] at hs_ge
-                have : ((mb - 1 : ℤ) : ℝ) * d_j ≤ (ms : ℝ) * d_j := by push_cast; linarith
-                exact_mod_cast le_of_mul_le_mul_right this (pow2_pos _)
-              have hs_eq : s = b - d_j := by
-                rw [hms, show ms = mb - 1 by omega, hmb]; push_cast; ring
-              have hkj : k = j := by
-                have hk_ge_j : j ≤ k := by
-                  by_contra! hlt
-                  have : pow2 (k + 1) ≤ pow2 j := pow2_mono (by omega)
-                  linarith
-                omega
-              have hd_eq : d = d_j := by dsimp [d, d_j]; congr 1; omega
-              rw [hv_eq, hs_eq, hd_eq]; ring
+        have hvb : v = b := twoSum_v_eq_b_of_ne hp hf hb hbpos hkl hku hsb hcase_vw
         apply hfrom_res
         dsimp [e, e1, e2, w1]
         rw [hvb, sub_self, add_zero, show a - (s - b) = a + b - s by ring, fl_fix hf (hf.mem _)]
@@ -2098,7 +2208,7 @@ theorem twoSum_faithful_err {p : ℕ} {fl : ℝ → ℝ} (hp : 3 ≤ p) (hf : Is
     nlinarith [pow2_pos (-(p : ℤ))]
   · rcases lt_trichotomy b 0 with hbneg | rfl | hbpos
     · have h := (twoSum_faithful_large_pos hp (fl_reflect hf) (fmt_neg ha) (fmt_neg hb)
-        (neg_pos.mpr hbneg) (by simpa only [abs_neg, abs_of_neg hbneg] using hab)).2
+        (neg_pos.mpr hbneg) (by simpa only [abs_neg, abs_of_neg hbneg] using hab)).2.1
       have hts_neg : twoSum (fun x => -fl (-x)) (-a) (-b) =
           (-(twoSum fl a b).1, -(twoSum fl a b).2) := by
         unfold twoSum
@@ -2110,24 +2220,139 @@ theorem twoSum_faithful_err {p : ℕ} {fl : ℝ → ℝ} (hp : 3 ≤ p) (hf : Is
       exact h
     · rw [abs_zero] at hab; linarith [abs_nonneg a]
     · exact (twoSum_faithful_large_pos hp hf ha hb hbpos
-        (by rwa [abs_of_nonneg hbpos.le] at hab)).2
+        (by rwa [abs_of_nonneg hbpos.le] at hab)).2.1
 
-/-! ## 5. Faithful-rounding `df_add` contract and `< 2⁻⁴⁴` binary32 error bound -/
+/-- Binade bounds for `twoSum` under `IsFaithful`:
+if `|a| + |b| < 2^M`, then `|(twoSum fl a b).2| ≤ 2^(M - p)` and
+`|(twoSum fl a b).1 + (twoSum fl a b).2 - (a + b)| < 2^(M - 2p)`. -/
+private theorem twoSum_faithful_pow2_bounds {p : ℕ} {fl : ℝ → ℝ} (hp : 3 ≤ p)
+    (hf : IsFaithful p fl) {a b : ℝ} (ha : a ∈ Fmt p) (hb : b ∈ Fmt p)
+    {M : ℤ} (hM : |a| + |b| < pow2 M) :
+    |(twoSum fl a b).2| ≤ pow2 (M - (p : ℤ))
+      ∧ |(twoSum fl a b).1 + (twoSum fl a b).2 - (a + b)| < pow2 (M - 2 * (p : ℤ)) := by
+  have hp1 : 1 ≤ p := by omega
+  rcases le_or_gt |b| |a| with hab | hab
+  · have hgap := quick_gap_abs_ge_faithful hf ha hb hab
+    have hts : twoSum fl a b = (fl (a + b), fl (a + b - fl (a + b))) := by
+      unfold twoSum
+      rw [fl_fix hf hgap, show fl (a + b) - (fl (a + b) - a) = a by ring,
+        fl_fix hf ha, sub_self, fl_fix hf (fmt_zero p), zero_add,
+        show b - (fl (a + b) - a) = a + b - fl (a + b) by ring, fl_fix hf (hf.mem _)]
+    have habM : |a + b| < pow2 M := (abs_add_le a b).trans_lt hM
+    have hrem : |a + b - fl (a + b)| < pow2 (M - (p : ℤ)) := by
+      rw [abs_sub_comm]; exact fl_err_lt_of_abs_lt_pow2 hp1 hf habM
+    rw [hts]
+    refine ⟨fl_abs_le hf (fmt_pow2 hp1 _) hrem.le, ?_⟩
+    rw [show fl (a + b) + fl (a + b - fl (a + b)) - (a + b) =
+      fl (a + b - fl (a + b)) - (a + b - fl (a + b)) by ring]
+    simpa only [show M - (p : ℤ) - (p : ℤ) = M - 2 * (p : ℤ) by omega] using
+      fl_err_lt_of_abs_lt_pow2 hp1 hf hrem
+  · rcases lt_trichotomy b 0 with hbneg | rfl | hbpos
+    · have h := (twoSum_faithful_large_pos hp (fl_reflect hf) (fmt_neg ha) (fmt_neg hb)
+        (neg_pos.mpr hbneg) (by simpa only [abs_neg, abs_of_neg hbneg] using hab)).2.2.1 M
+        (by simpa only [abs_neg] using hM)
+      have hts_neg : twoSum (fun x => -fl (-x)) (-a) (-b) =
+          (-(twoSum fl a b).1, -(twoSum fl a b).2) := by
+        unfold twoSum; simp only [neg_add', neg_sub', neg_neg]
+      rw [hts_neg, abs_neg] at h
+      exact ⟨h.1, by
+        simpa only [show -(twoSum fl a b).1 + -(twoSum fl a b).2 - (-a + -b) =
+          -((twoSum fl a b).1 + (twoSum fl a b).2 - (a + b)) by ring, abs_neg] using h.2⟩
+    · rw [abs_zero] at hab; linarith [abs_nonneg a]
+    · exact (twoSum_faithful_large_pos hp hf ha hb hbpos
+        (by rwa [abs_of_nonneg hbpos.le] at hab)).2.2.1 M hM
 
-/-- `ulp`-grid contract holds for `df_add` even under **arbitrary faithful rounding** `IsFaithful`
-whenever `p ≥ 6` and the inputs satisfy `|a.2| ≤ u · |a.1|` and `|b.2| ≤ u · |b.1|`. -/
-theorem df_add_ulp_contract_faithful {p : ℕ} {fl : ℝ → ℝ} (hp : 6 ≤ p) (hf : IsFaithful p fl)
-    {a b : ℝ × ℝ} (ha1 : a.1 ∈ Fmt p) (ha2 : a.2 ∈ Fmt p)
-    (hb1 : b.1 ∈ Fmt p) (hb2 : b.2 ∈ Fmt p)
-    (ha_norm : |a.2| ≤ (2 : ℝ) ^ (-(p : ℤ)) * |a.1|)
-    (hb_norm : |b.2| ≤ (2 : ℝ) ^ (-(p : ℤ)) * |b.1|) :
+/-- If `|a + b| ≤ 2^M`, then `|(twoSum fl a b).2| ≤ 2^(M - p)` under `IsFaithful`. -/
+private theorem twoSum_lo_le_of_sum_le_pow2 {p : ℕ} {fl : ℝ → ℝ} (hp : 3 ≤ p)
+    (hf : IsFaithful p fl) {a b : ℝ} (ha : a ∈ Fmt p) (hb : b ∈ Fmt p)
+    {M : ℤ} (hM : |a + b| ≤ pow2 M) :
+    |(twoSum fl a b).2| ≤ pow2 (M - (p : ℤ)) := by
+  have hp1 : 1 ≤ p := by omega
+  rcases le_or_gt |b| |a| with hab | hab
+  · have hgap := quick_gap_abs_ge_faithful hf ha hb hab
+    have hts : twoSum fl a b = (fl (a + b), fl (a + b - fl (a + b))) := by
+      unfold twoSum
+      rw [fl_fix hf hgap, show fl (a + b) - (fl (a + b) - a) = a by ring,
+        fl_fix hf ha, sub_self, fl_fix hf (fmt_zero p), zero_add,
+        show b - (fl (a + b) - a) = a + b - fl (a + b) by ring, fl_fix hf (hf.mem _)]
+    have hrem : |a + b - fl (a + b)| < pow2 (M - (p : ℤ)) := by
+      rw [abs_sub_comm]; exact fl_err_lt_of_abs_le_pow2 hp1 hf hM
+    rw [hts]
+    exact fl_abs_le hf (fmt_pow2 hp1 _) hrem.le
+  · rcases lt_trichotomy b 0 with hbneg | rfl | hbpos
+    · have h := (twoSum_faithful_large_pos hp (fl_reflect hf) (fmt_neg ha) (fmt_neg hb)
+        (neg_pos.mpr hbneg) (by simpa only [abs_neg, abs_of_neg hbneg] using hab)).2.2.2 M
+        (by simpa only [neg_add', abs_neg] using hM)
+      have hts_neg : twoSum (fun x => -fl (-x)) (-a) (-b) =
+          (-(twoSum fl a b).1, -(twoSum fl a b).2) := by
+        unfold twoSum; simp only [neg_add', neg_sub', neg_neg]
+      rw [hts_neg, abs_neg] at h
+      exact h
+    · rw [abs_zero] at hab; linarith [abs_nonneg a]
+    · exact (twoSum_faithful_large_pos hp hf ha hb hbpos
+        (by rwa [abs_of_nonneg hbpos.le] at hab)).2.2.2 M hM
+
+/-! ## 5. Faithful normalization closure and explicit `< 2⁻⁴⁴` binary32 `df_add` bounds -/
+
+/-- Faithful normalization invariant for a double-float pair `(hi, lo)` at precision `p`:
+both limbs lie in `Fmt p` and `|lo| ≤ 2 · 2^(-p) · |hi|` (which implies `hi = 0 → lo = 0`).
+Unlike RN normalization (`|lo| ≤ 2^(-p) · |hi|`), this invariant is **preserved** by
+`quickTwoSum` and `dfAdd` under arbitrary deterministic faithful rounding (`IsFaithful`),
+enabling inductive chaining across sequences of `df_add` operations. -/
+def IsFaithfulNormalized (p : ℕ) (a : ℝ × ℝ) : Prop :=
+  a.1 ∈ Fmt p ∧ a.2 ∈ Fmt p ∧ |a.2| ≤ 2 * (2 : ℝ) ^ (-(p : ℤ)) * |a.1|
+
+/-- Faithful normalization implies `hi = 0 → lo = 0`. -/
+theorem lo_eq_zero_of_faithfulNormalized {p : ℕ} {a : ℝ × ℝ}
+    (ha : IsFaithfulNormalized p a) (h0 : a.1 = 0) : a.2 = 0 := by
+  have h := ha.2.2
+  rw [h0, abs_zero, mul_zero] at h
+  exact abs_nonpos_iff.mp h
+
+/-- Every RN-normalized double-float is faithfully normalized. -/
+theorem isFaithfulNormalized_of_isNormalized {p : ℕ} {rn : ℝ → ℝ} (hp : 1 ≤ p) (hr : IsRN p rn)
+    {a : ℝ × ℝ} (ha : IsNormalized p rn a) : IsFaithfulNormalized p a := by
+  refine ⟨ha.1, ha.2.1, ?_⟩
+  have h := abs_lo_le_u_mul_hi_of_normalized hp hr ha
+  have hnn : 0 ≤ (2 : ℝ) ^ (-(p : ℤ)) * |a.1| := by positivity
+  linarith only [h, hnn]
+
+/-- **Faithful closure of `quickTwoSum`:** under any `IsFaithful p fl` (`p ≥ 1`) and
+`ulpGrid p b a`, the output `(r_hi, r_lo) = quickTwoSum fl a b` satisfies
+`IsFaithfulNormalized p (quickTwoSum fl a b)`. -/
+theorem quickTwoSum_faithfulNormalized {p : ℕ} {fl : ℝ → ℝ} (hp : 1 ≤ p) (hf : IsFaithful p fl)
+    {a b : ℝ} (ha : a ∈ Fmt p) (hb : b ∈ Fmt p) (hgrid : ulpGrid p b a) :
+    IsFaithfulNormalized p (quickTwoSum fl a b) := by
+  rw [quickTwoSum_eq_faithful_of_ulpGrid hp hf ha hb hgrid]
+  refine ⟨hf.mem _, hf.mem _, ?_⟩
+  by_cases h0 : a + b = 0
+  · rw [h0, fl_fix hf (fmt_zero p), sub_self, fl_fix hf (fmt_zero p), abs_zero, mul_zero]
+  · obtain ⟨k, hkl, hku⟩ := exists_mem_Ico_zpow (abs_pos.mpr h0) (by norm_num : (1 : ℝ) < 2)
+    have hhi : pow2 k ≤ |fl (a + b)| := fl_abs_ge hf (fmt_pow2 hp k) hkl
+    have hrem : |a + b - fl (a + b)| < pow2 (k + 1 - (p : ℤ)) := by
+      rw [abs_sub_comm]; exact fl_err_lt_ulp hp hf hkl hku
+    have hlo : |fl (a + b - fl (a + b))| ≤ pow2 (k + 1 - (p : ℤ)) :=
+      fl_abs_le hf (fmt_pow2 hp _) hrem.le
+    have hpow : pow2 (k + 1 - (p : ℤ)) = 2 * (2 : ℝ) ^ (-(p : ℤ)) * pow2 k := by
+      rw [show k + 1 - (p : ℤ) = 1 + (-(p : ℤ) + k) by omega, pow2_add, pow2_add]
+      norm_num [pow2]; ring
+    rw [hpow] at hlo
+    exact hlo.trans (mul_le_mul_of_nonneg_left hhi (by positivity))
+
+/-- `ulp`-grid contract holds for `df_add` under deterministic faithful rounding `IsFaithful`
+whenever `p ≥ 7` and both inputs satisfy the closed faithful normalization invariant
+`IsFaithfulNormalized p`. -/
+theorem df_add_ulp_contract_faithful {p : ℕ} {fl : ℝ → ℝ} (hp : 7 ≤ p) (hf : IsFaithful p fl)
+    {a b : ℝ × ℝ} (ha : IsFaithfulNormalized p a) (hb : IsFaithfulNormalized p b) :
     DfUlpContract p fl a b := by
+  obtain ⟨ha1, ha2, ha_norm⟩ := ha
+  obtain ⟨hb1, hb2, hb_norm⟩ := hb
   have hp1 : 1 ≤ p := by omega
   have hp3 : 3 ≤ p := by omega
   set u := pow2 (-(p : ℤ))
   have hu_pos : 0 < u := pow2_pos _
-  have hu_le : u ≤ 1 / 64 :=
-    (pow2_mono (by omega : -(p : ℤ) ≤ -6)).trans_eq (by norm_num [pow2])
+  have hu_le : u ≤ 1 / 128 :=
+    (pow2_mono (by omega : -(p : ℤ) ≤ -7)).trans_eq (by norm_num [pow2])
   have hu2 : (2 : ℝ) ^ (-2 * (p : ℤ)) = u * u := by
     rw [show -2 * (p : ℤ) = -(p : ℤ) + -(p : ℤ) by omega, zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0)]
   set s_hi := (twoSum fl a.1 b.1).1
@@ -2161,24 +2386,28 @@ theorem df_add_ulp_contract_faithful {p : ℕ} {fl : ℝ → ℝ} (hp : 6 ≤ p)
       exact ulpGrid_zero_right p _
   · have hMpos : 0 < M := lt_of_le_of_ne (le_trans (abs_nonneg _) (le_max_left _ _)) (Ne.symm hM0)
     obtain ⟨k, hkl, hku⟩ := exists_mem_Ico_zpow hMpos (by norm_num : (1 : ℝ) < 2)
-    have hab2_lt : |a.2 + b.2| < pow2 (k + 2 - (p : ℤ)) := by
-      have h1 : |a.2| < pow2 (k + 1 - (p : ℤ)) := by
-        calc |a.2| ≤ u * |a.1| := ha_norm
-          _ ≤ u * M := mul_le_mul_of_nonneg_left (le_max_left _ _) hu_pos.le
-          _ < u * pow2 (k + 1) := mul_lt_mul_of_pos_left hku hu_pos
-          _ = pow2 (k + 1 - (p : ℤ)) := by
-              dsimp [u]; rw [← pow2_add]; congr 1; omega
-      have h2 : |b.2| < pow2 (k + 1 - (p : ℤ)) := by
-        calc |b.2| ≤ u * |b.1| := hb_norm
-          _ ≤ u * M := mul_le_mul_of_nonneg_left (le_max_right _ _) hu_pos.le
-          _ < u * pow2 (k + 1) := mul_lt_mul_of_pos_left hku hu_pos
-          _ = pow2 (k + 1 - (p : ℤ)) := by
-              dsimp [u]; rw [← pow2_add]; congr 1; omega
-      have h2p : pow2 (k + 2 - (p : ℤ)) = 2 * pow2 (k + 1 - (p : ℤ)) := by
-        rw [show k + 2 - (p : ℤ) = 1 + (k + 1 - (p : ℤ)) by omega, pow2_add]; norm_num [pow2]
+    have hab2_lt : |a.2 + b.2| < pow2 (k + 3 - (p : ℤ)) := by
+      have h1 : |a.2| < pow2 (k + 2 - (p : ℤ)) := by
+        calc |a.2| ≤ 2 * u * |a.1| := ha_norm
+          _ ≤ 2 * u * M := mul_le_mul_of_nonneg_left (le_max_left _ _) (by positivity)
+          _ < 2 * u * pow2 (k + 1) := mul_lt_mul_of_pos_left hku (by positivity)
+          _ = pow2 (k + 2 - (p : ℤ)) := by
+              rw [show (2 : ℝ) * u * pow2 (k + 1) = pow2 1 * pow2 (-(p : ℤ)) * pow2 (k + 1) by
+                dsimp [u]; norm_num [pow2], ← pow2_add, ← pow2_add]
+              congr 1; omega
+      have h2 : |b.2| < pow2 (k + 2 - (p : ℤ)) := by
+        calc |b.2| ≤ 2 * u * |b.1| := hb_norm
+          _ ≤ 2 * u * M := mul_le_mul_of_nonneg_left (le_max_right _ _) (by positivity)
+          _ < 2 * u * pow2 (k + 1) := mul_lt_mul_of_pos_left hku (by positivity)
+          _ = pow2 (k + 2 - (p : ℤ)) := by
+              rw [show (2 : ℝ) * u * pow2 (k + 1) = pow2 1 * pow2 (-(p : ℤ)) * pow2 (k + 1) by
+                dsimp [u]; norm_num [pow2], ← pow2_add, ← pow2_add]
+              congr 1; omega
+      have h2p : pow2 (k + 3 - (p : ℤ)) = 2 * pow2 (k + 2 - (p : ℤ)) := by
+        rw [show k + 3 - (p : ℤ) = 1 + (k + 2 - (p : ℤ)) by omega, pow2_add]; norm_num [pow2]
       linarith [abs_add_le a.2 b.2]
-    have ht_hi_le : |t_hi| ≤ pow2 (k + 2 - (p : ℤ)) := by
-      change |fl (a.2 + b.2)| ≤ pow2 (k + 2 - (p : ℤ))
+    have ht_hi_le : |t_hi| ≤ pow2 (k + 3 - (p : ℤ)) := by
+      change |fl (a.2 + b.2)| ≤ pow2 (k + 3 - (p : ℤ))
       exact fl_abs_le hf (fmt_pow2 hp1 _) hab2_lt.le
     rcases le_or_gt (M / 2) |a.1 + b.1| with hnocancel | hcancel
     · -- No heavy cancellation: classical `|c| ≤ |s_hi|` and `|w| ≤ |v_hi|` hold!
@@ -2207,19 +2436,19 @@ theorem df_add_ulp_contract_faithful {p : ℕ} {fl : ℝ → ℝ} (hp : 6 ≤ p)
             dsimp [s_hi, twoSum]; ring] using this
         have hab1 := abs_add_le a.1 b.1
         nlinarith only [htri, hes, hfl, hab1, hS_le_s, hu_pos, abs_nonneg s_hi]
-      have ht_hi_s : |t_hi| ≤ 8 * u * |s_hi| := by
-        have hpow : pow2 (k + 2 - (p : ℤ)) = 8 * u * pow2 (k - 1) := by
+      have ht_hi_s : |t_hi| ≤ 16 * u * |s_hi| := by
+        have hpow : pow2 (k + 3 - (p : ℤ)) = 16 * u * pow2 (k - 1) := by
           dsimp [u]
-          rw [show k + 2 - (p : ℤ) = 3 + (-(p : ℤ) + (k - 1)) by omega, pow2_add, pow2_add]
+          rw [show k + 3 - (p : ℤ) = 4 + (-(p : ℤ) + (k - 1)) by omega, pow2_add, pow2_add]
           norm_num [pow2]; ring
         rw [hpow] at ht_hi_le
         exact ht_hi_le.trans (mul_le_mul_of_nonneg_left hs_hi_ge (by positivity))
       have hc_le_half : |c| ≤ |s_hi| / 2 := by
         change |fl (s_lo + t_hi)| ≤ |s_hi| / 2
         apply fl_abs_le hf (fmt_half (fmt_abs hs_hi_mem))
-        have hcoef : 24 * u + 16 * (u * u) ≤ 1 / 2 := by nlinarith only [hu_pos, hu_le]
+        have hcoef : 32 * u + 16 * (u * u) ≤ 1 / 2 := by nlinarith only [hu_pos, hu_le]
         calc |s_lo + t_hi| ≤ |s_lo| + |t_hi| := abs_add_le s_lo t_hi
-          _ ≤ (24 * u + 16 * (u * u)) * |s_hi| := by linarith only [hs_lo_le, ht_hi_s]
+          _ ≤ (32 * u + 16 * (u * u)) * |s_hi| := by linarith only [hs_lo_le, ht_hi_s]
           _ ≤ (1 / 2 : ℝ) * |s_hi| := mul_le_mul_of_nonneg_right hcoef (abs_nonneg _)
           _ = |s_hi| / 2 := by ring
       have hcall1 : ulpGrid p c s_hi :=
@@ -2251,7 +2480,7 @@ theorem df_add_ulp_contract_faithful {p : ℕ} {fl : ℝ → ℝ} (hp : 6 ≤ p)
           _ ≤ (1 + 2 * u) * (2 * u * (3 * |v_hi|)) :=
               mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsc (by positivity)) (by positivity)
           _ = (6 * u + 12 * (u * u)) * |v_hi| := h3
-      have ht_lo_le : |t_lo| ≤ 64 * (u * u) * |v_hi| := by
+      have ht_lo_le : |t_lo| ≤ 128 * (u * u) * |v_hi| := by
         have het := twoSum_faithful_err_abs_sum hp3 hf ha2 hb2
         rw [hu2] at het
         have hfl : |fl (a.2 + b.2) - (a.2 + b.2)| ≤ 2 * u * |a.2 + b.2| :=
@@ -2261,26 +2490,26 @@ theorem df_add_ulp_contract_faithful {p : ℕ} {fl : ℝ → ℝ} (hp : 6 ≤ p)
           rw [abs_neg] at this
           simpa only [show t_hi + t_lo - (a.2 + b.2) + -(fl (a.2 + b.2) - (a.2 + b.2)) = t_lo by
             dsimp [t_hi, twoSum]; ring] using this
-        have hab2_sum : |a.2| + |b.2| ≤ 16 * u * |v_hi| := by
-          have hsum : |a.2| + |b.2| ≤ u * (|a.1| + |b.1|) := by linarith only [ha_norm, hb_norm]
+        have hab2_sum : |a.2| + |b.2| ≤ 32 * u * |v_hi| := by
+          have hsum : |a.2| + |b.2| ≤ 2 * u * (|a.1| + |b.1|) := by linarith only [ha_norm, hb_norm]
           nlinarith only [hsum, hS_le_s, hv_hi_ge, hu_pos]
         have hab2 := abs_add_le a.2 b.2
         have hu2_le : u * u ≤ u := by nlinarith only [hu_pos, hu_le]
-        have hcoef : (2 * u + 2 * (u * u)) * (16 * u) ≤ 64 * (u * u) := by
+        have hcoef : (2 * u + 2 * (u * u)) * (32 * u) ≤ 128 * (u * u) := by
           nlinarith only [hu_pos, hu_le, hu2_le]
         have h1 : |t_lo| ≤ (2 * u + 2 * (u * u)) * (|a.2| + |b.2|) := by
           nlinarith only [htri, het, hfl, hab2, hu_pos]
         calc |t_lo| ≤ (2 * u + 2 * (u * u)) * (|a.2| + |b.2|) := h1
-          _ ≤ (2 * u + 2 * (u * u)) * (16 * u * |v_hi|) :=
+          _ ≤ (2 * u + 2 * (u * u)) * (32 * u * |v_hi|) :=
               mul_le_mul_of_nonneg_left hab2_sum (by positivity)
-          _ = (2 * u + 2 * (u * u)) * (16 * u) * |v_hi| := by ring
-          _ ≤ 64 * (u * u) * |v_hi| := mul_le_mul_of_nonneg_right hcoef (abs_nonneg _)
+          _ = (2 * u + 2 * (u * u)) * (32 * u) * |v_hi| := by ring
+          _ ≤ 128 * (u * u) * |v_hi| := mul_le_mul_of_nonneg_right hcoef (abs_nonneg _)
       apply ulpGrid_of_abs_ge hv_hi_mem
       change |fl (v_lo + t_lo)| ≤ |v_hi|
       apply fl_abs_le hf (fmt_abs hv_hi_mem)
-      have hcoef : 6 * u + 76 * (u * u) ≤ 1 := by nlinarith only [hu_pos, hu_le]
+      have hcoef : 6 * u + 140 * (u * u) ≤ 1 := by nlinarith only [hu_pos, hu_le]
       calc |v_lo + t_lo| ≤ |v_lo| + |t_lo| := abs_add_le v_lo t_lo
-        _ ≤ (6 * u + 76 * (u * u)) * |v_hi| := by linarith only [hv_lo_le, ht_lo_le]
+        _ ≤ (6 * u + 140 * (u * u)) * |v_hi| := by linarith only [hv_lo_le, ht_lo_le]
         _ ≤ 1 * |v_hi| := mul_le_mul_of_nonneg_right hcoef (abs_nonneg _)
         _ = |v_hi| := one_mul _
     · -- Heavy cancellation: Sterbenz makes `twoSum fl a.1 b.1 = (a.1 + b.1, 0)` exact!
@@ -2311,9 +2540,9 @@ theorem df_add_ulp_contract_faithful {p : ℕ} {fl : ℝ → ℝ} (hp : 6 ≤ p)
         · exact Or.inl ht0
         · right
           obtain ⟨j, hjl, hju⟩ := exists_mem_Ico_zpow (abs_pos.mpr ht0) (by norm_num : (1 : ℝ) < 2)
-          have hjk : j ≤ k + 2 - (p : ℤ) := by
+          have hjk : j ≤ k + 3 - (p : ℤ) := by
             by_contra! hgt
-            have : pow2 (k + 2 - (p : ℤ)) < pow2 j := pow2_strictMono (by omega)
+            have : pow2 (k + 3 - (p : ℤ)) < pow2 j := pow2_strictMono (by omega)
             linarith
           refine ⟨j + 1 - (p : ℤ), ?_, ?_, ?_⟩
           · simpa only [show (p : ℤ) + (j + 1 - (p : ℤ)) - 1 = j by omega] using hjl
@@ -2344,9 +2573,9 @@ theorem df_add_ulp_contract_faithful {p : ℕ} {fl : ℝ → ℝ} (hp : 6 ≤ p)
             rw [hv_lo_0, ht_lo_0, add_zero, h0]
           rw [hw0]; exact Or.inl rfl
         · obtain ⟨j, hjl, hju⟩ := exists_mem_Ico_zpow (abs_pos.mpr ht0) (by norm_num : (1 : ℝ) < 2)
-          have hjk : j ≤ k + 2 - (p : ℤ) := by
+          have hjk : j ≤ k + 3 - (p : ℤ) := by
             by_contra! hgt
-            have : pow2 (k + 2 - (p : ℤ)) < pow2 j := pow2_strictMono (by omega)
+            have : pow2 (k + 3 - (p : ℤ)) < pow2 j := pow2_strictMono (by omega)
             linarith
           have ht_grid : OnGrid (j + 1 - (p : ℤ)) t_hi := by
             apply grid_of_fmt_of_large ht_hi_mem
@@ -2457,20 +2686,33 @@ theorem df_add_ulp_contract_faithful {p : ℕ} {fl : ℝ → ℝ} (hp : 6 ≤ p)
               _ ≤ 1 * |v_hi| := mul_le_mul_of_nonneg_right hcoef (abs_nonneg _)
               _ = |v_hi| := one_mul _
 
-/-- **Tight faithful-rounding error bound for `df_add` (`p ≥ 10`):**
-under ANY faithful rounding `IsFaithful p fl` (closing the WGSL §15.7 rounding gap under
-non-reassociation), for normalized inputs (`|a.2| ≤ u · |a.1|`, `|b.2| ≤ u · |b.1|`),
-`|val (dfAdd fl a b) - (val a + val b)| ≤ (31 / 2) · u² · (|val a| + |val b|)`. -/
+/-- **Faithful normalization closure for `df_add` (`p ≥ 7`):**
+the output `dfAdd fl a b` of faithfully normalized inputs is again faithfully normalized
+(`IsFaithfulNormalized p (dfAdd fl a b)`), so the preconditions of `df_add_faithful_err`
+compose inductively across arbitrary `df_add` chains. -/
+theorem df_add_faithfulNormalized {p : ℕ} {fl : ℝ → ℝ} (hp : 7 ≤ p) (hf : IsFaithful p fl)
+    {a b : ℝ × ℝ} (ha : IsFaithfulNormalized p a) (hb : IsFaithfulNormalized p b) :
+    IsFaithfulNormalized p (dfAdd fl a b) := by
+  have hp1 : 1 ≤ p := by omega
+  obtain ⟨_, hW⟩ := df_add_ulp_contract_faithful hp hf ha hb
+  exact quickTwoSum_faithfulNormalized hp1 hf (hf.mem _) (hf.mem _) hW
+
+/-- **Explicit faithful-rounding error bound for `df_add` (`p ≥ 10`):**
+under any deterministic faithful rounding `IsFaithful p fl` (assuming no reassociation or
+FMA fusion), for inputs satisfying the closed faithful normalization invariant
+`IsFaithfulNormalized p`,
+`|val (dfAdd fl a b) - (val a + val b)| ≤ 15 · u² · (|val a| + |val b|)`.
+Note that the bound is relative to `|val a| + |val b|` (not `|val a + val b|`), so it does
+not guarantee small relative error under near-total cancellation (such as `df_sub(h0, h1)`). -/
 theorem df_add_faithful_err {p : ℕ} {fl : ℝ → ℝ} (hp : 10 ≤ p) (hf : IsFaithful p fl)
-    {a b : ℝ × ℝ} (ha1 : a.1 ∈ Fmt p) (ha2 : a.2 ∈ Fmt p)
-    (hb1 : b.1 ∈ Fmt p) (hb2 : b.2 ∈ Fmt p)
-    (ha_norm : |a.2| ≤ (2 : ℝ) ^ (-(p : ℤ)) * |a.1|)
-    (hb_norm : |b.2| ≤ (2 : ℝ) ^ (-(p : ℤ)) * |b.1|) :
+    {a b : ℝ × ℝ} (ha : IsFaithfulNormalized p a) (hb : IsFaithfulNormalized p b) :
     |val (dfAdd fl a b) - (val a + val b)| ≤
-      (31 / 2 : ℝ) * (2 : ℝ) ^ (-2 * (p : ℤ)) * (|val a| + |val b|) := by
+      15 * (2 : ℝ) ^ (-2 * (p : ℤ)) * (|val a| + |val b|) := by
+  obtain ⟨ha1, ha2, ha_norm⟩ := ha
+  obtain ⟨hb1, hb2, hb_norm⟩ := hb
   have hp1 : 1 ≤ p := by omega
   have hp3 : 3 ≤ p := by omega
-  have hp6 : 6 ≤ p := by omega
+  have hp7 : 7 ≤ p := by omega
   set u := pow2 (-(p : ℤ))
   have hu_pos : 0 < u := pow2_pos _
   have hu_le : u ≤ 1 / 1024 :=
@@ -2492,15 +2734,15 @@ theorem df_add_faithful_err {p : ℕ} {fl : ℝ → ℝ} (hp : 10 ≤ p) (hf : I
     rw [hdf0]
     simp [val, ha1z, hb1z, ha2z, hb2z]
   · have hSpos : 0 < S := lt_of_le_of_ne (add_nonneg (abs_nonneg _) (abs_nonneg _)) (Ne.symm hS0)
-    have hS_val : (1 - u) * S ≤ |val a| + |val b| := by
+    have hS_val : (1 - 2 * u) * S ≤ |val a| + |val b| := by
       have h1 : |a.1| - |a.2| ≤ |a.1 + a.2| := by
         have := abs_sub_abs_le_abs_sub a.1 (-a.2)
         simpa only [abs_neg, sub_neg_eq_add] using this
       have h2 : |b.1| - |b.2| ≤ |b.1 + b.2| := by
         have := abs_sub_abs_le_abs_sub b.1 (-b.2)
         simpa only [abs_neg, sub_neg_eq_add] using this
-      unfold val; nlinarith
-    obtain ⟨hC, hW⟩ := df_add_ulp_contract_faithful hp6 hf ha1 ha2 hb1 hb2 ha_norm hb_norm
+      unfold val; nlinarith only [h1, h2, ha_norm, hb_norm]
+    obtain ⟨hC, hW⟩ := df_add_ulp_contract_faithful hp7 hf ⟨ha1, ha2, ha_norm⟩ ⟨hb1, hb2, hb_norm⟩
     set s_hi := (twoSum fl a.1 b.1).1
     set s_lo := (twoSum fl a.1 b.1).2
     set t_hi := (twoSum fl a.2 b.2).1
@@ -2511,6 +2753,10 @@ theorem df_add_faithful_err {p : ℕ} {fl : ℝ → ℝ} (hp : 10 ≤ p) (hf : I
     set w := dfAddW fl a b
     set r_hi := (dfAdd fl a b).1
     set r_lo := (dfAdd fl a b).2
+    have hs_hi_mem : s_hi ∈ Fmt p := hf.mem _
+    have hc_mem : c ∈ Fmt p := hf.mem _
+    have hv_hi_mem : v_hi ∈ Fmt p := hf.mem _
+    have hw_mem : w ∈ Fmt p := hf.mem _
     -- Exact 6-term error telescoping identity
     let es := s_hi + s_lo - (a.1 + b.1)
     let et := t_hi + t_lo - (a.2 + b.2)
@@ -2520,278 +2766,572 @@ theorem df_add_faithful_err {p : ℕ} {fl : ℝ → ℝ} (hp : 10 ≤ p) (hf : I
     let er := r_hi + r_lo - (v_hi + w)
     have htele : val (dfAdd fl a b) - (val a + val b) = es + et + ec + ev + ew + er := by
       unfold val; dsimp [es, et, ec, ev, ew, er, r_hi, r_lo]; ring
-    -- Term 1: `|es| ≤ 2 u² S`
-    have hes : |es| ≤ 2 * (u * u) * S := by
-      have h := twoSum_faithful_err_abs_sum hp3 hf ha1 hb1
-      rwa [hu2] at h
-    -- Term 2: `|et| ≤ 2 u³ S`
-    have het : |et| ≤ 2 * (u * u * u) * S := by
-      have h := twoSum_faithful_err_abs_sum hp3 hf ha2 hb2
-      rw [hu2] at h
-      have : |a.2| + |b.2| ≤ u * S := by linarith
-      calc |et| ≤ 2 * (u * u) * (|a.2| + |b.2|) := h
-        _ ≤ 2 * (u * u) * (u * S) := mul_le_mul_of_nonneg_left this (by positivity)
-        _ = 2 * (u * u * u) * S := by ring
-    -- Term 3: binade-tight bound `|ec| ≤ (16 / 3) u² S`
-    have hec : |ec| ≤ (16 / 3 : ℝ) * (u * u) * S := by
-      obtain ⟨m, hml, hmu⟩ := exists_mem_Ico_zpow hSpos (by norm_num : (1 : ℝ) < 2)
-      have hab1_lt : |a.1 + b.1| < pow2 (m + 1) := (abs_add_le a.1 b.1).trans_lt hmu
-      have hs_err_lt : |fl (a.1 + b.1) - (a.1 + b.1)| < 2 * u * pow2 m := by
-        have h := fl_err_lt_of_abs_lt_pow2 hp1 hf hab1_lt
-        have hpow : pow2 (m + 1 - (p : ℤ)) = 2 * u * pow2 m := by
-          dsimp [u]; rw [show m + 1 - (p : ℤ) = 1 + (-(p : ℤ) + m) by omega, pow2_add, pow2_add]
-          norm_num [pow2]; ring
-        rwa [hpow] at h
-      have hs_lo_lt : |s_lo| < (2 + 4 * u) * u * pow2 m := by
-        have htri : |s_lo| ≤ |es| + |fl (a.1 + b.1) - (a.1 + b.1)| := by
-          have := abs_add_le es (-(fl (a.1 + b.1) - (a.1 + b.1)))
-          rw [abs_neg] at this
-          simpa only [show es + -(fl (a.1 + b.1) - (a.1 + b.1)) = s_lo by
-            dsimp [es, s_hi, twoSum]; ring] using this
-        have hes_m : |es| < 4 * (u * u) * pow2 m := by
-          calc |es| ≤ 2 * (u * u) * S := hes
-            _ < 2 * (u * u) * pow2 (m + 1) := mul_lt_mul_of_pos_left hmu (by positivity)
-            _ = 4 * (u * u) * pow2 m := by
-                rw [show m + 1 = 1 + m by omega, pow2_add]; norm_num [pow2]; ring
-        nlinarith
-      have ht_hi_le_S : |t_hi| ≤ (1 + 2 * u) * u * S := by
-        have h1 := abs_fl_le hp1 hf (a.2 + b.2)
-        have h2 : |a.2 + b.2| ≤ u * S := by linarith [abs_add_le a.2 b.2]
-        change |fl (a.2 + b.2)| ≤ _
-        calc |fl (a.2 + b.2)| ≤ (1 + 2 * u) * |a.2 + b.2| := h1
-          _ ≤ (1 + 2 * u) * (u * S) := mul_le_mul_of_nonneg_left h2 (by positivity)
-          _ = (1 + 2 * u) * u * S := by ring
-      rcases lt_or_ge S ((3 / 2 : ℝ) * pow2 m) with hS_small | hS_big
-      · have hst_lt : |s_lo + t_hi| < pow2 (m + 2 - (p : ℤ)) := by
-          have hpow : pow2 (m + 2 - (p : ℤ)) = 4 * u * pow2 m := by
-            dsimp [u]; rw [show m + 2 - (p : ℤ) = 2 + (-(p : ℤ) + m) by omega, pow2_add, pow2_add]
-            norm_num [pow2]; ring
-          rw [hpow]
-          have htri := abs_add_le s_lo t_hi
-          have ht_m : |t_hi| < (3 / 2 : ℝ) * (1 + 2 * u) * u * pow2 m := by
-            calc |t_hi| ≤ (1 + 2 * u) * u * S := ht_hi_le_S
-              _ < (1 + 2 * u) * u * ((3 / 2 : ℝ) * pow2 m) :=
-                  mul_lt_mul_of_pos_left hS_small (by positivity)
-              _ = (3 / 2 : ℝ) * (1 + 2 * u) * u * pow2 m := by ring
-          have hcoef : (2 + 4 * u) + (3 / 2 : ℝ) * (1 + 2 * u) ≤ 4 := by linarith only [hu_le]
-          have hup : 0 < u * pow2 m := mul_pos hu_pos (pow2_pos m)
-          nlinarith only [htri, hs_lo_lt, ht_m, hcoef, hup]
-        have h := fl_err_lt_of_abs_lt_pow2 hp1 hf hst_lt
-        have hpow : pow2 (m + 2 - (p : ℤ) - (p : ℤ)) = 4 * (u * u) * pow2 m := by
-          dsimp [u]
-          rw [show m + 2 - (p : ℤ) - (p : ℤ) = 2 + (-(p : ℤ) + (-(p : ℤ) + m)) by omega,
-            pow2_add, pow2_add, pow2_add]
-          norm_num [pow2]; ring
-        rw [hpow] at h
-        change |fl (s_lo + t_hi) - (s_lo + t_hi)| ≤ _
-        have hu2p : 0 < u * u := mul_pos hu_pos hu_pos
-        nlinarith only [h, hml, hu2p, hSpos]
-      · have hst_lt : |s_lo + t_hi| < pow2 (m + 3 - (p : ℤ)) := by
-          have hpow : pow2 (m + 3 - (p : ℤ)) = 8 * u * pow2 m := by
-            dsimp [u]; rw [show m + 3 - (p : ℤ) = 3 + (-(p : ℤ) + m) by omega, pow2_add, pow2_add]
-            norm_num [pow2]; ring
-          rw [hpow]
-          have htri := abs_add_le s_lo t_hi
-          have ht_m : |t_hi| < 2 * (1 + 2 * u) * u * pow2 m := by
-            have h2m : pow2 (m + 1) = 2 * pow2 m := by
-              rw [show m + 1 = 1 + m by omega, pow2_add]; norm_num [pow2]
-            calc |t_hi| ≤ (1 + 2 * u) * u * S := ht_hi_le_S
-              _ < (1 + 2 * u) * u * (2 * pow2 m) :=
-                  mul_lt_mul_of_pos_left (h2m ▸ hmu) (by positivity)
-              _ = 2 * (1 + 2 * u) * u * pow2 m := by ring
-          have hcoef : (2 + 4 * u) + 2 * (1 + 2 * u) ≤ 8 := by linarith only [hu_le]
-          have hup : 0 < u * pow2 m := mul_pos hu_pos (pow2_pos m)
-          nlinarith only [htri, hs_lo_lt, ht_m, hcoef, hup]
-        have h := fl_err_lt_of_abs_lt_pow2 hp1 hf hst_lt
-        have hpow : pow2 (m + 3 - (p : ℤ) - (p : ℤ)) = 8 * (u * u) * pow2 m := by
-          dsimp [u]
-          rw [show m + 3 - (p : ℤ) - (p : ℤ) = 3 + (-(p : ℤ) + (-(p : ℤ) + m)) by omega,
-            pow2_add, pow2_add, pow2_add]
-          norm_num [pow2]; ring
-        rw [hpow] at h
-        change |fl (s_lo + t_hi) - (s_lo + t_hi)| ≤ _
-        have hu2p : 0 < u * u := mul_pos hu_pos hu_pos
-        nlinarith only [h, hS_big, hu2p]
-    -- Intermediate magnitude bounds
-    have hs_hi_le : |s_hi| ≤ (1 + 2 * u) * S := by
-      have h := abs_fl_le hp1 hf (a.1 + b.1)
-      change |fl (a.1 + b.1)| ≤ _
-      exact h.trans (mul_le_mul_of_nonneg_left (abs_add_le a.1 b.1) (by positivity))
-    have hs_lo_le : |s_lo| ≤ (2 * u + 2 * (u * u)) * S := by
-      have hfl := fl_err_le_two_u hp1 hf (a.1 + b.1)
-      have htri : |s_lo| ≤ |es| + |fl (a.1 + b.1) - (a.1 + b.1)| := by
-        have := abs_add_le es (-(fl (a.1 + b.1) - (a.1 + b.1)))
-        rw [abs_neg] at this
-        simpa only [show es + -(fl (a.1 + b.1) - (a.1 + b.1)) = s_lo by
-          dsimp [es, s_hi, twoSum]; ring] using this
-      have hab1 := abs_add_le a.1 b.1
-      nlinarith only [htri, hes, hfl, hab1, hu_pos]
-    have ht_hi_le : |t_hi| ≤ (1 + 2 * u) * u * S := by
-      have h1 := abs_fl_le hp1 hf (a.2 + b.2)
-      have h2 : |a.2 + b.2| ≤ u * S := by linarith only [abs_add_le a.2 b.2, ha_norm, hb_norm]
-      change |fl (a.2 + b.2)| ≤ _
-      calc |fl (a.2 + b.2)| ≤ (1 + 2 * u) * |a.2 + b.2| := h1
-        _ ≤ (1 + 2 * u) * (u * S) := mul_le_mul_of_nonneg_left h2 (by positivity)
-        _ = (1 + 2 * u) * u * S := by ring
-    have hc_le : |c| ≤ 4 * u * S := by
-      have h1 := abs_fl_le hp1 hf (s_lo + t_hi)
-      have h2 : |s_lo + t_hi| ≤ (3 * u + 4 * (u * u)) * S := by
-        have htri := abs_add_le s_lo t_hi
-        nlinarith only [htri, hs_lo_le, ht_hi_le]
-      change |fl (s_lo + t_hi)| ≤ _
-      have hcoef : (1 + 2 * u) * (3 * u + 4 * (u * u)) ≤ 4 * u := by nlinarith only [hu_pos, hu_le]
-      calc |fl (s_lo + t_hi)| ≤ (1 + 2 * u) * |s_lo + t_hi| := h1
-        _ ≤ (1 + 2 * u) * ((3 * u + 4 * (u * u)) * S) :=
-            mul_le_mul_of_nonneg_left h2 (by positivity)
-        _ = (1 + 2 * u) * (3 * u + 4 * (u * u)) * S := by ring
-        _ ≤ 4 * u * S := mul_le_mul_of_nonneg_right hcoef hSpos.le
-    have hsc_le : |s_hi + c| ≤ (1 + 6 * u) * S := by
-      have htri := abs_add_le s_hi c
-      linarith only [htri, hs_hi_le, hc_le]
-    have hs_hi_mem : s_hi ∈ Fmt p := hf.mem _
-    have hc_mem : c ∈ Fmt p := hf.mem _
-    have hv_hi_mem : v_hi ∈ Fmt p := hf.mem _
-    have hw_mem : w ∈ Fmt p := hf.mem _
-    -- Term 4: `|ev| ≤ (2 + 12 u) u² S`
-    have hev : |ev| ≤ (2 + 12 * u) * (u * u) * S := by
-      have h := quickTwoSum_faithful_err hp1 hf hs_hi_mem hc_mem hC
-      rw [hu2] at h
-      calc |ev| ≤ 2 * (u * u) * |s_hi + c| := h
-        _ ≤ 2 * (u * u) * ((1 + 6 * u) * S) := mul_le_mul_of_nonneg_left hsc_le (by positivity)
-        _ = (2 + 12 * u) * (u * u) * S := by ring
-    -- Term 5: `|ew| ≤ (4 + 42 u) u² S`
     have hv_eq := quickTwoSum_eq_faithful_of_ulpGrid hp1 hf hs_hi_mem hc_mem hC
     have hv_hi_eq : v_hi = fl (s_hi + c) := congrArg Prod.fst hv_eq
     have hv_lo_eq : v_lo = fl (s_hi + c - fl (s_hi + c)) := congrArg Prod.snd hv_eq
-    have hv_lo_le : |v_lo| ≤ (2 + 18 * u) * u * S := by
-      rw [hv_lo_eq]
-      have h1 := abs_fl_le hp1 hf (s_hi + c - fl (s_hi + c))
-      have h2 := fl_err_le_two_u hp1 hf (s_hi + c)
-      rw [abs_sub_comm] at h2
-      have hcoef : (1 + 2 * u) * (2 * u * (1 + 6 * u)) ≤ (2 + 18 * u) * u := by
-        have h1 : (1 + 2 * u) * (2 * (1 + 6 * u)) ≤ 2 + 18 * u := by nlinarith only [hu_pos, hu_le]
-        have h2 := mul_le_mul_of_nonneg_right h1 hu_pos.le
-        linarith only [h2]
-      calc |fl (s_hi + c - fl (s_hi + c))|
-          ≤ (1 + 2 * u) * |s_hi + c - fl (s_hi + c)| := h1
-        _ ≤ (1 + 2 * u) * (2 * u * |s_hi + c|) := mul_le_mul_of_nonneg_left h2 (by positivity)
-        _ ≤ (1 + 2 * u) * (2 * u * ((1 + 6 * u) * S)) :=
-            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsc_le (by positivity))
-              (by positivity)
-        _ = (1 + 2 * u) * (2 * u * (1 + 6 * u)) * S := by ring
-        _ ≤ (2 + 18 * u) * u * S := mul_le_mul_of_nonneg_right hcoef hSpos.le
-    have ht_lo_le : |t_lo| ≤ 3 * (u * u) * S := by
-      have hfl := fl_err_le_two_u hp1 hf (a.2 + b.2)
-      have htri : |t_lo| ≤ |et| + |fl (a.2 + b.2) - (a.2 + b.2)| := by
-        have := abs_add_le et (-(fl (a.2 + b.2) - (a.2 + b.2)))
-        rw [abs_neg] at this
-        simpa only [show et + -(fl (a.2 + b.2) - (a.2 + b.2)) = t_lo by
-          dsimp [et, t_hi, twoSum]; ring] using this
-      have hab2 : |a.2 + b.2| ≤ u * S := by linarith only [abs_add_le a.2 b.2, ha_norm, hb_norm]
-      have hfl' : |fl (a.2 + b.2) - (a.2 + b.2)| ≤ 2 * (u * u) * S := by
-        calc |fl (a.2 + b.2) - (a.2 + b.2)| ≤ 2 * u * |a.2 + b.2| := hfl
-          _ ≤ 2 * u * (u * S) := mul_le_mul_of_nonneg_left hab2 (by positivity)
-          _ = 2 * (u * u) * S := by ring
-      have hu2S : 0 ≤ u * u * S := by positivity
-      nlinarith only [htri, het, hfl', hu_le, hu2S]
-    have hvt_le : |v_lo + t_lo| ≤ (2 + 21 * u) * u * S := by
-      have htri := abs_add_le v_lo t_lo
-      linarith only [htri, hv_lo_le, ht_lo_le]
-    have hew : |ew| ≤ (4 + 42 * u) * (u * u) * S := by
-      have h := fl_err_le_two_u hp1 hf (v_lo + t_lo)
-      change |fl (v_lo + t_lo) - (v_lo + t_lo)| ≤ _
-      calc |fl (v_lo + t_lo) - (v_lo + t_lo)| ≤ 2 * u * |v_lo + t_lo| := h
-        _ ≤ 2 * u * ((2 + 21 * u) * u * S) := mul_le_mul_of_nonneg_left hvt_le (by positivity)
-        _ = (4 + 42 * u) * (u * u) * S := by ring
-    -- Term 6: `|er| ≤ (2 + 24 u) u² S`
-    have hv_hi_le : |v_hi| ≤ (1 + 9 * u) * S := by
-      rw [hv_hi_eq]
-      have h1 := abs_fl_le hp1 hf (s_hi + c)
-      have hcoef : (1 + 2 * u) * (1 + 6 * u) ≤ 1 + 9 * u := by nlinarith only [hu_pos, hu_le]
-      calc |fl (s_hi + c)| ≤ (1 + 2 * u) * |s_hi + c| := h1
-        _ ≤ (1 + 2 * u) * ((1 + 6 * u) * S) := mul_le_mul_of_nonneg_left hsc_le (by positivity)
-        _ = (1 + 2 * u) * (1 + 6 * u) * S := by ring
-        _ ≤ (1 + 9 * u) * S := mul_le_mul_of_nonneg_right hcoef hSpos.le
-    have hw_le : |w| ≤ 3 * u * S := by
-      have h1 := abs_fl_le hp1 hf (v_lo + t_lo)
-      change |fl (v_lo + t_lo)| ≤ _
-      have hcoef : (1 + 2 * u) * ((2 + 21 * u) * u) ≤ 3 * u := by
-        have h1 : (1 + 2 * u) * (2 + 21 * u) ≤ 3 := by nlinarith only [hu_pos, hu_le]
-        have h2 := mul_le_mul_of_nonneg_right h1 hu_pos.le
-        linarith only [h2]
-      calc |fl (v_lo + t_lo)| ≤ (1 + 2 * u) * |v_lo + t_lo| := h1
-        _ ≤ (1 + 2 * u) * ((2 + 21 * u) * u * S) := mul_le_mul_of_nonneg_left hvt_le (by positivity)
-        _ = (1 + 2 * u) * ((2 + 21 * u) * u) * S := by ring
-        _ ≤ 3 * u * S := mul_le_mul_of_nonneg_right hcoef hSpos.le
-    have hvw_le : |v_hi + w| ≤ (1 + 12 * u) * S := by
-      have htri := abs_add_le v_hi w
-      linarith only [htri, hv_hi_le, hw_le]
-    have her : |er| ≤ (2 + 24 * u) * (u * u) * S := by
-      have h := quickTwoSum_faithful_err hp1 hf hv_hi_mem hw_mem hW
-      rw [hu2] at h
-      calc |er| ≤ 2 * (u * u) * |v_hi + w| := h
-        _ ≤ 2 * (u * u) * ((1 + 12 * u) * S) := mul_le_mul_of_nonneg_left hvw_le (by positivity)
-        _ = (2 + 24 * u) * (u * u) * S := by ring
-    -- Combine all 6 error terms and convert `S` to `|val a| + |val b|`
+    have hr_eq := quickTwoSum_eq_faithful_of_ulpGrid hp1 hf hv_hi_mem hw_mem hW
+    have hr_hi_eq : r_hi = fl (v_hi + w) := congrArg Prod.fst hr_eq
+    have hr_lo_eq : r_lo = fl (v_hi + w - fl (v_hi + w)) := congrArg Prod.snd hr_eq
+    -- Binade `2^m ≤ S < 2^(m + 1)`
+    obtain ⟨m, hml, hmu⟩ := exists_mem_Ico_zpow hSpos (by norm_num : (1 : ℝ) < 2)
+    have hm_pos : 0 < pow2 m := pow2_pos m
+    have hu2m_pos : 0 < u * u * pow2 m := by positivity
+    -- Term 1 & `s_lo`: from `twoSum_faithful_pow2_bounds` on `|a.1| + |b.1| < 2^(m + 1)`
+    have hs_bds := twoSum_faithful_pow2_bounds hp3 hf ha1 hb1 hmu
+    have hs_lo_pow : |s_lo| ≤ 2 * u * pow2 m := by
+      have hpow : pow2 (m + 1 - (p : ℤ)) = 2 * u * pow2 m := by
+        dsimp [u]; rw [show m + 1 - (p : ℤ) = 1 + (-(p : ℤ) + m) by omega, pow2_add, pow2_add]
+        norm_num [pow2]; ring
+      exact hs_bds.1.trans_eq hpow
+    have hes_pow : |es| < 2 * (u * u) * pow2 m := by
+      have hpow : pow2 (m + 1 - 2 * (p : ℤ)) = 2 * (u * u) * pow2 m := by
+        dsimp [u]
+        rw [show m + 1 - 2 * (p : ℤ) = 1 + (-(p : ℤ) + (-(p : ℤ) + m)) by omega,
+          pow2_add, pow2_add, pow2_add]
+        norm_num [pow2]; ring
+      exact hs_bds.2.trans_eq hpow
+    -- Term 2 & `t_lo`: `|a.2| + |b.2| ≤ 2 u S < 4 u 2^m = 2^(m + 2 - p)`
+    have hab2_sum : |a.2| + |b.2| ≤ 2 * u * S := by linarith only [ha_norm, hb_norm]
+    have hab2_lt_m2 : |a.2| + |b.2| < pow2 (m + 2 - (p : ℤ)) := by
+      have hpow : pow2 (m + 2 - (p : ℤ)) = 2 * u * pow2 (m + 1) := by
+        dsimp [u]
+        rw [show m + 2 - (p : ℤ) = 1 + (-(p : ℤ) + (m + 1)) by omega, pow2_add, pow2_add]
+        norm_num [pow2]; ring
+      rw [hpow]
+      exact hab2_sum.trans_lt (mul_lt_mul_of_pos_left hmu (by positivity))
+    have ht_bds := twoSum_faithful_pow2_bounds hp3 hf ha2 hb2 hab2_lt_m2
+    have ht_lo_pow : |t_lo| ≤ 4 * (u * u) * pow2 m := by
+      have hpow : pow2 (m + 2 - (p : ℤ) - (p : ℤ)) = 4 * (u * u) * pow2 m := by
+        dsimp [u]
+        rw [show m + 2 - (p : ℤ) - (p : ℤ) = 2 + (-(p : ℤ) + (-(p : ℤ) + m)) by omega,
+          pow2_add, pow2_add, pow2_add]
+        norm_num [pow2]; ring
+      exact ht_bds.1.trans_eq hpow
+    have het_pow : |et| < 4 * (u * u * u) * pow2 m := by
+      have hpow : pow2 (m + 2 - (p : ℤ) - 2 * (p : ℤ)) = 4 * (u * u * u) * pow2 m := by
+        dsimp [u]
+        rw [show m + 2 - (p : ℤ) - 2 * (p : ℤ) = 2 + (-(p : ℤ) + (-(p : ℤ) + (-(p : ℤ) + m))) by omega,
+          pow2_add, pow2_add, pow2_add, pow2_add]
+        norm_num [pow2]; ring
+      exact ht_bds.2.trans_eq hpow
+    -- Magnitude bounds for `t_hi`, `s_lo + t_hi`, `c`, `s_hi`
+    have ht_hi_le_S : |t_hi| ≤ (1 + 2 * u) * (2 * u) * S := by
+      have h1 : |fl (a.2 + b.2)| ≤ (1 + 2 * u) * |a.2 + b.2| := abs_fl_le hp1 hf (a.2 + b.2)
+      have h2 : |a.2 + b.2| ≤ 2 * u * S := (abs_add_le a.2 b.2).trans hab2_sum
+      change |fl (a.2 + b.2)| ≤ _
+      calc |fl (a.2 + b.2)| ≤ (1 + 2 * u) * |a.2 + b.2| := h1
+        _ ≤ (1 + 2 * u) * (2 * u * S) := mul_le_mul_of_nonneg_left h2 (by positivity)
+        _ = (1 + 2 * u) * (2 * u) * S := by ring
+    have ht_hi_lt_m : |t_hi| < (1 + 2 * u) * (4 * u) * pow2 m := by
+      have h2m : pow2 (m + 1) = 2 * pow2 m := by
+        rw [show m + 1 = 1 + m by omega, pow2_add]; norm_num [pow2]
+      calc |t_hi| ≤ (1 + 2 * u) * (2 * u) * S := ht_hi_le_S
+        _ < (1 + 2 * u) * (2 * u) * (2 * pow2 m) :=
+            mul_lt_mul_of_pos_left (h2m ▸ hmu) (by positivity)
+        _ = (1 + 2 * u) * (4 * u) * pow2 m := by ring
+    have hst_lt_8 : |s_lo + t_hi| < pow2 (m + 3 - (p : ℤ)) := by
+      have hpow : pow2 (m + 3 - (p : ℤ)) = 8 * u * pow2 m := by
+        dsimp [u]; rw [show m + 3 - (p : ℤ) = 3 + (-(p : ℤ) + m) by omega, pow2_add, pow2_add]
+        norm_num [pow2]; ring
+      rw [hpow]
+      have htri := abs_add_le s_lo t_hi
+      have hcoef : 2 + (1 + 2 * u) * 4 ≤ 8 := by linarith only [hu_le]
+      have hup : 0 < u * pow2 m := mul_pos hu_pos hm_pos
+      nlinarith only [htri, hs_lo_pow, ht_hi_lt_m, hcoef, hup]
+    have hec_8 : |ec| < 8 * (u * u) * pow2 m := by
+      have h := fl_err_lt_of_abs_lt_pow2 hp1 hf hst_lt_8
+      have hpow : pow2 (m + 3 - (p : ℤ) - (p : ℤ)) = 8 * (u * u) * pow2 m := by
+        dsimp [u]
+        rw [show m + 3 - (p : ℤ) - (p : ℤ) = 3 + (-(p : ℤ) + (-(p : ℤ) + m)) by omega,
+          pow2_add, pow2_add, pow2_add]
+        norm_num [pow2]; ring
+      exact h.trans_eq hpow
+    have hc_le_8 : |c| ≤ 8 * u * pow2 m := by
+      have hpow : pow2 (m + 3 - (p : ℤ)) = 8 * u * pow2 m := by
+        dsimp [u]; rw [show m + 3 - (p : ℤ) = 3 + (-(p : ℤ) + m) by omega, pow2_add, pow2_add]
+        norm_num [pow2]; ring
+      change |fl (s_lo + t_hi)| ≤ _
+      exact (fl_abs_le hf (fmt_pow2 hp1 _) hst_lt_8.le).trans_eq hpow
+    have hs_hi_le_S : |s_hi| ≤ (1 + 2 * u) * S := by
+      have h : |fl (a.1 + b.1)| ≤ (1 + 2 * u) * |a.1 + b.1| := abs_fl_le hp1 hf (a.1 + b.1)
+      change |fl (a.1 + b.1)| ≤ _
+      exact h.trans (mul_le_mul_of_nonneg_left (abs_add_le a.1 b.1) (by positivity))
+    -- Helper: if `|s_hi + c| < 2^M` and `|v_hi + w| < 2^M`, bound `ev, ew, er` in terms of `2^M`
+    have hstep_bds : ∀ {M : ℤ}, m + 1 ≤ M → |s_hi + c| < pow2 M → |v_hi + w| < pow2 M →
+        |ev| < pow2 (M - 2 * (p : ℤ))
+          ∧ |ew| < pow2 (M + 1 - 2 * (p : ℤ))
+          ∧ |er| < pow2 (M - 2 * (p : ℤ)) := by
+      intro M hMm hscM hvwM
+      have hrem_v : |s_hi + c - fl (s_hi + c)| < pow2 (M - (p : ℤ)) := by
+        rw [abs_sub_comm]; exact fl_err_lt_of_abs_lt_pow2 hp1 hf hscM
+      have hev_M : |ev| < pow2 (M - 2 * (p : ℤ)) := by
+        have h := fl_err_lt_of_abs_lt_pow2 hp1 hf hrem_v
+        have h1 : ev = fl (s_hi + c - fl (s_hi + c)) - (s_hi + c - fl (s_hi + c)) := by
+          dsimp [ev]; rw [hv_hi_eq, hv_lo_eq]; ring
+        rw [h1]
+        simpa only [show M - (p : ℤ) - (p : ℤ) = M - 2 * (p : ℤ) by omega] using h
+      have hv_lo_M : |v_lo| ≤ pow2 (M - (p : ℤ)) := by
+        rw [hv_lo_eq]; exact fl_abs_le hf (fmt_pow2 hp1 _) hrem_v.le
+      have hvt_M : |v_lo + t_lo| < pow2 (M + 1 - (p : ℤ)) := by
+        have ht_M : |t_lo| < pow2 (M - (p : ℤ)) := by
+          have h1 : pow2 (m + 2 - (p : ℤ) - (p : ℤ)) < pow2 (M - (p : ℤ)) :=
+            pow2_strictMono (by omega)
+          exact ht_bds.1.trans_lt h1
+        have h2 : pow2 (M + 1 - (p : ℤ)) = 2 * pow2 (M - (p : ℤ)) := by
+          rw [show M + 1 - (p : ℤ) = 1 + (M - (p : ℤ)) by omega, pow2_add]; norm_num [pow2]
+        linarith only [abs_add_le v_lo t_lo, hv_lo_M, ht_M, h2]
+      have hew_M : |ew| < pow2 (M + 1 - 2 * (p : ℤ)) := by
+        have h := fl_err_lt_of_abs_lt_pow2 hp1 hf hvt_M
+        change |fl (v_lo + t_lo) - (v_lo + t_lo)| < _
+        simpa only [show M + 1 - (p : ℤ) - (p : ℤ) = M + 1 - 2 * (p : ℤ) by omega] using h
+      have hrem_r : |v_hi + w - fl (v_hi + w)| < pow2 (M - (p : ℤ)) := by
+        rw [abs_sub_comm]; exact fl_err_lt_of_abs_lt_pow2 hp1 hf hvwM
+      have her_M : |er| < pow2 (M - 2 * (p : ℤ)) := by
+        have h := fl_err_lt_of_abs_lt_pow2 hp1 hf hrem_r
+        have h1 : er = fl (v_hi + w - fl (v_hi + w)) - (v_hi + w - fl (v_hi + w)) := by
+          dsimp [er]; rw [hr_hi_eq, hr_lo_eq]; ring
+        rw [h1]
+        simpa only [show M - (p : ℤ) - (p : ℤ) = M - 2 * (p : ℤ) by omega] using h
+      exact ⟨hev_M, hew_M, her_M⟩
+    -- Prove `|val (dfAdd fl a b) - (val a + val b)| ≤ (72 / 5 + 4 * u) * u² * S`
     have htotal_S : |val (dfAdd fl a b) - (val a + val b)| ≤
-        (46 / 3 + 80 * u) * (u * u) * S := by
+        (72 / 5 + 4 * u) * (u * u) * S := by
       rw [htele]
-      have h1 := abs_add_le (es + et + ec + ev + ew) er
-      have h2 := abs_add_le (es + et + ec + ev) ew
-      have h3 := abs_add_le (es + et + ec) ev
-      have h4 := abs_add_le (es + et) ec
-      have h5 := abs_add_le es et
-      linarith only [h1, h2, h3, h4, h5, hes, het, hec, hev, hew, her]
+      have htri5 : |es + et + ec + ev + ew + er| ≤
+          |es| + |et| + |ec| + |ev| + |ew| + |er| := by
+        have h1 := abs_add_le (es + et + ec + ev + ew) er
+        have h2 := abs_add_le (es + et + ec + ev) ew
+        have h3 := abs_add_le (es + et + ec) ev
+        have h4 := abs_add_le (es + et) ec
+        have h5 := abs_add_le es et
+        linarith only [h1, h2, h3, h4, h5]
+      rcases lt_or_ge S ((15 / 8 : ℝ) * pow2 m) with hS_lt158 | hS_ge158
+      · -- `S < (15 / 8) * 2^m`: both `|s_hi + c|` and `|v_hi + w|` stay `< 2^(m + 1)`
+        have hsc_lt : |s_hi + c| < pow2 (m + 1) := by
+          have h2m : pow2 (m + 1) = 2 * pow2 m := by
+            rw [show m + 1 = 1 + m by omega, pow2_add]; norm_num [pow2]
+          rw [h2m]
+          have htri := abs_add_le s_hi c
+          have hs_m : |s_hi| < (1 + 2 * u) * ((15 / 8 : ℝ) * pow2 m) :=
+            hs_hi_le_S.trans_lt (mul_lt_mul_of_pos_left hS_lt158 (by positivity))
+          have hcoef : (1 + 2 * u) * (15 / 8 : ℝ) + 8 * u ≤ 2 := by linarith only [hu_le]
+          nlinarith only [htri, hs_m, hc_le_8, hcoef, hm_pos]
+        have hvw_lt : |v_hi + w| < pow2 (m + 1) := by
+          have h2m : pow2 (m + 1) = 2 * pow2 m := by
+            rw [show m + 1 = 1 + m by omega, pow2_add]; norm_num [pow2]
+          rw [h2m]
+          have hv_m : |v_hi| < (1 + 2 * u) * ((1 + 2 * u) * (15 / 8 : ℝ) + 8 * u) * pow2 m := by
+            rw [hv_hi_eq]
+            have h1 : |fl (s_hi + c)| ≤ (1 + 2 * u) * |s_hi + c| := abs_fl_le hp1 hf (s_hi + c)
+            have hs_m : |s_hi| < (1 + 2 * u) * ((15 / 8 : ℝ) * pow2 m) :=
+              hs_hi_le_S.trans_lt (mul_lt_mul_of_pos_left hS_lt158 (by positivity))
+            have hsc_m : |s_hi + c| < ((1 + 2 * u) * (15 / 8 : ℝ) + 8 * u) * pow2 m := by
+              have htri := abs_add_le s_hi c; nlinarith only [htri, hs_m, hc_le_8]
+            calc |fl (s_hi + c)| ≤ (1 + 2 * u) * |s_hi + c| := h1
+              _ < (1 + 2 * u) * (((1 + 2 * u) * (15 / 8 : ℝ) + 8 * u) * pow2 m) :=
+                  mul_lt_mul_of_pos_left hsc_m (by positivity)
+              _ = (1 + 2 * u) * ((1 + 2 * u) * (15 / 8 : ℝ) + 8 * u) * pow2 m := by ring
+          have hw_m : |w| ≤ 4 * u * pow2 m := by
+            have hrem_v : |s_hi + c - fl (s_hi + c)| < pow2 (m + 1 - (p : ℤ)) := by
+              rw [abs_sub_comm]; exact fl_err_lt_of_abs_lt_pow2 hp1 hf hsc_lt
+            have hv_lo_m : |v_lo| ≤ pow2 (m + 1 - (p : ℤ)) := by
+              rw [hv_lo_eq]; exact fl_abs_le hf (fmt_pow2 hp1 _) hrem_v.le
+            have ht_m : |t_lo| < pow2 (m + 1 - (p : ℤ)) :=
+              ht_bds.1.trans_lt (pow2_strictMono (by omega))
+            have h2 : pow2 (m + 2 - (p : ℤ)) = 2 * pow2 (m + 1 - (p : ℤ)) := by
+              rw [show m + 2 - (p : ℤ) = 1 + (m + 1 - (p : ℤ)) by omega, pow2_add]; norm_num [pow2]
+            have hvt_le : |v_lo + t_lo| ≤ pow2 (m + 2 - (p : ℤ)) := by
+              linarith only [abs_add_le v_lo t_lo, hv_lo_m, ht_m, h2]
+            have hpow : pow2 (m + 2 - (p : ℤ)) = 4 * u * pow2 m := by
+              dsimp [u]; rw [show m + 2 - (p : ℤ) = 2 + (-(p : ℤ) + m) by omega, pow2_add, pow2_add]
+              norm_num [pow2]; ring
+            change |fl (v_lo + t_lo)| ≤ _
+            exact (fl_abs_le hf (fmt_pow2 hp1 _) hvt_le).trans_eq hpow
+          have hcoef : (1 + 2 * u) * ((1 + 2 * u) * (15 / 8 : ℝ) + 8 * u) + 4 * u ≤ 2 := by
+            nlinarith only [hu_pos, hu_le]
+          have htri := abs_add_le v_hi w
+          nlinarith only [htri, hv_m, hw_m, hcoef, hm_pos]
+        obtain ⟨hev_m, hew_m, her_m⟩ := hstep_bds le_rfl hsc_lt hvw_lt
+        have hpow2 : pow2 (m + 1 - 2 * (p : ℤ)) = 2 * (u * u) * pow2 m := by
+          dsimp [u]
+          rw [show m + 1 - 2 * (p : ℤ) = 1 + (-(p : ℤ) + (-(p : ℤ) + m)) by omega,
+            pow2_add, pow2_add, pow2_add]
+          norm_num [pow2]; ring
+        have hpow4 : pow2 (m + 1 + 1 - 2 * (p : ℤ)) = 4 * (u * u) * pow2 m := by
+          dsimp [u]
+          rw [show m + 1 + 1 - 2 * (p : ℤ) = 2 + (-(p : ℤ) + (-(p : ℤ) + m)) by omega,
+            pow2_add, pow2_add, pow2_add]
+          norm_num [pow2]; ring
+        rw [hpow2] at hev_m her_m
+        rw [hpow4] at hew_m
+        rcases lt_or_ge S ((5 / 4 : ℝ) * pow2 m) with hS_lt54 | hS_ge54
+        · -- Subcase `S < (5 / 4) * 2^m`: split on `|s_lo + t_hi| < 2^(m + 2 - p)` vs `≥`
+          rcases lt_or_ge |s_lo + t_hi| (pow2 (m + 2 - (p : ℤ))) with hst_small | hst_big
+          · -- Case 1: `|ec| < 4 u² 2^m` → total `< (14 + 4u) u² 2^m ≤ (72/5 + 4u) u² S`
+            have hec_4 : |ec| < 4 * (u * u) * pow2 m := by
+              have h := fl_err_lt_of_abs_lt_pow2 hp1 hf hst_small
+              have hpow : pow2 (m + 2 - (p : ℤ) - (p : ℤ)) = 4 * (u * u) * pow2 m := by
+                dsimp [u]
+                rw [show m + 2 - (p : ℤ) - (p : ℤ) = 2 + (-(p : ℤ) + (-(p : ℤ) + m)) by omega,
+                  pow2_add, pow2_add, pow2_add]
+                norm_num [pow2]; ring
+              exact h.trans_eq hpow
+            have hsum_m : |es + et + ec + ev + ew + er| ≤ (14 + 4 * u) * (u * u) * pow2 m := by
+              nlinarith only [htri5, hes_pow, het_pow, hec_4, hev_m, hew_m, her_m]
+            have hle_S : (14 + 4 * u) * (u * u) * pow2 m ≤ (72 / 5 + 4 * u) * (u * u) * S := by
+              have h1 : (14 + 4 * u) * (u * u) * pow2 m ≤ (14 + 4 * u) * (u * u) * S :=
+                mul_le_mul_of_nonneg_left hml (by positivity)
+              have hu2S : 0 ≤ u * u * S := by positivity
+              nlinarith only [h1, hu2S]
+            exact hsum_m.trans hle_S
+          · -- Case 2: `|s_lo + t_hi| ≥ 2^(m + 2 - p)` → `ev = 0` AND `|ew| < 2 u² 2^m`!
+            have hab1_gt : pow2 m < |a.1 + b.1| := by
+              by_contra! hle
+              have hs_lo_1 : |s_lo| ≤ pow2 (m - (p : ℤ)) :=
+                twoSum_lo_le_of_sum_le_pow2 hp3 hf ha1 hb1 hle
+              have hs_lo_1' : |s_lo| ≤ u * pow2 m := by
+                have : pow2 (m - (p : ℤ)) = u * pow2 m := by
+                  dsimp [u]; rw [show m - (p : ℤ) = -(p : ℤ) + m by omega, pow2_add]
+                rwa [this] at hs_lo_1
+              have ht_hi_54 : |t_hi| < (1 + 2 * u) * (5 / 2 : ℝ) * u * pow2 m := by
+                calc |t_hi| ≤ (1 + 2 * u) * (2 * u) * S := ht_hi_le_S
+                  _ < (1 + 2 * u) * (2 * u) * ((5 / 4 : ℝ) * pow2 m) :=
+                      mul_lt_mul_of_pos_left hS_lt54 (by positivity)
+                  _ = (1 + 2 * u) * (5 / 2 : ℝ) * u * pow2 m := by ring
+              have hpow4' : pow2 (m + 2 - (p : ℤ)) = 4 * u * pow2 m := by
+                dsimp [u]; rw [show m + 2 - (p : ℤ) = 2 + (-(p : ℤ) + m) by omega, pow2_add, pow2_add]
+                norm_num [pow2]; ring
+              rw [hpow4'] at hst_big
+              have htri := abs_add_le s_lo t_hi
+              have hcoef : 1 + (1 + 2 * u) * (5 / 2 : ℝ) < 4 := by linarith only [hu_le]
+              have hup : 0 < u * pow2 m := mul_pos hu_pos hm_pos
+              nlinarith only [htri, hs_lo_1', ht_hi_54, hst_big, hcoef, hup]
+            have hs_hi_ge_m : pow2 m ≤ |s_hi| := fl_abs_ge hf (fmt_pow2 hp1 m) hab1_gt.le
+            have hsc_ge_m1 : pow2 (m - 1) ≤ |s_hi + c| := by
+              have htri : |s_hi| - |c| ≤ |s_hi + c| := by
+                have := abs_sub_abs_le_abs_sub s_hi (-c)
+                simpa only [abs_neg, sub_neg_eq_add] using this
+              have hm1 : pow2 (m - 1) = pow2 m / 2 := by rw [pow2_sub]; norm_num [pow2]
+              have h8u : 8 * u ≤ 1 / 2 := by linarith only [hu_le]
+              nlinarith only [htri, hs_hi_ge_m, hc_le_8, hm1, h8u, hm_pos]
+            have hv_hi_ge_m1 : pow2 (m - 1) ≤ |v_hi| := by
+              rw [hv_hi_eq]; exact fl_abs_ge hf (fmt_pow2 hp1 (m - 1)) hsc_ge_m1
+            have hc_ge_m2 : pow2 (m + 2 - (p : ℤ)) ≤ |c| :=
+              fl_abs_ge hf (fmt_pow2 hp1 _) hst_big
+            -- All three of `s_hi`, `v_hi`, `c` lie on `OnGrid (m + 2 - 2p)`!
+            have hs_grid : OnGrid (m + 2 - 2 * (p : ℤ)) s_hi := by
+              apply grid_mono (by omega : m + 2 - 2 * (p : ℤ) ≤ m - (p : ℤ))
+              apply grid_of_fmt_of_large hs_hi_mem
+              rw [show (p : ℤ) + (m - (p : ℤ)) - 1 = m - 1 by omega]
+              exact (pow2_mono (by omega : m - 1 ≤ m)).trans hs_hi_ge_m
+            have hv_grid : OnGrid (m + 2 - 2 * (p : ℤ)) v_hi := by
+              apply grid_mono (by omega : m + 2 - 2 * (p : ℤ) ≤ m - (p : ℤ))
+              apply grid_of_fmt_of_large hv_hi_mem
+              simpa only [show (p : ℤ) + (m - (p : ℤ)) - 1 = m - 1 by omega] using hv_hi_ge_m1
+            have hc_grid : OnGrid (m + 2 - 2 * (p : ℤ)) c := by
+              apply grid_mono (by omega : m + 2 - 2 * (p : ℤ) ≤ m + 3 - 2 * (p : ℤ))
+              apply grid_of_fmt_of_large hc_mem
+              simpa only [show (p : ℤ) + (m + 3 - 2 * (p : ℤ)) - 1 = m + 2 - (p : ℤ) by omega] using hc_ge_m2
+            have hrem_grid : OnGrid (m + 2 - 2 * (p : ℤ)) (s_hi + c - v_hi) :=
+              grid_sub (grid_add hs_grid hc_grid) hv_grid
+            have hrem_lt : |s_hi + c - v_hi| < pow2 (m + 1 - (p : ℤ)) := by
+              rw [hv_hi_eq, abs_sub_comm]; exact fl_err_lt_of_abs_lt_pow2 hp1 hf hsc_lt
+            have hrem_fmt : s_hi + c - v_hi ∈ Fmt p := by
+              apply fmt_of_grid_lt_pow2 hrem_grid
+              have hle : pow2 (m + 1 - (p : ℤ)) ≤ pow2 ((p : ℤ) + (m + 2 - 2 * (p : ℤ))) :=
+                pow2_mono (by omega)
+              exact hrem_lt.trans_le hle
+            have hv_lo_exact : v_lo = s_hi + c - v_hi := by
+              rw [hv_lo_eq, ← hv_hi_eq, fl_fix hf hrem_fmt]
+            have hev_0 : |ev| = 0 := by
+              have : ev = 0 := by dsimp [ev]; rw [hv_lo_exact]; ring
+              rw [this, abs_zero]
+            -- Since `v_lo` is on `OnGrid (m + 2 - 2p)` and `|v_lo| < 2^(m + 1 - p)`,
+            -- `|v_lo| ≤ 2^(m + 1 - p) - 2^(m + 2 - 2p)`, so `|v_lo + t_lo| ≤ 2^(m + 1 - p)`!
+            have hv_lo_tight : |v_lo| ≤ pow2 (m + 1 - (p : ℤ)) - pow2 (m + 2 - 2 * (p : ℤ)) := by
+              obtain ⟨n, hn⟩ := hrem_grid
+              rw [hv_lo_exact, hn]
+              have hd_pos : 0 < pow2 (m + 2 - 2 * (p : ℤ)) := pow2_pos _
+              have h2p1 : pow2 (m + 1 - (p : ℤ)) =
+                  ((2 ^ (p - 1) : ℤ) : ℝ) * pow2 (m + 2 - 2 * (p : ℤ)) := by
+                rw [← pow2_nat, ← pow2_add]; congr 1; omega
+              rw [hn, abs_mul, abs_of_pos hd_pos, h2p1] at hrem_lt
+              have hn_lt : |n| < (2 : ℤ) ^ (p - 1) := by
+                exact_mod_cast lt_of_mul_lt_mul_right hrem_lt hd_pos.le
+              have hn_le : |(n : ℝ)| ≤ ((2 ^ (p - 1) : ℤ) : ℝ) - 1 := by
+                have : |(n : ℝ)| ≤ ((2 ^ (p - 1) - 1 : ℤ) : ℝ) := by
+                  exact_mod_cast (by omega : |n| ≤ (2 : ℤ) ^ (p - 1) - 1)
+                simpa only [Int.cast_sub, Int.cast_one] using this
+              rw [abs_mul, abs_of_pos hd_pos, h2p1]
+              nlinarith only [hn_le, hd_pos]
+            have hvt_le : |v_lo + t_lo| ≤ pow2 (m + 1 - (p : ℤ)) := by
+              have ht_le' : |t_lo| ≤ pow2 (m + 2 - 2 * (p : ℤ)) := by
+                simpa only [show m + 2 - (p : ℤ) - (p : ℤ) = m + 2 - 2 * (p : ℤ) by omega] using ht_bds.1
+              linarith only [abs_add_le v_lo t_lo, hv_lo_tight, ht_le']
+            have hew_2 : |ew| < 2 * (u * u) * pow2 m := by
+              have h := fl_err_lt_of_abs_le_pow2 hp1 hf hvt_le
+              change |fl (v_lo + t_lo) - (v_lo + t_lo)| < _
+              have hpow : pow2 (m + 1 - (p : ℤ) - (p : ℤ)) = 2 * (u * u) * pow2 m := by
+                dsimp [u]
+                rw [show m + 1 - (p : ℤ) - (p : ℤ) = 1 + (-(p : ℤ) + (-(p : ℤ) + m)) by omega,
+                  pow2_add, pow2_add, pow2_add]
+                norm_num [pow2]; ring
+              exact h.trans_eq hpow
+            have hsum_m : |es + et + ec + ev + ew + er| ≤ (14 + 4 * u) * (u * u) * pow2 m := by
+              nlinarith only [htri5, hes_pow, het_pow, hec_8, hev_0, hew_2, her_m]
+            have hle_S : (14 + 4 * u) * (u * u) * pow2 m ≤ (72 / 5 + 4 * u) * (u * u) * S := by
+              have h1 : (14 + 4 * u) * (u * u) * pow2 m ≤ (14 + 4 * u) * (u * u) * S :=
+                mul_le_mul_of_nonneg_left hml (by positivity)
+              have hu2S : 0 ≤ u * u * S := by positivity
+              nlinarith only [h1, hu2S]
+            exact hsum_m.trans hle_S
+        · -- Case 3: `(5 / 4) * 2^m ≤ S < (15 / 8) * 2^m` → `(18 + 4u) u² 2^m ≤ (72/5 + 4u) u² S`
+          have hsum_m : |es + et + ec + ev + ew + er| ≤ (18 + 4 * u) * (u * u) * pow2 m := by
+            nlinarith only [htri5, hes_pow, het_pow, hec_8, hev_m, hew_m, her_m]
+          have hm_le : pow2 m ≤ (4 / 5 : ℝ) * S := by linarith only [hS_ge54]
+          have hcoef : (18 + 4 * u) * (4 / 5 : ℝ) ≤ 72 / 5 + 4 * u := by linarith only [hu_pos]
+          have hu2S : 0 ≤ u * u * S := by positivity
+          calc |es + et + ec + ev + ew + er|
+              ≤ (18 + 4 * u) * (u * u) * pow2 m := hsum_m
+            _ ≤ (18 + 4 * u) * (u * u) * ((4 / 5 : ℝ) * S) :=
+                mul_le_mul_of_nonneg_left hm_le (by positivity)
+            _ = (18 + 4 * u) * (4 / 5 : ℝ) * (u * u * S) := by ring
+            _ ≤ (72 / 5 + 4 * u) * (u * u * S) := mul_le_mul_of_nonneg_right hcoef hu2S
+            _ = (72 / 5 + 4 * u) * (u * u) * S := by ring
+      · -- Case 4: `(15 / 8) * 2^m ≤ S < 2^(m + 1)` → `|s_hi + c|, |v_hi + w| < 2^(m + 2)`
+        have hsc_lt : |s_hi + c| < pow2 (m + 2) := by
+          have h4m : pow2 (m + 2) = 4 * pow2 m := by
+            rw [show m + 2 = 2 + m by omega, pow2_add]; norm_num [pow2]
+          rw [h4m]
+          have h2m : pow2 (m + 1) = 2 * pow2 m := by
+            rw [show m + 1 = 1 + m by omega, pow2_add]; norm_num [pow2]
+          have hs_m : |s_hi| < (1 + 2 * u) * (2 * pow2 m) :=
+            hs_hi_le_S.trans_lt (mul_lt_mul_of_pos_left (h2m ▸ hmu) (by positivity))
+          have hcoef : (1 + 2 * u) * 2 + 8 * u ≤ 4 := by linarith only [hu_le]
+          have htri := abs_add_le s_hi c
+          nlinarith only [htri, hs_m, hc_le_8, hcoef, hm_pos]
+        have hvw_lt : |v_hi + w| < pow2 (m + 2) := by
+          have h4m : pow2 (m + 2) = 4 * pow2 m := by
+            rw [show m + 2 = 2 + m by omega, pow2_add]; norm_num [pow2]
+          rw [h4m]
+          have h2m : pow2 (m + 1) = 2 * pow2 m := by
+            rw [show m + 1 = 1 + m by omega, pow2_add]; norm_num [pow2]
+          have hs_m : |s_hi| < (1 + 2 * u) * (2 * pow2 m) :=
+            hs_hi_le_S.trans_lt (mul_lt_mul_of_pos_left (h2m ▸ hmu) (by positivity))
+          have hv_m : |v_hi| < (1 + 2 * u) * ((1 + 2 * u) * 2 + 8 * u) * pow2 m := by
+            rw [hv_hi_eq]
+            have h1 : |fl (s_hi + c)| ≤ (1 + 2 * u) * |s_hi + c| := abs_fl_le hp1 hf (s_hi + c)
+            have hsc_m : |s_hi + c| < ((1 + 2 * u) * 2 + 8 * u) * pow2 m := by
+              have htri := abs_add_le s_hi c; nlinarith only [htri, hs_m, hc_le_8]
+            calc |fl (s_hi + c)| ≤ (1 + 2 * u) * |s_hi + c| := h1
+              _ < (1 + 2 * u) * (((1 + 2 * u) * 2 + 8 * u) * pow2 m) :=
+                  mul_lt_mul_of_pos_left hsc_m (by positivity)
+              _ = (1 + 2 * u) * ((1 + 2 * u) * 2 + 8 * u) * pow2 m := by ring
+          have hw_m : |w| ≤ 8 * u * pow2 m := by
+            have hrem_v : |s_hi + c - fl (s_hi + c)| < pow2 (m + 2 - (p : ℤ)) := by
+              rw [abs_sub_comm]; exact fl_err_lt_of_abs_lt_pow2 hp1 hf hsc_lt
+            have hv_lo_m : |v_lo| ≤ pow2 (m + 2 - (p : ℤ)) := by
+              rw [hv_lo_eq]; exact fl_abs_le hf (fmt_pow2 hp1 _) hrem_v.le
+            have ht_m : |t_lo| < pow2 (m + 2 - (p : ℤ)) :=
+              ht_bds.1.trans_lt (pow2_strictMono (by omega))
+            have h2 : pow2 (m + 3 - (p : ℤ)) = 2 * pow2 (m + 2 - (p : ℤ)) := by
+              rw [show m + 3 - (p : ℤ) = 1 + (m + 2 - (p : ℤ)) by omega, pow2_add]; norm_num [pow2]
+            have hvt_le : |v_lo + t_lo| ≤ pow2 (m + 3 - (p : ℤ)) := by
+              linarith only [abs_add_le v_lo t_lo, hv_lo_m, ht_m, h2]
+            have hpow : pow2 (m + 3 - (p : ℤ)) = 8 * u * pow2 m := by
+              dsimp [u]; rw [show m + 3 - (p : ℤ) = 3 + (-(p : ℤ) + m) by omega, pow2_add, pow2_add]
+              norm_num [pow2]; ring
+            change |fl (v_lo + t_lo)| ≤ _
+            exact (fl_abs_le hf (fmt_pow2 hp1 _) hvt_le).trans_eq hpow
+          have hcoef : (1 + 2 * u) * ((1 + 2 * u) * 2 + 8 * u) + 8 * u ≤ 4 := by
+            nlinarith only [hu_pos, hu_le]
+          have htri := abs_add_le v_hi w
+          nlinarith only [htri, hv_m, hw_m, hcoef, hm_pos]
+        obtain ⟨hev_m, hew_m, her_m⟩ := hstep_bds (by omega : m + 1 ≤ m + 2) hsc_lt hvw_lt
+        have hpow4 : pow2 (m + 2 - 2 * (p : ℤ)) = 4 * (u * u) * pow2 m := by
+          dsimp [u]
+          rw [show m + 2 - 2 * (p : ℤ) = 2 + (-(p : ℤ) + (-(p : ℤ) + m)) by omega,
+            pow2_add, pow2_add, pow2_add]
+          norm_num [pow2]; ring
+        have hpow8 : pow2 (m + 2 + 1 - 2 * (p : ℤ)) = 8 * (u * u) * pow2 m := by
+          dsimp [u]
+          rw [show m + 2 + 1 - 2 * (p : ℤ) = 3 + (-(p : ℤ) + (-(p : ℤ) + m)) by omega,
+            pow2_add, pow2_add, pow2_add]
+          norm_num [pow2]; ring
+        rw [hpow4] at hev_m her_m
+        rw [hpow8] at hew_m
+        have hsum_m : |es + et + ec + ev + ew + er| ≤ (26 + 4 * u) * (u * u) * pow2 m := by
+          nlinarith only [htri5, hes_pow, het_pow, hec_8, hev_m, hew_m, her_m]
+        have hm_le : pow2 m ≤ (8 / 15 : ℝ) * S := by linarith only [hS_ge158]
+        have hcoef : (26 + 4 * u) * (8 / 15 : ℝ) ≤ 72 / 5 + 4 * u := by linarith only [hu_pos]
+        have hu2S : 0 ≤ u * u * S := by positivity
+        calc |es + et + ec + ev + ew + er|
+            ≤ (26 + 4 * u) * (u * u) * pow2 m := hsum_m
+          _ ≤ (26 + 4 * u) * (u * u) * ((8 / 15 : ℝ) * S) :=
+              mul_le_mul_of_nonneg_left hm_le (by positivity)
+          _ = (26 + 4 * u) * (8 / 15 : ℝ) * (u * u * S) := by ring
+          _ ≤ (72 / 5 + 4 * u) * (u * u * S) := mul_le_mul_of_nonneg_right hcoef hu2S
+          _ = (72 / 5 + 4 * u) * (u * u) * S := by ring
     rw [hu2]
-    have hcoef : 46 / 3 + 80 * u ≤ (31 / 2 : ℝ) * (1 - u) := by linarith only [hu_le]
-    have hstep : (46 / 3 + 80 * u) * (u * u) * S ≤ (31 / 2 : ℝ) * (u * u) * ((1 - u) * S) := by
+    have hcoef : 72 / 5 + 4 * u ≤ 15 * (1 - 2 * u) := by linarith only [hu_le]
+    have hstep : (72 / 5 + 4 * u) * (u * u) * S ≤ 15 * (u * u) * ((1 - 2 * u) * S) := by
       have hnn : 0 ≤ u * u * S := by positivity
       nlinarith only [hcoef, hnn]
     exact htotal_S.trans (hstep.trans (mul_le_mul_of_nonneg_left hS_val (by positivity)))
 
 /-- **Binary32 (`p = 24`) faithful-rounding `df_add` bound (`< 2⁻⁴⁴`):**
-under any faithful rounding `IsFaithful 24 fl` (including WGSL §15.7),
-`|val (dfAdd fl a b) - (val a + val b)| ≤ (31 / 32) · 2⁻⁴⁴ · (|val a| + |val b|)`,
-and strictly `< 2⁻⁴⁴ · (|val a| + |val b|)` whenever `|val a| + |val b| > 0`. -/
+under any deterministic faithful rounding `IsFaithful 24 fl` and inputs satisfying the
+closed faithful normalization invariant `IsFaithfulNormalized 24`,
+`|val (dfAdd fl a b) - (val a + val b)| ≤ (15 / 16) · 2⁻⁴⁴ · (|val a| + |val b|)`. -/
 theorem df_add_faithful_err_f32 {fl : ℝ → ℝ} (hf : IsFaithful 24 fl)
-    {a b : ℝ × ℝ} (ha1 : a.1 ∈ Fmt 24) (ha2 : a.2 ∈ Fmt 24)
-    (hb1 : b.1 ∈ Fmt 24) (hb2 : b.2 ∈ Fmt 24)
-    (ha_norm : |a.2| ≤ (2 : ℝ) ^ (-24 : ℤ) * |a.1|)
-    (hb_norm : |b.2| ≤ (2 : ℝ) ^ (-24 : ℤ) * |b.1|) :
+    {a b : ℝ × ℝ} (ha : IsFaithfulNormalized 24 a) (hb : IsFaithfulNormalized 24 b) :
     |val (dfAdd fl a b) - (val a + val b)| ≤
-      (31 / 32 : ℝ) * (2 : ℝ) ^ (-44 : ℤ) * (|val a| + |val b|) := by
-  have h := df_add_faithful_err (p := 24) (by omega) hf ha1 ha2 hb1 hb2 ha_norm hb_norm
-  have hpow : (31 / 2 : ℝ) * (2 : ℝ) ^ (-2 * ((24 : ℕ) : ℤ)) =
-      (31 / 32 : ℝ) * (2 : ℝ) ^ (-44 : ℤ) := by norm_num
+      (15 / 16 : ℝ) * (2 : ℝ) ^ (-44 : ℤ) * (|val a| + |val b|) := by
+  have h := df_add_faithful_err (p := 24) (by omega) hf ha hb
+  have hpow : (15 : ℝ) * (2 : ℝ) ^ (-2 * ((24 : ℕ) : ℤ)) =
+      (15 / 16 : ℝ) * (2 : ℝ) ^ (-44 : ℤ) := by norm_num
   rw [hpow] at h
   exact h
 
-/-- Strict `< 2⁻⁴⁴ · (|val a| + |val b|)` corollary on nonzero binary32 double-floats. -/
+/-- Strict `< 2⁻⁴⁴ · (|val a| + |val b|)` corollary on nonzero binary32 double-floats
+under `IsFaithfulNormalized 24` (closed under `df_add`). -/
 theorem df_add_faithful_err_f32_lt {fl : ℝ → ℝ} (hf : IsFaithful 24 fl)
-    {a b : ℝ × ℝ} (ha1 : a.1 ∈ Fmt 24) (ha2 : a.2 ∈ Fmt 24)
-    (hb1 : b.1 ∈ Fmt 24) (hb2 : b.2 ∈ Fmt 24)
-    (ha_norm : |a.2| ≤ (2 : ℝ) ^ (-24 : ℤ) * |a.1|)
-    (hb_norm : |b.2| ≤ (2 : ℝ) ^ (-24 : ℤ) * |b.1|)
+    {a b : ℝ × ℝ} (ha : IsFaithfulNormalized 24 a) (hb : IsFaithfulNormalized 24 b)
     (hpos : 0 < |val a| + |val b|) :
     |val (dfAdd fl a b) - (val a + val b)| < (2 : ℝ) ^ (-44 : ℤ) * (|val a| + |val b|) := by
-  have h := df_add_faithful_err_f32 hf ha1 ha2 hb1 hb2 ha_norm hb_norm
+  have h := df_add_faithful_err_f32 hf ha hb
   set X := (2 : ℝ) ^ (-44 : ℤ) * (|val a| + |val b|)
   have hX : 0 < X := mul_pos (by positivity) hpos
-  have h' : |val (dfAdd fl a b) - (val a + val b)| ≤ (31 / 32 : ℝ) * X := by
+  have h' : |val (dfAdd fl a b) - (val a + val b)| ≤ (15 / 16 : ℝ) * X := by
     simpa only [X, mul_assoc] using h
   linarith only [h', hX]
 
 /-! ## 6. Concrete non-vacuity witnesses -/
 
-/-- Anti-vacuity: a faithful rounding function exists for every precision `p ≥ 1`. -/
-theorem exists_isFaithful {p : ℕ} (hp : 1 ≤ p) : ∃ fl : ℝ → ℝ, IsFaithful p fl := by
-  obtain ⟨rn, hr⟩ := Cascade.exists_isRN p hp
-  exact ⟨rn, isRN_to_isFaithful hr⟩
+/-- Round-away-from-zero into `Fmt p` on positive inputs: `⌈x / ulp_p(x)⌉ · ulp_p(x)`. -/
+private def flAwayPos (p : ℕ) (x : ℝ) (hx : 0 < x) : ℝ :=
+  let k := Classical.choose (exists_mem_Ico_zpow hx (by norm_num : (1 : ℝ) < 2))
+  let d := pow2 (k + 1 - (p : ℤ))
+  ((⌈x / d⌉ : ℤ) : ℝ) * d
+
+private theorem flAwayPos_mem {p : ℕ} (hp : 1 ≤ p) {x : ℝ} (hx : 0 < x) :
+    flAwayPos p x hx ∈ Fmt p := by
+  dsimp [flAwayPos]
+  set k := Classical.choose (exists_mem_Ico_zpow hx (by norm_num : (1 : ℝ) < 2))
+  have hk := Classical.choose_spec (exists_mem_Ico_zpow hx (by norm_num : (1 : ℝ) < 2))
+  set d := pow2 (k + 1 - (p : ℤ))
+  have hd : 0 < d := pow2_pos _
+  have hpos : 0 < x / d := div_pos hx hd
+  have hceil0 : (0 : ℤ) ≤ ⌈x / d⌉ := Int.ceil_nonneg hpos.le
+  have h2p : (2 : ℝ) ^ (k + 1) = ((2 ^ p : ℤ) : ℝ) * d := by
+    dsimp [d]; rw [← pow2_nat, ← pow2_add]; congr 1; omega
+  have hlt : x / d < ((2 ^ p : ℤ) : ℝ) := (div_lt_iff₀ hd).mpr (hk.2.trans_eq h2p)
+  have hceille : ⌈x / d⌉ ≤ (2 : ℤ) ^ p := Int.ceil_le.mpr hlt.le
+  exact fmt_of_grid_le hp hceil0 hceille
+
+private theorem flAwayPos_ge {p : ℕ} {x : ℝ} (hx : 0 < x) :
+    x ≤ flAwayPos p x hx := by
+  dsimp [flAwayPos]
+  set k := Classical.choose (exists_mem_Ico_zpow hx (by norm_num : (1 : ℝ) < 2))
+  set d := pow2 (k + 1 - (p : ℤ))
+  exact (div_le_iff₀ (pow2_pos _)).mp (Int.le_ceil _)
+
+private theorem flAwayPos_no_between {p : ℕ} {x : ℝ} (hx : 0 < x) {y : ℝ}
+    (hy : y ∈ Fmt p) (hxy : x ≤ y) (hyf : y < flAwayPos p x hx) : False := by
+  dsimp [flAwayPos] at hyf
+  set k := Classical.choose (exists_mem_Ico_zpow hx (by norm_num : (1 : ℝ) < 2))
+  have hk := Classical.choose_spec (exists_mem_Ico_zpow hx (by norm_num : (1 : ℝ) < 2))
+  set d := pow2 (k + 1 - (p : ℤ))
+  have hd : 0 < d := pow2_pos _
+  have hy_grid : OnGrid (k + 1 - (p : ℤ)) y := by
+    apply grid_of_fmt_of_large hy
+    rw [show (p : ℤ) + (k + 1 - (p : ℤ)) - 1 = k by omega, abs_of_pos (hx.trans_le hxy)]
+    exact hk.1.trans hxy
+  obtain ⟨j, hj⟩ := hy_grid
+  have hj_ge : ⌈x / d⌉ ≤ j := Int.ceil_le.mpr ((div_le_iff₀ hd).mpr (hj ▸ hxy))
+  have hj_lt : j < ⌈x / d⌉ := by
+    rw [hj] at hyf
+    exact_mod_cast lt_of_mul_lt_mul_right hyf hd.le
+  omega
+
+/-- Deterministic round-away-from-zero into `Fmt p` (faithful, non-RN for `p ≥ 2`). -/
+def flAway (p : ℕ) (x : ℝ) : ℝ :=
+  if hx : 0 < x then flAwayPos p x hx
+  else if hx' : x < 0 then -flAwayPos p (-x) (neg_pos.mpr hx')
+  else 0
+
+/-- `flAway p` is a deterministic faithful rounding for every precision `p ≥ 1`. -/
+theorem isFaithful_flAway {p : ℕ} (hp : 1 ≤ p) : IsFaithful p (flAway p) where
+  mem := by
+    intro x
+    unfold flAway
+    split_ifs with hx hx'
+    · exact flAwayPos_mem hp hx
+    · exact fmt_neg (flAwayPos_mem hp (neg_pos.mpr hx'))
+    · exact fmt_zero p
+  no_between := by
+    intro x y hy
+    unfold flAway
+    split_ifs with hx hx'
+    · exact ⟨fun hxy hyf => flAwayPos_no_between hx hy hxy hyf,
+        fun hfy hyx => not_lt_of_ge (flAwayPos_ge hx) (hfy.trans_le hyx)⟩
+    · have hpos : 0 < -x := neg_pos.mpr hx'
+      refine ⟨fun hxy hyf => ?_, fun hfy hyx => ?_⟩
+      · exact not_lt_of_ge (flAwayPos_ge hpos) (by linarith)
+      · exact flAwayPos_no_between hpos (fmt_neg hy) (by linarith) (by linarith)
+    · have hx0 : x = 0 := by linarith
+      rw [hx0]
+      exact ⟨fun h1 h2 => by linarith, fun h1 h2 => by linarith⟩
+
+/-- `flAway 24` is strictly NOT round-to-nearest (`¬ IsRN 24 (flAway 24)`): at `1 + 2⁻²⁵`,
+it rounds away to `1 + 2⁻²³` (distance `3 · 2⁻²⁵`), whereas `1 ∈ Fmt 24` is at distance `2⁻²⁵`. -/
+theorem not_isRN_flAway_24 : ¬ IsRN 24 (flAway 24) := by
+  intro hr
+  let x : ℝ := 1 + (2 : ℝ) ^ (-25 : ℤ)
+  have hx : 0 < x := by norm_num [x]
+  have h1 : (1 : ℝ) ∈ Fmt 24 := by simpa [pow2] using fmt_pow2 (p := 24) (by omega) 0
+  have hfl_eq : flAway 24 x = flAwayPos 24 x hx := by simp [flAway, hx]
+  have hfl_ge : 1 + (2 : ℝ) ^ (-23 : ℤ) ≤ flAway 24 x := by
+    rw [hfl_eq]; dsimp [flAwayPos]
+    set k := Classical.choose (exists_mem_Ico_zpow hx (by norm_num : (1 : ℝ) < 2))
+    have hk : (2 : ℝ) ^ k ≤ x ∧ x < (2 : ℝ) ^ (k + 1) :=
+      Classical.choose_spec (exists_mem_Ico_zpow hx (by norm_num : (1 : ℝ) < 2))
+    have hk0 : k = 0 := by
+      have hkl : k ≤ 0 := by
+        by_contra! hgt
+        have : (2 : ℝ) ^ (1 : ℤ) ≤ (2 : ℝ) ^ k := pow2_mono (by omega)
+        norm_num [x] at this hk; linarith
+      have hkg : 0 ≤ k := by
+        by_contra! hlt
+        have h1le : (2 : ℝ) ^ (k + 1) ≤ 1 := by
+          simpa [pow2] using pow2_mono (by omega : k + 1 ≤ 0)
+        norm_num [x] at hk; linarith
+      omega
+    have hceil : (8388609 : ℤ) ≤ ⌈x / pow2 (k + 1 - (24 : ℕ))⌉ := by
+      rw [hk0]
+      have hgt : (8388608 : ℝ) < x / pow2 (0 + 1 - (24 : ℕ)) := by norm_num [x, pow2]
+      have : (8388608 : ℤ) < ⌈x / pow2 (0 + 1 - (24 : ℕ))⌉ := by
+        exact_mod_cast hgt.trans_le (Int.le_ceil _)
+      omega
+    have hmul : ((8388609 : ℤ) : ℝ) * pow2 (k + 1 - (24 : ℕ)) ≤
+        ((⌈x / pow2 (k + 1 - (24 : ℕ))⌉ : ℤ) : ℝ) * pow2 (k + 1 - (24 : ℕ)) :=
+      mul_le_mul_of_nonneg_right (by exact_mod_cast hceil) (pow2_pos _).le
+    rw [hk0] at hmul ⊢
+    norm_num [pow2] at hmul ⊢
+  have hnear := hr.nearest x 1 h1
+  rw [abs_of_nonpos (by norm_num [x] at hfl_ge ⊢; linarith),
+    abs_of_nonneg (by norm_num [x])] at hnear
+  norm_num [x] at hfl_ge hnear
+  linarith
+
+/-- Anti-vacuity: a deterministic faithful rounding function exists for every precision `p ≥ 1`. -/
+theorem exists_isFaithful {p : ℕ} (hp : 1 ≤ p) : ∃ fl : ℝ → ℝ, IsFaithful p fl :=
+  ⟨flAway p, isFaithful_flAway hp⟩
 
 /-- **Non-vacuity witness 1 (`quickTwoSum_exact_of_ulpGrid` on cancellation with `|a| < |b|`):**
-for `p = 24`, `a = -(1 - 2⁻²³)` and `b = 1 + 2⁻²³` satisfy `|a| < |b|` (violating Dekker's
-classical `|a| ≥ |b|` contract!) AND `ulpGrid 24 b a`, so `quickTwoSum rn a b` is exact
-(`s + e = a + b = 2⁻²²`) under every round-to-nearest `rn`. -/
+exhibits a round-to-nearest `rn` and `p = 24` floats `a = -(1 - 2⁻²³)`, `b = 1 + 2⁻²³`
+satisfying `|a| < |b|` (violating Dekker's classical `|a| ≥ |b|` contract) and `ulpGrid 24 b a`,
+so `quickTwoSum rn a b` is exact (`s + e = a + b = 2⁻²²`). -/
 theorem witness_quickTwoSum_ulpGrid_cancellation :
     ∃ (rn : ℝ → ℝ) (a b : ℝ),
       IsRN 24 rn ∧ a ∈ Fmt 24 ∧ b ∈ Fmt 24 ∧ |a| < |b| ∧ ulpGrid 24 b a
@@ -2813,9 +3353,9 @@ theorem witness_quickTwoSum_ulpGrid_cancellation :
   exact ⟨rn, a, b, hr, ha, hb, hlt, hgrid, hexact.1, by norm_num [a, b]⟩
 
 /-- **Non-vacuity witness 2 (`quickTwoSum_exact_of_ulpGrid` on an inexact sum with `|a| < |b|`):**
-for `p = 24`, `a = 2 - 2⁻²²` and `b = 2 - 2⁻²³` satisfy `|a| < |b|`, `ulpGrid 24 b a`,
-and `a + b ∉ Fmt 24` (so `quickTwoSum` produces a genuinely nonzero residual `e`), yet
-`s + e = a + b` is exact. -/
+exhibits a round-to-nearest `rn` and `p = 24` floats `a = 2 - 2⁻²²`, `b = 2 - 2⁻²³`
+satisfying `|a| < |b|`, `ulpGrid 24 b a`, and `a + b ∉ Fmt 24` (so `quickTwoSum` produces
+a genuinely nonzero residual `e`), yet `s + e = a + b` is exact. -/
 theorem witness_quickTwoSum_ulpGrid_inexact_sum :
     ∃ (rn : ℝ → ℝ) (a b : ℝ),
       IsRN 24 rn ∧ a ∈ Fmt 24 ∧ b ∈ Fmt 24 ∧ |a| < |b| ∧ ulpGrid 24 b a
@@ -2845,27 +3385,32 @@ theorem witness_quickTwoSum_ulpGrid_inexact_sum :
   have hexact := quickTwoSum_exact_of_ulpGrid (by omega) hr ha hb hgrid
   exact ⟨rn, a, b, hr, ha, hb, hlt, hgrid, hnot, hexact.1⟩
 
-/-- **Non-vacuity witness 3 (`p = 24` faithful `df_add` `< 2⁻⁴⁴` bound):**
-concrete binary32 normalized double-floats `a = (1, 2⁻²⁵)` and `b = (1 + 2⁻²³, 2⁻²⁵)`
-with a faithful rounding `fl` satisfying
-`|val (dfAdd fl a b) - (val a + val b)| < 2⁻⁴⁴ · (|val a| + |val b|)`. -/
+/-- **Non-vacuity witness 3 (`p = 24` non-RN faithful `df_add` `< 2⁻⁴⁴` bound + closure):**
+exhibits the genuinely non-RN deterministic faithful rounding `flAway 24`
+(`IsFaithful 24 fl ∧ ¬ IsRN 24 fl`) and faithfully normalized binary32 double-floats
+`a = (1, 2⁻²³)` (which satisfies `|a.2| = 2 · 2⁻²⁴ · |a.1|`, outside RN normalization!)
+and `b = (1 + 2⁻²³, 2⁻²⁵)` satisfying `IsFaithfulNormalized 24`, faithful closure of the
+output, and `|val (dfAdd fl a b) - (val a + val b)| < 2⁻⁴⁴ · (|val a| + |val b|)`. -/
 theorem witness_df_add_faithful_f32 :
     ∃ (fl : ℝ → ℝ) (a b : ℝ × ℝ),
-      IsFaithful 24 fl ∧ a.1 ∈ Fmt 24 ∧ a.2 ∈ Fmt 24 ∧ b.1 ∈ Fmt 24 ∧ b.2 ∈ Fmt 24
+      IsFaithful 24 fl ∧ ¬ IsRN 24 fl
+        ∧ IsFaithfulNormalized 24 a ∧ IsFaithfulNormalized 24 b
+        ∧ IsFaithfulNormalized 24 (dfAdd fl a b)
         ∧ 0 < |val a| + |val b|
         ∧ |val (dfAdd fl a b) - (val a + val b)| < (2 : ℝ) ^ (-44 : ℤ) * (|val a| + |val b|) := by
-  obtain ⟨fl, hf⟩ := exists_isFaithful (p := 24) (by omega)
-  let a : ℝ × ℝ := (1, (2 : ℝ) ^ (-25 : ℤ))
+  let a : ℝ × ℝ := (1, (2 : ℝ) ^ (-23 : ℤ))
   let b : ℝ × ℝ := (1 + (2 : ℝ) ^ (-23 : ℤ), (2 : ℝ) ^ (-25 : ℤ))
   have ha1 : a.1 ∈ Fmt 24 := by simpa [a, pow2] using fmt_pow2 (p := 24) (by omega) 0
-  have ha2 : a.2 ∈ Fmt 24 := by simpa [a, pow2] using fmt_pow2 (p := 24) (by omega) (-25)
+  have ha2 : a.2 ∈ Fmt 24 := by simpa [a, pow2] using fmt_pow2 (p := 24) (by omega) (-23)
   have hb1 : b.1 ∈ Fmt 24 := ⟨8388609, -23, by norm_num, by norm_num [b]⟩
   have hb2 : b.2 ∈ Fmt 24 := by simpa [b, pow2] using fmt_pow2 (p := 24) (by omega) (-25)
-  have ha_norm : |a.2| ≤ (2 : ℝ) ^ (-24 : ℤ) * |a.1| := by norm_num [a]
-  have hb_norm : |b.2| ≤ (2 : ℝ) ^ (-24 : ℤ) * |b.1| := by norm_num [b]
+  have ha : IsFaithfulNormalized 24 a := ⟨ha1, ha2, by norm_num [a]⟩
+  have hb : IsFaithfulNormalized 24 b := ⟨hb1, hb2, by norm_num [b]⟩
+  have hf : IsFaithful 24 (flAway 24) := isFaithful_flAway (by omega)
   have hpos : 0 < |val a| + |val b| := by
     unfold val; norm_num [a, b]
-  have herr := df_add_faithful_err_f32_lt hf ha1 ha2 hb1 hb2 ha_norm hb_norm hpos
-  exact ⟨fl, a, b, hf, ha1, ha2, hb1, hb2, hpos, herr⟩
+  exact ⟨flAway 24, a, b, hf, not_isRN_flAway_24, ha, hb,
+    df_add_faithfulNormalized (by omega) hf ha hb, hpos,
+    df_add_faithful_err_f32_lt hf ha hb hpos⟩
 
 end Cascade.Certificates.DekkerFastTwoSumFaithful
