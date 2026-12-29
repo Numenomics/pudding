@@ -50,6 +50,7 @@ import Cascade.Kernels.MamsRapidityGuard
 import Cascade.Kernels.NutsOrbit
 import Cascade.Kernels.RandomizedWalnuts
 import Cascade.Kernels.SkippingWalnuts
+import Cascade.Kernels.SkippingWalnutsGeneralMetric
 import Cascade.Kernels.RankOne
 import Cascade.Kernels.Refresh
 import Cascade.Kernels.Spdmp
