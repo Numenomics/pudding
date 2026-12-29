@@ -272,21 +272,46 @@ class TestForbiddenTokenScanner(unittest.TestCase):
             "  Lean.addDecl (.thmDecl sorry)\n"
         )
         hits = scan_tokens.scan_text(src)
-        self.assertIn("import Lean", hits)
+        self.assertIn("Lean", hits)
         self.assertIn("elab", hits)
         self.assertIn("addDecl", hits)
 
+    def test_throwNamedError_interpolation_bypass_rejected(self) -> None:
+        """Exact Opus Re-Check F exploit: `throwNamedError lean.unknownIdentifier \"{\"/-\"}\"` hiding `sorry`."""
+        src = (
+            'def f := throwNamedError lean.unknownIdentifier "{"/-"}"\n'
+            "theorem fake : False := by sorry\n"
+            "-- -/\n"
+        )
+        self.assertIn("throwNamedError", scan_tokens.scan_text(src))
+
+    def test_command_elab_addDeclCore_doCheck_false_rejected(self) -> None:
+        """Exact Opus Re-Check F exploit: `@[command_elab ...]` + `Environment.addDeclCore ... (doCheck := false)`."""
+        src = (
+            "import all Lean\n"
+            "@[command_elab myCmd] def elabMyCmd : CommandElab := fun _ =>\n"
+            "  Environment.addDeclCore env 0 decl none (doCheck := false)\n"
+        )
+        hits = scan_tokens.scan_text(src)
+        self.assertIn("Lean", hits)
+        self.assertIn("command_elab", hits)
+        self.assertIn("addDeclCore", hits)
+
     def test_metaprogramming_and_trace_constructs_rejected(self) -> None:
         for snippet, expected in (
-            ("import Lean.Elab\n", "import Lean"),
+            ("import Lean.Elab\n", "Lean"),
             ("macro \"foo\" : tactic => `(tactic| trivial)\n", "macro"),
             ("syntax \"bar\" : term\n", "syntax"),
             ("initialize x : IO.Ref Nat ← IO.mkRef 0\n", "initialize"),
             ("builtin_initialize y : IO.Ref Nat ← IO.mkRef 0\n", "builtin_initialize"),
             ("def t := by_elab pure .unit\n", "by_elab"),
             ("simproc mySimp (_) := fun _ => pure .continue\n", "simproc"),
+            ("simproc_decl mySimpDecl (_) := fun _ => pure .continue\n", "simproc_decl"),
+            ("def r := by run_tac pure ()\n", "run_tac"),
             ("def f := modifyEnv id\n", "modifyEnv"),
             ("def g := trace[Meta.debug] \"hi\"\n", "trace["),
+            ("def h := logNamedWarning foo \"hi\"\n", "logNamedWarning"),
+            ("@[term_elab myTerm] def e := 0\n", "term_elab"),
         ):
             with self.subTest(expected=expected):
                 self.assertIn(expected, scan_tokens.scan_text(snippet))

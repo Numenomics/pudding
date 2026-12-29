@@ -32,9 +32,11 @@ FORBIDDEN_TOKENS: tuple[str, ...] = (
     "ofReduceBool",
     "trustCompiler",
     "skipKernelTC",
+    "Lean",
     "run_cmd",
     "run_meta",
     "run_elab",
+    "run_tac",
     "elab",
     "elab_rules",
     "macro",
@@ -46,7 +48,7 @@ FORBIDDEN_TOKENS: tuple[str, ...] = (
     "by_elab",
     "simproc",
     "dsimproc",
-    "addDecl",
+    "simproc_decl",
     "modifyEnv",
     "interpolatedStr",
     "dbg_trace",
@@ -57,19 +59,22 @@ CHALLENGE_FORBIDDEN_TOKENS: tuple[str, ...] = tuple(
 )
 
 # Extra structural patterns banned outright (instead of trying to lex every
-# Lean interpolated-string / logging / trace macro):
+# Lean interpolated-string / logging / trace / metaprogramming construct):
 # - `#eval`
 # - `<ident>!"..."` / `<ident>! "..."` (interpolated-string / bang-string macros like `s!`, `m!`, `f!`, `println!`, `panic!`, `k!`)
-# - `throwError*` and `log{Info,Warning,Error,NamedError}*`
+# - `throwError*`, `throwNamed*`, `log{Info,Warning,Error,Named}*`
 # - `trace[...]`
-# - `import Lean` (and `import Lean.*`)
+# - `addDecl*` (`addDecl`, `addDeclCore`, ...)
+# - `*_elab` (`command_elab`, `term_elab`, `tactic_elab`, `by_elab`, ...)
 _EXTRA_FORBIDDEN_PATTERNS: tuple[str, ...] = (
     r"#eval\b",
     r"\b\w+!\s*\"",
     r"\bthrowError\w*\b",
-    r"\blog(?:Info|Warning|Error|NamedError)\w*\b",
+    r"\b(?:throw|log)Named\w+\b",
+    r"\blog(?:Info|Warning|Error)\w*\b",
     r"\btrace\s*\[",
-    r"\bimport\s+(?:public\s+)?Lean\b",
+    r"\baddDecl\w*\b",
+    r"\b\w+_elab\b",
 )
 
 
