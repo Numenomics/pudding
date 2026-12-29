@@ -17,6 +17,7 @@ import NumenomicsPPL.SoaReversibility
 import NumenomicsPPL.OrderedSoftplus
 import NumenomicsPPL.NumericalKernels
 import NumenomicsPPL.WienerSurvival
+import NumenomicsPPL.AlgRewrite
 import NumenomicsPPL.Audit
 
 /-!

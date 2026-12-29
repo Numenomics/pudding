@@ -17,6 +17,7 @@ import NumenomicsPPL.DependentBijector
 import NumenomicsPPL.SoaReversibility
 import NumenomicsPPL.BijectorStability
 import NumenomicsPPL.WienerSurvival
+import NumenomicsPPL.AlgRewrite
 
 /-!
 # NumenomicsPPL axiom audit
@@ -429,3 +430,49 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.wiener_lapse_mixture_lintegral_eq_one
 #print axioms NumenomicsPPL.wiener_lapse_log_mix_stable
 #print axioms NumenomicsPPL.witness_wiener_survival_and_lapse
+
+-- AlgRewrite
+#print axioms NumenomicsPPL.AlgStep.ofEq
+#print axioms NumenomicsPPL.AlgStep.ofAeEq
+#print axioms NumenomicsPPL.AlgCert.ae_eq
+#print axioms NumenomicsPPL.AlgCert.withDensity_eq
+#print axioms NumenomicsPPL.AlgCert.toSoundRewrite
+#print axioms NumenomicsPPL.AlgCert.preserves_totalMass
+#print axioms NumenomicsPPL.AlgCert.preserves_logEvidence_ennreal
+#print axioms NumenomicsPPL.AlgCert.preserves_logEvidence_real
+#print axioms NumenomicsPPL.AlgCert.prependPipeline
+#print axioms NumenomicsPPL.SoundRewritePipeline.snoc
+#print axioms NumenomicsPPL.AlgCert.appendPipeline
+#print axioms NumenomicsPPL.AlgCert.prependPipeline_preserves_evidence
+#print axioms NumenomicsPPL.AlgCert.appendPipeline_preserves_evidence
+#print axioms NumenomicsPPL.AlgCert.densitySpec_toSoundRewrite
+#print axioms NumenomicsPPL.AlgShiftCert.ofAlgCert
+#print axioms NumenomicsPPL.AlgShiftCert.trans
+#print axioms NumenomicsPPL.AlgShiftCert.addCongr
+#print axioms NumenomicsPPL.AlgShiftCert.symm
+#print axioms NumenomicsPPL.AlgShiftCert.withDensity_eq
+#print axioms NumenomicsPPL.AlgShiftCert.totalMass_eq
+#print axioms NumenomicsPPL.AlgShiftCert.logEvidence_ennreal_eq
+#print axioms NumenomicsPPL.AlgShiftCert.zero_shift_exact
+#print axioms NumenomicsPPL.sicmGroupPrec_nonneg
+#print axioms NumenomicsPPL.sicmGroupPrec_pos
+#print axioms NumenomicsPPL.sicm_weighted_quadratic_group_eq
+#print axioms NumenomicsPPL.sicm_weighted_quadratic_group_logQuad_eq
+#print axioms NumenomicsPPL.sicm_weighted_quadratic_group_cert
+#print axioms NumenomicsPPL.sicm_weighted_quadratic_group_sound
+#print axioms NumenomicsPPL.sicm_weighted_quadratic_group_evidence
+#print axioms NumenomicsPPL.gram_residual_sq_sum_eq
+#print axioms NumenomicsPPL.hoisted_gram_quadratic_eq
+#print axioms NumenomicsPPL.hoisted_gram_quadratic_cert
+#print axioms NumenomicsPPL.hoisted_gram_quadratic_sound
+#print axioms NumenomicsPPL.hoisted_gram_quadratic_evidence
+#print axioms NumenomicsPPL.scale_cancellation_sq_eq
+#print axioms NumenomicsPPL.scale_cancellation_loglik_eq
+#print axioms NumenomicsPPL.scale_cancellation_gram_eq
+#print axioms NumenomicsPPL.measurable_scaleReparamMap
+#print axioms NumenomicsPPL.scale_reparam_pushforward
+#print axioms NumenomicsPPL.scale_reparam_sound
+#print axioms NumenomicsPPL.scale_cancellation_sound
+#print axioms NumenomicsPPL.scale_cancellation_evidence
+#print axioms NumenomicsPPL.witness_sicm_group_quadratic
+#print axioms NumenomicsPPL.witness_hoisted_gram_and_scale_cancel
