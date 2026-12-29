@@ -38,8 +38,11 @@ jobs:
           GATE_DIR="${RUNNER_TEMP}/trusted-gate"
           rm -rf "${GATE_DIR}"
           mkdir -p "${GATE_DIR}"
-          gate_from_base="false"
-          if [ "${EVENT_NAME}" = "pull_request" ] && [ -n "${PR_BASE_SHA}" ]; then
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            if [ -z "${PR_BASE_SHA}" ]; then
+              echo "ERROR: pull_request event missing PR_BASE_SHA" >&2
+              exit 1
+            fi
             gate_edits="$(git diff --name-only "${PR_BASE_SHA}...HEAD" -- \
               comparator/verify.py comparator/scan_tokens.py comparator/baseline.json \
               comparator/test_gates.py overlap/audit_receipt.py overlap/check.py \
@@ -50,17 +53,9 @@ jobs:
             if [ -n "${gate_edits}" ]; then
               echo "::warning::PR modifies verification gate file(s) (requires manual CODEOWNERS review): $(printf '%s' "${gate_edits}" | tr '\n' ' ')"
             fi
-            if git cat-file -e "${PR_BASE_SHA}:comparator/scan_tokens.py" 2>/dev/null \
-              && git cat-file -e "${PR_BASE_SHA}:comparator/verify.py" 2>/dev/null; then
-              git show "${PR_BASE_SHA}:comparator/verify.py" > "${GATE_DIR}/verify.py"
-              git show "${PR_BASE_SHA}:comparator/scan_tokens.py" > "${GATE_DIR}/scan_tokens.py"
-              gate_from_base="true"
-              echo "Loaded trusted gate scripts from base revision ${PR_BASE_SHA}"
-            else
-              echo "::notice::Base revision ${PR_BASE_SHA} predates trusted gate scripts; bootstrapping from checkout"
-              cp comparator/verify.py "${GATE_DIR}/verify.py"
-              cp comparator/scan_tokens.py "${GATE_DIR}/scan_tokens.py"
-            fi
+            git show "${PR_BASE_SHA}:comparator/verify.py" > "${GATE_DIR}/verify.py"
+            git show "${PR_BASE_SHA}:comparator/scan_tokens.py" > "${GATE_DIR}/scan_tokens.py"
+            echo "Loaded trusted gate scripts from base revision ${PR_BASE_SHA}"
           else
             cp comparator/verify.py "${GATE_DIR}/verify.py"
             cp comparator/scan_tokens.py "${GATE_DIR}/scan_tokens.py"
@@ -69,7 +64,6 @@ jobs:
           verify_sha256="$(sha256sum "${GATE_DIR}/verify.py" | awk '{print $1}')"
           scan_sha256="$(sha256sum "${GATE_DIR}/scan_tokens.py" | awk '{print $1}')"
           echo "gate_dir=${GATE_DIR}" >> "${GITHUB_OUTPUT}"
-          echo "gate_from_base=${gate_from_base}" >> "${GITHUB_OUTPUT}"
           echo "verify_sha256=${verify_sha256}" >> "${GITHUB_OUTPUT}"
           echo "scan_tokens_sha256=${scan_sha256}" >> "${GITHUB_OUTPUT}"
 
@@ -156,8 +150,8 @@ jobs:
       - name: Run axiom audit and verify standard-only axioms
         working-directory: lean
         env:
+          EVENT_NAME: ${{ github.event_name }}
           GATE_DIR: ${{ steps.trusted-gate.outputs.gate_dir }}
-          GATE_FROM_BASE: ${{ steps.trusted-gate.outputs.gate_from_base }}
           EXPECTED_SCAN_SHA256: ${{ steps.trusted-gate.outputs.scan_tokens_sha256 }}
           PR_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
         run: |
@@ -168,7 +162,11 @@ jobs:
           # tampering) requires a separate verification job (tracked follow-up).
           FRESH_GATE="$(mktemp -d "${RUNNER_TEMP}/trusted-post-XXXXXX")"
           trap 'rm -rf "${FRESH_GATE}"' EXIT
-          if [ "${GATE_FROM_BASE}" = "true" ] && [ -n "${PR_BASE_SHA}" ]; then
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            if [ -z "${PR_BASE_SHA}" ]; then
+              echo "ERROR: pull_request event missing PR_BASE_SHA" >&2
+              exit 1
+            fi
             git -C "${GITHUB_WORKSPACE}" show "${PR_BASE_SHA}:comparator/scan_tokens.py" > "${FRESH_GATE}/scan_tokens.py"
           else
             cp "${GATE_DIR}/scan_tokens.py" "${FRESH_GATE}/scan_tokens.py"
@@ -241,9 +239,11 @@ jobs:
           GATE_DIR="${RUNNER_TEMP}/trusted-gate"
           rm -rf "${GATE_DIR}"
           mkdir -p "${GATE_DIR}"
-          if [ "${EVENT_NAME}" = "pull_request" ] && [ -n "${PR_BASE_SHA}" ] \
-            && git cat-file -e "${PR_BASE_SHA}:comparator/scan_tokens.py" 2>/dev/null \
-            && git cat-file -e "${PR_BASE_SHA}:comparator/verify.py" 2>/dev/null; then
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            if [ -z "${PR_BASE_SHA}" ]; then
+              echo "ERROR: pull_request event missing PR_BASE_SHA" >&2
+              exit 1
+            fi
             git show "${PR_BASE_SHA}:comparator/verify.py" > "${GATE_DIR}/verify.py"
             git show "${PR_BASE_SHA}:comparator/scan_tokens.py" > "${GATE_DIR}/scan_tokens.py"
             echo "Loaded trusted gate scripts from base revision ${PR_BASE_SHA}"
@@ -450,9 +450,11 @@ jobs:
           GATE_DIR="${RUNNER_TEMP}/trusted-gate"
           rm -rf "${GATE_DIR}"
           mkdir -p "${GATE_DIR}"
-          if [ "${EVENT_NAME}" = "pull_request" ] && [ -n "${PR_BASE_SHA}" ] \
-            && git cat-file -e "${PR_BASE_SHA}:comparator/scan_tokens.py" 2>/dev/null \
-            && git cat-file -e "${PR_BASE_SHA}:comparator/verify.py" 2>/dev/null; then
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            if [ -z "${PR_BASE_SHA}" ]; then
+              echo "ERROR: pull_request event missing PR_BASE_SHA" >&2
+              exit 1
+            fi
             git show "${PR_BASE_SHA}:comparator/verify.py" > "${GATE_DIR}/verify.py"
             git show "${PR_BASE_SHA}:comparator/scan_tokens.py" > "${GATE_DIR}/scan_tokens.py"
             echo "Loaded trusted gate scripts from base revision ${PR_BASE_SHA}"
