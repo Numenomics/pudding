@@ -1,0 +1,11 @@
+# Require manual maintainer review for any change to verification gates,
+# pinned comparator baselines, CI workflows, or the TCB specification.
+/comparator/verify.py @sims1253
+/comparator/scan_tokens.py @sims1253
+/comparator/baseline.json @sims1253
+/comparator/test_gates.py @sims1253
+/.github/workflows/verify.yml @sims1253
+/.github/workflows/verify-ppl.yml @sims1253
+/.github/workflows/paranoid.yml @sims1253
+/.github/CODEOWNERS @sims1253
+/TRUSTED.md @sims1253

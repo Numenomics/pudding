@@ -25,20 +25,25 @@ with its proved `solution_module` under `lean/src/`:
 
 In Lean `v4.37.0`:
 
-- **3 of 11** challenge files (`DiscoveryScreen`, `IntraLogSumExpAndTreeV06`,
+- **3 of 22** challenge files (`DiscoveryScreen`, `IntraLogSumExpAndTreeV06`,
   `RefereeRisk`) use `module` + `public import` + `@[expose] public section`.
-- **4 of 11** (`MultiChartTailBridge`, `MultiDriverCgtt`, `SplitHarmonicWindow`,
+- **4 of 22** (`MultiChartTailBridge`, `MultiDriverCgtt`, `SplitHarmonicWindow`,
   `WalnutsNutsBridge`) use legacy `import` because `Cascade.Specs.*` are not yet
   Lean `module` files (`cannot import non-module ... from module`).
-- **4 of 11** (`AntitheticDefensiveV06`, `FactorizedLiftAndFrozenIsV06`,
-  `SchurCollapseV06`, `SharpTruncatedTvV06`) use legacy `import` because Lean
-  `v4.37.0` computes a different `ReducibilityHints.regular` height under
-  `module` vs non-`module` (e.g., `peel`: `22` vs `23`, `signVec`: `5` vs `23`),
-  and `Lake/Check/Compare.lean`'s strict `ConstantInfo` equality rejects any
-  height mismatch even when `type` and `value` are bit-for-bit identical.
-- **Direct `lake comparator` note for `MultiDriverCgtt.json`**: `10/11` specs
-  pass `--check-local-challenges` directly. `MultiDriverCgtt.json` passes
-  pinned base-ref verification (`verify.py`), while direct comparison against
+- **15 of 22** (`AdaptiveWalnutsV06`, `AntitheticDefensiveV06`, `BasinEvidence`,
+  `CascadeV070`, `ChildFunnels`, `CoordinateSymmetry`,
+  `FactorizedLiftAndFrozenIsV06`, `HiddenMarkov`, `MultiParentFunnelAndBasinV06`,
+  `PrincipledFixesV063`, `SchurCollapseV06`, `SelectedWindow`,
+  `SharpTruncatedTvV06`, `StraightLine`, `StructuralPassAndContractV06`) use
+  legacy `import`, either because Lean `v4.37.0` computes a different
+  `ReducibilityHints.regular` height under `module` vs non-`module` (e.g.,
+  `peel`: `22` vs `23`, `signVec`: `5` vs `23`, which `Lake/Check/Compare.lean`'s
+  strict `ConstantInfo` equality rejects even when `type` and `value` are
+  bit-for-bit identical) or because they import non-`module` `Cascade.*` /
+  Mathlib modules.
+- **Direct `lake comparator` note for `MultiDriverCgtt.json`**: `21/22` specs
+  target direct comparison against `ComparatorChallenges.*`. `MultiDriverCgtt.json`
+  passes pinned base-ref verification (`verify.py`), while direct comparison against
   `ComparatorChallenges.MultiDriverCgtt` fails solely on `vecDotCLM` because
   `src/Cascade/Transforms/MultiDriverCgtt.lean` calls `private lemma
   vecDot_add_right` inside `vecDotCLM`'s `map_add'` field (which Lean mangles
@@ -71,11 +76,24 @@ python3 -B comparator/verify.py --base-ref origin/main
 
 # Run a single spec
 python3 -B comparator/verify.py --spec DiscoveryScreen
+
+# Independent multi-kernel replay (--paranoid: leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron)
+python3 -B comparator/verify.py --paranoid --spec DiscoveryScreen
+
+# Independently replay all audited declarations in Foundations, Sbi, NumenomicsPPL, and Cascade
+python3 -B comparator/verify.py --replay-audits --paranoid
+
+# Run the negative-control mutation test suite (add --with-lean for live lake comparator mutants)
+python3 -B comparator/test_gates.py
 ```
 
-When `--base-ref` already contains `comparator/baseline.json`, `verify.py` loads
-the baseline from `--base-ref` (not the working tree) so a pull request cannot
-bypass drift detection by editing `baseline.json` alongside a theorem.
+When `--base-ref` is passed, `verify.py` loads `comparator/baseline.json` from
+`--base-ref` (not the working tree) and resolves every spec whose challenge file
+exists at `--base-ref` from that base commit SHA — `"challenge_ref": "local"` is
+permitted only for brand-new specs that do not yet exist at `--base-ref`. On PRs,
+CI executes `verify.py` and [`scan_tokens.py`](scan_tokens.py) from the base
+revision outside the PR checkout; see [`../TRUSTED.md`](../TRUSTED.md) for the
+explicit TCB.
 
 To pre-export challenges from a trusted tree for repeated or air-gapped checks:
 
@@ -149,7 +167,11 @@ from `"solution_module"`) and is pinned in [`baseline.json`](baseline.json).
 | [`AntitheticDefensiveV06.json`](AntitheticDefensiveV06.json) | `Cascade.Bridges.AntitheticDefensiveV06` ([source](../lean/src/Cascade/Bridges/AntitheticDefensiveV06.lean)) | 13 | Antithetic unbiasedness/variance dominance/ESS bounds, Schur antithetic conditional & joint unbiasedness, defensive mixture shrinkage, Kish ESS & T1 gate |
 | [`IntraLogSumExpAndTreeV06.json`](IntraLogSumExpAndTreeV06.json) | `Cascade.Transforms.IntraLogSumExpAndTreeV06` ([source](../lean/src/Cascade/Transforms/IntraLogSumExpAndTreeV06.lean)) | 13 | Tempered log-sum-exp bounds, weight order preservation & ratio lifting, signed logistic/cosh identities, evidence & composite TV error bounds |
 | [`FactorizedLiftAndFrozenIsV06.json`](FactorizedLiftAndFrozenIsV06.json) | `Cascade.Bridges.FactorizedLiftAndFrozenIsV06` ([source](../lean/src/Cascade/Bridges/FactorizedLiftAndFrozenIsV06.lean)) | 17 | Lift TV/KL invariance, Gaussian diagonal marginalization, frozen-dependent unbiasedness, SNIS MSE/bias bounds, factorized lift product variance & log budget |
-| [`SharpTruncatedTvV06.json`](SharpTruncatedTvV06.json) | `Cascade.Certificates.SharpTruncatedTvV06` ([source](../lean/src/Cascade/Certificates/SharpTruncatedTvV06.json)) | 12 | Sharp truncated TV & log-evidence ratio bounds with 3-point attainment, leave-one-spare marginal TV bound, Rademacher probe miss bounds & tightness |
+| [`SharpTruncatedTvV06.json`](SharpTruncatedTvV06.json) | `Cascade.Certificates.SharpTruncatedTvV06` ([source](../lean/src/Cascade/Certificates/SharpTruncatedTvV06.lean)) | 12 | Sharp truncated TV & log-evidence ratio bounds with 3-point attainment, leave-one-spare marginal TV bound, Rademacher probe miss bounds & tightness |
+| [`AdaptiveWalnutsV06.json`](AdaptiveWalnutsV06.json) | `Cascade.Kernels.AdaptiveWalnutsV06` ([source](../lean/src/Cascade/Kernels/AdaptiveWalnutsV06.lean)) | 33 | Fisher geometric-mean diagonal positivity/clamping/log-shrinkage, DPLR metric conditioning & whitening, adaptive WALNUTS continuation ratios |
+| [`MultiParentFunnelAndBasinV06.json`](MultiParentFunnelAndBasinV06.json) | `Cascade.Transforms.MultiParentFunnelAndBasinV06` ([source](../lean/src/Cascade/Transforms/MultiParentFunnelAndBasinV06.lean)) | 21 | Multi-parent bounded-log-scale triangular funnel diffeomorphism bijectivity/Jacobian and entropy-adjusted basin escape bounds |
+| [`StructuralPassAndContractV06.json`](StructuralPassAndContractV06.json) | `Cascade.Transforms.StructuralPassAndContractV06` ([source](../lean/src/Cascade/Transforms/StructuralPassAndContractV06.lean)) | 34 | Structural hierarchical non-centering & Finnish horseshoe bijection, Pass 0 peel composition, structural-support CPR superset admission & `OutputContract` |
+| [`PrincipledFixesV063.json`](PrincipledFixesV063.json) | `Cascade.Transforms.PrincipledFixesV063` ([source](../lean/src/Cascade/Transforms/PrincipledFixesV063.lean)) | 38 | Composed affine peel, additive target splitting, scale-equivariant Fisher shrinkage, funnel log-scale identity, separating-hyperplane scout barrier |
 | [`CascadeV070.json`](CascadeV070.json) | `Cascade.Transforms.CascadeV070` ([source](../lean/src/Cascade/Transforms/CascadeV070.lean)) | 27 | Score-subspace intersection & conditional-Gaussian transport, Householder frame & block-norm log-scale, elliptical-mixture score span & constant-Hessian uniqueness, partial non-centering, plate-shared SPD metric, matrix geometric mean Riccati, Woodbury inverse & determinant lemma, v0.6 schedule gates |
 | [`BasinEvidence.json`](BasinEvidence.json) | `Cascade.Transforms.BasinEvidence` ([source](../lean/src/Cascade/Transforms/BasinEvidence.lean)) | 42 | Shape bias of the per-coordinate basin score (zero in the plane, unbounded in three dimensions), bridge identity for the log mass, two e-value tests for the total mass and for the mass of one basin at any sample size, no bound from pooled draws of chains that did not mix, probability of a wrong drop, mass and expectation error from dropped basins, overlap at least `exp(-KL)` |
 | [`CoordinateSymmetry.json`](CoordinateSymmetry.json) | `Cascade.Transforms.CoordinateSymmetry` ([source](../lean/src/Cascade/Transforms/CoordinateSymmetry.lean)) | 24 | Signed permutations that preserve a density: gradients move with them, the search commutes with them and determines them, false candidates are exposed at almost every point of a line, moving draws by a random symmetry keeps the posterior, and gives it exactly if the draws agree with it on all sets that no symmetry changes, products of symmetries that form a group, count of the symmetries that keep a basin, mass of the copies of a basin and the rule that drops it, spread of chains pooled over copies |

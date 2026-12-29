@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
+import importlib.util
 import json
 import os
 import pathlib
@@ -39,19 +40,72 @@ import threading
 import time
 from typing import Any
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
+
+
+def _load_sibling_scan_tokens() -> Any:
+    """Load `scan_tokens.py` from the same directory as this script (works under `python3 -I`)."""
+    mod_path = SCRIPT_DIR / "scan_tokens.py"
+    if not mod_path.is_file():
+        raise RuntimeError(f"Missing sibling token scanner: {mod_path}")
+    spec = importlib.util.spec_from_file_location("_pudding_scan_tokens", str(mod_path))
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Unable to load sibling token scanner: {mod_path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+_SCAN_TOKENS = _load_sibling_scan_tokens()
+
+
+def _default_repo_root() -> pathlib.Path:
+    env_root = (os.environ.get("PUDDING_REPO_ROOT") or "").strip()
+    if env_root:
+        return pathlib.Path(env_root).resolve()
+    return SCRIPT_DIR.parent
+
+
+ROOT = _default_repo_root()
 COMPARATOR_DIR = ROOT / "comparator"
 LEAN_DIR = ROOT / "lean"
 CHALLENGES_DIR = LEAN_DIR / "challenges" / "ComparatorChallenges"
 BASELINE_PATH = COMPARATOR_DIR / "baseline.json"
 AUDIT_PATH = LEAN_DIR / "src" / "Cascade" / "Audit.lean"
 
+
+def configure_paths(root: pathlib.Path) -> None:
+    """Point module-level repo paths at ``root`` (supports trusted-gate execution and tests)."""
+    global ROOT, COMPARATOR_DIR, LEAN_DIR, CHALLENGES_DIR, BASELINE_PATH, AUDIT_PATH
+    ROOT = root.resolve()
+    COMPARATOR_DIR = ROOT / "comparator"
+    LEAN_DIR = ROOT / "lean"
+    CHALLENGES_DIR = LEAN_DIR / "challenges" / "ComparatorChallenges"
+    BASELINE_PATH = COMPARATOR_DIR / "baseline.json"
+    AUDIT_PATH = LEAN_DIR / "src" / "Cascade" / "Audit.lean"
+
+
 ALLOWED_AXIOMS = ["propext", "Quot.sound", "Classical.choice"]
 ALLOWED_AXIOMS_SET = frozenset(ALLOWED_AXIOMS)
 CHALLENGE_LIB = "ComparatorChallenges"
-CHALLENGE_FORBIDDEN = re.compile(
-    r"\b(admit|axiom|native_decide|bv_decide|unsafe|opaque|implemented_by|extern|maxHeartbeats)\b"
+
+# Independent checkers bundled with Lean v4.37.0 `--paranoid` (in addition to `Lean default`).
+PARANOID_REQUIRED_KERNELS: tuple[str, ...] = (
+    "Lean default",
+    "Lean paranoid",
+    "lean4lean",
+    "nanoda",
+    "con-leche",
+    "con-ron",
 )
+
+# Audited Lean libraries eligible for independent `lake check --from-export` replay.
+AUDIT_REPLAY_TARGETS: dict[str, tuple[list[str], list[str]]] = {
+    "Cascade": (["Cascade"], ["lean/src/Cascade/Audit.lean"]),
+    "Foundations": (["Foundations"], ["lean/src/Foundations/Audit.lean"]),
+    "Sbi": (["Sbi"], ["lean/src/Sbi/Prism/Audit.lean", "lean/src/Sbi/PfnAudit.lean"]),
+    "NumenomicsPPL": (["NumenomicsPPL"], ["lean/src/NumenomicsPPL/Audit.lean"]),
+}
 
 # Built-in kernel constants required by Lean v4.37.0's `lake comparator`
 # (see Lake/CLI/Check.lean `primitiveTargets`).
@@ -115,6 +169,18 @@ def git_show_json(ref: str, rel_path: str) -> dict[str, Any] | None:
     return json.loads(proc.stdout)
 
 
+def git_path_exists(ref: str, rel_path: str) -> bool:
+    proc = run(["git", "-C", str(ROOT), "cat-file", "-e", f"{ref}:{rel_path}"])
+    return proc.returncode == 0
+
+
+def challenge_exists_at_ref(ref: str, name: str) -> bool:
+    stem = pathlib.Path(name).stem
+    return git_path_exists(
+        ref, f"lean/challenges/ComparatorChallenges/{stem}.lean"
+    ) or git_path_exists(ref, f"comparator/{name}")
+
+
 def resolve_commit(ref: str) -> str:
     proc = run(["git", "-C", str(ROOT), "rev-parse", "--verify", f"{ref}^{{commit}}"])
     if proc.returncode != 0:
@@ -156,6 +222,8 @@ def validate_baseline_schema(baseline: dict[str, Any], source: str) -> None:
     ref = baseline.get("challenge_ref")
     if not isinstance(ref, str) or not ref:
         raise RuntimeError(f"{source}: missing or empty challenge_ref")
+    if ref == "local":
+        raise RuntimeError(f"{source}: top-level challenge_ref cannot be 'local'")
     specs = baseline.get("specs")
     if not isinstance(specs, dict) or not specs:
         raise RuntimeError(f"{source}: missing or empty specs map")
@@ -199,20 +267,16 @@ def effective_spec_challenge_ref(
 ) -> str:
     """Resolve the challenge source for ``name`` (a git commit SHA or ``"local"``).
 
-    - When ``--base-ref`` is given and ``name`` is already pinned in
-      ``trusted_baseline``, always export from ``base_sha`` so a PR cannot
-      weaken an already-pinned spec.
-    - Otherwise, use the per-spec ``challenge_ref`` if present (falling back
-      to ``local_baseline["challenge_ref"]``). The special value ``"local"``
-      selects ``lake comparator`` against ``ComparatorChallenges.<stem>`` for
-      a spec whose statement is being introduced or revised before its merge
-      commit SHA exists on ``main``.
+    - When ``--base-ref`` is given and ``name`` is already in ``trusted_baseline``
+      OR its challenge/spec file already exists at ``base_sha``, ALWAYS export
+      from ``base_sha`` (even if a legacy baseline entry said ``"local"``), so a
+      PR can never co-edit a pinned challenge statement and its proof.
+    - ``"local"`` is only permitted for brand-new specs that do not yet exist at
+      ``--base-ref`` (or local pre-merge runs without ``--base-ref``).
     """
-    if explicit_base_ref and name in trusted_baseline["specs"]:
-        pin = trusted_baseline["specs"][name]
-        if pin.get("challenge_ref") == "local":
-            return "local"
-        return base_sha
+    if explicit_base_ref:
+        if name in trusted_baseline["specs"] or challenge_exists_at_ref(base_sha, name):
+            return base_sha
 
     pin = local_baseline["specs"].get(name, {})
     raw_ref = pin.get("challenge_ref") or local_baseline["challenge_ref"]
@@ -227,6 +291,9 @@ def validate_specs(
     local_baseline: dict[str, Any],
     base_sha: str,
     audited: set[str],
+    *,
+    explicit_base_ref: bool = False,
+    forbid_local_pins: bool = False,
 ) -> None:
     errors: list[str] = []
 
@@ -295,27 +362,7 @@ def validate_specs(
             errors.append(f"{name}: missing challenge file {chal_file.relative_to(ROOT)}")
         else:
             raw_chal = chal_file.read_text(encoding="utf-8")
-            out_chars: list[str] = []
-            ci, cn, depth = 0, len(raw_chal), 0
-            while ci < cn:
-                if depth == 0 and raw_chal[ci : ci + 2] == "--":
-                    while ci < cn and raw_chal[ci] != "\n":
-                        ci += 1
-                    out_chars.append(" ")
-                elif raw_chal[ci : ci + 2] == "/-":
-                    if depth == 0:
-                        out_chars.append(" ")
-                    depth += 1
-                    ci += 2
-                elif depth > 0 and raw_chal[ci : ci + 2] == "-/":
-                    depth -= 1
-                    ci += 2
-                else:
-                    if depth == 0:
-                        out_chars.append(raw_chal[ci])
-                    ci += 1
-            chal_text = "".join(out_chars)
-            bad_tokens = sorted(set(CHALLENGE_FORBIDDEN.findall(chal_text)))
+            bad_tokens = sorted(set(_SCAN_TOKENS.scan_text(raw_chal, allow_sorry=True)))
             if bad_tokens:
                 errors.append(
                     f"{name}: forbidden tokens in {chal_file.relative_to(ROOT)}: {bad_tokens}"
@@ -366,7 +413,11 @@ def validate_specs(
                 )
             # Prevent downgrading a pinned commit challenge_ref to "local".
             local_pin = local_baseline_specs.get(name, {})
-            if pin.get("challenge_ref") != "local" and local_pin.get("challenge_ref") == "local":
+            if forbid_local_pins and local_pin.get("challenge_ref") == "local":
+                errors.append(
+                    f"{name}: 'local' challenge_ref is forbidden; pin to a merged commit SHA"
+                )
+            elif pin.get("challenge_ref") != "local" and local_pin.get("challenge_ref") == "local":
                 errors.append(
                     f"{name}: cannot downgrade pinned challenge_ref to 'local'"
                 )
@@ -387,6 +438,16 @@ def validate_specs(
                     errors.append(
                         f"{name}: theorem_names hash {digest} does not match baseline.json {local_pin['theorem_names_sha256']}"
                     )
+                if local_pin.get("challenge_ref") == "local":
+                    if forbid_local_pins:
+                        errors.append(
+                            f"{name}: 'local' challenge_ref is forbidden; pin to a merged commit SHA"
+                        )
+                    elif explicit_base_ref and challenge_exists_at_ref(base_sha, name):
+                        errors.append(
+                            f"{name}: challenge file already exists at {base_sha[:12]}; "
+                            "'local' challenge_ref is only allowed for brand-new specs"
+                        )
             # Also guard legacy base revisions that predate baseline.json.
             legacy = git_show_json(base_sha, f"comparator/{name}")
             if legacy is not None:
@@ -832,7 +893,13 @@ def build_and_export_challenges(
 def format_failure_reason(report: dict[str, Any]) -> str:
     inner = report.get("report", {})
     reasons: list[str] = []
-    for step in ("build_solution", "export_solution", "compare_statements", "check_axioms"):
+    for step in (
+        "build_report",
+        "build_solution",
+        "export_solution",
+        "compare_statements",
+        "check_axioms",
+    ):
         info = inner.get(step, {})
         if info.get("judgement") == "failure":
             out = info.get("output", {})
@@ -852,15 +919,37 @@ def format_failure_reason(report: dict[str, Any]) -> str:
     return "; ".join(reasons) or f"judgement={report.get('judgement')!r}"
 
 
+def _check_kernel_reports(
+    kernel_reports: dict[str, Any], *, paranoid: bool
+) -> tuple[bool, list[str], list[str]]:
+    """Validate kernel replay verdicts in a `lake comparator` or `lake check` JSON report."""
+    required = PARANOID_REQUIRED_KERNELS if paranoid else ("Lean default",)
+    passed: list[str] = []
+    problems: list[str] = []
+    for kname, kinfo in sorted(kernel_reports.items()):
+        if isinstance(kinfo, dict) and kinfo.get("judgement") == "success":
+            passed.append(kname)
+        else:
+            problems.append(f"kernel[{kname}]={kinfo.get('judgement') if isinstance(kinfo, dict) else kinfo!r}")
+    for req in required:
+        if req not in kernel_reports:
+            problems.append(f"missing required kernel {req!r}")
+    return (len(problems) == 0), passed, problems
+
+
 def run_comparator(
     name: str,
     challenge_export: pathlib.Path | None,
     timeout: int,
+    *,
+    paranoid: bool = False,
 ) -> tuple[bool, str]:
     spec_path = COMPARATOR_DIR / name
     cmd = ["lake", "comparator", f"--config={spec_path}"]
     if challenge_export is not None:
         cmd.append(f"--challenge-from-export={challenge_export}")
+    if paranoid:
+        cmd.append("--paranoid")
     cmd.append("--json")
     proc = run(cmd, cwd=LEAN_DIR, timeout=timeout)
     stdout = proc.stdout.strip()
@@ -872,17 +961,122 @@ def run_comparator(
         return False, f"rc={proc.returncode}, invalid JSON ({exc}): {stdout[:300]}"
 
     inner = report.get("report", {})
+    kernels_ok, passed_kernels, kernel_problems = _check_kernel_reports(
+        inner.get("kernel_reports", {}), paranoid=paranoid
+    )
     ok = (
         proc.returncode == 0
         and report.get("judgement") == "accepted"
         and report.get("sandboxed") is True
         and inner.get("compare_statements", {}).get("judgement") == "success"
         and inner.get("check_axioms", {}).get("judgement") == "success"
-        and inner.get("kernel_reports", {}).get("Lean default", {}).get("judgement") == "success"
+        and kernels_ok
     )
     if ok:
-        return True, "accepted (sandboxed, statement-matched, axioms-clean, kernel-replayed)"
-    return False, format_failure_reason(report)
+        k_desc = ", ".join(passed_kernels)
+        return True, f"accepted (sandboxed, statement-matched, axioms-clean, kernels=[{k_desc}])"
+    reason = format_failure_reason(report)
+    if kernel_problems and "kernel[" not in reason:
+        reason = f"{reason}; {'; '.join(kernel_problems)}"
+    return False, reason
+
+
+def load_audit_target_decls(target_name: str) -> tuple[list[str], list[str]]:
+    """Return ``(lake_modules, declaration_names)`` for an audit replay target."""
+    if target_name not in AUDIT_REPLAY_TARGETS:
+        raise RuntimeError(
+            f"Unknown audit target {target_name!r}; expected one of {sorted(AUDIT_REPLAY_TARGETS)}"
+        )
+    modules, audit_rel_paths = AUDIT_REPLAY_TARGETS[target_name]
+    decls: list[str] = []
+    for rel_path in audit_rel_paths:
+        audit_path = ROOT / rel_path
+        if not audit_path.is_file():
+            raise RuntimeError(f"Missing audit file for {target_name}: {audit_path}")
+        found = _SCAN_TOKENS.parse_print_axioms_decls(audit_path.read_text(encoding="utf-8"))
+        if not found:
+            raise RuntimeError(f"No `#print axioms` declarations found in {audit_path}")
+        decls.extend(found)
+    return list(modules), list(dict.fromkeys(decls))
+
+
+def run_audit_replay(
+    target_name: str,
+    *,
+    timeout: int,
+    paranoid: bool = False,
+    skip_build: bool = False,
+) -> tuple[bool, str]:
+    """Export all audited declarations for ``target_name`` and replay via `lake check --from-export`."""
+    modules, decls = load_audit_target_decls(target_name)
+    if not skip_build:
+        t_build = time.monotonic()
+        print(f"Building {target_name} ({', '.join(modules)}) for audit replay...")
+        build_proc = run(["lake", "build", *modules], cwd=LEAN_DIR, timeout=timeout, capture=False)
+        if build_proc.returncode != 0:
+            return False, f"lake build {' '.join(modules)} failed (rc={build_proc.returncode})"
+        print(f"Built {target_name} in {time.monotonic() - t_build:.1f}s")
+
+    targets = list(dict.fromkeys(QUOT_BUILTINS + PRIMITIVE_TARGETS + decls))
+    with tempfile.TemporaryDirectory(prefix=f"pudding-audit-replay-{target_name}-") as tmpdir:
+        export_path = pathlib.Path(tmpdir) / f"{target_name}.ndjson"
+        t_exp = time.monotonic()
+        with export_path.open("w", encoding="utf-8") as fh:
+            exp_proc = subprocess.run(
+                ["lake", "env", "leanexport", *modules, "--", *targets],
+                cwd=str(LEAN_DIR),
+                stdout=fh,
+                stderr=subprocess.PIPE,
+                text=True,
+                timeout=timeout,
+            )
+        if exp_proc.returncode != 0 or export_path.stat().st_size == 0:
+            return (
+                False,
+                f"leanexport failed for {target_name} (rc={exp_proc.returncode}): {exp_proc.stderr.strip()[:500]}",
+            )
+        print(
+            f"Exported {len(decls)} audited declaration(s) for {target_name} "
+            f"({export_path.stat().st_size} bytes, {time.monotonic() - t_exp:.1f}s)"
+        )
+
+        cmd = ["lake", "check", f"--from-export={export_path}"]
+        if paranoid:
+            cmd.append("--paranoid")
+        cmd.append("--json")
+        t_chk = time.monotonic()
+        proc = run(cmd, cwd=LEAN_DIR, timeout=timeout)
+        stdout = proc.stdout.strip()
+        if not stdout:
+            return False, f"lake check rc={proc.returncode}, empty stdout, stderr={proc.stderr.strip()[:500]}"
+        try:
+            report = json.loads(stdout)
+        except json.JSONDecodeError as exc:
+            return False, f"lake check rc={proc.returncode}, invalid JSON ({exc}): {stdout[:300]}"
+
+        inner = report.get("report", {})
+        kernels_ok, passed_kernels, kernel_problems = _check_kernel_reports(
+            inner.get("kernel_reports", {}), paranoid=paranoid
+        )
+        ok = (
+            proc.returncode == 0
+            and report.get("judgement") == "accepted"
+            and report.get("sandboxed") is True
+            and inner.get("check_axioms", {}).get("judgement") == "success"
+            and kernels_ok
+        )
+        elapsed = time.monotonic() - t_chk
+        if ok:
+            k_desc = ", ".join(passed_kernels)
+            return (
+                True,
+                f"accepted {len(decls)} audited decls in {elapsed:.1f}s "
+                f"(sandboxed, axioms-clean, kernels=[{k_desc}])",
+            )
+        reason = format_failure_reason(report)
+        if kernel_problems and "kernel[" not in reason:
+            reason = f"{reason}; {'; '.join(kernel_problems)}"
+        return False, reason
 
 
 CORE_COMPARATOR_PATHS = frozenset(
@@ -892,8 +1086,10 @@ CORE_COMPARATOR_PATHS = frozenset(
         "lean/lakefile.toml",
         "lean/lakefile.lean",
         "comparator/verify.py",
+        "comparator/scan_tokens.py",
         "comparator/baseline.json",
         ".github/workflows/verify.yml",
+        ".github/workflows/paranoid.yml",
     }
 )
 
@@ -968,9 +1164,42 @@ def detect_changed_specs(
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
+        "--repo-root",
+        type=pathlib.Path,
+        default=None,
+        help="Repository root to verify (defaults to $PUDDING_REPO_ROOT or parent of comparator/)",
+    )
+    parser.add_argument(
         "--base-ref",
         default=None,
         help="Git ref/commit SHA for the immutable challenge export (default: baseline.json challenge_ref)",
+    )
+    parser.add_argument(
+        "--forbid-local-pins",
+        action="store_true",
+        help="Reject any 'local' challenge_ref entries in comparator/baseline.json",
+    )
+    parser.add_argument(
+        "--paranoid",
+        action="store_true",
+        help="Enable Lean 4.37 independent multi-kernel replay (leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron)",
+    )
+    parser.add_argument(
+        "--replay-audits",
+        action="store_true",
+        help="Export and replay audited declarations from Foundations, Sbi, NumenomicsPPL, and Cascade via `lake check --from-export`",
+    )
+    parser.add_argument(
+        "--audit-target",
+        action="append",
+        choices=sorted(AUDIT_REPLAY_TARGETS),
+        default=None,
+        help="Restrict --replay-audits to the named library target (repeatable; default: all)",
+    )
+    parser.add_argument(
+        "--skip-build",
+        action="store_true",
+        help="Skip `lake build` before exporting in --replay-audits (requires pre-built .olean files)",
     )
     parser.add_argument(
         "--check-manifest-only",
@@ -1052,6 +1281,10 @@ def parse_args() -> argparse.Namespace:
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be >= 1")
+    if args.audit_target and not args.replay_audits:
+        parser.error("--audit-target requires --replay-audits")
+    if args.skip_build and not args.replay_audits:
+        parser.error("--skip-build requires --replay-audits")
     if args.export_challenges_only:
         if args.export_challenges_to is None:
             parser.error("--export-challenges-only requires --export-challenges-to")
@@ -1072,6 +1305,7 @@ def _run_comparators(
     timeout: int,
     jobs: int,
     prebuild_modules: list[str],
+    paranoid: bool = False,
 ) -> int:
     if len(selected) > 1 and jobs > 1 and prebuild_modules:
         t_pre = time.monotonic()
@@ -1084,7 +1318,7 @@ def _run_comparators(
     def _run_one(item: tuple[str, dict[str, Any]]) -> tuple[str, bool, str, float]:
         name, _ = item
         t0 = time.monotonic()
-        ok, msg = run_comparator(name, exports[name], timeout=timeout)
+        ok, msg = run_comparator(name, exports[name], timeout=timeout, paranoid=paranoid)
         return name, ok, msg, time.monotonic() - t0
 
     eff_jobs = max(1, min(jobs, len(selected)))
@@ -1116,10 +1350,45 @@ def main() -> int:
         sys.stderr.reconfigure(line_buffering=True)
 
     args = parse_args()
+    if args.repo_root is not None:
+        configure_paths(args.repo_root)
+
+    if args.replay_audits:
+        targets = args.audit_target or sorted(AUDIT_REPLAY_TARGETS)
+        failures = 0
+        for target_name in targets:
+            t0 = time.monotonic()
+            ok, msg = run_audit_replay(
+                target_name,
+                timeout=args.timeout,
+                paranoid=args.paranoid,
+                skip_build=args.skip_build,
+            )
+            status = "PASS" if ok else "FAIL"
+            print(f"  [{status}] audit-replay:{target_name} ({time.monotonic() - t0:.1f}s): {msg}")
+            if not ok:
+                failures += 1
+        if failures:
+            print(
+                f"\nFAILED: {failures}/{len(targets)} audit replay target(s) rejected",
+                file=sys.stderr,
+            )
+            return 1
+        print(f"\nPASSED: all {len(targets)} audit replay target(s) accepted")
+        return 0
+
     specs = load_local_specs()
     audited = load_audited_theorems()
     trusted_baseline, local_baseline, base_sha = load_trusted_baseline(args.base_ref)
-    validate_specs(specs, trusted_baseline, local_baseline, base_sha, audited)
+    validate_specs(
+        specs,
+        trusted_baseline,
+        local_baseline,
+        base_sha,
+        audited,
+        explicit_base_ref=(args.base_ref is not None),
+        forbid_local_pins=args.forbid_local_pins,
+    )
 
     if args.print_base_export_key:
         print(
@@ -1194,6 +1463,7 @@ def main() -> int:
                 timeout=args.timeout,
                 jobs=args.jobs,
                 prebuild_modules=prebuild,
+                paranoid=args.paranoid,
             )
             if failures:
                 print(
@@ -1331,6 +1601,7 @@ def main() -> int:
             timeout=args.timeout,
             jobs=args.jobs,
             prebuild_modules=prebuild,
+            paranoid=args.paranoid,
         )
 
         if failures:
