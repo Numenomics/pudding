@@ -330,7 +330,9 @@ lemma measurable_hmmJointWeight {Θ : Type*} [MeasurableSpace Θ]
 
 /-- Exact posterior Markov kernel on `Θ × (Fin (n + 1) → Fin S)` reconstructing the discrete HMM
 state sequence `z` given `θ` from its exact posterior probabilities `w(θ, z) / Z(θ)` (proven
-equal to the sequential FFBS backward-sampling law in `hmm_ffbs_factorization`). -/
+equal to the sequential FFBS backward-sampling law in `hmm_ffbs_factorization` when `Z(θ) ≠ 0`
+and all `π`, `A`, `e` weights are finite; on the `ν`-null set `Z(θ) = 0`, the kernel falls back
+to `Measure.dirac (θ, default)`). -/
 def hmmPosteriorKernel {Θ : Type*} [MeasurableSpace Θ]
     (n S : ℕ) [NeZero S]
     (π : Θ → Fin S → ℝ≥0∞) (A : Θ → Fin S → Fin S → ℝ≥0∞)
@@ -350,7 +352,8 @@ Eliminates the discrete state sequence `z : Fin (n + 1) → Fin S` from the join
 weighted by the exact forward DP marginal `∑ s, hmmForwardVec (π θ) (A θ) n (e θ) s` together
 with the exact fiberwise conditional posterior reconstruction kernel `hmmPosteriorKernel`
 (whose point masses equal the sequential FFBS backward-sampling probabilities by
-`hmm_ffbs_factorization`). -/
+`hmm_ffbs_factorization` when `Z(θ) ≠ 0` and all `π`, `A`, `e` weights are finite; the `Z(θ) = 0`
+set has reduced measure zero). -/
 theorem hmm_marginal_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ)
     (n S : ℕ) [NeZero S]
     (π : Θ → Fin S → ℝ≥0∞) (A : Θ → Fin S → Fin S → ℝ≥0∞)

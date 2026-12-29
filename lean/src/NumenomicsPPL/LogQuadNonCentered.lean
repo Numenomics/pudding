@@ -268,13 +268,6 @@ theorem nonCentered_grouped_logQuad_eq {N G : ℕ} (grp : Fin N → Fin G)
   simp only [I]
   ring
 
-/-- Soundness of Pass 4 1D non-centered Gaussian block-diagonal elimination.
-
-Eliminates an independent plate `z : Fin G → ℝ` of standard-normal latents (`z[g] ~ N(0, 1)`)
-coupled to `N` heteroscedastic observations `y[i] ~ N(μ(θ) + τ(θ) * z[grp i], s(i, θ))`
-(for ANY measurable `μ, τ : Θ → ℝ` and strictly positive `s : Fin N → Θ → ℝ`, without requiring
-`τ > 0`), yielding the marginalized measure on `Θ` together with the exact conditional Gaussian
-Markov kernel for `z`. -/
 lemma measurable_nonCenteredGroup_P {Θ : Type*} [MeasurableSpace Θ] {N G : ℕ}
     (grp : Fin N → Fin G) (y : Fin N → ℝ) (μ τ : Θ → ℝ) (s : Fin N → Θ → ℝ)
     (hτ : Measurable τ) (hs : ∀ i, Measurable (s i)) (g : Fin G) :
@@ -294,7 +287,13 @@ lemma measurable_nonCenteredGroup_b {Θ : Type*} [MeasurableSpace Θ] {N G : ℕ
   exact Finset.measurable_sum I fun i _ =>
     (measurable_const.div ((hs i).pow_const 2)).mul (measurable_const.sub hμ)
 
-/-- Soundness of Pass 4 1D non-centered `BlockDiag` Gaussian elimination. -/
+/-- Soundness of Pass 4 1D non-centered `BlockDiag` Gaussian elimination.
+
+Eliminates an independent plate `z : Fin G → ℝ` of standard-normal latents (`z[g] ~ N(0, 1)`)
+coupled to `N` heteroscedastic observations `y[i] ~ N(μ(θ) + τ(θ) * z[grp i], s(i, θ))`
+(for ANY measurable `μ, τ : Θ → ℝ` and strictly positive `s : Fin N → Θ → ℝ`, without requiring
+`τ > 0`), yielding the marginalized measure on `Θ` together with the exact fiberwise conditional
+Gaussian Markov kernel for `z`. -/
 theorem logQuad_nonCentered_blockDiag_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ)
     (N G : ℕ) (grp : Fin N → Fin G) (y : Fin N → ℝ)
     (μ τ : Θ → ℝ) (s : Fin N → Θ → ℝ)

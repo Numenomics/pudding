@@ -9,13 +9,15 @@ A `SoundRewrite μ ν K` certifies that pushing the explicitly exposed target me
 through the explicitly exposed Markov kernel `K : Kernel Y X` recovers the original measure `μ`
 on `X` (`ν.bind K = μ`).
 
-Exposing `ν` and `K` directly in the type prevents trivial constant-kernel inhabitants (where an
-existential `ν` could be a point mass and `K` a constant kernel ignoring `Y`).
+Exposing `ν` and `K` directly in the type makes the target measure and reconstruction kernel
+explicit (rather than existentially hidden), though plain `SoundRewrite μ ν K` by itself still
+admits constant kernels `Kernel.const Y ρ` whenever `ρ` is a probability measure with
+`ν Set.univ • ρ = μ` (see `const_kernel_soundRewrite_iff`).
 
 For elimination passes (`Θ × Z → Θ`), `FiberwiseSoundRewrite μ ν K` additionally requires
 `IsFiberwiseKernel K` (`K θ (S ×ˢ Set.univ) = S.indicator 1 θ`, equivalently
 `(K θ).map Prod.fst = Measure.dirac θ`), which yields the exact pushforward-marginal identity
-`μ.map Prod.fst = ν` and rules out EVERY constant kernel `Kernel.const Θ ρ` on any space `Θ`
+`μ.map Prod.fst = ν` and **excludes every constant kernel** `Kernel.const Θ ρ` on any space `Θ`
 admitting a measurable set separating two points.
 
 * `SoundRewrite.refl` — identity rewrite via `Kernel.id`.
@@ -40,8 +42,10 @@ namespace NumenomicsPPL
 on `Y`, witnessed by the explicitly exposed Markov kernel `K : Kernel Y X` such that
 `ν.bind K = μ`.
 
-Exposing `ν` and `K` directly in the type prevents trivial constant-kernel inhabitants where an
-existential `ν` could be a point mass and `K` a constant kernel ignoring `Y`. -/
+Exposing `ν` and `K` makes the rewritten measure and reconstruction kernel visible in the type
+(plain `SoundRewrite` itself still permits constant kernels per `const_kernel_soundRewrite_iff`;
+elimination passes use `FiberwiseSoundRewrite`, which requires `IsFiberwiseKernel K` and excludes
+all constant-kernel inhabitants). -/
 structure SoundRewrite {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (μ : Measure X) (ν : Measure Y) (K : Kernel Y X) : Prop where
   /-- `K` is a Markov kernel (`K y Set.univ = 1` for all `y`). -/

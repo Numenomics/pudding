@@ -15,7 +15,7 @@ pipeline composed exclusively of `SoundRewrite` passes — preserves total measu
 constant / model evidence `Z`), `log Z`, unnormalized density integrals, and
 `AdmittedExactNormalization` (`NormalizationProvenance::Exact`).
 
-* `soundRewrite_totalMass_eq` — `r.ν Set.univ = μ Set.univ` for any `SoundRewrite`.
+* `soundRewrite_totalMass_eq` — `ν Set.univ = μ Set.univ` for any `SoundRewrite μ ν K`.
 * `soundRewrite_comp_totalMass_eq` — closure under two-step composition.
 * `SoundRewritePipeline`, `SoundRewritePipeline.compose`, `soundRewritePipeline_totalMass_eq` —
   arbitrary-length heterogeneous pass pipelines preserve `Set.univ` identically.
