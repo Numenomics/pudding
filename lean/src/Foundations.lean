@@ -44,6 +44,7 @@ import Foundations.IrCharts
 import Foundations.IrChartsSpec
 import Foundations.LangevinDiffusion
 import Foundations.LangevinDiffusionSpec
+import Foundations.LgoMarginalizationDpi
 import Foundations.MCMCErgodic
 import Foundations.MCMCErgodicSpec
 import Foundations.MciBarker

@@ -48,6 +48,7 @@ import Foundations.MethodOpt
 import Foundations.MetricAndSbi
 import Foundations.QuantitativeSbc
 import Foundations.Transform
+import Foundations.LgoMarginalizationDpi
 
 /-!
 # Foundations axiom and specification audit
@@ -536,6 +537,11 @@ example : Cascade.Phase3HighDBnnSpec.HighDSymT2MixtureInvarianceProp := Cascade.
 #print axioms Cascade.Phase3SMCAndResampling.rao_blackwellized_is_variance_reduction
 #print axioms Cascade.Phase3SMCAndResampling.split_rhat_within_between_bounds
 #print axioms Cascade.Phase3SMCAndResampling.mcse_ess_scaling_bound
+#print axioms Cascade.Phase3SMCAndResampling.ess_tempering_zero
+#print axioms Cascade.Phase3SMCAndResampling.ess_tempering_pos
+#print axioms Cascade.Phase3SMCAndResampling.ess_tempering_continuous
+#print axioms Cascade.Phase3SMCAndResampling.ess_tempering_strict_anti
+#print axioms Cascade.Phase3SMCAndResampling.ess_tempering_bisection_unique_root
 #print axioms Cascade.Phase3ProbMatrix.schur_complement_2x2_pd
 #print axioms Cascade.Phase3ProbMatrix.bivariate_gaussian_conditional_var_reduction
 #print axioms Cascade.Phase3ProbMatrix.sherman_morrison_rank1_identity
@@ -1057,3 +1063,10 @@ end
 #print axioms Foundations.QuantitativeSbc.signedScore_range
 #print axioms Foundations.QuantitativeSbc.contest_signed_upper_bound
 #print axioms Foundations.QuantitativeSbc.contest_signed_beats_nonneg
+
+-- LgoMarginalizationDpi (5)
+#print axioms Foundations.LgoMarginalizationDpi.lgo_marginalization_chi2_dpi
+#print axioms Foundations.LgoMarginalizationDpi.normal_lgo_precision_threshold
+#print axioms Foundations.LgoMarginalizationDpi.normal_lgo_conditional_infinite_vs_marginal_finite
+#print axioms Foundations.LgoMarginalizationDpi.normal_lgo_conjugate_likelihood_ratio
+#print axioms Foundations.LgoMarginalizationDpi.normal_lgo_conditional_finite_below_threshold
