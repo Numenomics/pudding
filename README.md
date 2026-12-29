@@ -4,6 +4,39 @@
 
 > Deductive MIR verification (`cargo-anneal`) and dynamic memory/concurrency checks (Miri) live directly alongside the Rust source in [`numenomics/crates/numenomics-kernels`](https://github.com/Numenomics/numenomics/tree/main/crates/numenomics-kernels).
 
+## Verify in 2 minutes
+
+Everything a skeptic needs to audit the proof base and Trusted Computing Base (TCB):
+
+- **[`TRUSTED.md`](TRUSTED.md) — Explicit Trusted Computing Base:**
+  - **2,984 total audited declarations** across five `*Audit.lean` files: **444 comparator-pinned theorems** (22 specs, pinned to base-revision commits in [`comparator/baseline.json`](comparator/baseline.json)) + **2,540 remaining audited declarations** across `Cascade` (1,858), `Foundations` (611), `Sbi` (`Prism` 128 + `Pfn` 61), and `NumenomicsPPL` (326).
+  - **Fail-closed `PR_BASE_SHA` extraction:** On PRs, [`.github/workflows/verify.yml`](.github/workflows/verify.yml) and [`.github/workflows/verify-ppl.yml`](.github/workflows/verify-ppl.yml) extract [`comparator/verify.py`](comparator/verify.py) and [`comparator/scan_tokens.py`](comparator/scan_tokens.py) from `github.event.pull_request.base.sha` into a read-only runner-temp directory outside the PR checkout (failing closed if extraction fails) and run static checks before any untrusted PR build.
+  - **Static token & metaprogramming scanner:** [`comparator/scan_tokens.py`](comparator/scan_tokens.py) rejects `sorry`, `sorryAx`, `admit`, `axiom`, `native_decide`, `bv_decide`, `unsafe`, `opaque`, `implemented_by`, `extern`, `maxHeartbeats`, `ofReduceBool`, `trustCompiler`, `skipKernelTC`, `#eval`, Lean metaprogramming / environment-mutation constructs (`\bLean\b`, `elab`, `*_elab`, `elab_rules`, `macro`, `macro_rules`, `syntax`, `declare_syntax_cat`, `initialize`, `builtin_initialize`, `simproc`, `dsimproc`, `simproc_decl`, `addDecl*`, `modifyEnv`, `run_cmd`, `run_meta`, `run_elab`, `run_tac`, `interpolatedStr`), interpolated/logging/trace calls, and symlinks as defense-in-depth alongside independent kernel replay.
+- **[`lean/src/NumenomicsPPL/`](lean/src/NumenomicsPPL/) & [`.github/workflows/verify-ppl.yml`](.github/workflows/verify-ppl.yml) — Compiler rewrite soundness (Passes 3–5):**
+  - Certified `SoundRewrite` passes covering **HMM** marginalization & LOO deletion (`HmmMarginal.lean`), **LogQuad** conjugate block elimination (`LogQuad.lean`, `LogQuadMv.lean`, `LogQuadNonCentered.lean`, `LogQuadMultiObsMasked.lean`), **Dense GP** (`#186`: `DenseGp.lean`, `DenseGpDensity.lean`, `DenseGpKernel.lean`, `DenseGpMatheron.lean`, `DenseGpDerivative.lean`), **Residual Composition** (`ResidualComposition.lean`), and **Non-Centering** (`NonCenter.lean`).
+  - PRs use `slean` for fast feedback (non-authoritative); pushes to `main` verify the full `NumenomicsPPL/Audit.lean` (326 declarations) with stock Lean `v4.37.0` and require 13 named soundness theorems covering all nine certified passes, residual composition, and dense GP fiber preservation, Matheron reconstruction, and marginal derivative.
+- **[`.github/workflows/paranoid.yml`](.github/workflows/paranoid.yml) — Independent multi-kernel replay (`--paranoid`):**
+  - Runs weekly (Sunday 04:00 UTC) and on `workflow_dispatch` inside `bwrap` sandboxes (read-only `/`, no network). Replays all 22 comparator specs (444 theorems) via `lake comparator --paranoid`, all 2,984 audited declarations via `lake check --from-export --paranoid`, and the full negative-control mutation suite (`comparator/test_gates.py --with-lean`).
+  - In addition to `Lean default` (Lean `v4.37.0` C++ kernel), every export must pass all five independent checkers bundled in Lean `v4.37.0`: `Lean paranoid` (`leanchecker-paranoid`), `lean4lean`, `nanoda`, `con-leche`, and `con-ron`.
+
+### Local 1-command replay
+
+```bash
+# Fast offline check of baseline pins, spec policies, challenge files, and Audit.lean coverage
+python3 -B comparator/verify.py --check-manifest-only
+
+# Multi-kernel --paranoid replay of a single comparator spec (requires bwrap on Linux)
+python3 -B comparator/verify.py --paranoid --spec DiscoveryScreen
+
+# Multi-kernel --paranoid replay of all 2,984 audited declarations across all four libraries
+python3 -B comparator/verify.py --replay-audits --paranoid
+
+# Negative-control mutation suite (add --with-lean for live lake comparator mutants)
+python3 -B comparator/test_gates.py
+```
+
+See [`comparator/README.md`](comparator/README.md) for the full 22-spec table, base-ref challenge exports, and manual `leanexport` / `lake check` commands.
+
 ## Lean 4 libraries (`lean/src/`)
 
 The four libraries use Lean and Mathlib `v4.37.0`.
@@ -18,9 +51,9 @@ The four libraries use Lean and Mathlib `v4.37.0`.
 - **`Foundations`** (`lean/src/Foundations/`): Reusable probability, Bayesian inference, decision theory, exponential families, information geometry, concentration, Markov chain ergodicity, Langevin diffusions, variational bounds, sequential Monte Carlo, RQMC theory, and quantitative SBC finite-sample limits and contest certificates (`QuantitativeSbc`).
   - [Finite posterior calculations](lean/src/Foundations/Posterior/README.md) include whole-batch selection, marked-path and paired-run comparisons, rejection envelopes, finite sweeps and the cost of reporting a finite distribution.
 - **`Sbi`** (`lean/src/Sbi/`): `Prism` simulation-based inference (`Sbi/Prism/`: support bijections, chart-mixture rational-quadratic flows, permutation-invariant summaries, EM stacking, and prior shift), split-conformal calibration (`Sbi/Calibration.lean`), and `DeFinettiEpistemicPFN` projective predictive laws and integer certificates (`Sbi/Pfn/`).
-- **`NumenomicsPPL`** (`lean/src/NumenomicsPPL/`): Denotational measure semantics and certified `SoundRewrite` compiler passes (`IR`, `SoundRewrite`, `FpRewrite`, `PassCerts`), exact HMM forward/FFBS discrete marginalization and LOO deletion (`HmmMarginal`), conjugate univariate, multivariate, non-centered, and masked multi-observation Gaussian block elimination (`LogQuad`, `LogQuadMv`, `LogQuadNonCentered`, `LogQuadMultiObsMasked`), dense RBF GP marginalization, gradients and Matheron reconstruction (`DenseGp`), sequential elimination (`ResidualComposition`), hierarchical non-centering and grouped sufficient statistics (`NonCenter`), numerically stable bijectors and kernels (`BijectorStability`, `DependentBijector`, `OrderedSoftplus`, `NumericalKernels`), and leapfrog/SOA reversibility (`SoaReversibility`).
+- **`NumenomicsPPL`** (`lean/src/NumenomicsPPL/`): Denotational measure semantics and certified `SoundRewrite` compiler passes (`IR`, `SoundRewrite`, `FpRewrite`, `PassCerts`), exact HMM forward/FFBS discrete marginalization and LOO deletion (`HmmMarginal`), conjugate univariate, multivariate, non-centered, and masked multi-observation Gaussian block elimination (`LogQuad`, `LogQuadMv`, `LogQuadNonCentered`, `LogQuadMultiObsMasked`), dense RBF GP marginalization, gradients and Matheron reconstruction (`DenseGp`, `#186`), sequential elimination (`ResidualComposition`), hierarchical non-centering and grouped sufficient statistics (`NonCenter`), numerically stable bijectors and kernels (`BijectorStability`, `DependentBijector`, `OrderedSoftplus`, `NumericalKernels`), and leapfrog/SOA reversibility (`SoaReversibility`).
 
-[`comparator/`](comparator/README.md) holds the `lake comparator` specifications (444 theorems across 22 Cascade and Referee v2 modules), separate statement-only `ComparatorChallenges.*` modules under `lean/challenges/`, and [`comparator/verify.py`](comparator/verify.py), which also checks every theorem statement and referenced definition against an immutable base-ref export pinned in [`comparator/baseline.json`](comparator/baseline.json). You can also [replay every audited proof](comparator/README.md#replay-every-audited-proof) in the Lean kernel or across all bundled independent checkers (`--paranoid`). See [`TRUSTED.md`](TRUSTED.md) for the explicit Trusted Computing Base (TCB).
+[`comparator/`](comparator/README.md) holds the `lake comparator` specifications (444 theorems across 22 Cascade and Referee v2 modules), separate statement-only `ComparatorChallenges.*` modules under [`lean/challenges/`](lean/challenges/), and [`comparator/verify.py`](comparator/verify.py), which checks every theorem statement and referenced definition against an immutable base-ref export pinned in [`comparator/baseline.json`](comparator/baseline.json).
 
 ## Build and audit
 
@@ -37,7 +70,7 @@ lake env lean src/Sbi/PfnAudit.lean
 lake env lean src/NumenomicsPPL/Audit.lean
 ```
 
-[CI](.github/workflows/verify.yml) and [Verify PPL](.github/workflows/verify-ppl.yml) reject `sorry`, `admit`, `axiom`, `native_decide`, `bv_decide`, `unsafe`, `opaque`, `implemented_by`, `extern`, and `maxHeartbeats` in Lean code under `lean/src/` and `overlap/`.
+[CI](.github/workflows/verify.yml) and [Verify PPL](.github/workflows/verify-ppl.yml) enforce the full [`comparator/scan_tokens.py`](comparator/scan_tokens.py) ban across `lean/src/` and `overlap/` and verify `#print axioms` output against `propext`, `Classical.choice`, and `Quot.sound` only. See [`TRUSTED.md`](TRUSTED.md) for the complete TCB and what lies outside the proof kernel boundary.
 
 ## Separate hypergraph reduction
 
