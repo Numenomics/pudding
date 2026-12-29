@@ -12,8 +12,10 @@ import FloatLib.Numerics.MixedError.Basic
 Track 9 pilot (`Numenomics/pudding#157`) integrating pinned `FloatLib`
 (`lean-dojo/FloatLib@fdbbf09`, v4.6.0, IEEE-754 binary64) with
 `Cascade.Transforms.CollapsedCoreEvidence` while strictly remaining inside the three standard
-Lean kernel rules (`propext`, `Classical.choice`, `Quot.sound`) and avoiding
-`NativeFPU.Unchecked` and `Posit` surfaces.
+Lean kernel rules (`propext`, `Classical.choice`, `Quot.sound`). `NativeFPU.Unchecked` is
+strictly excluded (0 modules in import closure); 17 `Formats.Posit.*` modules are imported
+transitively through `Algebraic/Rounding/Proof.lean` and `Runtime.lean`, but zero Posit
+constants appear in the exported proof closure of the 24 theorems.
 
 ## Main Components
 
@@ -47,9 +49,15 @@ Lean kernel rules (`propext`, `Classical.choice`, `Quot.sound`) and avoiding
 
 4. **Rounded `log Z` enclosure bridging `Cascade.Transforms.CollapsedCoreEvidence`:**
    * `rounded_logZ_enclosure_sound` and `collapsedCore_rounded_logZ_enclosure_sound` prove that
-     outward-widened binary64-accumulated bounds `[logZ_lb_hat - Δ_lb, logZ_ub_hat + Δ_ub]`
-     rigorously enclose the exact marginal log-evidence `Real.log (centeredFullEvidence ...)`
+     for binary64-accumulated `logZ_lb_hat`, `logZ_ub_hat` (accumulated via the left-fold over
+     `Model.logAddExp`), the exact real-valued widened endpoints
+     `[toReal logZ_lb_hat - Δ_lb, toReal logZ_ub_hat + Δ_ub]` rigorously enclose the exact
+     marginal log-evidence `Real.log (centeredFullEvidence ...)`
      (`= Real.log (nonCenteredFullEvidence ...)`), supporting `L_k = 0` on the terminal bin.
+     Here `logZ_lb_hat` and `logZ_ub_hat` are binary64 (`B64`), while `Δ_lb`, `Δ_ub`, and the
+     widened endpoints `toReal logZ_hat ∓ Δ` are exact reals (`ℝ`) — computing the final widened
+     endpoints in `f64` still requires directed rounding — and `δ_lb`, `δ_ub`, `δ_C` are assumed
+     evaluation error bounds on the input log-bin terms and log-constant.
 
 5. **Concrete Non-Vacuity Witnesses:**
    * `witness_b64_logAddExp` instantiates `logAddExp_b64_finite_of_bound`,
@@ -236,7 +244,11 @@ def Log1pNonnegContract (log1pFn : B64 → B64) (ε_log1p η_log1p : ℝ) : Prop
 /-- Decomposed IEEE binary64 `log_add_exp`:
 `max(a, b) + log1pFn(expFn(min(a, b) - max(a, b)))`, using exact binary64 comparison on finite
 operands (`toReal a ≤ toReal b`), IEEE binary64 subtraction `Model.sub`, parameterized `expFn`
-and `log1pFn`, and IEEE binary64 addition `Model.add`. -/
+and `log1pFn`, and IEEE binary64 addition `Model.add`.
+
+**Finiteness scope:** `Model.toReal` maps `±∞` (and NaN) to `0`, so calls or folds seeded with
+`-∞` are out of scope and excluded by the explicit `Model.isFinite` hypotheses on every theorem
+below. -/
 def logAddExpDecomposed (expFn log1pFn : B64 → B64) (a b : B64) : B64 :=
   if Model.toReal a ≤ Model.toReal b then
     Model.add b (log1pFn (expFn (Model.sub a b)))
@@ -1283,10 +1295,12 @@ theorem abs_toReal_add_logZ_const_sub_le (lse_hat C_hat : B64) (logZ_quad C Δ_l
 given any measurable partition covering `(0, π / 2)` (up to null sets) whose exact bin lower and
 upper sums are represented in log-space as `∑ exp(xs_lb i)` (over active positive lower bins
 `Fin (m + 1)`) and `∑ exp(xs_ub j)` (over upper bins `Fin (n + 1)`), and binary64-accumulated
-`logZ_lb_hat = Model.add lse_lb C_hat` and `logZ_ub_hat = Model.add lse_ub C_hat` with certified
-accumulation errors `Δ_lb`, `Δ_ub` and constant error `δ_C`, the outward-widened binary64
-enclosure `[toReal logZ_lb_hat - Δ_lb_tot, toReal logZ_ub_hat + Δ_ub_tot]` rigorously encloses
-`Real.log (Z * Real.exp C)`. -/
+`logZ_lb_hat = Model.add lse_lb C_hat` and `logZ_ub_hat = Model.add lse_ub C_hat` with assumed
+accumulation errors `Δ_lb`, `Δ_ub` and constant error `δ_C`, the exact real-valued widened
+interval `[toReal logZ_lb_hat - Δ_lb_tot, toReal logZ_ub_hat + Δ_ub_tot]` rigorously encloses
+`Real.log (Z * Real.exp C)`. Here `logZ_lb_hat` and `logZ_ub_hat` are binary64 (`B64`), while
+`Δ_lb_tot`, `Δ_ub_tot`, and `toReal logZ_hat ∓ Δ` are exact reals (`ℝ`); computing the final
+widened endpoints in `f64` still requires directed rounding. -/
 theorem rounded_logZ_enclosure_sound {κ : Type*} [Fintype κ] {m n : ℕ}
     (I : κ → Set ℝ) (L U : κ → ℝ) (f : ℝ → ℝ) (C : ℝ)
     (hm : ∀ k, MeasurableSet (I k))
@@ -1329,12 +1343,18 @@ theorem rounded_logZ_enclosure_sound {κ : Type*} [Fintype κ] {m n : ℕ}
 
 /-- End-to-end Paper 27 rounded `log Z` enclosure bridging
 `CollapsedCoreEvidence.collapsedCore_enclosure_sound` with `FloatLib` binary64 `logSumExpFold`
-accumulation (using `Model.logAddExp`) and IEEE binary64 `Model.add` for `evidenceLogConst`.
+accumulation (left-fold over `Model.logAddExp`) and IEEE binary64 `Model.add` for
+`evidenceLogConst`.
 
-Proves that outward-widened binary64-accumulated bounds
-`[toReal logZ_lb_hat - Δ_lb_tot, toReal logZ_ub_hat + Δ_ub_tot]` rigorously enclose the exact
-full hierarchical marginal log-evidence `Real.log (centeredFullEvidence p m₀ s σ y)`
-(`= Real.log (nonCenteredFullEvidence p m₀ s σ y)`), handling `L_k = 0` on the terminal bin. -/
+Proves that for binary64-accumulated `logZ_lb_hat` and `logZ_ub_hat`, the exact real-valued
+widened bounds `[toReal logZ_lb_hat - Δ_lb_tot, toReal logZ_ub_hat + Δ_ub_tot]` rigorously
+enclose the exact full hierarchical marginal log-evidence
+`Real.log (centeredFullEvidence p m₀ s σ y)`
+(`= Real.log (nonCenteredFullEvidence p m₀ s σ y)`), handling `L_k = 0` on the terminal bin.
+Here `logZ_lb_hat` and `logZ_ub_hat` are binary64 (`B64`), while `Δ_lb_tot`, `Δ_ub_tot`, and
+`toReal logZ_hat ∓ Δ` are exact reals (`ℝ`) — computing the final widened endpoints in `f64`
+still requires directed rounding — and `δ_lb`, `δ_ub`, `δ_C` are assumed evaluation error bounds
+on the binary64 bin terms and log-constant. -/
 theorem collapsedCore_rounded_logZ_enclosure_sound {ι κ : Type*}
     [Fintype ι] [Nonempty ι] [Fintype κ] {m n : ℕ}
     (p m₀ s : ℝ) (σ y : ι → ℝ) (hp : 0 < p) (hσ : ∀ j, 0 < σ j) (hs : 0 < s)
@@ -1429,11 +1449,13 @@ theorem collapsedCore_rounded_logZ_enclosure_sound {ι κ : Type*}
 /-! ## Part 5: Concrete Non-Vacuity Witnesses -/
 
 /-- Concrete binary64 `log_add_exp` non-vacuity witness on `a = +1`, `b = -1` (exercising both
-`a > b` and `b < a` orderings), simultaneously instantiating:
-1. `logAddExp_b64_finite_of_bound` (`FloatLib`'s direct `Model.logAddExp`),
+`a > b` and `a < b` operand orderings via `(a, b)` and `(b, a)`), simultaneously instantiating:
+1. `logAddExp_b64_finite_of_bound` (`FloatLib`'s direct `Model.logAddExp`) on `(a, b) = (+1, -1)`
+   (`first > second`),
 2. `logAddExpDecomposed_correctlyRounded_bound` (decomposed `max + logp1(exp(-|a-b|))` with
-   `FloatLib`'s `CorrectlyRounded` kernels), and
-3. `logAddExpDecomposed_oneUlp_libm_bound` (explicit 1-ULP libm contract witness). -/
+   `FloatLib`'s `CorrectlyRounded` kernels) on `(a, b) = (+1, -1)` (`first > second`), and
+3. `logAddExpDecomposed_oneUlp_libm_bound` (explicit 1-ULP libm contract witness) on
+   `(b, a) = (-1, +1)` (`first < second`). -/
 theorem witness_b64_logAddExp :
     let a : B64 := Model.posOne FloatFormat.binary64
     let b : B64 := Model.negOne FloatFormat.binary64
@@ -1519,7 +1541,8 @@ theorem witness_b64_logAddExp :
 `σ = ![1, 2]`, `y = ![0, 1]`, 2-bin partition `[0, π / 4)` ∪ `[π / 4, π / 2)`):
 rounds the exact log-bin terms and `evidenceLogConst 2 1` into IEEE binary64 via
 `Model.roundReal`, accumulates them with binary64 `logSumExpFold` + `Model.add`, and proves
-rigorous outward-widened containment of `Real.log (centeredFullEvidence 1 0 1 σ y)`
+rigorous real-widened containment `[toReal logZ_lb_hat - Δ_lb_tot, toReal logZ_ub_hat + Δ_ub_tot]`
+of `Real.log (centeredFullEvidence 1 0 1 σ y)`
 (`= Real.log (nonCenteredFullEvidence 1 0 1 σ y)`). -/
 theorem witness_two_school_rounded_logZ_enclosure :
     let σ : Fin 2 → ℝ := ![1, 2]
