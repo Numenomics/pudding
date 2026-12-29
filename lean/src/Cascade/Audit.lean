@@ -1,3 +1,8 @@
+import Cascade.Kernels.LabelledMH
+import Cascade.Kernels.PartialWalnuts
+import Cascade.Kernels.WeightedWalnutsTree
+import Cascade.Kernels.FrozenReflection
+import Cascade.Transforms.DependentBasinEvidence
 import Cascade.Transforms.Transform
 import Cascade.Bridges.DefensiveIS
 import Cascade.Bridges.Rng
@@ -2230,3 +2235,58 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.Certificates.TwoSampleLevel.sum_sq_bounded_diffs
 #print axioms Cascade.Certificates.TwoSampleLevel.mcdiarmid_exponent_eq
 #print axioms Cascade.Certificates.TwoSampleLevel.singletonCount_le_of_barrier_guarded
+
+-- Partial trials, frozen reflections and dependent basin samples
+#print axioms Cascade.LabelledMH.Plan.move_nonneg
+#print axioms Cascade.LabelledMH.Plan.stay_nonneg
+#print axioms Cascade.LabelledMH.Plan.step_one
+#print axioms Cascade.LabelledMH.Plan.move_meas
+#print axioms Cascade.LabelledMH.Plan.step_meas
+#print axioms Cascade.LabelledMH.Plan.flux
+#print axioms Cascade.LabelledMH.Plan.edge_balance
+#print axioms Cascade.LabelledMH.Plan.expand
+#print axioms Cascade.LabelledMH.Plan.detailed_balance
+#print axioms Cascade.LabelledMH.Plan.invariant
+#print axioms Cascade.PartialWalnuts.mass_nonneg
+#print axioms Cascade.PartialWalnuts.mass_split
+#print axioms Cascade.PartialWalnuts.failure_cut
+#print axioms Cascade.PartialWalnuts.asymmetric_skip_witness
+#print axioms Cascade.PartialWalnuts.endpoint_involutive
+#print axioms Cascade.PartialWalnuts.failure_le_stay
+#print axioms Cascade.PartialWalnuts.reject_either
+#print axioms Cascade.PartialWalnuts.detailed_balance
+#print axioms Cascade.PartialWalnuts.invariant
+#print axioms Cascade.PartialWalnuts.edge_ratio
+#print axioms Cascade.PartialWalnuts.path_pos_iff
+#print axioms Cascade.PartialWalnuts.path_failure
+#print axioms Cascade.PartialWalnuts.reroot
+#print axioms Cascade.PartialWalnuts.merge_balance
+#print axioms Cascade.PartialWalnuts.cross_balance
+#print axioms Cascade.PartialWalnuts.doubling_balance
+#print axioms Cascade.PartialWalnuts.tree_balance
+#print axioms Cascade.PartialWalnuts.Trees.supported_tree
+#print axioms Cascade.PartialWalnuts.Trees.draw_balance
+#print axioms Cascade.PartialWalnuts.Trees.draw_nonneg
+#print axioms Cascade.PartialWalnuts.Trees.draw_sum
+#print axioms Cascade.PartialWalnuts.Trees.move_eq_proposal
+#print axioms Cascade.PartialWalnuts.Trees.integral_step
+#print axioms Cascade.PartialWalnuts.Trees.detailed_balance
+#print axioms Cascade.PartialWalnuts.Trees.step_one
+#print axioms Cascade.PartialWalnuts.Trees.invariant
+#print axioms Cascade.FrozenReflection.involutive
+#print axioms Cascade.FrozenReflection.unit_jacobian
+#print axioms Cascade.FrozenReflection.preserves_volume
+#print axioms Cascade.FrozenReflection.acceptance
+#print axioms Cascade.FrozenReflection.detailed_balance
+#print axioms Cascade.FrozenReflection.invariant
+#print axioms Cascade.FrozenReflection.Charts.remaining_pos
+#print axioms Cascade.FrozenReflection.Charts.proposal_sum
+#print axioms Cascade.FrozenReflection.Charts.cold_marginal
+#print axioms Cascade.FrozenReflection.Charts.jump_acceptance
+#print axioms Cascade.FrozenReflection.Charts.tempered_balance
+#print axioms Cascade.FrozenReflection.Charts.tempered_invariant
+#print axioms Cascade.FrozenReflection.compose_invariant
+#print axioms Cascade.FrozenReflection.mixture_invariant
+#print axioms Cascade.Transforms.BasinEvidence.chainBet_one_le
+#print axioms Cascade.Transforms.BasinEvidence.upperBet_one_valid
+#print axioms Cascade.Transforms.BasinEvidence.upperTest_one_reject
