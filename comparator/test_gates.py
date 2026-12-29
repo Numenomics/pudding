@@ -598,17 +598,73 @@ class TestForbiddenTokenScanner(unittest.TestCase):
         # R2-1: `@[init]` / `attribute [init]` / `@[builtin_init]` + `IO`.
         init_src = '@[init] def forge : IO Unit := pure ()\n'
         hits_init = scan_tokens.scan_text(init_src)
-        self.assertIn("@[init", hits_init)
+        self.assertIn("<forbidden-attr:init>", hits_init)
         self.assertIn("IO", hits_init)
 
         attr_init_src = "def forge : Unit := ()\nattribute [init] forge\n"
-        self.assertIn("attribute [init", scan_tokens.scan_text(attr_init_src))
+        self.assertIn("<forbidden-attr:init>", scan_tokens.scan_text(attr_init_src))
 
         builtin_init_src = "@[builtin_init] def forge : Unit := ()\n"
-        self.assertIn("@[builtin_init", scan_tokens.scan_text(builtin_init_src))
+        self.assertIn("<forbidden-attr:builtin_init>", scan_tokens.scan_text(builtin_init_src))
 
         guill_init_src = "@[«init»] def forge : Unit := ()\n"
-        self.assertIn("@[«init", scan_tokens.scan_text(guill_init_src))
+        self.assertIn("<forbidden-attr:init>", scan_tokens.scan_text(guill_init_src))
+
+        # R3: balanced-bracket attribute bypasses (`"]"` in string, nested `[A]`, `«]»`, unterminated `@[`, `BaseIO`/`EIO`/`timeit`).
+        for label, src, expected in (
+            (
+                "at-string-rbracket-init",
+                '@[deprecated "]" (since := "2026-01-01"), init] def forge := pure ()\n',
+                "<forbidden-attr:init>",
+            ),
+            (
+                "attr-string-rbracket-init",
+                'def forge2 := pure ()\nattribute [deprecated "]" (since := "2026-01-01"), init] forge2\n',
+                "<forbidden-attr:init>",
+            ),
+            (
+                "at-nested-list-init",
+                "@[aesop (rule_sets := [A]) safe, init] def forge3 := pure ()\n",
+                "<forbidden-attr:init>",
+            ),
+            (
+                "attr-nested-list-init",
+                "attribute [simp, aesop (rule_sets := [A]) safe, init] f\n",
+                "<forbidden-attr:init>",
+            ),
+            (
+                "at-guillemet-rbracket-init",
+                "@[foo «]», init] def forge4 := pure ()\n",
+                "<forbidden-attr:init>",
+            ),
+            (
+                "attr-guillemet-rbracket-norm-num",
+                "attribute [foo «]», norm_num] f\n",
+                "<forbidden-attr:norm_num>",
+            ),
+            (
+                "at-nested-list-positivity",
+                "@[aesop (rule_sets := [A]), positivity] def p := ()\n",
+                "<forbidden-attr:positivity>",
+            ),
+            (
+                "unterminated-at-attr-list",
+                "@[simp\ndef f := 1\n",
+                "<lex-error:unterminated attribute list>",
+            ),
+            (
+                "unterminated-attribute-list",
+                "attribute [simp\ndef f := 1\n",
+                "<lex-error:unterminated attribute list>",
+            ),
+            ("base-io", "def f : BaseIO Unit := pure ()\n", "BaseIO"),
+            ("eio", "def f : EIO Empty Unit := pure ()\n", "EIO"),
+            ("timeit", 'def f := timeit "RAN" (pure ())\n', "timeit"),
+            ("allocprof", 'def f := allocprof "RAN" (pure ())\n', "allocprof"),
+            ("dbgTrace", 'def f := dbgTrace "RAN" fun _ => 0\n', "dbgTrace"),
+        ):
+            with self.subTest(r3_case=label):
+                self.assertIn(expected, scan_tokens.scan_text(src))
 
         # R2-2: `binder_predicate`, `warn.«sorry»`, inner `=>` in `notation3`, `lemma` in `notation`.
         bp_src = (
@@ -631,7 +687,7 @@ class TestForbiddenTokenScanner(unittest.TestCase):
         self.assertIn("cbv_simproc_decl", scan_tokens.scan_text("cbv_simproc_decl myCbv (_) := fun _ => pure .continue\n"))
         norm_num_src = "@[norm_num pat] def e : Mathlib.Meta.NormNum.NormNumExt := sorry\n"
         hits_nn = scan_tokens.scan_text(norm_num_src)
-        self.assertIn("@[norm_num", hits_nn)
+        self.assertIn("<forbidden-attr:norm_num>", hits_nn)
         self.assertIn("NormNumExt", hits_nn)
         self.assertIn("PositivityExt", scan_tokens.scan_text("def p : Mathlib.Meta.Positivity.PositivityExt := sorry\n"))
         self.assertIn("grind_propagator", scan_tokens.scan_text("def g := grind_propagator\n"))

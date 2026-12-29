@@ -64,6 +64,10 @@ FORBIDDEN_TOKENS: tuple[str, ...] = (
     "grind_propagator",
     "NormNumExt",
     "PositivityExt",
+    "BaseIO",
+    "EIO",
+    "timeit",
+    "allocprof",
     "modifyEnv",
     "interpolatedStr",
     "dbg_trace",
@@ -73,6 +77,11 @@ CHALLENGE_FORBIDDEN_TOKENS: tuple[str, ...] = tuple(
     tok for tok in FORBIDDEN_TOKENS if tok != "sorry"
 )
 
+# Forbidden attribute names inside balanced `@[...]` or `attribute [...]` lists.
+_FORBIDDEN_ATTR_NAMES: frozenset[str] = frozenset(
+    {"init", "builtin_init", "norm_num", "positivity"}
+)
+
 # Extra structural patterns banned outright (instead of trying to lex every
 # Lean interpolated-string / logging / trace / metaprogramming construct):
 # - `#eval`, `#guard_msgs`, `#guard`, `#check_failure`, `#exit`
@@ -80,12 +89,15 @@ CHALLENGE_FORBIDDEN_TOKENS: tuple[str, ...] = tuple(
 # - `<ident>!"..."` / `<ident>! "..."` (interpolated-string / bang-string macros like `s!`, `m!`, `f!`, `println!`, `panic!`, `k!`)
 # - `throwError*`, `throwNamed*`, `log{Info,Warning,Error,Named}*`
 # - `trace[...]`
+# - `dbgTrace*`
 # - `addDecl*` (`addDecl`, `addDeclCore`, ...)
 # - `*_elab` (`command_elab`, `term_elab`, `tactic_elab`, `by_elab`, ...)
 # - `*simproc*` (`simproc`, `dsimproc`, `simproc_decl`, `dsimproc_decl`, `cbv_simproc_decl`, ...)
-# - `@[... init / builtin_init / norm_num / positivity ...]` and `attribute [... ...]`
 # - `debug.*`, `warn.*`, `linter.sorry` options
-_ATTR_EXEC_PATTERN = (
+# Note: `@[...]` and `attribute [...]` lists are scanned by the balanced-bracket
+# parser `_scan_attribute_lists` (handling strings, nested `[...]`, comments, and
+# `«...»` guillemets, and failing closed on unterminated attribute lists).
+_ATTR_RAW_SIMPLE_PATTERN = (
     r"(?:@|\battribute\b)\s*\[[^\]]*"
     r"(?:(?<!\w)|«)(?:(?:builtin_)?init|norm_num|positivity)(?!\w)"
 )
@@ -102,10 +114,10 @@ _EXTRA_FORBIDDEN_PATTERNS: tuple[str, ...] = (
     r"\b(?:throw|log)Named\w+\b",
     r"\blog(?:Info|Warning|Error)\w*\b",
     r"\btrace\s*\[",
+    r"\bdbgTrace\w*\b",
     r"\baddDecl\w*\b",
     r"\b\w+_elab\b",
     r"\b\w*simproc\w*\b",
-    _ATTR_EXEC_PATTERN,
     r"\bdebug\s*\.",
     r"\bwarn\s*\.",
     r"\blinter\s*\.\s*(?:«)?sorry\b",
@@ -140,11 +152,16 @@ RAW_FORBIDDEN_RE = re.compile(
     r"|\brun_(?:cmd|meta|elab|tac)\b"
     r"|\bbuiltin_initialize\b"
     r"|\b\w*simproc\w*\b"
-    r"|" + _ATTR_EXEC_PATTERN + r""
+    r"|" + _ATTR_RAW_SIMPLE_PATTERN + r""
     r"|\bgrind_propagator\b"
     r"|\bNormNumExt\b"
     r"|\bPositivityExt\b"
     r"|\bIO\b"
+    r"|\bBaseIO\b"
+    r"|\bEIO\b"
+    r"|\btimeit\b"
+    r"|\ballocprof\b"
+    r"|\bdbgTrace\w*\b"
     r"|\baddDecl\w*\b"
     r"|\bmodifyEnv\b"
     r"|\bunsafe\b"
@@ -453,12 +470,203 @@ def strip_lean_comments(text: str) -> str:
     return "".join(out)
 
 
+def _skip_lean_block_comment(text: str, i: int) -> int:
+    """Advance past a Lean block/doc comment starting at ``text[i:i+2] == '/-'``."""
+    n = len(text)
+    if i + 2 >= n:
+        raise LeanLexError("unterminated block comment")
+    depth = 1
+    i += 3
+    while i < n and depth > 0:
+        if text[i : i + 2] == "/-":
+            depth += 1
+            i += 2
+        elif text[i : i + 2] == "-/":
+            depth -= 1
+            i += 2
+        else:
+            i += 1
+    if depth > 0:
+        raise LeanLexError("unterminated block comment")
+    return i
+
+
+def _skip_lean_string(text: str, i: int) -> int:
+    """Advance past a Lean string literal starting at ``text[i] == '"'``."""
+    n = len(text)
+    i += 1
+    while i < n:
+        if text[i] == "\\":
+            if i + 1 >= n:
+                break
+            i += 2
+        elif text[i] == '"':
+            return i + 1
+        else:
+            i += 1
+    raise LeanLexError("unterminated string literal")
+
+
+def _try_skip_lean_raw_string(text: str, i: int) -> int | None:
+    """If ``text[i:]`` starts a Lean raw string ``r#*"..."#*``, return end index."""
+    n = len(text)
+    if text[i] != "r":
+        return None
+    j = i + 1
+    while j < n and text[j] == "#":
+        j += 1
+    if j >= n or text[j] != '"':
+        return None
+    hashes = j - (i + 1)
+    end_delim = '"' + ("#" * hashes)
+    pos = text.find(end_delim, j + 1)
+    if pos == -1:
+        raise LeanLexError("unterminated raw string literal")
+    return pos + len(end_delim)
+
+
+def _scan_attribute_lists(text: str) -> list[str]:
+    """Scan balanced `@[...]` and `attribute [...]` lists for forbidden attributes.
+
+    Properly ignores brackets inside string literals (`"..."`), raw strings
+    (`r#*"..."#*`), char literals (`'...'`), guillemet identifiers (`«...»`),
+    and Lean comments (`--`, `/- ... -/`), tracks nested `[...]` depth, and
+    raises ``LeanLexError("unterminated attribute list")`` if unclosed.
+    """
+    if "\r\n" in text:
+        text = text.replace("\r\n", "\n")
+
+    hits: list[str] = []
+    n = len(text)
+    i = 0
+
+    def _scan_balanced_bracket_body(start_bracket: int) -> int:
+        idx = start_bracket + 1
+        bdepth = 1
+        while idx < n and bdepth > 0:
+            ch = text[idx]
+            if text[idx : idx + 2] == "/-":
+                idx = _skip_lean_block_comment(text, idx)
+                continue
+            if text[idx : idx + 2] == "--":
+                while idx < n and text[idx] != "\n":
+                    idx += 1
+                continue
+            if ch == '"':
+                idx = _skip_lean_string(text, idx)
+                continue
+            if ch == "r":
+                raw_end = _try_skip_lean_raw_string(text, idx)
+                if raw_end is not None:
+                    idx = raw_end
+                    continue
+            if ch == "'":
+                char_end = _match_lean_char_literal(text, idx)
+                if char_end is not None:
+                    idx = char_end
+                    continue
+            if ch == "«":
+                close = text.find("»", idx + 1)
+                if close == -1:
+                    raise LeanLexError("unterminated guillemet identifier")
+                inner = text[idx + 1 : close]
+                if inner in _FORBIDDEN_ATTR_NAMES:
+                    hits.append(f"<forbidden-attr:{inner}>")
+                idx = close + 1
+                continue
+            if ch == "[":
+                bdepth += 1
+                idx += 1
+                continue
+            if ch == "]":
+                bdepth -= 1
+                idx += 1
+                continue
+            if _is_lean_id_first(ch):
+                k = idx + 1
+                while k < n and _is_lean_id_rest(text[k]):
+                    k += 1
+                ident = text[idx:k]
+                if ident in _FORBIDDEN_ATTR_NAMES:
+                    hits.append(f"<forbidden-attr:{ident}>")
+                idx = k
+                continue
+            idx += 1
+        if bdepth > 0:
+            raise LeanLexError("unterminated attribute list")
+        return idx
+
+    def _skip_ws_and_comments(pos: int) -> int:
+        while pos < n:
+            if text[pos].isspace():
+                pos += 1
+            elif text[pos : pos + 2] == "--":
+                while pos < n and text[pos] != "\n":
+                    pos += 1
+            elif text[pos : pos + 2] == "/-":
+                pos = _skip_lean_block_comment(text, pos)
+            else:
+                break
+        return pos
+
+    while i < n:
+        ch = text[i]
+        if text[i : i + 2] == "/-":
+            i = _skip_lean_block_comment(text, i)
+            continue
+        if text[i : i + 2] == "--":
+            while i < n and text[i] != "\n":
+                i += 1
+            continue
+        if ch == "«":
+            close = text.find("»", i + 1)
+            if close == -1:
+                raise LeanLexError("unterminated guillemet identifier")
+            i = close + 1
+            continue
+        if ch == "r":
+            raw_end = _try_skip_lean_raw_string(text, i)
+            if raw_end is not None:
+                i = raw_end
+                continue
+        if ch == "'":
+            char_end = _match_lean_char_literal(text, i)
+            if char_end is not None:
+                i = char_end
+                continue
+        if ch == '"':
+            i = _skip_lean_string(text, i)
+            continue
+        if ch == "@":
+            j = _skip_ws_and_comments(i + 1)
+            if j < n and text[j] == "[":
+                i = _scan_balanced_bracket_body(j)
+                continue
+            i += 1
+            continue
+        if _is_lean_id_first(ch):
+            k = i + 1
+            while k < n and _is_lean_id_rest(text[k]):
+                k += 1
+            if text[i:k] == "attribute":
+                j = _skip_ws_and_comments(k)
+                if j < n and text[j] == "[":
+                    i = _scan_balanced_bracket_body(j)
+                    continue
+            i = k
+            continue
+        i += 1
+
+    return hits
+
+
 def scan_text(text: str, *, allow_sorry: bool = False) -> list[str]:
     """Return all forbidden token hits in ``text``.
 
     Combines an unconditional raw-text scan for high-risk build-time / escape
     constructs (``RAW_FORBIDDEN_RE``, which cannot be hidden by any comment or
-    string construct) with a fail-closed comment-stripped token scan.
+    string construct), a balanced-bracket attribute-list scan
+    (``_scan_attribute_lists``), and a fail-closed comment-stripped token scan.
     """
     pattern = CHALLENGE_FORBIDDEN_RE if allow_sorry else FORBIDDEN_RE
     hits: list[str] = []
@@ -478,6 +686,11 @@ def scan_text(text: str, *, allow_sorry: bool = False) -> list[str]:
     else:
         for h in pattern.findall(clean):
             _add(h)
+        try:
+            for attr_hit in _scan_attribute_lists(text):
+                _add(attr_hit)
+        except LeanLexError as exc:
+            _add(f"<lex-error:{exc}>")
 
     for raw_hit in RAW_FORBIDDEN_RE.findall(text):
         _add(raw_hit)
