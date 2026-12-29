@@ -161,11 +161,9 @@ theorem withDensity_eq {X : Type u} [MeasurableSpace X] {base : Measure X} {f g 
   rw [hx]
 
 /-- Lift any certified `AlgCert base f g` directly into a `SoundRewrite` using `Kernel.id`. -/
-def toSoundRewrite {X : Type u} [MeasurableSpace X] {base : Measure X} {f g : X → ℝ}
+theorem toSoundRewrite {X : Type u} [MeasurableSpace X] {base : Measure X} {f g : X → ℝ}
     (c : AlgCert base f g) :
-    SoundRewrite X X (expTiltMeasure base f) where
-  ν := expTiltMeasure base g
-  K := Kernel.id
+    SoundRewrite (expTiltMeasure base f) (expTiltMeasure base g) Kernel.id where
   markov := inferInstance
   sound := by
     rw [← c.withDensity_eq]
@@ -206,9 +204,9 @@ def prependPipeline {X Y : Type u} [MeasurableSpace X] [MeasurableSpace Y]
 /-- Append a single certified `SoundRewrite` step at the end of a `SoundRewritePipeline`. -/
 def _root_.NumenomicsPPL.SoundRewritePipeline.snoc {X Y Z : Type u}
     [MeasurableSpace X] [MeasurableSpace Y] [MeasurableSpace Z]
-    {μ : Measure X} {ν : Measure Y}
-    (p : SoundRewritePipeline μ ν) (step : SoundRewrite Y Z ν) :
-    SoundRewritePipeline μ step.ν := by
+    {μ : Measure X} {ν : Measure Y} {ξ : Measure Z} {K : Kernel Z Y}
+    (p : SoundRewritePipeline μ ν) (step : SoundRewrite ν ξ K) :
+    SoundRewritePipeline μ ξ := by
   induction p with
   | nil _ =>
     exact SoundRewritePipeline.cons step (SoundRewritePipeline.nil _)
@@ -248,10 +246,11 @@ theorem appendPipeline_preserves_evidence {X Y : Type u} [MeasurableSpace X] [Me
 /-- Replacing one factor inside a `DensitySpec` using an `AlgCert` preserves the denoted
 measure and yields a `SoundRewrite` (generalizing pointwise `soundRewrite_expr_congr` to
 `base`-a.e. equational rewrite certificates). -/
-def densitySpec_toSoundRewrite {X : Type u} [MeasurableSpace X]
+theorem densitySpec_toSoundRewrite {X : Type u} [MeasurableSpace X]
     (base : Measure X) (before after : List (LogFactor X)) {f g : LogFactor X}
     (c : AlgCert base f.fn g.fn) :
-    SoundRewrite X X (DensitySpec.mk base (before ++ f :: after)).denote := by
+    SoundRewrite (DensitySpec.mk base (before ++ f :: after)).denote
+      (DensitySpec.mk base (before ++ g :: after)).denote Kernel.id := by
   have hae :
       (DensitySpec.mk base (before ++ f :: after)).totalLogDensity =ᵐ[base]
         (DensitySpec.mk base (before ++ g :: after)).totalLogDensity := by
@@ -453,13 +452,19 @@ while isolating the `b`-dependent likelihood into `G` group-level `LogQuad` suff
 statistics `(W_k(θ), B_k(θ))`. Here `w` and `a` depend only on kept parameters `θ` (not on
 `b`), and `W_k`/`B_k` remain `θ`-parameterized sums over `Fin N` rather than precomputed
 `N`-free constants. -/
-def sicm_weighted_quadratic_group_sound {Θ : Type u} [MeasurableSpace Θ]
+theorem sicm_weighted_quadratic_group_sound {Θ : Type u} [MeasurableSpace Θ]
     {N G : ℕ} (base : Measure (Θ × (Fin G → ℝ)))
     (g : Fin N → Fin G) (y : Fin N → ℝ)
     (w a : Θ → Fin N → ℝ) (rest : Θ × (Fin G → ℝ) → ℝ) :
-    SoundRewrite (Θ × (Fin G → ℝ)) (Θ × (Fin G → ℝ))
+    SoundRewrite
       (expTiltMeasure base fun p => rest p +
-        ∑ i : Fin N, -(1 / 2 : ℝ) * w p.1 i * (y i - (a p.1 i + p.2 (g i))) ^ 2) :=
+        ∑ i : Fin N, -(1 / 2 : ℝ) * w p.1 i * (y i - (a p.1 i + p.2 (g i))) ^ 2)
+      (expTiltMeasure base fun p => rest p +
+        (sicmResidualQuad (w p.1) y (a p.1) +
+          ∑ k : Fin G,
+            (-(1 / 2 : ℝ) * sicmGroupPrec g (w p.1) k * (p.2 k) ^ 2 +
+              sicmGroupLinear g (w p.1) y (a p.1) k * p.2 k)))
+      Kernel.id :=
   (sicm_weighted_quadratic_group_cert base g y w a rest).toSoundRewrite
 
 /-- Exact unnormalized joint measure equality and `ENNReal.log` evidence preservation for
@@ -468,7 +473,6 @@ theorem sicm_weighted_quadratic_group_evidence {Θ : Type u} [MeasurableSpace Θ
     {N G : ℕ} (base : Measure (Θ × (Fin G → ℝ)))
     (g : Fin N → Fin G) (y : Fin N → ℝ)
     (w a : Θ → Fin N → ℝ) (rest : Θ × (Fin G → ℝ) → ℝ) :
-    let r := sicm_weighted_quadratic_group_sound base g y w a rest
     let μ_orig := expTiltMeasure base fun p => rest p +
       ∑ i : Fin N, -(1 / 2 : ℝ) * w p.1 i * (y i - (a p.1 i + p.2 (g i))) ^ 2
     let μ_hoisted := expTiltMeasure base fun p => rest p +
@@ -476,13 +480,14 @@ theorem sicm_weighted_quadratic_group_evidence {Θ : Type u} [MeasurableSpace Θ
         ∑ k : Fin G,
           (-(1 / 2 : ℝ) * sicmGroupPrec g (w p.1) k * (p.2 k) ^ 2 +
             sicmGroupLinear g (w p.1) y (a p.1) k * p.2 k))
-    r.ν = μ_hoisted ∧
+    μ_hoisted.bind Kernel.id = μ_orig ∧
       μ_hoisted = μ_orig ∧
       μ_hoisted Set.univ = μ_orig Set.univ ∧
       ENNReal.log (μ_hoisted Set.univ) = ENNReal.log (μ_orig Set.univ) := by
   dsimp only
+  have hr := sicm_weighted_quadratic_group_sound base g y w a rest
   have hc := sicm_weighted_quadratic_group_cert base g y w a rest
-  exact ⟨rfl, hc.withDensity_eq.symm, hc.preserves_totalMass, hc.preserves_logEvidence_ennreal⟩
+  exact ⟨hr.sound, hc.withDensity_eq.symm, hc.preserves_totalMass, hc.preserves_logEvidence_ennreal⟩
 
 /-! ## Section 3: Hoisted Gram Sufficient Statistics & Scale-Cancellation Rewrite (Algebraic Core of `r2d2m2`)
 
@@ -556,14 +561,19 @@ def hoisted_gram_quadratic_cert {Θ : Type u} [MeasurableSpace Θ]
 
 /-- Certified `SoundRewrite` lifting hoisted Gram sufficient statistics `(yᵀy, Xᵀy, XᵀX)`
 to exact joint measure and `log Z` preservation. -/
-def hoisted_gram_quadratic_sound {Θ : Type u} [MeasurableSpace Θ]
+theorem hoisted_gram_quadratic_sound {Θ : Type u} [MeasurableSpace Θ]
     {N P : ℕ} (base : Measure (Θ × (Fin P → ℝ)))
     (X : Matrix (Fin N) (Fin P) ℝ) (y : Fin N → ℝ)
     (σ : Θ → ℝ) (hσ : ∀ᵐ p ∂base, 0 < σ p.1)
     (rest : Θ × (Fin P → ℝ) → ℝ) :
-    SoundRewrite (Θ × (Fin P → ℝ)) (Θ × (Fin P → ℝ))
+    SoundRewrite
       (expTiltMeasure base fun p => rest p +
-        ∑ i : Fin N, -(1 / 2 : ℝ) * ((y i - (X.mulVec p.2) i) / σ p.1) ^ 2) :=
+        ∑ i : Fin N, -(1 / 2 : ℝ) * ((y i - (X.mulVec p.2) i) / σ p.1) ^ 2)
+      (expTiltMeasure base fun p => rest p +
+        (-1 / (2 * (σ p.1) ^ 2)) *
+          (dotProduct y y - 2 * dotProduct (Xᵀ.mulVec y) p.2 +
+            dotProduct p.2 ((Xᵀ * X).mulVec p.2)))
+      Kernel.id :=
   (hoisted_gram_quadratic_cert base X y σ hσ rest).toSoundRewrite
 
 /-- Exact measure equality and `ENNReal.log` evidence preservation for
@@ -573,20 +583,20 @@ theorem hoisted_gram_quadratic_evidence {Θ : Type u} [MeasurableSpace Θ]
     (X : Matrix (Fin N) (Fin P) ℝ) (y : Fin N → ℝ)
     (σ : Θ → ℝ) (hσ : ∀ᵐ p ∂base, 0 < σ p.1)
     (rest : Θ × (Fin P → ℝ) → ℝ) :
-    let r := hoisted_gram_quadratic_sound base X y σ hσ rest
     let μ_orig := expTiltMeasure base fun p => rest p +
       ∑ i : Fin N, -(1 / 2 : ℝ) * ((y i - (X.mulVec p.2) i) / σ p.1) ^ 2
     let μ_gram := expTiltMeasure base fun p => rest p +
       (-1 / (2 * (σ p.1) ^ 2)) *
         (dotProduct y y - 2 * dotProduct (Xᵀ.mulVec y) p.2 +
           dotProduct p.2 ((Xᵀ * X).mulVec p.2))
-    r.ν = μ_gram ∧
+    μ_gram.bind Kernel.id = μ_orig ∧
       μ_gram = μ_orig ∧
       μ_gram Set.univ = μ_orig Set.univ ∧
       ENNReal.log (μ_gram Set.univ) = ENNReal.log (μ_orig Set.univ) := by
   dsimp only
+  have hr := hoisted_gram_quadratic_sound base X y σ hσ rest
   have hc := hoisted_gram_quadratic_cert base X y σ hσ rest
-  exact ⟨rfl, hc.withDensity_eq.symm, hc.preserves_totalMass, hc.preserves_logEvidence_ennreal⟩
+  exact ⟨hr.sound, hc.withDensity_eq.symm, hc.preserves_totalMass, hc.preserves_logEvidence_ennreal⟩
 
 /-! ### Exact `σ`-cancellation reparameterization (`β = σ • z`, log-Jacobian `+P * log σ`) -/
 
@@ -757,15 +767,16 @@ theorem scale_reparam_pushforward {Θ : Type*} [MeasurableSpace Θ] {P : ℕ}
 
 /-- General Jacobian-corrected `SoundRewrite` for `(θ, σ, z) ↦ (θ, σ, σ • z)` with exact
 log-Jacobian `+P * Real.log σ` on `Θ × ℝ × (Fin P → ℝ)`. -/
-def scale_reparam_sound {Θ : Type*} [MeasurableSpace Θ] {P : ℕ}
+theorem scale_reparam_sound {Θ : Type*} [MeasurableSpace Θ] {P : ℕ}
     (μΘ : Measure Θ) [SFinite μΘ]
     (μσ : Measure ℝ) [SFinite μσ] (hσ : ∀ᵐ σ ∂μσ, 0 < σ)
     (logp : Θ × ℝ × (Fin P → ℝ) → ℝ) (hlogp : Measurable logp) :
-    SoundRewrite (Θ × ℝ × (Fin P → ℝ)) (Θ × ℝ × (Fin P → ℝ))
-      (expTiltMeasure (μΘ.prod (μσ.prod (volume : Measure (Fin P → ℝ)))) logp) :=
+    SoundRewrite
+      (expTiltMeasure (μΘ.prod (μσ.prod (volume : Measure (Fin P → ℝ)))) logp)
+      (expTiltMeasure (μΘ.prod (μσ.prod (volume : Measure (Fin P → ℝ))))
+        fun p => logp (scaleReparamMap Θ P p) + (P : ℝ) * Real.log p.2.1)
+      (Kernel.deterministic (scaleReparamMap Θ P) (measurable_scaleReparamMap Θ P)) :=
   SoundRewrite.ofDeterministic
-    (ν := expTiltMeasure (μΘ.prod (μσ.prod (volume : Measure (Fin P → ℝ))))
-      fun p => logp (scaleReparamMap Θ P p) + (P : ℝ) * Real.log p.2.1)
     (scaleReparamMap Θ P)
     (measurable_scaleReparamMap Θ P)
     (scale_reparam_pushforward μΘ μσ hσ logp hlogp)
@@ -795,21 +806,26 @@ private lemma ae_pos_sigma_prod {Θ : Type*} [MeasurableSpace Θ] {P : ℕ}
 `β = σ • z` (`σ > 0` `μσ`-a.e.): composes the Jacobian-corrected `(θ, σ, z) ↦ (θ, σ, σ • z)`
 transport (`+P * Real.log σ`) with the proof-carrying algebraic cancellation
 `((y - X (σ • z)) / σ)^2 = (y / σ - X z)^2`, preserving `ν.bind K = μ` and exact `log Z`. -/
-def scale_cancellation_sound {Θ : Type u} [MeasurableSpace Θ] {N P : ℕ}
+theorem scale_cancellation_sound {Θ : Type u} [MeasurableSpace Θ] {N P : ℕ}
     (μΘ : Measure Θ) [SFinite μΘ]
     (μσ : Measure ℝ) [SFinite μσ] (hσ : ∀ᵐ σ ∂μσ, 0 < σ)
     (X : Matrix (Fin N) (Fin P) ℝ) (y : Fin N → ℝ)
     (rest : Θ × ℝ × (Fin P → ℝ) → ℝ) (hrest : Measurable rest) :
-    SoundRewrite (Θ × ℝ × (Fin P → ℝ)) (Θ × ℝ × (Fin P → ℝ))
+    SoundRewrite
       (expTiltMeasure (μΘ.prod (μσ.prod (volume : Measure (Fin P → ℝ))))
         fun p => rest p +
-          ∑ i : Fin N, -(1 / 2 : ℝ) * ((y i - (X.mulVec p.2.2) i) / p.2.1) ^ 2) := by
+          ∑ i : Fin N, -(1 / 2 : ℝ) * ((y i - (X.mulVec p.2.2) i) / p.2.1) ^ 2)
+      (expTiltMeasure (μΘ.prod (μσ.prod (volume : Measure (Fin P → ℝ))))
+        fun p => rest (scaleReparamMap Θ P p) +
+          (∑ i : Fin N, -(1 / 2 : ℝ) * (y i / p.2.1 - (X.mulVec p.2.2) i) ^ 2) +
+          (P : ℝ) * Real.log p.2.1)
+      (Kernel.deterministic (scaleReparamMap Θ P) (measurable_scaleReparamMap Θ P)) := by
   let base : Measure (Θ × ℝ × (Fin P → ℝ)) :=
     μΘ.prod (μσ.prod (volume : Measure (Fin P → ℝ)))
   let logp : Θ × ℝ × (Fin P → ℝ) → ℝ := fun p =>
     rest p + ∑ i : Fin N, -(1 / 2 : ℝ) * ((y i - (X.mulVec p.2.2) i) / p.2.1) ^ 2
   have hlogp : Measurable logp := hrest.add (measurable_gaussian_regression_loglik X y)
-  let r_jac := scale_reparam_sound μΘ μσ hσ logp hlogp
+  have r_jac := scale_reparam_sound μΘ μσ hσ logp hlogp
   have hae_pos : ∀ᵐ p ∂base, 0 < p.2.1 := ae_pos_sigma_prod μΘ μσ hσ
   let c_cancel :
       AlgCert base
@@ -823,9 +839,10 @@ def scale_cancellation_sound {Θ : Type u} [MeasurableSpace Θ] {N P : ℕ}
           filter_upwards [hae_pos] with p hp
           exact scale_cancellation_loglik_eq X y p.2.2 hp)))
       (AlgCert.refl _)
-  exact r_jac.comp c_cancel.toSoundRewrite
+  have hcomp := r_jac.comp c_cancel.toSoundRewrite
+  simpa only [Kernel.comp_id] using hcomp
 
-/-- Exact `ν.bind K = μ`, target measure form, total-mass preservation, and `ENNReal.log`
+/-- Exact `ν.bind K = μ`, total-mass preservation, and `ENNReal.log`
 evidence preservation for `scale_cancellation_sound`. -/
 theorem scale_cancellation_evidence {Θ : Type u} [MeasurableSpace Θ] {N P : ℕ}
     (μΘ : Measure Θ) [SFinite μΘ]
@@ -840,14 +857,13 @@ theorem scale_cancellation_evidence {Θ : Type u} [MeasurableSpace Θ] {N P : �
       rest (scaleReparamMap Θ P p) +
         (∑ i : Fin N, -(1 / 2 : ℝ) * (y i / p.2.1 - (X.mulVec p.2.2) i) ^ 2) +
         (P : ℝ) * Real.log p.2.1
-    let r := scale_cancellation_sound μΘ μσ hσ X y rest hrest
-    r.ν = ν_cancel ∧
-      r.ν.bind r.K = μ_orig ∧
+    let K := Kernel.deterministic (scaleReparamMap Θ P) (measurable_scaleReparamMap Θ P)
+    ν_cancel.bind K = μ_orig ∧
       ν_cancel Set.univ = μ_orig Set.univ ∧
       ENNReal.log (ν_cancel Set.univ) = ENNReal.log (μ_orig Set.univ) := by
   dsimp only
-  let r := scale_cancellation_sound μΘ μσ hσ X y rest hrest
-  exact ⟨rfl, r.sound, soundRewrite_totalMass_eq r, soundRewrite_logEvidence_ennreal_eq r⟩
+  have r := scale_cancellation_sound μΘ μσ hσ X y rest hrest
+  exact ⟨r.sound, soundRewrite_totalMass_eq r, soundRewrite_logEvidence_ennreal_eq r⟩
 
 /-! ## Section 4: Concrete Non-Vacuity Witnesses -/
 
@@ -862,7 +878,6 @@ theorem witness_sicm_group_quadratic :
     let b : Fin 2 → ℝ := ![1, 2]
     let base : Measure (Unit × (Fin 2 → ℝ)) :=
       (Measure.dirac ()).prod (volume : Measure (Fin 2 → ℝ))
-    let r := sicm_weighted_quadratic_group_sound base g y (fun _ => w) (fun _ => a) (fun _ => 0)
     let μ_orig := expTiltMeasure base fun p =>
       (0 : ℝ) + ∑ i : Fin 4, -(1 / 2 : ℝ) * w i * (y i - (a i + p.2 (g i))) ^ 2
     let μ_hoisted := expTiltMeasure base fun p =>
@@ -874,12 +889,11 @@ theorem witness_sicm_group_quadratic :
       (sicmGroupLinear g w y a 0 = 10 ∧ sicmGroupLinear g w y a 1 = 14) ∧
       sicmResidualQuad w y a = -33 ∧
       (∑ i : Fin 4, -(1 / 2 : ℝ) * w i * (y i - (a i + b (g i))) ^ 2 = -9) ∧
-      (r.ν = μ_hoisted ∧
-        r.ν.bind r.K = μ_orig ∧
+      (μ_hoisted.bind Kernel.id = μ_orig ∧
         μ_hoisted = μ_orig ∧
         μ_hoisted Set.univ = μ_orig Set.univ ∧
         ENNReal.log (μ_hoisted Set.univ) = ENNReal.log (μ_orig Set.univ)) := by
-  intro g w y a b base r μ_orig μ_hoisted
+  intro g w y a b base μ_orig μ_hoisted
   have hW0 : sicmGroupPrec g w 0 = 4 := by
     unfold sicmGroupPrec
     rw [Finset.sum_filter, Fin.sum_univ_four]
@@ -903,10 +917,11 @@ theorem witness_sicm_group_quadratic :
   have hval : ∑ i : Fin 4, -(1 / 2 : ℝ) * w i * (y i - (a i + b (g i))) ^ 2 = -9 := by
     rw [sicm_weighted_quadratic_group_eq, hR, Fin.sum_univ_two, hW0, hW1, hB0, hB1]
     norm_num [b]
+  have r := sicm_weighted_quadratic_group_sound base g y (fun _ => w) (fun _ => a) (fun _ => 0)
   have hc := sicm_weighted_quadratic_group_cert base g y (fun _ => w) (fun _ => a) (fun _ => 0)
   have hν_eq : μ_hoisted = μ_orig := hc.withDensity_eq.symm
   exact ⟨⟨hW0, hW1⟩, ⟨hB0, hB1⟩, hR, hval,
-    ⟨rfl, r.sound, hν_eq, soundRewrite_totalMass_eq r, soundRewrite_logEvidence_ennreal_eq r⟩⟩
+    ⟨r.sound, hν_eq, soundRewrite_totalMass_eq r, soundRewrite_logEvidence_ennreal_eq r⟩⟩
 
 /-- Concrete `N = 3, P = 2, σ = 2` witness verifying exact hoisted Gram sufficient statistics
 `(yᵀy, Xᵀy, XᵀX)`, exact `σ`-cancellation under `β = σ • z`, and exact `SoundRewrite` +
@@ -919,8 +934,6 @@ theorem witness_hoisted_gram_and_scale_cancel :
     let β : Fin 2 → ℝ := σ • z
     let baseG : Measure (Unit × (Fin 2 → ℝ)) :=
       (Measure.dirac ()).prod (volume : Measure (Fin 2 → ℝ))
-    let r_gram := hoisted_gram_quadratic_sound baseG X y (fun _ => σ)
-      (Filter.Eventually.of_forall fun _ => by norm_num [σ]) (fun _ => 0)
     let μ_gram_orig := expTiltMeasure baseG fun p =>
       (0 : ℝ) + ∑ i : Fin 3, -(1 / 2 : ℝ) * ((y i - (X.mulVec p.2) i) / σ) ^ 2
     let μ_gram_hoisted := expTiltMeasure baseG fun p =>
@@ -929,32 +942,29 @@ theorem witness_hoisted_gram_and_scale_cancel :
           dotProduct p.2 ((Xᵀ * X).mulVec p.2))
     let μΘ : Measure Unit := Measure.dirac ()
     let μσ : Measure ℝ := Measure.dirac σ
-    let hσ_ae : ∀ᵐ s ∂μσ, 0 < s := by
-      simp [μσ, σ]
     let baseSC : Measure (Unit × ℝ × (Fin 2 → ℝ)) :=
       μΘ.prod (μσ.prod (volume : Measure (Fin 2 → ℝ)))
-    let r_sc := scale_cancellation_sound μΘ μσ hσ_ae X y (fun _ => 0) measurable_const
     let μ_sc_orig := expTiltMeasure baseSC fun p =>
       (0 : ℝ) + ∑ i : Fin 3, -(1 / 2 : ℝ) * ((y i - (X.mulVec p.2.2) i) / p.2.1) ^ 2
     let ν_sc_cancel := expTiltMeasure baseSC fun p =>
       (0 : ℝ) + (∑ i : Fin 3, -(1 / 2 : ℝ) * (y i / p.2.1 - (X.mulVec p.2.2) i) ^ 2) +
         (2 : ℝ) * Real.log p.2.1
+    let K_sc := Kernel.deterministic (scaleReparamMap Unit 2) (measurable_scaleReparamMap Unit 2)
     (dotProduct y y = 35 ∧
       Xᵀ.mulVec y = ![9, 13] ∧
       Xᵀ * X = !![3, 3; 3, 5]) ∧
       (∑ i : Fin 3, -(1 / 2 : ℝ) * ((y i - (X.mulVec β) i) / σ) ^ 2 = -(1 / 4 : ℝ) ∧
         ∑ i : Fin 3, -(1 / 2 : ℝ) * (y i / σ - (X.mulVec z) i) ^ 2 = -(1 / 4 : ℝ)) ∧
-      (r_gram.ν = μ_gram_hoisted ∧
-        r_gram.ν.bind r_gram.K = μ_gram_orig ∧
+      (μ_gram_hoisted.bind Kernel.id = μ_gram_orig ∧
         μ_gram_hoisted = μ_gram_orig ∧
         μ_gram_hoisted Set.univ = μ_gram_orig Set.univ ∧
         ENNReal.log (μ_gram_hoisted Set.univ) = ENNReal.log (μ_gram_orig Set.univ)) ∧
-      (r_sc.ν = ν_sc_cancel ∧
-        r_sc.ν.bind r_sc.K = μ_sc_orig ∧
+      (ν_sc_cancel.bind K_sc = μ_sc_orig ∧
         ν_sc_cancel Set.univ = μ_sc_orig Set.univ ∧
         ENNReal.log (ν_sc_cancel Set.univ) = ENNReal.log (μ_sc_orig Set.univ)) := by
-  intro X y σ z β baseG r_gram μ_gram_orig μ_gram_hoisted μΘ μσ hσ_ae baseSC r_sc μ_sc_orig
-    ν_sc_cancel
+  intro X y σ z β baseG μ_gram_orig μ_gram_hoisted μΘ μσ baseSC μ_sc_orig ν_sc_cancel K_sc
+  have hσ_ae : ∀ᵐ s ∂μσ, 0 < s := by
+    simp [μσ, σ]
   have hyy : dotProduct y y = 35 := by
     simp only [dotProduct, Fin.sum_univ_three]
     norm_num [y]
@@ -975,13 +985,16 @@ theorem witness_hoisted_gram_and_scale_cancel :
       ∑ i : Fin 3, -(1 / 2 : ℝ) * (y i / σ - (X.mulVec z) i) ^ 2 = -(1 / 4 : ℝ) := by
     rw [← scale_cancellation_loglik_eq X y z hσpos]
     exact hgram_val
+  have r_gram := hoisted_gram_quadratic_sound baseG X y (fun _ => σ)
+    (Filter.Eventually.of_forall fun _ => by norm_num [σ]) (fun _ => 0)
+  have r_sc := scale_cancellation_sound μΘ μσ hσ_ae X y (fun _ => 0) measurable_const
   have hc_g := hoisted_gram_quadratic_cert baseG X y (fun _ => σ)
     (Filter.Eventually.of_forall fun _ => hσpos) (fun _ => 0)
   have hν_g : μ_gram_hoisted = μ_gram_orig := hc_g.withDensity_eq.symm
   exact ⟨⟨hyy, hXty, hXtX⟩, ⟨hgram_val, hsc_val⟩,
-    ⟨rfl, r_gram.sound, hν_g, soundRewrite_totalMass_eq r_gram,
+    ⟨r_gram.sound, hν_g, soundRewrite_totalMass_eq r_gram,
       soundRewrite_logEvidence_ennreal_eq r_gram⟩,
-    ⟨rfl, r_sc.sound, soundRewrite_totalMass_eq r_sc,
+    ⟨r_sc.sound, soundRewrite_totalMass_eq r_sc,
       soundRewrite_logEvidence_ennreal_eq r_sc⟩⟩
 
 end NumenomicsPPL

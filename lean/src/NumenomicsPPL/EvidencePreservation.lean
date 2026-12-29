@@ -44,26 +44,28 @@ universe u
 
 /-! ## Single-pass and two-pass total-mass preservation -/
 
-/-- Any certified `SoundRewrite` (where `r.ν.bind r.K = μ` with Markov kernel `r.K`) preserves
-total measure / normalizing constant identically: `r.ν Set.univ = μ Set.univ`. -/
+/-- Any certified `SoundRewrite μ ν K` (where `ν.bind K = μ` with Markov kernel `K`) preserves
+total measure / normalizing constant identically: `ν Set.univ = μ Set.univ`. -/
 theorem soundRewrite_totalMass_eq {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
-    {μ : Measure X} (r : SoundRewrite X Y μ) :
-    r.ν Set.univ = μ Set.univ :=
+    {μ : Measure X} {ν : Measure Y} {K : Kernel Y X} (r : SoundRewrite μ ν K) :
+    ν Set.univ = μ Set.univ :=
   r.preserves_univ
 
 /-- Sequential composition of two certified `SoundRewrite` passes preserves total measure /
 normalizing constant identically. -/
 theorem soundRewrite_comp_totalMass_eq {X Y Z : Type*}
     [MeasurableSpace X] [MeasurableSpace Y] [MeasurableSpace Z]
-    {μ : Measure X} (r₁ : SoundRewrite X Y μ) (r₂ : SoundRewrite Y Z r₁.ν) :
-    (r₁.comp r₂).ν Set.univ = μ Set.univ :=
+    {μ : Measure X} {ν : Measure Y} {ξ : Measure Z}
+    {K₁ : Kernel Y X} {K₂ : Kernel Z Y}
+    (r₁ : SoundRewrite μ ν K₁) (r₂ : SoundRewrite ν ξ K₂) :
+    ξ Set.univ = μ Set.univ :=
   (r₁.comp r₂).preserves_univ
 
 /-- Exact log-evidence preservation in `EReal` (`ENNReal.log`) for any `SoundRewrite`,
 distinguishing `0` (`⊥`), `1` (`0`), and `⊤` (`⊤`). -/
 theorem soundRewrite_logEvidence_ennreal_eq {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
-    {μ : Measure X} (r : SoundRewrite X Y μ) :
-    ENNReal.log (r.ν Set.univ) = ENNReal.log (μ Set.univ) :=
+    {μ : Measure X} {ν : Measure Y} {K : Kernel Y X} (r : SoundRewrite μ ν K) :
+    ENNReal.log (ν Set.univ) = ENNReal.log (μ Set.univ) :=
   congrArg ENNReal.log (soundRewrite_totalMass_eq r)
 
 /-- Exact real-valued `log Z` preservation for any `SoundRewrite`.
@@ -71,8 +73,8 @@ Note: `Real.log (Z.toReal)` is meaningful only when `0 < Z < ⊤`, since
 `Real.log 0 = Real.log (⊤ : ℝ≥0∞).toReal = 0`; use `soundRewrite_totalMass_eq` or
 `soundRewrite_logEvidence_ennreal_eq` to distinguish `0`, `1`, and `⊤`. -/
 theorem soundRewrite_logEvidence_real_eq {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
-    {μ : Measure X} (r : SoundRewrite X Y μ) :
-    Real.log (r.ν Set.univ).toReal = Real.log (μ Set.univ).toReal :=
+    {μ : Measure X} {ν : Measure Y} {K : Kernel Y X} (r : SoundRewrite μ ν K) :
+    Real.log (ν Set.univ).toReal = Real.log (μ Set.univ).toReal :=
   congrArg (fun m : ℝ≥0∞ => Real.log m.toReal) (soundRewrite_totalMass_eq r)
 
 /-! ## Arbitrary-length certified compiler pass pipelines -/
@@ -85,28 +87,27 @@ inductive SoundRewritePipeline :
   | nil {X : Type u} [MeasurableSpace X] (μ : Measure X) :
       SoundRewritePipeline μ μ
   | cons {X Y Z : Type u} [MeasurableSpace X] [MeasurableSpace Y] [MeasurableSpace Z]
-      {μ : Measure X} {ν : Measure Z}
-      (step : SoundRewrite X Y μ)
-      (rest : SoundRewritePipeline step.ν ν) :
-      SoundRewritePipeline μ ν
+      {μ : Measure X} {ν : Measure Y} {ξ : Measure Z} {K : Kernel Y X}
+      (step : SoundRewrite μ ν K)
+      (rest : SoundRewritePipeline ν ξ) :
+      SoundRewritePipeline μ ξ
 
-/-- Collapse any finite `SoundRewritePipeline` into a single certified `SoundRewrite`
-preserving the exact terminal measure `ν`. -/
+/-- Collapse any finite `SoundRewritePipeline` into a single certified reconstruction kernel `K`
+with `SoundRewrite μ ν K`. -/
 def SoundRewritePipeline.compose {X Y : Type u} [MeasurableSpace X] [MeasurableSpace Y]
     {μ : Measure X} {ν : Measure Y} (p : SoundRewritePipeline μ ν) :
-    { r : SoundRewrite X Y μ // r.ν = ν } := by
+    { K : Kernel Y X // SoundRewrite μ ν K } := by
   induction p with
-  | nil μ => exact ⟨SoundRewrite.refl μ, rfl⟩
-  | cons step _ ih => exact ⟨step.comp ih.1, ih.2⟩
+  | nil μ => exact ⟨Kernel.id, SoundRewrite.refl μ⟩
+  | @cons _ _ _ _ _ _ _ _ _ K step _ ih => exact ⟨K ∘ₖ ih.1, step.comp ih.2⟩
 
 /-- Any finite pipeline composed exclusively of certified `SoundRewrite` passes preserves
 total measure / normalizing constant identically: `ν Set.univ = μ Set.univ`. -/
 theorem soundRewritePipeline_totalMass_eq {X Y : Type u} [MeasurableSpace X] [MeasurableSpace Y]
     {μ : Measure X} {ν : Measure Y} (p : SoundRewritePipeline μ ν) :
     ν Set.univ = μ Set.univ := by
-  obtain ⟨r, hr⟩ := p.compose
-  rw [← hr]
-  exact soundRewrite_totalMass_eq r
+  obtain ⟨_, hr⟩ := p.compose
+  exact soundRewrite_totalMass_eq hr
 
 /-- Any finite `SoundRewritePipeline` preserves log-evidence in `EReal` (`ENNReal.log`),
 cleanly distinguishing `0` (`⊥`), `1` (`0`), and `⊤` (`⊤`). -/
@@ -135,12 +136,14 @@ identically. -/
 theorem soundRewrite_density_lintegral_eq {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (baseX : Measure X) (baseY : Measure Y)
     (logp_orig : X → ℝ) (logp_reduced : Y → ℝ)
-    (r : SoundRewrite X Y (baseX.withDensity fun x => ENNReal.ofReal (Real.exp (logp_orig x))))
-    (hν : r.ν = baseY.withDensity fun y => ENNReal.ofReal (Real.exp (logp_reduced y))) :
+    {K : Kernel Y X}
+    (r : SoundRewrite
+      (baseX.withDensity fun x => ENNReal.ofReal (Real.exp (logp_orig x)))
+      (baseY.withDensity fun y => ENNReal.ofReal (Real.exp (logp_reduced y))) K) :
     (∫⁻ y, ENNReal.ofReal (Real.exp (logp_reduced y)) ∂baseY) =
       ∫⁻ x, ENNReal.ofReal (Real.exp (logp_orig x)) ∂baseX := by
   have hmass := soundRewrite_totalMass_eq r
-  rw [hν, withDensity_apply _ MeasurableSet.univ, withDensity_apply _ MeasurableSet.univ,
+  rw [withDensity_apply _ MeasurableSet.univ, withDensity_apply _ MeasurableSet.univ,
     Measure.restrict_univ, Measure.restrict_univ] at hmass
   exact hmass
 
@@ -154,13 +157,15 @@ theorem soundRewrite_density_integral_eq {X Y : Type*} [MeasurableSpace X] [Meas
     (logp_orig : X → ℝ) (logp_reduced : Y → ℝ)
     (hmeas_red : Measurable logp_reduced)
     (hint_orig : Integrable (fun x => Real.exp (logp_orig x)) baseX)
-    (r : SoundRewrite X Y (baseX.withDensity fun x => ENNReal.ofReal (Real.exp (logp_orig x))))
-    (hν : r.ν = baseY.withDensity fun y => ENNReal.ofReal (Real.exp (logp_reduced y))) :
+    {K : Kernel Y X}
+    (r : SoundRewrite
+      (baseX.withDensity fun x => ENNReal.ofReal (Real.exp (logp_orig x)))
+      (baseY.withDensity fun y => ENNReal.ofReal (Real.exp (logp_reduced y))) K) :
     Integrable (fun y => Real.exp (logp_reduced y)) baseY ∧
     (∫ y, Real.exp (logp_reduced y) ∂baseY) = (∫ x, Real.exp (logp_orig x) ∂baseX) ∧
     Real.log (∫ y, Real.exp (logp_reduced y) ∂baseY) =
       Real.log (∫ x, Real.exp (logp_orig x) ∂baseX) := by
-  have hlint := soundRewrite_density_lintegral_eq baseX baseY logp_orig logp_reduced r hν
+  have hlint := soundRewrite_density_lintegral_eq baseX baseY logp_orig logp_reduced r
   have hfin_orig : (∫⁻ x, ENNReal.ofReal (Real.exp (logp_orig x)) ∂baseX) < ∞ := by
     have hlt := hint_orig.hasFiniteIntegral
     simpa [HasFiniteIntegral, Real.eNorm_eq_ofReal (Real.exp_nonneg _)] using hlt
@@ -182,20 +187,21 @@ theorem soundRewrite_density_integral_eq {X Y : Type*} [MeasurableSpace X] [Meas
 /-- `DensitySpec` form of normalizing-constant preservation under a `SoundRewrite`. -/
 theorem soundRewrite_densitySpec_totalMass_eq {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (spec_orig : DensitySpec X) (spec_reduced : DensitySpec Y)
-    (r : SoundRewrite X Y spec_orig.denote) (hν : r.ν = spec_reduced.denote) :
+    {K : Kernel Y X} (r : SoundRewrite spec_orig.denote spec_reduced.denote K) :
     (∫⁻ y, ENNReal.ofReal (Real.exp (spec_reduced.totalLogDensity y)) ∂spec_reduced.base) =
       ∫⁻ x, ENNReal.ofReal (Real.exp (spec_orig.totalLogDensity x)) ∂spec_orig.base :=
   soundRewrite_density_lintegral_eq spec_orig.base spec_reduced.base
-    spec_orig.totalLogDensity spec_reduced.totalLogDensity r hν
+    spec_orig.totalLogDensity spec_reduced.totalLogDensity r
 
 /-! ## Preservation of `NormalizationProvenance::Exact` and residual composition -/
 
 /-- If a prior model satisfies `AdmittedExactNormalization` (`NormalizationProvenance::Exact`,
-total mass `1`), then any certified `SoundRewrite` preserves exact normalization `r.ν Set.univ = 1`. -/
+total mass `1`), then any certified `SoundRewrite` preserves exact normalization `ν Set.univ = 1`. -/
 theorem soundRewrite_preserves_admitted_exact_normalization {n : ℕ} {Y : Type*} [MeasurableSpace Y]
     (M : PriorModel n) (hadmit : AdmittedExactNormalization M)
-    (r : SoundRewrite (Fin n → ℝ) Y M.factorProductMeasure) :
-    r.ν Set.univ = 1 := by
+    {ν : Measure Y} {K : Kernel Y (Fin n → ℝ)}
+    (r : SoundRewrite M.factorProductMeasure ν K) :
+    ν Set.univ = 1 := by
   rw [soundRewrite_totalMass_eq r, exact_normalization_of_admitted_model M hadmit]
 
 /-- Any finite `SoundRewritePipeline` applied to an `AdmittedExactNormalization` model preserves
@@ -209,14 +215,16 @@ theorem soundRewritePipeline_preserves_admitted_exact_normalization {n : ℕ}
   rw [soundRewritePipeline_totalMass_eq p, exact_normalization_of_admitted_model M hadmit]
 
 /-- Sequential residual elimination (`residualComposition_sound`) preserves total measure
-identically from the full joint measure `μ` on `(Θ × U) × V` to the reduced measure `second.ν`
+identically from the full joint measure `μ` on `(Θ × U) × V` to the reduced measure `ν₂`
 on `Θ`. -/
 theorem residualComposition_totalMass_eq {Θ U V : Type*}
     [MeasurableSpace Θ] [MeasurableSpace U] [MeasurableSpace V]
     {μ : Measure ((Θ × U) × V)}
-    (first : SoundRewrite ((Θ × U) × V) (Θ × U) μ)
-    (second : SoundRewrite (Θ × U) Θ first.ν) :
-    second.ν Set.univ = μ Set.univ :=
+    {ν₁ : Measure (Θ × U)} {K₁ : Kernel (Θ × U) ((Θ × U) × V)}
+    {ν₂ : Measure Θ} {K₂ : Kernel Θ (Θ × U)}
+    (first : SoundRewrite μ ν₁ K₁)
+    (second : SoundRewrite ν₁ ν₂ K₂) :
+    ν₂ Set.univ = μ Set.univ :=
   soundRewrite_comp_totalMass_eq first second
 
 end NumenomicsPPL
