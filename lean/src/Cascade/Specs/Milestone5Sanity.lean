@@ -114,4 +114,30 @@ theorem greedy_bsp_exec_witness :
   rw [hfL, hfR]
   simp [bspVerifyExec]
 
+/-- Non-trivial `d = 2`, `x = (1, 0)` witness on the sticky hyperplane `{x_1 = 0}` with
+`σ = ![true, true]`: using a test function `(f, df)` that vanishes on the naive octant
+`![true, true]` and is nonzero on the incoming sticky face `q = ![true, false]`, both the active
+coordinate `i = 0` (`L_0 = 6`) and the sticky coordinate `i = 1` (`L_1 = -2`) consistently read
+the incoming sticky octant `q = ![true, false]`. -/
+theorem sticky_octant_hyperplane_d2_witness :
+    let s : Fin 2 → ℝ := ![(1 : ℝ), 1]
+    let κ : Fin 2 → ℝ := ![(1 : ℝ), 1]
+    let gradU : Vec 2 → Vec 2 := fun _ => ![(1 : ℝ), 0]
+    let f : Vec 2 → (Fin 2 → Bool) → (Fin 2 → Bool) → ℝ :=
+      fun _ σ' q' => if q' 1 then 0 else if σ' 0 then 2 else 5
+    let df : Fin 2 → Vec 2 → (Fin 2 → Bool) → (Fin 2 → Bool) → ℝ :=
+      fun _ _ _ q' => if q' 1 then 0 else 3
+    let x : Vec 2 := ![(1 : ℝ), 0]
+    let σ : Fin 2 → Bool := ![true, true]
+    coupledStickyCoordAction s κ gradU f df 0 x σ = 6 ∧
+    coupledStickyCoordAction s κ gradU f df 1 x σ = -2 := by
+  have h := Cascade.StickyZigZagCoupled.coupledStickyCoordAction_consistent_octant_d2_hyperplane
+    ![(1 : ℝ), 1] ![(1 : ℝ), 1] (fun _ => ![(1 : ℝ), 0])
+    (fun _ σ' q' => if q' 1 then 0 else if σ' 0 then 2 else 5)
+    (fun _ _ _ q' => if q' 1 then 0 else 3)
+    ![true, true]
+  dsimp only at h ⊢
+  rw [h.1, h.2]
+  constructor <;> norm_num [Function.update]
+
 end Cascade.Milestone5Sanity

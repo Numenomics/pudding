@@ -323,6 +323,7 @@ axioms `propext`, `Classical.choice` and `Quot.sound`.
 
 -- Milestone 5: Coupled d-D Sticky Zig-Zag Generator Invariance (Cascade/StickyZigZagCoupled.lean)
 #print axioms Cascade.StickyZigZagCoupled.coupledStickyZigZagGeneratorInvariant
+#print axioms Cascade.StickyZigZagCoupled.coupledStickyCoordAction_consistent_octant_d2_hyperplane
 
 -- Milestone 5: Outward Rounding, Wide-Mantissa Dyadic, Greedy BSP & RefDistTracker (Cascade/CertFloatingPoint.lean)
 #print axioms Cascade.CertFloatingPoint.outwardRoundedIntervalSound
@@ -335,6 +336,7 @@ axioms `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms Cascade.Milestone5Sanity.outward_round_witness
 #print axioms Cascade.Milestone5Sanity.dyadic_trunc_witness
 #print axioms Cascade.Milestone5Sanity.greedy_bsp_exec_witness
+#print axioms Cascade.Milestone5Sanity.sticky_octant_hyperplane_d2_witness
 
 -- SOTA Pillar 1 (Track M1): Multi-Driver CGTT & Hessian Commutator Algebra (Cascade/MultiDriverCgtt.lean)
 #print axioms Cascade.MultiDriverCgtt.cgtt_left_inverse
