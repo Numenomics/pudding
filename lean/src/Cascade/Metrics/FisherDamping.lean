@@ -35,17 +35,20 @@ capped disagreement-guarded warmup scheduler:
      `M⁻¹ = Q * diagonal (φ(λ_i)⁻¹) * Qᵀ` satisfying `hi⁻¹ ‖x‖₂² ≤ xᵀ M⁻¹ x ≤ lo⁻¹ ‖x‖₂²`
      (condition number cap `κ(M) ≤ hi / lo`), and satisfies
      `log (det M) = ∑ i, log (φ(λ_i)) ∈ [d log lo, d log hi]`.
-   - **Metric convention for generalized-eigenvalue congruence pullback:**
-     Let `L` be an invertible factor (e.g., lower-triangular Cholesky factor) of the base SPD
-     metric `B = baseMetric L = L * Lᵀ`. Given a Hermitian Fisher matrix `F`, the whitened
-     Fisher matrix `A = whitenedFisher L F = L⁻¹ * F * (L⁻¹)ᵀ` has the generalized eigenvalues
-     of the pencil `(F, B)` (since `F v = λ B v ↔ A (Lᵀ v) = λ (Lᵀ v)`). The pulled-back damped
-     metric `M_full = generalizedDampedMetric L F hF lo hi γ = L * dampedMatrix A hA lo hi γ * Lᵀ`
+   - **Metric convention for precision-side generalized Fisher pencil damping:**
+     This module formalizes the mathematical foundations for precision-side generalized Fisher
+     pencil damping. Let `L` be an invertible factor (e.g., lower-triangular Cholesky factor)
+     of the base SPD precision metric `B = baseMetric L = L * Lᵀ`. Given a Hermitian Fisher
+     matrix `F`, the whitened Fisher matrix `A = whitenedFisher L F = L⁻¹ * F * (L⁻¹)ᵀ` has
+     the generalized eigenvalues of the pencil `(F, B)` (since `F v = λ B v ↔ A (Lᵀ v) = λ (Lᵀ v)`).
+     The pulled-back damped metric
+     `M_full = generalizedDampedMetric L F hF lo hi γ = L * dampedMatrix A hA lo hi γ * Lᵀ`
      is strictly SPD and satisfies BOTH the exact primal relative Rayleigh sandwich
      `lo * (xᵀ B x) ≤ xᵀ M_full x ≤ hi * (xᵀ B x)` AND the exact inverse pullback sandwich
-     `hi⁻¹ * (xᵀ B⁻¹ x) ≤ xᵀ M_full⁻¹ x ≤ lo⁻¹ * (xᵀ B⁻¹ x)` (covering both precision/mass
-     `M` and inverse-mass `M⁻¹` conventions in Cascade), with `M_full = B` when `F = B` and
-     `lo ≤ 1 ≤ hi`.
+     `hi⁻¹ * (xᵀ B⁻¹ x) ≤ xᵀ M_full⁻¹ x ≤ lo⁻¹ * (xᵀ B⁻¹ x)` (so with `B = Σ_base⁻¹`, the
+     inverse sandwich gives exact inverse-mass bounds relative to `Σ_base`; exact equivalence
+     to Cascade's current `C_q # C_g⁻¹` estimator in `nuts.rs` is not formalized here), with
+     `M_full = B` when `F = B` and `lo ≤ 1 ≤ hi`.
 
 3. **Capped Warmup Disagreement Guard (Termination + Post-Warmup Invariance):**
    - Formalizes `disagrees rhat rhatMax scaleRatio ratioMax := rhat > rhatMax ∨ scaleRatio > ratioMax`
@@ -74,8 +77,9 @@ open scoped BigOperators
 def disagreesRat (rhat rhatMax scaleRatio ratioMax : ℚ) : Bool :=
   decide (rhat > rhatMax) || decide (scaleRatio > ratioMax)
 
-/-- Computable default warmup disagreement veto matching Rust's
-`rhat > 1.03 || scale_ratio > 1.5`. -/
+/-- Computable default warmup disagreement veto for the Rank #4 Arm 3 warmup disagreement
+guard specification (`rhat > 1.03 || scale_ratio > 1.5`; distinct from `origin/main`
+`adaptive_walnuts.rs`, which currently combines split `R̂` with ESS). -/
 def defaultDisagreesRat (rhat scaleRatio : ℚ) : Bool :=
   disagreesRat rhat (103 / 100) scaleRatio (3 / 2)
 
@@ -287,12 +291,16 @@ theorem shrunkFisher_trace_preserved {d : ℕ} (hd : 0 < d) (α : ℝ)
 def clampEigen (lo hi γ lam : ℝ) : ℝ :=
   max lo (min hi (Real.rpow (max lam 0) γ))
 
-/-- Orthonormal eigenvector matrix `Q` of a real symmetric matrix `A`. -/
+/-- Orthonormal eigenvector matrix `Q` of a real symmetric matrix `A`, extracted from
+Mathlib's chosen `hA.eigenvectorUnitary`. -/
 def eigenBasis {d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ} (hA : A.IsHermitian) :
     Matrix (Fin d) (Fin d) ℝ :=
   (hA.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℝ)
 
-/-- Spectrally damped matrix `Q * diag(clampEigen lo hi γ (λ_i)) * Qᵀ`. -/
+/-- Spectrally damped matrix `Q * diag(clampEigen lo hi γ (λ_i)) * Qᵀ` constructed using
+Mathlib's chosen orthonormal eigenbasis `Q = eigenBasis hA`. While scalar spectral
+transformation is mathematically basis-independent (including on repeated eigenvalues),
+independence across arbitrary alternative diagonalizations is not separately formalized here. -/
 def dampedMatrix {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) (hA : A.IsHermitian)
     (lo hi γ : ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   eigenBasis hA * diagonal (fun i => clampEigen lo hi γ (hA.eigenvalues i)) * (eigenBasis hA)ᵀ
@@ -881,7 +889,9 @@ theorem disagreesRat_eq_true_iff (rhat rhatMax scaleRatio ratioMax : ℚ) :
   simp only [Bool.or_eq_true, decide_eq_true_eq, gt_iff_lt]
   norm_cast
 
-/-- Exact equivalence for the default Rust thresholds `rhat > 1.03 || scale_ratio > 1.5`. -/
+/-- Exact equivalence for the Rank #4 Arm 3 warmup disagreement guard specification thresholds
+`rhat > 1.03 || scale_ratio > 1.5` (distinct from `origin/main` `adaptive_walnuts.rs`, which
+currently combines split `R̂` with ESS). -/
 theorem defaultDisagreesRat_eq_true_iff (rhat scaleRatio : ℚ) :
     defaultDisagreesRat rhat scaleRatio = true ↔
       disagrees (rhat : ℝ) (1.03 : ℝ) (scaleRatio : ℝ) (1.5 : ℝ) := by
@@ -1075,9 +1085,12 @@ theorem kernelPow_invariant {X : Type*} [MeasurableSpace X]
   | 0 => kernel_id_invariant π
   | n + 1 => hK.comp (kernelPow_invariant K π hK n)
 
-/-- Post-warmup sampling invariance (kernel-power form): freezing `M := freezeMetric warmupHist`
-after the capped disagreement-guarded warmup guarantees that the `n`-step post-warmup kernel
-`kernelPow (K M) n` preserves `π` for all `n : ℕ` (zero warmup-disagreement contamination). -/
+/-- Post-warmup target stationarity (kernel-power form): for the fixed frozen SPD metric
+`M := freezeMetric res.finalHistory` selected at the end of the capped disagreement-guarded
+warmup, the `n`-step post-warmup kernel `kernelPow (K M) n` preserves `π` for all `n : ℕ`
+under the explicit per-metric invariance hypothesis `hK`. (Proves target stationarity of the
+post-warmup chain for each fixed frozen metric; does not prove stationarity of the warmup
+endpoint or convergence from arbitrary non-stationary initializations.) -/
 theorem frozen_metric_sampling_invariant {X H : Type*} [MeasurableSpace X] {d : ℕ}
     (K : SPDMetric d → ProbabilityTheory.Kernel X X) (π : Measure X)
     (hK : ∀ M : SPDMetric d, π.bind (K M) = π)
@@ -1111,9 +1124,11 @@ theorem frozen_metric_sampling_bind_invariant {X H : Type*} [MeasurableSpace X] 
 
 /-- End-to-end composition: shrinking the empirical Fisher matrix from the final warmup window,
 applying clipped generalized-eigenvalue spectral damping relative to an invertible base factor `L`,
-freezing the resulting `SPDMetric d` after the capped disagreement-guarded warmup, and running
-`n` post-warmup sampling steps guarantees bounded warmup, SPD metric preservation, exact
-relative Rayleigh sandwich, and exact `π`-invariance for all `n : ℕ`. -/
+and freezing the resulting `SPDMetric d` after the capped disagreement-guarded warmup guarantees
+bounded warmup, SPD metric preservation, exact relative Rayleigh sandwich, and target
+stationarity `π.bind (kernelPow (K M) n) = π` of the post-warmup chain for every `n : ℕ`
+under the explicit per-metric invariance hypothesis `hK` (not stationarity of the warmup
+endpoint or convergence from arbitrary non-stationary initializations). -/
 theorem end_to_end_fisher_damped_warmup_invariant {X H : Type*} [MeasurableSpace X] {m d : ℕ}
     (K : SPDMetric d → ProbabilityTheory.Kernel X X) (π : Measure X)
     (hK : ∀ M : SPDMetric d, π.bind (K M) = π)
