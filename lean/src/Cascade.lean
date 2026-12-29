@@ -57,6 +57,7 @@ import Cascade.Kernels.SuwaTodo
 import Cascade.Kernels.VerletReversibility
 import Cascade.Kernels.Walnuts
 import Cascade.Kernels.WalnutsNutsBridge
+import Cascade.Metrics.FisherDamping
 import Cascade.Shells.Ensemble
 import Cascade.Shells.ExponentialAxis
 import Cascade.Shells.FiberNormal

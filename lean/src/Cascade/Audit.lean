@@ -116,6 +116,7 @@ import Cascade.Transforms.OdeScalarAndImqKsd
 import Cascade.Bridges.BudgetLeaseAndPathfinder
 import Cascade.Transforms.Stage0GaussianFastPaths
 import Cascade.Transforms.TakahashiSelectedInverse
+import Cascade.Metrics.FisherDamping
 
 /-!
 # Axiom audit
@@ -2295,3 +2296,65 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.Transforms.BasinEvidence.chainBet_one_le
 #print axioms Cascade.Transforms.BasinEvidence.upperBet_one_valid
 #print axioms Cascade.Transforms.BasinEvidence.upperTest_one_reject
+
+/-! ## Statistical Fisher metric promotion, generalized-eigenvalue spectral damping & capped warmup guard (`FisherDamping`) -/
+
+#print axioms Cascade.Metrics.FisherDamping.outerProduct_quadForm
+#print axioms Cascade.Metrics.FisherDamping.empiricalFisherSum_quadForm
+#print axioms Cascade.Metrics.FisherDamping.empiricalFisher_quadForm
+#print axioms Cascade.Metrics.FisherDamping.empiricalFisherSum_isHermitian
+#print axioms Cascade.Metrics.FisherDamping.empiricalFisherSum_posSemidef
+#print axioms Cascade.Metrics.FisherDamping.empiricalFisher_isHermitian
+#print axioms Cascade.Metrics.FisherDamping.empiricalFisher_posSemidef
+#print axioms Cascade.Metrics.FisherDamping.shrunkFisher_isHermitian
+#print axioms Cascade.Metrics.FisherDamping.shrunkFisher_quad_eq
+#print axioms Cascade.Metrics.FisherDamping.shrunkFisher_quad_lower
+#print axioms Cascade.Metrics.FisherDamping.shrunkFisher_posDef
+#print axioms Cascade.Metrics.FisherDamping.shrunkEmpiricalFisher_posDef
+#print axioms Cascade.Metrics.FisherDamping.shrunkFisher_trace
+#print axioms Cascade.Metrics.FisherDamping.shrunkFisher_trace_preserved
+#print axioms Cascade.Metrics.FisherDamping.clampEigen_bounds
+#print axioms Cascade.Metrics.FisherDamping.clampEigen_pos
+#print axioms Cascade.Metrics.FisherDamping.clampEigen_mono
+#print axioms Cascade.Metrics.FisherDamping.clampEigen_eq_rpow
+#print axioms Cascade.Metrics.FisherDamping.clampEigen_one
+#print axioms Cascade.Metrics.FisherDamping.dampedMatrix_isHermitian
+#print axioms Cascade.Metrics.FisherDamping.dampedMatrix_posDef
+#print axioms Cascade.Metrics.FisherDamping.dampedMatrix_quad_bounds
+#print axioms Cascade.Metrics.FisherDamping.dampedMatrix_inv_eq
+#print axioms Cascade.Metrics.FisherDamping.dampedMatrix_inv_posDef
+#print axioms Cascade.Metrics.FisherDamping.dampedMatrix_inv_quad_bounds
+#print axioms Cascade.Metrics.FisherDamping.dampedMatrix_condition_cap
+#print axioms Cascade.Metrics.FisherDamping.dampedMatrix_det_eq
+#print axioms Cascade.Metrics.FisherDamping.dampedMatrix_det_pos
+#print axioms Cascade.Metrics.FisherDamping.dampedMatrix_logDet_eq
+#print axioms Cascade.Metrics.FisherDamping.dampedMatrix_logDet_bounds
+#print axioms Cascade.Metrics.FisherDamping.baseMetric_posDef
+#print axioms Cascade.Metrics.FisherDamping.whitenedFisher_isHermitian
+#print axioms Cascade.Metrics.FisherDamping.whitenedFisher_posSemidef
+#print axioms Cascade.Metrics.FisherDamping.whitenedFisher_posDef
+#print axioms Cascade.Metrics.FisherDamping.whitenedFisher_generalized_eigenvalue
+#print axioms Cascade.Metrics.FisherDamping.generalizedDampedMetric_isHermitian
+#print axioms Cascade.Metrics.FisherDamping.generalizedDampedMetric_posDef
+#print axioms Cascade.Metrics.FisherDamping.generalizedDampedMetric_quad_sandwich
+#print axioms Cascade.Metrics.FisherDamping.generalizedDampedMetric_inv_quad_sandwich
+#print axioms Cascade.Metrics.FisherDamping.generalizedDampedMetric_det_eq
+#print axioms Cascade.Metrics.FisherDamping.generalizedDampedMetric_logDet_eq
+#print axioms Cascade.Metrics.FisherDamping.generalizedDampedMetric_logDet_bounds
+#print axioms Cascade.Metrics.FisherDamping.generalizedDampedMetric_base_fixedPoint
+#print axioms Cascade.Metrics.FisherDamping.disagreesRat_eq_true_iff
+#print axioms Cascade.Metrics.FisherDamping.defaultDisagreesRat_eq_true_iff
+#print axioms Cascade.Metrics.FisherDamping.warmup_total_eq_base_add_extra
+#print axioms Cascade.Metrics.FisherDamping.warmup_extra_le_max
+#print axioms Cascade.Metrics.FisherDamping.warmup_terminates_bounded
+#print axioms Cascade.Metrics.FisherDamping.warmup_adversarial_hits_cap
+#print axioms Cascade.Metrics.FisherDamping.warmup_no_overhead_when_clean
+#print axioms Cascade.Metrics.FisherDamping.warmup_no_overhead_when_clean_real
+#print axioms Cascade.Metrics.FisherDamping.warmup_stops_clean_or_at_cap
+#print axioms Cascade.Metrics.FisherDamping.kernelPow_invariant
+#print axioms Cascade.Metrics.FisherDamping.frozen_metric_sampling_invariant
+#print axioms Cascade.Metrics.FisherDamping.frozen_metric_sampling_bind_invariant
+#print axioms Cascade.Metrics.FisherDamping.end_to_end_fisher_damped_warmup_invariant
+#print axioms Cascade.Metrics.FisherDamping.witness_2x2_empiricalFisher_singular_and_psd
+#print axioms Cascade.Metrics.FisherDamping.witness_2x2_shrunk_and_generalizedDamped_nonvacuous
+#print axioms Cascade.Metrics.FisherDamping.witness_warmup_clean_and_adversarial
