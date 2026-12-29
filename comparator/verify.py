@@ -549,6 +549,8 @@ def select_shard(
 
 # Empirical CI replay durations (seconds on ubuntu-latest) used to balance shards.
 SPEC_RUNTIME_WEIGHTS: dict[str, int] = {
+    "SkippingWalnutsGeneralMetric.json": 87,
+    "SkippingWalnuts.json": 86,
     "CoordinateSymmetry.json": 77,
     "FactorizedLiftAndFrozenIsV06.json": 77,
     "ChildFunnels.json": 74,
