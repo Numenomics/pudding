@@ -2287,6 +2287,11 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.FrozenReflection.Charts.tempered_invariant
 #print axioms Cascade.FrozenReflection.compose_invariant
 #print axioms Cascade.FrozenReflection.mixture_invariant
+#print axioms Cascade.FrozenReflection.Charts.bridged_step_none
+#print axioms Cascade.FrozenReflection.Charts.bridged_step_some
+#print axioms Cascade.FrozenReflection.Charts.bridged_cold_marginal
+#print axioms Cascade.FrozenReflection.Charts.bridged_invariant
+#print axioms Cascade.FrozenReflection.Charts.bridged_mixture_invariant
 #print axioms Cascade.Transforms.BasinEvidence.chainBet_one_le
 #print axioms Cascade.Transforms.BasinEvidence.upperBet_one_valid
 #print axioms Cascade.Transforms.BasinEvidence.upperTest_one_reject

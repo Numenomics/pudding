@@ -210,4 +210,78 @@ theorem mixture_invariant (hw : WithinInvariant p W) {w : ℝ} (hw' : w ∈ Set.
         lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, hw i _ (hg i)]
     _ = _ := by rw [p.invariant g hg, ← add_mul, hc, one_mul]
 
+/-- Frozen parameters of bridge chart 0. Its weight contributes to the target
+but is excluded from the mode proposal normalizers. -/
+structure Bridge (d : ℕ) where
+  r : ℝ
+  pos : 0 < r
+  harm : Vec d → ℝ
+  meas : Measurable harm
+
+namespace Charts
+
+variable (s : Charts B d) (β : ℝ) (b : Bridge d)
+
+def bridgedDensity : Option (Fin B) → Vec d → ℝ
+  | none => fun x => b.r * exp (β * s.logp x + (1 - β) * b.harm x)
+  | some i => s.density β i
+
+/-- In the reflection branch, `none` (chart 0) proposes only itself.
+`some i` (chart i+1) uses the frozen mode proposal and pair midpoint. -/
+def bridged : LabelledMH.Plan (volume : Measure (Vec d)) (Option (Fin B)) Unit where
+  ρ := s.bridgedDensity β b
+  T i j k := match i, j with
+    | some a, some a' => (s.jump β).T a a' k
+    | _, _ => id
+  q i j k x := match i, j with
+    | none, none => 1
+    | some a, some a' => (s.jump β).q a a' k x
+    | _, _ => 0
+  density := by
+    rintro (_ | i) x
+    · exact mul_nonneg b.pos.le (exp_pos _).le
+    · exact (s.jump β).density i x
+  meas := by
+    rintro (_ | i)
+    · have := s.measP
+      have := b.meas
+      simp only [bridgedDensity]
+      fun_prop
+    · exact (s.jump β).meas i
+  mp := by
+    rintro (_ | i) (_ | j) k <;> first | exact MeasurePreserving.id _ | exact (s.jump β).mp i j k
+  rev := by
+    rintro (_ | i) (_ | j) k x <;> first | rfl | exact (s.jump β).rev i j k x
+  prob := by
+    rintro (_ | i) (_ | j) k x <;> first | exact zero_le_one | exact le_rfl | exact (s.jump β).prob i j k x
+  measQ := by rintro (_ | i) (_ | j) k <;> exact measurable_const
+  bound := by rintro (_ | i) x <;> simp [jump, s.proposal_sum]
+
+theorem bridged_step_none (g : Option (Fin B) → Vec d → ℝ≥0∞) (x : Vec d) :
+    (s.bridged β b).step g none x = g none x := by
+  simp [Plan.step, Plan.stay, Plan.move, bridged, bridgedDensity, b.pos.ne']
+
+theorem bridged_step_some (g : Option (Fin B) → Vec d → ℝ≥0∞) (i : Fin B) (x : Vec d) :
+    (s.bridged β b).step g (some i) x = (s.jump β).step (fun j => g (some j)) i x := by
+  simp [Plan.step, Plan.stay, Plan.move, bridged, bridgedDensity, jump]
+
+theorem bridged_cold_marginal (x : Vec d) :
+    ∑ i, s.bridgedDensity 1 b i x = (b.r + ∑ i, s.r i) * exp (s.logp x) := by
+  simp [bridgedDensity, s.cold_marginal, add_mul]
+
+theorem bridged_invariant (g : Option (Fin B) → Vec d → ℝ≥0∞) (hg : ∀ i, Measurable (g i)) :
+    expect volume (s.bridgedDensity β b) ((s.bridged β b).step g) =
+      expect volume (s.bridgedDensity β b) g :=
+  (s.bridged β b).invariant g hg
+
+theorem bridged_mixture_invariant
+    (W : Option (Fin B) → (Vec d → ℝ≥0∞) → Vec d → ℝ≥0∞)
+    (hw : WithinInvariant (s.bridged β b) W) {w : ℝ} (hw' : w ∈ Set.Icc (0 : ℝ) 1)
+    (g : Option (Fin B) → Vec d → ℝ≥0∞) (hg : ∀ i, Measurable (g i)) :
+    expect volume (s.bridgedDensity β b) (fun i x =>
+      ENNReal.ofReal w * (s.bridged β b).step g i x + ENNReal.ofReal (1-w) * W i (g i) x) =
+    expect volume (s.bridgedDensity β b) g :=
+  mixture_invariant (s.bridged β b) W hw hw' g hg
+
+end Charts
 end Cascade.FrozenReflection

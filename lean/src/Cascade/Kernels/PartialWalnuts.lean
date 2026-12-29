@@ -54,17 +54,24 @@ theorem failure_cut {x : X} {j k : ℕ} (hj : j ≤ k) (hk : k ≤ K) (h : t j x
   · have he : errors t x j = 0 := by simp [errors, h]
     simp [mass, softLevelProb_zero_error_cut (hlt.trans_le hk) hlt δ _ he]
 
-/-- At the cap, treating a missing reverse factor as an empty product gives one.
-With a finite forward error of one and equal energies the spurious forward flux
-is one half, while the actual reverse experiment cannot select the label. -/
+/-- Mixing a terminating forward rule with a skipping reverse rule breaks balance.
+Level zero fixes false and fails at true. Level one swaps the states, so each
+successful trial satisfies `Law.inverse`. At equal energies the skipped factor
+gives forward flux one half, but the reverse experiment terminates at level zero. -/
 theorem asymmetric_skip_witness :
     let u : Trials Bool := fun k x =>
-      if k = 0 ∧ x then none else some (!x, 1)
+      if k = 0 then (if x then none else some (false, 1)) else some (!x, 1)
     let skip := ∏ j ∈ (Finset.range 1).filter (fun j => (u j true).isSome),
       pCont 1 (errors u true j)
-    mass 1 1 u 1 false = 1 / 2 ∧ skip = 1 ∧
+    (∀ k ≤ 1, ∀ x y e, u k x = some (y,e) → ∃ e', u k y = some (x,e')) ∧
+      mass 1 1 u 1 false = 1 / 2 ∧ skip = 1 ∧ mass 1 1 u 1 true = 0 ∧
       min (mass 1 1 u 1 false) skip > mass 1 1 u 1 true := by
-  norm_num [mass, softLevelProb_cap, errors, pCont, pAcc, Finset.range_one, Finset.filter_singleton]
+  intro u skip
+  constructor
+  · intro k hk x y e
+    interval_cases k <;> cases x <;> cases y <;> simp [u]
+  · norm_num [u, skip, mass, softLevelProb_cap, errors, pCont, pAcc, Finset.range_one,
+      Finset.filter_singleton]
 
 section Macro
 variable [MeasurableSpace X] {μ : Measure X}

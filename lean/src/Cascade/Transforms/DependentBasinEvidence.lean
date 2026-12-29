@@ -8,6 +8,9 @@ copies are allowed. The exponent is one throughout, including in the bridge scal
 A higher exponent needs a joint moment bound, for example the product bound from
 independent draws in `BasinSample`. A mixing rate would need a quantitative
 correction to that bound. An estimated effective sample size supplies neither.
+
+`upperBet_one_valid` certifies the upper bet with `effective = 1`.
+The separate `wrong_drop_measure_le` theorem still requires `BasinSample`.
 -/
 
 noncomputable section

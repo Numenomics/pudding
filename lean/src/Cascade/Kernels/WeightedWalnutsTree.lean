@@ -7,6 +7,9 @@ be described from any root using a volume-preserving change of coordinates.
 Its anchor is a common integration variable. A failed interval contributes
 no move and its entire unused probability stays at the source. Normalization
 requires a subprobability budget on the generated labels at each source.
+
+Callers must align `left` and `right` with the orbit and prove `Sampling.budget`.
+This covers conservative symmetric rejection. Incremental doubling with symmetric skipping is outside its scope.
 -/
 
 noncomputable section
