@@ -29,13 +29,18 @@ Gamma ratio corollaries, and concrete non-vacuity witnesses.
 
 Upstream sources ported and extended:
 - `AutomorphicForms/EigenvalueOneQuarter/ExactProducts/Model/LaplaceExpansion.lean`
-  (exponential remainder, one-sided positive-part bound, centered & shifted `log Z` bounds,
-  small-tilt quadratic remainder bound)
-- `MellinExp.lean` (log-scale positive-support change of variables `x = exp y`)
-- `GaussianMoments.lean` (parametric differentiation under exponential tilting, multivariate
-  tilted Gaussian integrability, exact tilted Gaussian MGF and first moment)
-- `RankinSelberg/GammaShift.lean` (uniform Stirling-type Gamma shift bounds, specialized to
-  real Gamma shifts and Student-t normalizing constant ratios)
+  (ported: `abs_exp_sub_one_sub_le`, `one_add_sq_sq_le`, `exists_integral_exp_sub_one_mul_le`;
+  new Cascade results derived from them: `abs_exp_sub_one_sub_le_posPart`,
+  `one_add_le_exp_le_quadratic_posPart`, `centered_log_evidence`, `shifted_log_evidence`,
+  and `shifted_log_evidence_abs_err`)
+- `ForMathlib/Analysis/Fourier/MellinExp.lean`
+  (log-scale positive-support change of variables `x = exp y`)
+- `ForMathlib/Analysis/SpecialFunctions/GaussianMoments.lean`
+  (parametric differentiation under exponential tilting, multivariate tilted Gaussian
+  integrability, exact tilted Gaussian integral and first moment)
+- `ArtinConjecture/SolubleLayers/AutomorphicForms/RankinSelberg/GammaShift.lean`
+  (uniform Stirling-type Gamma shift bounds, specialized to real Gamma shifts and
+  Student-t normalizing constant ratios)
 
 ## Main Results
 
@@ -49,16 +54,17 @@ Upstream sources ported and extended:
 
 2. **One-sided `log Z` / bridge evidence bounds:**
    - `centered_log_evidence`: for any probability measure `μ` and centered residual `r`
-     (`∫ r ∂μ = 0`), `0 ≤ log (∫ exp r ∂μ) ≤ ∫ r^2 * exp (max r 0) ∂μ`.
+     (`∫ r ∂μ = 0`) with integrable one-sided exponential second moment,
+     `0 ≤ log (∫ exp r ∂μ) ≤ ∫ r^2 * exp (max r 0) ∂μ`.
    - `shifted_log_evidence` & `shifted_log_evidence_abs_err`: for arbitrary `μ`-integrable `r`
-     with mean `m = ∫ r ∂μ`,
+     with mean `m = ∫ r ∂μ` and integrable one-sided exponential second moment,
      `m ≤ log (∫ exp r ∂μ) ≤ m + ∫ (r - m)^2 * exp (max (r - m) 0) ∂μ`.
 
-3. **Small-tilt quadratic remainder bound:**
-   - `exists_integral_exp_sub_one_mul_le`: uniform `O(ε^2)` remainder for exponential tilting
+3. **Small-tilt quadratic upper bound:**
+   - `exists_integral_exp_sub_one_mul_le`: uniform `O(ε^2)` upper bound for exponential tilting
      of exponentially-tailed integrands.
 
-4. **Tilted Gaussian moments & MGF identities:**
+4. **Tilted Gaussian integral & moment identities:**
    - `hasDerivAt_integral_mul_pow_mul_cexp`, `integral_mul_pow_mul_cexp_eq`,
      `integrable_exp_neg_mul_sq_norm_add_mul_norm`, `integral_gaussian_mul_cexp`,
      `integral_gaussian_mul_self_mul_cexp`, plus real-valued proposal corollaries
@@ -143,9 +149,9 @@ theorem integral_Ioi_eq_integral_exp_smul {E : Type*} [NormedAddCommGroup E]
 
 /-! ## Part 2: Centered and Shifted One-Sided `log Z` / Bridge Evidence Bounds -/
 
-/-- For a centered log-density residual `r` (`∫ r ∂μ = 0`) under a probability measure `μ`,
-the log-normalizer correction `log (∫ exp r ∂μ)` is nonnegative and bounded above by the
-one-sided exponential second moment `∫ r^2 * exp (max r 0) ∂μ`. -/
+/-- For a centered log-density residual `r` (`∫ r ∂μ = 0`) under a probability measure `μ`
+with integrable one-sided exponential second moment, the log-normalizer correction
+`log (∫ exp r ∂μ)` is nonnegative and bounded above by `∫ r^2 * exp (max r 0) ∂μ`. -/
 theorem centered_log_evidence {X : Type*} [MeasurableSpace X] {μ : Measure X}
     [IsProbabilityMeasure μ] {r : X → ℝ}
     (hr : Integrable r μ) (hc : ∫ x, r x ∂μ = 0)
@@ -183,7 +189,8 @@ theorem centered_log_evidence {X : Type*} [MeasurableSpace X] {μ : Measure X}
     (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)⟩
 
 /-- General (uncentered) shift corollary for Laplace-bridge and importance-sampling `log Z`
-error bounds: for arbitrary `μ`-integrable `r` with mean `m = ∫ r ∂μ`,
+error bounds: for arbitrary `μ`-integrable `r` with mean `m = ∫ r ∂μ` and integrable
+one-sided exponential second moment,
 `m ≤ log (∫ exp r ∂μ) ≤ m + ∫ (r - m)^2 * exp (max (r - m) 0) ∂μ`. -/
 theorem shifted_log_evidence {X : Type*} [MeasurableSpace X] {μ : Measure X}
     [IsProbabilityMeasure μ] {r : X → ℝ}
@@ -397,7 +404,7 @@ theorem integrable_exp_neg_mul_sq_norm_add_mul_norm {V : Type} [NormedAddCommGro
     ring
   linarith
 
-/-- Exact complex-tilted 1D Gaussian MGF / characteristic integral. -/
+/-- Exact complex-tilted 1D Gaussian integral. -/
 theorem integral_gaussian_mul_cexp {a : ℝ} (ha : 0 < a) (α : ℂ) :
     ∫ x : ℝ, Complex.exp (-a * x ^ 2) * Complex.exp (α * x) =
       (√(π / a) : ℝ) * Complex.exp (α ^ 2 / (4 * a)) := by
@@ -743,15 +750,17 @@ theorem witness_rademacher_centered_and_shifted_log_evidence :
   rw [hbound_val'] at hhi'
   exact ⟨hprob, hr, hc, ht, hstrict, hhi, hlo', hhi'⟩
 
-/-- Concrete non-vacuity witness instantiating the real tilted Gaussian moments at
-`(a, α) = (1/2, 1)` (standard normal tilted by `e^x`) and the Student-t Gamma ratio
-bounds at `(p, ν) = (2, 4)` (where `Γ(3) / Γ(2) = 2`). -/
+/-- Concrete non-vacuity witness instantiating the real tilted Gaussian integral and first
+moment at `(a, α) = (1/2, 1)` (standard normal tilted by `e^x`) and the uniform Student-t
+Gamma ratio bounds at dimension `p = 2` for all `ν ≥ 2`. -/
 theorem witness_tilted_gaussian_and_studentT_gamma :
     (∫ x : ℝ, Real.exp (-(1 / 2 : ℝ) * x ^ 2) * Real.exp (1 * x) =
       Real.sqrt (2 * Real.pi) * Real.exp (1 / 2)) ∧
     (∫ x : ℝ, Real.exp (-(1 / 2 : ℝ) * x ^ 2) * x * Real.exp (1 * x) =
       Real.sqrt (2 * Real.pi) * Real.exp (1 / 2)) ∧
-    (∃ C : ℝ, 0 < C ∧ C⁻¹ * 3 ≤ (2 : ℝ) ∧ (2 : ℝ) ≤ C * 3) := by
+    (∃ C : ℝ, 0 < C ∧ ∀ ν : ℝ, 2 ≤ ν →
+      C⁻¹ * (1 + ν / 2) ≤ Real.Gamma ((ν + 2) / 2) / Real.Gamma (ν / 2) ∧
+      Real.Gamma ((ν + 2) / 2) / Real.Gamma (ν / 2) ≤ C * (1 + ν / 2)) := by
   have ha : (0 : ℝ) < 1 / 2 := by norm_num
   have hg0 := integral_real_gaussian_mul_exp ha 1
   have hg1 := integral_real_gaussian_mul_self_mul_exp ha 1
@@ -761,17 +770,11 @@ theorem witness_tilted_gaussian_and_studentT_gamma :
   rw [hpi, hexp] at hg0 hg1
   rw [hmean, mul_one] at hg1
   obtain ⟨C, hC, hst⟩ := studentT_gamma_ratio_bounds 2 (by norm_num)
-  have h4 := hst 4 (by norm_num)
-  have hG3 : Real.Gamma ((4 + 2 : ℝ) / 2) = 2 := by
-    have : (4 + 2 : ℝ) / 2 = (2 : ℕ) + 1 := by norm_num
-    rw [this, Real.Gamma_nat_eq_factorial]
-    norm_num [Nat.factorial]
-  have hG2 : Real.Gamma ((4 : ℝ) / 2) = 1 := by
-    have : (4 : ℝ) / 2 = (1 : ℕ) + 1 := by norm_num
-    rw [this, Real.Gamma_nat_eq_factorial]
-    norm_num [Nat.factorial]
-  have hbase : (1 + (4 : ℝ) / 2) ^ ((2 : ℝ) / 2) = 3 := by norm_num
-  rw [hG3, hG2, div_one, hbase] at h4
-  exact ⟨hg0, hg1, C, hC, h4.1, h4.2⟩
+  refine ⟨hg0, hg1, C, hC, fun ν hν => ?_⟩
+  have hν' : 4 / (2 : ℝ) ≤ ν := by linarith
+  have hbound := hst ν hν'
+  have hone : (2 : ℝ) / 2 = 1 := by norm_num
+  rw [hone, Real.rpow_one] at hbound
+  exact hbound
 
 end Cascade.Transforms.OneSidedBridgeEvidence

@@ -20,9 +20,11 @@ identities, real orthogonal column/row Gram equivalence corollaries, and concret
 non-vacuity witnesses.
 
 Upstream sources ported and extended:
-- `RealDerivatives/Cholesky.lean` (generalized from `Aᵀ A` to arbitrary `Matrix.PosDef`)
-- `UnitaryFactors/Gram.lean` (rank-free Gram isometry extension and unitary/orthogonal
-  equivalence without any full-rank hypothesis)
+- `AutomorphicForms/GeneralLinear/Proofs/ConverseTheoremPreliminaries/RealDerivatives/Cholesky.lean`
+  (generalized from `Aᵀ A` to arbitrary `Matrix.PosDef`)
+- `ForMathlib/LinearAlgebra/UnitaryFactors/Gram.lean`
+  (rank-free Gram isometry extension and unitary/orthogonal equivalence without any
+  full-rank hypothesis)
 
 ## Main Results
 
