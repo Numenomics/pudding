@@ -35,41 +35,56 @@ FORBIDDEN_TOKENS: tuple[str, ...] = (
     "run_cmd",
     "run_meta",
     "run_elab",
+    "elab",
     "elab_rules",
+    "macro",
     "macro_rules",
+    "syntax",
+    "declare_syntax_cat",
+    "initialize",
+    "builtin_initialize",
+    "by_elab",
+    "simproc",
+    "dsimproc",
+    "addDecl",
+    "modifyEnv",
     "interpolatedStr",
+    "dbg_trace",
 )
 
 CHALLENGE_FORBIDDEN_TOKENS: tuple[str, ...] = tuple(
     tok for tok in FORBIDDEN_TOKENS if tok != "sorry"
 )
 
-FORBIDDEN_RE = re.compile(r"#eval\b|\b(?:" + "|".join(FORBIDDEN_TOKENS) + r")\b")
-CHALLENGE_FORBIDDEN_RE = re.compile(
-    r"#eval\b|\b(?:" + "|".join(CHALLENGE_FORBIDDEN_TOKENS) + r")\b"
+# Extra structural patterns banned outright (instead of trying to lex every
+# Lean interpolated-string / logging / trace macro):
+# - `#eval`
+# - `<ident>!"..."` / `<ident>! "..."` (interpolated-string / bang-string macros like `s!`, `m!`, `f!`, `println!`, `panic!`, `k!`)
+# - `throwError*` and `log{Info,Warning,Error,NamedError}*`
+# - `trace[...]`
+# - `import Lean` (and `import Lean.*`)
+_EXTRA_FORBIDDEN_PATTERNS: tuple[str, ...] = (
+    r"#eval\b",
+    r"\b\w+!\s*\"",
+    r"\bthrowError\w*\b",
+    r"\blog(?:Info|Warning|Error|NamedError)\w*\b",
+    r"\btrace\s*\[",
+    r"\bimport\s+(?:public\s+)?Lean\b",
 )
+
+
+def _compile_forbidden_re(tokens: tuple[str, ...]) -> re.Pattern[str]:
+    parts = list(_EXTRA_FORBIDDEN_PATTERNS) + [r"\b(?:" + "|".join(tokens) + r")\b"]
+    return re.compile("|".join(parts))
+
+
+FORBIDDEN_RE = _compile_forbidden_re(FORBIDDEN_TOKENS)
+CHALLENGE_FORBIDDEN_RE = _compile_forbidden_re(CHALLENGE_FORBIDDEN_TOKENS)
 
 # Unconditional raw-text ban (scanned BEFORE comment/string stripping) for
 # kernel-bypass options that have no legitimate appearance anywhere in source,
 # strings, or comments.
 RAW_FORBIDDEN_RE = re.compile(r"skipKernelTC")
-
-# Known Lean 4 core / Meta interpolated-string prefixes. Only these prefixes
-# (at a non-identifier start boundary) enter interpolated-string mode so normal
-# identifiers ending in `!` (such as `k!`) are lexed as plain identifiers.
-INTERP_PREFIXES: tuple[str, ...] = (
-    "s!",
-    "m!",
-    "f!",
-    "panic!",
-    "dbg_trace",
-    "throwError",
-    "logInfo",
-    "logWarning",
-    "logError",
-)
-
-_IDENT_BOUNDARY_EXTRA = "_'?!»"
 
 AXIOM_OUTPUT_RE = re.compile(
     r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",
@@ -77,109 +92,21 @@ AXIOM_OUTPUT_RE = re.compile(
 )
 
 
-def skip_lean_ws_and_comments(text: str, j: int) -> int:
-    """Advance ``j`` past Lean whitespace and `--` / `/- ... -/` comments."""
-    n = len(text)
-    while j < n:
-        if text[j].isspace():
-            j += 1
-        elif text[j : j + 2] == "--":
-            while j < n and text[j] != "\n":
-                j += 1
-        elif text[j : j + 2] == "/-":
-            d = 1
-            j += 2
-            while j < n and d > 0:
-                if text[j : j + 2] == "/-":
-                    d += 1
-                    j += 2
-                elif text[j : j + 2] == "-/":
-                    d -= 1
-                    j += 2
-                else:
-                    j += 1
-        else:
-            break
-    return j
-
-
-def _is_ident_char(ch: str) -> bool:
-    return ch.isalnum() or ch in _IDENT_BOUNDARY_EXTRA
-
-
-def _match_interp_prefix(text: str, i: int) -> int | None:
-    """If ``text[i:]`` starts a known interpolated-string prefix followed by `"`, return the quote index."""
-    n = len(text)
-    if i > 0 and _is_ident_char(text[i - 1]):
-        return None
-    for prefix in INTERP_PREFIXES:
-        plen = len(prefix)
-        if text[i : i + plen] != prefix:
-            continue
-        end = i + plen
-        if not prefix.endswith("!") and end < n and _is_ident_char(text[end]):
-            continue
-        j = skip_lean_ws_and_comments(text, end)
-        if j < n and text[j] == '"':
-            return j
-    return None
-
-
 def strip_lean_comments(text: str) -> str:
-    """Strip Lean line and nested block comments while respecting string/char literals.
+    """Strip Lean line and nested block comments while respecting base lexical literals.
 
-    String, raw-string (`r"..."`, `r#"..."#`), guillemet-identifier (`«...»`),
-    char, and known interpolated-string (`s!"..."`, `m!"..."`, `f!"..."`,
-    `panic!"..."`, `dbg_trace "..."`, `throwError "..."`, `logInfo "..."`,
-    `logWarning "..."`, `logError "..."`) literals are tracked so comment
-    openers (`--`, `/-`) inside literals cannot mask subsequent code.
+    Tracks plain strings (`"..."`), raw strings (`r"..."`, `r#"..."#`, ...),
+    char literals (`'...'`), and French-quoted guillemet identifiers (`«...»`)
+    so comment openers (`--`, `/-`) inside literals cannot mask subsequent code.
+    Quote delimiters (`"`) are preserved in the output so bang-string patterns
+    like `println! "..."` remain detectable after comment stripping; interpolated
+    strings and logging/trace macros are rejected outright rather than lexed.
     """
     out: list[str] = []
     i, n, depth = 0, len(text), 0
-    interp_stack: list[int] = []
-    in_interp_str = False
 
     while i < n:
-        if in_interp_str:
-            if text[i] == "\\" and i + 1 < n:
-                out.append(" ")
-                i += 2
-            elif text[i] == "{":
-                interp_stack[-1] = 1
-                in_interp_str = False
-                out.append(" ")
-                i += 1
-            elif text[i] == '"':
-                interp_stack.pop()
-                in_interp_str = False
-                out.append(" ")
-                i += 1
-            else:
-                out.append(text[i])
-                i += 1
-            continue
-
-        if depth == 0 and interp_stack and text[i] == "{":
-            interp_stack[-1] += 1
-            out.append("{")
-            i += 1
-        elif depth == 0 and interp_stack and text[i] == "}":
-            interp_stack[-1] -= 1
-            if interp_stack[-1] == 0:
-                in_interp_str = True
-                out.append(" ")
-            else:
-                out.append("}")
-            i += 1
-        elif depth == 0 and (quote_idx := _match_interp_prefix(text, i)) is not None:
-            # Keep the prefix token itself visible (with space padding) so
-            # forbidden macro keywords remain scannable, then enter interp mode.
-            out.append(" ")
-            interp_stack.append(0)
-            in_interp_str = True
-            i = quote_idx + 1
-            continue
-        elif depth == 0 and text[i] == "«":
+        if depth == 0 and text[i] == "«":
             # Lean 4 French-quoted (guillemet) identifier: characters inside
             # `«...»` (such as `/-`, `--`, `"`) do not open comments or strings,
             # while identifier content itself remains visible to token scanning.
@@ -206,7 +133,7 @@ def strip_lean_comments(text: str) -> str:
                 end_delim = '"' + ("#" * hashes)
                 pos = text.find(end_delim, j + 1)
                 end = n if pos == -1 else pos + len(end_delim)
-                out.append(" ")
+                out.append('""')
                 i = end
                 continue
             out.append(text[i])
@@ -229,14 +156,14 @@ def strip_lean_comments(text: str) -> str:
             out.append(text[i])
             i += 1
         elif depth == 0 and text[i] == '"':
-            out.append(" ")
+            out.append('"')
             i += 1
             while i < n:
                 if text[i] == "\\" and i + 1 < n:
                     out.append(" ")
                     i += 2
                 elif text[i] == '"':
-                    out.append(" ")
+                    out.append('"')
                     i += 1
                     break
                 else:

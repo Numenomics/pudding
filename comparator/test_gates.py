@@ -214,13 +214,82 @@ class TestForbiddenTokenScanner(unittest.TestCase):
         self.assertIn("sorry", hits)
 
     def test_throwError_interpolation_bypass_rejected(self) -> None:
-        """Exact Opus re-check exploit: `throwError \"{\"/-\"}\"` must not leak `/-` into a fake block comment."""
+        """Exact Opus re-check exploit: `throwError \"{\"/-\"}\"` is rejected outright."""
         src = (
             'def f := throwError "{"/-"}"\n'
             "theorem fake : False := by sorry\n"
             "-- -/\n"
         )
-        self.assertIn("sorry", scan_tokens.scan_text(src))
+        self.assertIn("throwError", scan_tokens.scan_text(src))
+
+    def test_logInfo_brace_bypass_rejected(self) -> None:
+        """Exact Opus Re-Check D exploit: `logInfo \"{\"; logInfo \"/-\"` + `sorry`."""
+        src = (
+            'def f := do logInfo "{"; logInfo "/-"\n'
+            "theorem fake : False := by sorry\n"
+            "-- -/\n"
+        )
+        hits = scan_tokens.scan_text(src)
+        self.assertIn("logInfo", hits)
+        self.assertIn("sorry", hits)
+
+    def test_println_bang_interpolation_bypass_rejected(self) -> None:
+        """Exact Opus Re-Check D exploit: `println! \"{\"/-\"}\"` + `sorry`."""
+        src = (
+            'def f := println! "{"/-"}"\n'
+            "theorem fake : False := by sorry\n"
+            "-- -/\n"
+        )
+        hits = scan_tokens.scan_text(src)
+        self.assertTrue(any(h.startswith("println!") for h in hits), hits)
+
+    def test_panic_bang_brace_bypass_rejected(self) -> None:
+        """Exact Opus Re-Check D exploit: `panic! \"{\"` + `\"/-\"` + `sorry`."""
+        src = (
+            'def a : String × String := (panic! "{", "/-")\n'
+            "theorem fake : False := by sorry\n"
+            "-- -/\n"
+        )
+        hits = scan_tokens.scan_text(src)
+        self.assertTrue(any(h.startswith("panic!") for h in hits), hits)
+        self.assertIn("sorry", hits)
+
+    def test_throwErrorAt_interpolation_bypass_rejected(self) -> None:
+        """Exact Opus Re-Check D exploit: `throwErrorAt r \"{\"/-\"}\"` + `sorry`."""
+        src = (
+            'def f (r : Unit) := throwErrorAt r "{"/-"}"\n'
+            "theorem fake : False := by sorry\n"
+            "-- -/\n"
+        )
+        self.assertIn("throwErrorAt", scan_tokens.scan_text(src))
+
+    def test_elab_split_skipKernelTC_addDecl_bypass_rejected(self) -> None:
+        """Exact Opus Re-Check D exploit: `elab \"pwn\" : command` building `\"skipKernel\" ++ \"TC\"` + `addDecl`."""
+        src = (
+            "import Lean\n"
+            'elab "pwn" : command => do\n'
+            '  let opt := "skipKernel" ++ "TC"\n'
+            "  Lean.addDecl (.thmDecl sorry)\n"
+        )
+        hits = scan_tokens.scan_text(src)
+        self.assertIn("import Lean", hits)
+        self.assertIn("elab", hits)
+        self.assertIn("addDecl", hits)
+
+    def test_metaprogramming_and_trace_constructs_rejected(self) -> None:
+        for snippet, expected in (
+            ("import Lean.Elab\n", "import Lean"),
+            ("macro \"foo\" : tactic => `(tactic| trivial)\n", "macro"),
+            ("syntax \"bar\" : term\n", "syntax"),
+            ("initialize x : IO.Ref Nat ← IO.mkRef 0\n", "initialize"),
+            ("builtin_initialize y : IO.Ref Nat ← IO.mkRef 0\n", "builtin_initialize"),
+            ("def t := by_elab pure .unit\n", "by_elab"),
+            ("simproc mySimp (_) := fun _ => pure .continue\n", "simproc"),
+            ("def f := modifyEnv id\n", "modifyEnv"),
+            ("def g := trace[Meta.debug] \"hi\"\n", "trace["),
+        ):
+            with self.subTest(expected=expected):
+                self.assertIn(expected, scan_tokens.scan_text(snippet))
 
     def test_eval_and_run_meta_elab_io_rejected(self) -> None:
         """Exact B1 & re-check exploits: `#eval`, `run_meta`, `run_elab` IO tampering (e.g. GITHUB_ENV / BASH_ENV)."""
@@ -294,11 +363,15 @@ class TestForbiddenTokenScanner(unittest.TestCase):
 
     def test_hidden_sorry_inside_interpolated_string(self) -> None:
         src = 'def msg : String := s!"value={by sorry}"\n'
-        self.assertEqual(scan_tokens.scan_text(src), ["sorry"])
+        hits = scan_tokens.scan_text(src)
+        self.assertIn('s!"', hits)
+        self.assertIn("sorry", hits)
 
     def test_hidden_sorry_inside_dbg_trace_interpolation(self) -> None:
         src = 'def f : Unit := dbg_trace "x={by sorry}"; ()\n'
-        self.assertEqual(scan_tokens.scan_text(src), ["sorry"])
+        hits = scan_tokens.scan_text(src)
+        self.assertIn("dbg_trace", hits)
+        self.assertIn("sorry", hits)
 
     def test_hidden_sorry_after_nested_block_comment(self) -> None:
         src = "/- outer /- inner -/ still comment -/\ntheorem fake : False := by sorry\n"
