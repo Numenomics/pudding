@@ -68,6 +68,7 @@ import Cascade.Transforms.NeckPencil
 import Cascade.Transforms.StraightLine
 import Cascade.Transforms.HiddenMarkov
 import Cascade.Transforms.GroupWhitening
+import Cascade.Transforms.SparseGaussian
 import Cascade.Transforms.CoordinateSymmetry
 import Cascade.Transforms.FisherCongruence
 import Cascade.Transforms.StepSizeRefreshGuard
@@ -1600,6 +1601,14 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.Transforms.GroupWhitening.lintegral_run
 #print axioms Cascade.Transforms.GroupWhitening.map_run
 #print axioms Cascade.Transforms.GroupWhitening.map_run_commit_or_rollback
+
+#print axioms Cascade.Transforms.SparseGaussian.run_edges
+#print axioms Cascade.Transforms.SparseGaussian.run_edges_eq
+#print axioms Cascade.Transforms.SparseGaussian.logDet_edges
+#print axioms Cascade.Transforms.SparseGaussian.map_edges
+#print axioms Cascade.Transforms.SparseGaussian.map_backSolve
+#print axioms Cascade.Transforms.SparseGaussian.map_backSolve_joint
+#print axioms Cascade.Transforms.SparseGaussian.svPrecision_posDef
 
 /-! ## Multi-color & sub-block Schur collapse admission (`MultiColorSchurAdmission`) -/
 
