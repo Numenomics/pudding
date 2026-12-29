@@ -106,6 +106,18 @@
       "theorem_count": 12,
       "theorem_names_sha256": "258ea63546eb760713f6987d72656b43fdd975ae58ae1c563d78a41792aa9561"
     },
+    "SkippingWalnuts.json": {
+      "module": "Cascade.Kernels.SkippingWalnuts",
+      "challenge_ref": "local",
+      "theorem_count": 120,
+      "theorem_names_sha256": "8f45533c82ecd6c30fbb454b3bfd180874d681e8358832f35f4dced0416e66bb"
+    },
+    "SkippingWalnutsGeneralMetric.json": {
+      "module": "Cascade.Kernels.SkippingWalnutsGeneralMetric",
+      "challenge_ref": "local",
+      "theorem_count": 46,
+      "theorem_names_sha256": "980dc3737c315bfac141e1b563d7ce62ece36462218bcf3b89dc365841331f75"
+    },
     "SplitHarmonicWindow.json": {
       "module": "Cascade.Kernels.SplitHarmonicWindow",
       "theorem_count": 29,
