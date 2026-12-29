@@ -49,6 +49,7 @@ import Cascade.Kernels.BlockCsir
 import Cascade.Kernels.CdoKinetic
 import Cascade.Bridges.PoeBridge
 import Cascade.Certificates.DekkerDoubleFloat
+import Cascade.Certificates.DekkerFastTwoSumFaithful
 import Cascade.Kernels.VerletReversibility
 import Cascade.Kernels.SpdmpCarryover
 import Cascade.Specs.EnginePhase2Sanity
@@ -2475,3 +2476,56 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.Kernels.MamsRapidityGuard.witness_rapidity_guard_16
 #print axioms Cascade.Kernels.MamsRapidityGuard.witness_mams_kick_rapidity_involution_16
 #print axioms Cascade.Kernels.MamsRapidityGuard.witness_guarded_involution_and_frozen_mams
+
+/-! ## DekkerFastTwoSumFaithful -/
+
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.isRN_to_isFaithful
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.fl_fix
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.fl_lower
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.fl_upper
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.fl_abs_le
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.fl_abs_ge
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.fl_reflect
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.fl_eq_zero_iff
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.fl_grid
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.fl_err_lt_ulp
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.fl_err_lt_of_abs_lt_pow2
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.fl_err_lt_of_abs_le_pow2
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.fl_err_le_two_u
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.abs_fl_le
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.fl_residual_err
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.rn_err_le_half_ulp
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.rn_err_le_of_abs_le_pow2
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.rn_err_le_u
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.ulpGrid_of_abs_ge
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.ulpGrid_zero_right
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.quick_gap_of_ulpGrid_faithful
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.quickTwoSum_eq_faithful_of_ulpGrid
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.quickTwoSum_eq_of_ulpGrid
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.quickTwoSum_exact_of_ulpGrid
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.dfUlpContract_of_dfContract
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.lo_eq_zero_of_hi_eq_zero
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.abs_lo_le_u_mul_hi_of_normalized
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.df_add_contract_discharged_no_cancel
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.df_add_ulp_contract_discharged
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.df_add_isNormalized
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.df_add_error_identity_of_normalized
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.df_add_rn_err_bound
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.df_contract_fails_on_cancellation
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.quickTwoSum_faithful_err
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.twoSum_faithful_err_abs_sum
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.twoSum_faithful_err
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.lo_eq_zero_of_faithfulNormalized
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.isFaithfulNormalized_of_isNormalized
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.quickTwoSum_faithfulNormalized
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.df_add_ulp_contract_faithful
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.df_add_faithfulNormalized
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.df_add_faithful_err
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.df_add_faithful_err_f32
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.df_add_faithful_err_f32_lt
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.isFaithful_flAway
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.not_isRN_flAway_24
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.exists_isFaithful
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.witness_quickTwoSum_ulpGrid_cancellation
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.witness_quickTwoSum_ulpGrid_inexact_sum
+#print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.witness_df_add_faithful_f32
