@@ -1,10 +1,12 @@
 # Comparator checks for Cascade and the referee
 
-The 22 JSON files list 444 proved theorem names (104 original Cascade and
+The 24 JSON files list 610 proved theorem names (104 original Cascade and
 Referee v2 theorems, 196 Cascade v0.6/v0.6.3 theorems, 27 Cascade v0.7.0
 theorems, 42 on basin evidence, 24 on coordinate symmetries, 2 on windows
 that the draws chose, 23 on children with a scale each, 12 on
-straight-line programs in batches, plus 14 on hidden Markov chains). Every
+straight-line programs in batches, 14 on hidden Markov chains, 120 on
+skipping randomized WALNUTS and variable-depth stopped doubling trees, plus
+46 on general-metric SPD and palindromic `OmelyanMn2` skipping WALNUTS). Every
 spec pairs a separate statement-only challenge
 module (`ComparatorChallenges.<Name>` under
 [`../lean/challenges/ComparatorChallenges/`](../lean/challenges/ComparatorChallenges/))
@@ -25,23 +27,24 @@ with its proved `solution_module` under `lean/src/`:
 
 In Lean `v4.37.0`:
 
-- **3 of 22** challenge files (`DiscoveryScreen`, `IntraLogSumExpAndTreeV06`,
+- **3 of 24** challenge files (`DiscoveryScreen`, `IntraLogSumExpAndTreeV06`,
   `RefereeRisk`) use `module` + `public import` + `@[expose] public section`.
-- **4 of 22** (`MultiChartTailBridge`, `MultiDriverCgtt`, `SplitHarmonicWindow`,
+- **4 of 24** (`MultiChartTailBridge`, `MultiDriverCgtt`, `SplitHarmonicWindow`,
   `WalnutsNutsBridge`) use legacy `import` because `Cascade.Specs.*` are not yet
   Lean `module` files (`cannot import non-module ... from module`).
-- **15 of 22** (`AdaptiveWalnutsV06`, `AntitheticDefensiveV06`, `BasinEvidence`,
+- **17 of 24** (`AdaptiveWalnutsV06`, `AntitheticDefensiveV06`, `BasinEvidence`,
   `CascadeV070`, `ChildFunnels`, `CoordinateSymmetry`,
   `FactorizedLiftAndFrozenIsV06`, `HiddenMarkov`, `MultiParentFunnelAndBasinV06`,
   `PrincipledFixesV063`, `SchurCollapseV06`, `SelectedWindow`,
-  `SharpTruncatedTvV06`, `StraightLine`, `StructuralPassAndContractV06`) use
+  `SharpTruncatedTvV06`, `SkippingWalnuts`, `SkippingWalnutsGeneralMetric`,
+  `StraightLine`, `StructuralPassAndContractV06`) use
   legacy `import`, either because Lean `v4.37.0` computes a different
   `ReducibilityHints.regular` height under `module` vs non-`module` (e.g.,
   `peel`: `22` vs `23`, `signVec`: `5` vs `23`, which `Lake/Check/Compare.lean`'s
   strict `ConstantInfo` equality rejects even when `type` and `value` are
   bit-for-bit identical) or because they import non-`module` `Cascade.*` /
   Mathlib modules.
-- **Direct `lake comparator` note for `MultiDriverCgtt.json`**: `21/22` specs
+- **Direct `lake comparator` note for `MultiDriverCgtt.json`**: `23/24` specs
   target direct comparison against `ComparatorChallenges.*`. `MultiDriverCgtt.json`
   passes pinned base-ref verification (`verify.py`), while direct comparison against
   `ComparatorChallenges.MultiDriverCgtt` fails solely on `vecDotCLM` because
@@ -179,6 +182,8 @@ from `"solution_module"`) and is pinned in [`baseline.json`](baseline.json).
 | [`ChildFunnels.json`](ChildFunnels.json) | `Cascade.Transforms.ChildFunnels` ([source](../lean/src/Cascade/Transforms/ChildFunnels.lean)) | 23 | Transport for many children with a scale each: bijection and change of variables in any frame for any fitted scales, exactness of finite-difference probes of the precisions and of their derivatives in the drivers, children identified by Hessians at several points, leaks between estimated children, drift of centers, probes deep in one neck at a time and their error, bounds on a floor plus an exponential, pulled-back gradient |
 | [`StraightLine.json`](StraightLine.json) | `Cascade.Transforms.StraightLine` ([source](../lean/src/Cascade/Transforms/StraightLine.lean)) | 12 | Straight-line programs run in batches: every schedule in which no operation reads its own or a later batch gives the same values, among them one operation at a time and level by level; the reverse sweep over the batches solves the adjoint equations, does not depend on the schedule and is the derivative; log-Jacobian of a nested non-centering as a weighted sum over the different log-scales |
 | [`HiddenMarkov.json`](HiddenMarkov.json) | `Cascade.Transforms.HiddenMarkov` ([source](../lean/src/Cascade/Transforms/HiddenMarkov.lean)) | 14 | Likelihood of a hidden Markov chain: the recursion on logarithms, with weights that may be `-∞`, equals the rescaled recursion on probabilities; the backward sweep gives the posterior of states and transitions, which is the gradient in the log weights; range checks under which no product of a step underflows or overflows |
+| [`SkippingWalnuts.json`](SkippingWalnuts.json) | `Cascade.Kernels.SkippingWalnuts` ([source](../lean/src/Cascade/Kernels/SkippingWalnuts.lean)) | 120 | Non-finite trial skipping 1-step PMF, coarse-only log-ratio, and macro-step detailed balance; partial-domain dyadic micro-step trials and measurability; nonnegative-weight doubling and abstract `Stopped` terminal-tree detailed balance and restricted-support invariance; variable-depth stopped doubling tree growth law (`Growth`) with exact depth-telescoping `gen_total`, root invariance, measurability, and `log_path` ratio; concrete `ℝ^n × ℝ^n` total-leapfrog restricted-support phase-space and marginal invariance plus asymmetric-finiteness and early-stopping witnesses |
+| [`SkippingWalnutsGeneralMetric.json`](SkippingWalnutsGeneralMetric.json) | `Cascade.Kernels.SkippingWalnutsGeneralMetric` ([source](../lean/src/Cascade/Kernels/SkippingWalnutsGeneralMetric.lean)) | 46 | General SPD inverse-mass drift shears and 5-stage palindromic `OmelyanMn2` micro-stepping reversibility, volume preservation, and midpoint symmetry; general-metric `Law`, U-turn guard, and `log_path` ratio; discharged multivariate correlated Gaussian momentum partition function and `IsProbabilityMeasure` for every `invMass.PosDef`; restricted-support phase-space and correlated-Gaussian marginal invariance plus a non-diagonal `2 × 2` `OmelyanMn2` witness |
 
 The [Cascade audit](../lean/src/Cascade/Audit.lean) also covers the seven theorems in
 [Walnuts](../lean/src/Cascade/Kernels/Walnuts.lean), which the bridge imports. There is no separate
