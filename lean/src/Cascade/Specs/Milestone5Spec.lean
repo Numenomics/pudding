@@ -209,8 +209,12 @@ def spikeSlabProd {d : ℕ} (κ : Fin d → ℝ) : Measure (Vec d) :=
 
 /-- Pointwise coordinate-`i` generator action `(L_i f)(x, σ)` of the coupled `(d + 1)`-dimensional
 Preconditioned Sticky Zig-Zag PDMP on `Vec (d + 1)` (`cascade_pdmp.rs:11–20, 798–804, 1080–1091`):
+- Canonical octant vector `q j = if x j = 0 then !(σ j) else decide (0 ≤ x j)`:
+  `q j = false` on `x j < 0`, `q j = true` on `x j > 0`, and on a sticky hyperplane `{x j = 0}`
+  coordinate `j` sits on its incoming sticky face `q j = !(σ j)` (matching `f_0^+ = fPlusNeg 0`
+  and `f_0^- = fMinusPos 0`), consistently across all coordinate actions `L_i`.
 - On `x i ≠ 0` (active slab): drift `v_i ∂_i f` + reflection `(v_i ∂_i U)_+ (f(F_i σ) - f(σ))`,
-  with octant vector `q j = decide (0 ≤ x j)` (so `q i = false` on `x i < 0` and `true` on `x i > 0`).
+  evaluated at the canonical octant `q` (invariant under flipping `σ i` since `x i ≠ 0`).
 - At `x i = 0` (sticky hyperplane): unsticking jump at preconditioned rate `s_i * κ_i` from the
   incoming sticky face `q_i = !σ_i` to the outgoing slab face `q_i = σ_i`. -/
 def coupledStickyCoordAction {d : ℕ} (s κ : Fin d → ℝ)
@@ -218,7 +222,7 @@ def coupledStickyCoordAction {d : ℕ} (s κ : Fin d → ℝ)
     (f : Vec d → (Fin d → Bool) → (Fin d → Bool) → ℝ)
     (df : Fin d → Vec d → (Fin d → Bool) → (Fin d → Bool) → ℝ)
     (i : Fin d) (x : Vec d) (σ : Fin d → Bool) : ℝ :=
-  let q : Fin d → Bool := fun j => decide (0 ≤ x j)
+  let q : Fin d → Bool := fun j => if x j = 0 then !(σ j) else decide (0 ≤ x j)
   if x i = 0 then
     s i * κ i *
       (f x σ (Function.update q i (σ i)) - f x σ (Function.update q i (!(σ i))))

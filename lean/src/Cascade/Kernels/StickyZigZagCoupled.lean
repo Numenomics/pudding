@@ -81,10 +81,14 @@ private lemma update_insertNth {d : ℕ} {α : Type*} (i : Fin (d + 1))
   · obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq hji
     simp
 
-private lemma decide_nonneg_insertNth {d : ℕ} (i : Fin (d + 1)) (t : ℝ) (xRest : Vec d) :
-    (fun j : Fin (d + 1) => decide (0 ≤ Fin.insertNth (α := fun _ => ℝ) i t xRest j)) =
-      Fin.insertNth (α := fun _ => Bool) i (decide (0 ≤ t))
-        (fun k : Fin d => decide (0 ≤ xRest k)) := by
+private lemma stickyOctant_insertNth {d : ℕ} (i : Fin (d + 1))
+    (t : ℝ) (xRest : Vec d) (b : Bool) (σRest : Fin d → Bool) :
+    (fun j : Fin (d + 1) =>
+      if Fin.insertNth (α := fun _ => ℝ) i t xRest j = 0
+      then !(Fin.insertNth (α := fun _ => Bool) i b σRest j)
+      else decide (0 ≤ Fin.insertNth (α := fun _ => ℝ) i t xRest j)) =
+      Fin.insertNth (α := fun _ => Bool) i (if t = 0 then !b else decide (0 ≤ t))
+        (fun k : Fin d => if xRest k = 0 then !(σRest k) else decide (0 ≤ xRest k)) := by
   funext j
   by_cases hji : j = i
   · subst hji
@@ -101,31 +105,40 @@ private def coupledIntegrand {d : ℕ} (s κ : Fin (d + 1) → ℝ)
     (i : Fin (d + 1)) (σ : Fin (d + 1) → Bool) (x : Vec (d + 1)) : ℝ :=
   coupledStickyCoordAction s κ gradU f df i x σ * Real.exp (-U x)
 
-private lemma measurable_octant {d : ℕ} :
-    Measurable (fun x : Vec (d + 1) => fun j : Fin (d + 1) => decide (0 ≤ x j)) := by
+private lemma measurable_octant {d : ℕ} (σ : Fin (d + 1) → Bool) :
+    Measurable (fun x : Vec (d + 1) =>
+      fun j : Fin (d + 1) => if x j = 0 then !(σ j) else decide (0 ≤ x j)) := by
   refine measurable_pi_iff.mpr (fun j => ?_)
+  have hzero : MeasurableSet {x : Vec (d + 1) | x j = 0} :=
+    measurableSet_eq_fun (measurable_pi_apply j) measurable_const
   have hcond : MeasurableSet {x : Vec (d + 1) | (0 : ℝ) ≤ x j} :=
     measurableSet_le measurable_const (measurable_pi_apply j)
-  have hfun : (fun x : Vec (d + 1) => decide (0 ≤ x j)) =
-      fun x => if 0 ≤ x j then true else false := by
-    funext x
-    by_cases hx : 0 ≤ x j <;> simp [hx]
-  rw [hfun]
-  exact Measurable.ite hcond measurable_const measurable_const
+  have hdec : Measurable (fun x : Vec (d + 1) => decide (0 ≤ x j)) := by
+    have hfun : (fun x : Vec (d + 1) => decide (0 ≤ x j)) =
+        fun x => if 0 ≤ x j then true else false := by
+      funext x
+      by_cases hx : 0 ≤ x j <;> simp [hx]
+    rw [hfun]
+    exact Measurable.ite hcond measurable_const measurable_const
+  exact Measurable.ite hzero measurable_const hdec
 
-private lemma measurable_comp_octant {d : ℕ}
+private lemma measurable_comp_octant {d : ℕ} (σ : Fin (d + 1) → Bool)
     (F : Vec (d + 1) → (Fin (d + 1) → Bool) → ℝ)
     (hF : ∀ q, Measurable (fun x => F x q)) :
-    Measurable (fun x : Vec (d + 1) => F x (fun j => decide (0 ≤ x j))) := by
-  have heq : (fun x : Vec (d + 1) => F x (fun j => decide (0 ≤ x j))) =
+    Measurable (fun x : Vec (d + 1) =>
+      F x (fun j => if x j = 0 then !(σ j) else decide (0 ≤ x j))) := by
+  have heq : (fun x : Vec (d + 1) =>
+        F x (fun j => if x j = 0 then !(σ j) else decide (0 ≤ x j))) =
       fun x => ∑ q' : Fin (d + 1) → Bool,
-        if (fun j : Fin (d + 1) => decide (0 ≤ x j)) = q' then F x q' else 0 := by
+        if (fun j : Fin (d + 1) => if x j = 0 then !(σ j) else decide (0 ≤ x j)) = q'
+        then F x q' else 0 := by
     funext x
     simp
   rw [heq]
   refine Finset.measurable_sum Finset.univ (fun q' _ => ?_)
-  have hset : MeasurableSet {x : Vec (d + 1) | (fun j : Fin (d + 1) => decide (0 ≤ x j)) = q'} :=
-    measurableSet_eq_fun measurable_octant measurable_const
+  have hset : MeasurableSet
+      {x : Vec (d + 1) | (fun j : Fin (d + 1) => if x j = 0 then !(σ j) else decide (0 ≤ x j)) = q'} :=
+    measurableSet_eq_fun (measurable_octant σ) measurable_const
   exact Measurable.ite hset (hF q') measurable_const
 
 private lemma coupledIntegrand_measurable {d : ℕ} (s κ : Fin (d + 1) → ℝ)
@@ -140,18 +153,20 @@ private lemma coupledIntegrand_measurable {d : ℕ} (s κ : Fin (d + 1) → ℝ)
   unfold coupledIntegrand coupledStickyCoordAction
   have hBranchZero : Measurable (fun x : Vec (d + 1) =>
       s i * κ i *
-        (f x σ (Function.update (fun j => decide (0 ≤ x j)) i (σ i)) -
-         f x σ (Function.update (fun j => decide (0 ≤ x j)) i (!(σ i))))) := by
-    refine measurable_comp_octant
+        (f x σ (Function.update (fun j => if x j = 0 then !(σ j) else decide (0 ≤ x j)) i (σ i)) -
+         f x σ (Function.update (fun j => if x j = 0 then !(σ j) else decide (0 ≤ x j)) i (!(σ i))))) := by
+    refine measurable_comp_octant σ
       (fun x q => s i * κ i *
         (f x σ (Function.update q i (σ i)) - f x σ (Function.update q i (!(σ i))))) (fun q => ?_)
     exact (((hfCont σ _).measurable).sub ((hfCont σ _).measurable)).const_mul (s i * κ i)
   have hBranchNonzero : Measurable (fun x : Vec (d + 1) =>
-      (if σ i then s i else -(s i)) * df i x σ (fun j => decide (0 ≤ x j)) +
+      (if σ i then s i else -(s i)) *
+        df i x σ (fun j => if x j = 0 then !(σ j) else decide (0 ≤ x j)) +
       max 0 ((if σ i then s i else -(s i)) * gradU x i) *
-        (f x (Function.update σ i (!(σ i))) (fun j => decide (0 ≤ x j)) -
-         f x σ (fun j => decide (0 ≤ x j)))) := by
-    refine measurable_comp_octant
+        (f x (Function.update σ i (!(σ i)))
+            (fun j => if x j = 0 then !(σ j) else decide (0 ≤ x j)) -
+         f x σ (fun j => if x j = 0 then !(σ j) else decide (0 ≤ x j)))) := by
+    refine measurable_comp_octant σ
       (fun x q =>
         (if σ i then s i else -(s i)) * df i x σ q +
         max 0 ((if σ i then s i else -(s i)) * gradU x i) *
@@ -236,7 +251,7 @@ private lemma exists_continuous_bound_coupledIntegrand {d : ℕ} (s κ : Fin (d 
         exact (hterm a).add ih
     exact hsum Finset.univ
   · intro x
-    let q0 : Fin (d + 1) → Bool := fun j => decide (0 ≤ x j)
+    let q0 : Fin (d + 1) → Bool := fun j => if x j = 0 then !(σ j) else decide (0 ≤ x j)
     have hnonneg : ∀ q : Fin (d + 1) → Bool, 0 ≤ |b0 q x| + |b1 q x| :=
       fun q => add_nonneg (abs_nonneg _) (abs_nonneg _)
     have hmem : |b0 q0 x| + |b1 q0 x| ≤ ∑ q : Fin (d + 1) → Bool, (|b0 q x| + |b1 q x|) :=
@@ -367,7 +382,7 @@ private lemma inner_spikeSlab_sum_eq_zero {d : ℕ} (s κ : Fin (d + 1) → ℝ)
   let φ : ℝ → Vec (d + 1) := fun t => Fin.insertNth (α := fun _ => ℝ) i t xRest
   let σP : Fin (d + 1) → Bool := Fin.insertNth (α := fun _ => Bool) i true σRest
   let σM : Fin (d + 1) → Bool := Fin.insertNth (α := fun _ => Bool) i false σRest
-  let qRest : Fin d → Bool := fun k => decide (0 ≤ xRest k)
+  let qRest : Fin d → Bool := fun k => if xRest k = 0 then !(σRest k) else decide (0 ≤ xRest k)
   let qP : Fin (d + 1) → Bool := Fin.insertNth (α := fun _ => Bool) i true qRest
   let qM : Fin (d + 1) → Bool := Fin.insertNth (α := fun _ => Bool) i false qRest
   let hP : ℝ → ℝ := fun t => coupledIntegrand s κ U gradU f df i σP (φ t)
@@ -449,19 +464,26 @@ private lemma inner_spikeSlab_sum_eq_zero {d : ℕ} (s κ : Fin (d + 1) → ℝ)
           ((s i * κ i) * (f (φ 0) σP qP - f (φ 0) σP qM) +
            (s i * κ i) * (f (φ 0) σM qM - f (φ 0) σM qP)) := by
     have hφ0 : φ 0 i = 0 := hφ_at 0
-    have hq0 : (fun j : Fin (d + 1) => decide (0 ≤ φ 0 j)) = qP := by
-      have := decide_nonneg_insertNth i (0 : ℝ) xRest
-      simpa [φ, qP, qRest] using this
-    have hq0P : Function.update (fun j : Fin (d + 1) => decide (0 ≤ φ 0 j)) i true = qP := by
-      rw [hq0]; exact update_insertNth i true true qRest
-    have hq0M : Function.update (fun j : Fin (d + 1) => decide (0 ≤ φ 0 j)) i false = qM := by
-      rw [hq0]; exact update_insertNth i true false qRest
+    have hq0P_base : (fun j : Fin (d + 1) => if φ 0 j = 0 then !(σP j) else decide (0 ≤ φ 0 j)) = qM := by
+      have := stickyOctant_insertNth i (0 : ℝ) xRest true σRest
+      simpa [φ, σP, qM, qRest] using this
+    have hq0M_base : (fun j : Fin (d + 1) => if φ 0 j = 0 then !(σM j) else decide (0 ≤ φ 0 j)) = qP := by
+      have := stickyOctant_insertNth i (0 : ℝ) xRest false σRest
+      simpa [φ, σM, qP, qRest] using this
+    have hq0P_T : Function.update (fun j : Fin (d + 1) => if φ 0 j = 0 then !(σP j) else decide (0 ≤ φ 0 j)) i true = qP := by
+      rw [hq0P_base]; exact update_insertNth i false true qRest
+    have hq0P_F : Function.update (fun j : Fin (d + 1) => if φ 0 j = 0 then !(σP j) else decide (0 ≤ φ 0 j)) i false = qM := by
+      rw [hq0P_base]; exact update_insertNth i false false qRest
+    have hq0M_T : Function.update (fun j : Fin (d + 1) => if φ 0 j = 0 then !(σM j) else decide (0 ≤ φ 0 j)) i true = qP := by
+      rw [hq0M_base]; exact update_insertNth i true true qRest
+    have hq0M_F : Function.update (fun j : Fin (d + 1) => if φ 0 j = 0 then !(σM j) else decide (0 ≤ φ 0 j)) i false = qM := by
+      rw [hq0M_base]; exact update_insertNth i true false qRest
     have hhP0 : hP 0 = (s i * κ i * (f (φ 0) σP qP - f (φ 0) σP qM)) * Real.exp (-U (φ 0)) := by
       dsimp only [hP, coupledIntegrand, coupledStickyCoordAction]
-      simp only [hφ0, ↓reduceIte, hσP_i, Bool.not_true, hq0P, hq0M]
+      simp only [hφ0, ↓reduceIte, hσP_i, Bool.not_true, hq0P_T, hq0P_F]
     have hhM0 : hM 0 = (s i * κ i * (f (φ 0) σM qM - f (φ 0) σM qP)) * Real.exp (-U (φ 0)) := by
       dsimp only [hM, coupledIntegrand, coupledStickyCoordAction]
-      simp only [hφ0, ↓reduceIte, hσM_i, Bool.not_false, hq0P, hq0M]
+      simp only [hφ0, ↓reduceIte, hσM_i, Bool.not_false, hq0M_T, hq0M_F]
     rw [hhP0, hhM0]
     ring
   have hNegEval : ∀ t : ℝ, t < 0 →
@@ -470,24 +492,28 @@ private lemma inner_spikeSlab_sum_eq_zero {d : ℕ} (s κ : Fin (d + 1) → ℝ)
          ((-s i) * df i (φ t) σM qM + max 0 (-s i * gradU (φ t) i) * (f (φ t) σP qM - f (φ t) σM qM))) *
           Real.exp (-U (φ t)) := by
     intro t ht
+    have htne : t ≠ 0 := ne_of_lt ht
     have hφt : φ t i ≠ 0 := by
-      rw [hφ_at]; exact ne_of_lt ht
-    have hqt : (fun j : Fin (d + 1) => decide (0 ≤ φ t j)) = qM := by
-      have hdec : decide (0 ≤ t) = false := decide_eq_false (not_le.mpr ht)
-      have := decide_nonneg_insertNth i t xRest
-      simpa [φ, qM, qRest, hdec] using this
+      rw [hφ_at]; exact htne
+    have hdec : decide (0 ≤ t) = false := decide_eq_false (not_le.mpr ht)
+    have hqtP : (fun j : Fin (d + 1) => if φ t j = 0 then !(σP j) else decide (0 ≤ φ t j)) = qM := by
+      have := stickyOctant_insertNth i t xRest true σRest
+      simpa [φ, σP, qM, qRest, htne, hdec] using this
+    have hqtM : (fun j : Fin (d + 1) => if φ t j = 0 then !(σM j) else decide (0 ≤ φ t j)) = qM := by
+      have := stickyOctant_insertNth i t xRest false σRest
+      simpa [φ, σM, qM, qRest, htne, hdec] using this
     have hhPt : hP t =
         (s i * df i (φ t) σP qM + max 0 (s i * gradU (φ t) i) * (f (φ t) σM qM - f (φ t) σP qM)) *
           Real.exp (-U (φ t)) := by
       dsimp only [hP, coupledIntegrand, coupledStickyCoordAction]
       rw [hσP_flip]
-      simp only [hφt, ↓reduceIte, hqt, hσP_i]
+      simp only [hφt, ↓reduceIte, hqtP, hσP_i]
     have hhMt : hM t =
         ((-s i) * df i (φ t) σM qM + max 0 (-s i * gradU (φ t) i) * (f (φ t) σP qM - f (φ t) σM qM)) *
           Real.exp (-U (φ t)) := by
       dsimp only [hM, coupledIntegrand, coupledStickyCoordAction]
       rw [hσM_flip]
-      simp only [hφt, ↓reduceIte, hqt, hσM_i, Bool.false_eq_true]
+      simp only [hφt, ↓reduceIte, hqtM, hσM_i, Bool.false_eq_true]
     rw [hhPt, hhMt]
     ring
   have hPosEval : ∀ t : ℝ, 0 < t →
@@ -496,24 +522,28 @@ private lemma inner_spikeSlab_sum_eq_zero {d : ℕ} (s κ : Fin (d + 1) → ℝ)
          ((-s i) * df i (φ t) σM qP + max 0 (-s i * gradU (φ t) i) * (f (φ t) σP qP - f (φ t) σM qP))) *
           Real.exp (-U (φ t)) := by
     intro t ht
+    have htne : t ≠ 0 := ne_of_gt ht
     have hφt : φ t i ≠ 0 := by
-      rw [hφ_at]; exact ne_of_gt ht
-    have hqt : (fun j : Fin (d + 1) => decide (0 ≤ φ t j)) = qP := by
-      have hdec : decide (0 ≤ t) = true := decide_eq_true (le_of_lt ht)
-      have := decide_nonneg_insertNth i t xRest
-      simpa [φ, qP, qRest, hdec] using this
+      rw [hφ_at]; exact htne
+    have hdec : decide (0 ≤ t) = true := decide_eq_true (le_of_lt ht)
+    have hqtP : (fun j : Fin (d + 1) => if φ t j = 0 then !(σP j) else decide (0 ≤ φ t j)) = qP := by
+      have := stickyOctant_insertNth i t xRest true σRest
+      simpa [φ, σP, qP, qRest, htne, hdec] using this
+    have hqtM : (fun j : Fin (d + 1) => if φ t j = 0 then !(σM j) else decide (0 ≤ φ t j)) = qP := by
+      have := stickyOctant_insertNth i t xRest false σRest
+      simpa [φ, σM, qP, qRest, htne, hdec] using this
     have hhPt : hP t =
         (s i * df i (φ t) σP qP + max 0 (s i * gradU (φ t) i) * (f (φ t) σM qP - f (φ t) σP qP)) *
           Real.exp (-U (φ t)) := by
       dsimp only [hP, coupledIntegrand, coupledStickyCoordAction]
       rw [hσP_flip]
-      simp only [hφt, ↓reduceIte, hqt, hσP_i]
+      simp only [hφt, ↓reduceIte, hqtP, hσP_i]
     have hhMt : hM t =
         ((-s i) * df i (φ t) σM qP + max 0 (-s i * gradU (φ t) i) * (f (φ t) σP qP - f (φ t) σM qP)) *
           Real.exp (-U (φ t)) := by
       dsimp only [hM, coupledIntegrand, coupledStickyCoordAction]
       rw [hσM_flip]
-      simp only [hφt, ↓reduceIte, hqt, hσM_i, Bool.false_eq_true]
+      simp only [hφt, ↓reduceIte, hqtM, hσM_i, Bool.false_eq_true]
     rw [hhPt, hhMt]
     ring
   -- Combine the `(-R)..0` and `0..R` integrals for `hP` and `hM`
@@ -708,5 +738,46 @@ theorem coupledStickyZigZagGeneratorInvariant : Cascade.coupledStickyZigZagGener
     exact inner_spikeSlab_sum_eq_zero s κ R hs hκ hR U gradU hUCont hU hGradCont
       f df hfCont hf hdfCont hSupp i σRest xRest
   rw [hPointwiseZero, MeasureTheory.integral_zero]
+
+/-! ### Consistent octant evaluation witness on `{x_1 = 0}` in `d = 2` -/
+
+/-- Consistent octant evaluation on the positive-measure sticky hyperplane `{x_1 = 0}` in `d = 2`
+at `x = (1, 0)`: for every velocity state `σ : Fin 2 → Bool`, both the active coordinate action
+`i = 0` (`x 0 = 1 ≠ 0`) and the sticky coordinate action `i = 1` (`x 1 = 0`) evaluate the current
+state at the exact same canonical incoming-sticky octant `q = ![true, !(σ 1)]`. -/
+theorem coupledStickyCoordAction_consistent_octant_d2_hyperplane
+    (s κ : Fin 2 → ℝ) (gradU : Vec 2 → Vec 2)
+    (f : Vec 2 → (Fin 2 → Bool) → (Fin 2 → Bool) → ℝ)
+    (df : Fin 2 → Vec 2 → (Fin 2 → Bool) → (Fin 2 → Bool) → ℝ)
+    (σ : Fin 2 → Bool) :
+    let x : Vec 2 := ![(1 : ℝ), 0]
+    let q : Fin 2 → Bool := ![true, !(σ 1)]
+    let v0 : ℝ := if σ 0 then s 0 else -(s 0)
+    coupledStickyCoordAction s κ gradU f df 0 x σ =
+      v0 * df 0 x σ q +
+        max 0 (v0 * gradU x 0) * (f x (Function.update σ 0 (!(σ 0))) q - f x σ q) ∧
+    coupledStickyCoordAction s κ gradU f df 1 x σ =
+      s 1 * κ 1 * (f x σ ![true, σ 1] - f x σ q) := by
+  dsimp only
+  have hq : (fun j : Fin 2 =>
+      if (![(1 : ℝ), 0] : Vec 2) j = 0 then !(σ j) else decide (0 ≤ (![(1 : ℝ), 0] : Vec 2) j)) =
+      ![true, !(σ 1)] := by
+    funext j
+    fin_cases j <;> simp
+  have hqOut : Function.update (![true, !(σ 1)] : Fin 2 → Bool) 1 (σ 1) = ![true, σ 1] := by
+    funext j
+    fin_cases j <;> simp [Function.update]
+  have hqIn : Function.update (![true, !(σ 1)] : Fin 2 → Bool) 1 (!(σ 1)) = ![true, !(σ 1)] := by
+    funext j
+    fin_cases j <;> simp [Function.update]
+  constructor
+  · unfold coupledStickyCoordAction
+    dsimp only
+    rw [hq]
+    simp
+  · unfold coupledStickyCoordAction
+    dsimp only
+    rw [hq]
+    simp [hqOut, hqIn]
 
 end Cascade.StickyZigZagCoupled
