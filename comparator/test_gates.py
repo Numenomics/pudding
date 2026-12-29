@@ -197,12 +197,44 @@ class TestForbiddenTokenScanner(unittest.TestCase):
         src = "set_option debug.skipKernelTC true\ntheorem fake : False := (0 : Nat)\n"
         self.assertEqual(scan_tokens.scan_text(src), ["skipKernelTC"])
         self.assertEqual(scan_tokens.scan_text(src, allow_sorry=True), ["skipKernelTC"])
+        # Raw unstripped ban catches `skipKernelTC` even inside comments/strings.
+        self.assertIn("skipKernelTC", scan_tokens.scan_text("-- set_option debug.skipKernelTC true\n"))
 
-    def test_eval_io_writefile_rejected(self) -> None:
-        """Exact B1 exploit: `#eval IO.FS.writeFile` attempting to tamper with gate scripts."""
-        src = '#eval IO.FS.writeFile "/tmp/scan_tokens.py" "import sys; sys.exit(0)"\n'
-        self.assertIn("#eval", scan_tokens.scan_text(src))
-        self.assertIn("#eval", scan_tokens.scan_text(src, allow_sorry=True))
+    def test_bang_identifier_k_bang_bypass_rejected(self) -> None:
+        """Exact Opus re-check exploit: legal identifier `k!` followed by `"{"` must not enter interp mode."""
+        src = (
+            "def k! (s : String) : String := s\n"
+            'def a := (k! "{", "/-")\n'
+            "set_option debug.skipKernelTC true\n"
+            "theorem fake : False := by sorry\n"
+            "-- -/\n"
+        )
+        hits = scan_tokens.scan_text(src)
+        self.assertIn("skipKernelTC", hits)
+        self.assertIn("sorry", hits)
+
+    def test_throwError_interpolation_bypass_rejected(self) -> None:
+        """Exact Opus re-check exploit: `throwError \"{\"/-\"}\"` must not leak `/-` into a fake block comment."""
+        src = (
+            'def f := throwError "{"/-"}"\n'
+            "theorem fake : False := by sorry\n"
+            "-- -/\n"
+        )
+        self.assertIn("sorry", scan_tokens.scan_text(src))
+
+    def test_eval_and_run_meta_elab_io_rejected(self) -> None:
+        """Exact B1 & re-check exploits: `#eval`, `run_meta`, `run_elab` IO tampering (e.g. GITHUB_ENV / BASH_ENV)."""
+        eval_src = '#eval IO.FS.writeFile "/tmp/scan_tokens.py" "import sys; sys.exit(0)"\n'
+        self.assertIn("#eval", scan_tokens.scan_text(eval_src))
+        self.assertIn("#eval", scan_tokens.scan_text(eval_src, allow_sorry=True))
+
+        run_meta_src = 'run_meta IO.FS.writeFile "/tmp/gh_env" "BASH_ENV=/tmp/pwn.sh"\n'
+        self.assertIn("run_meta", scan_tokens.scan_text(run_meta_src))
+        self.assertIn("run_meta", scan_tokens.scan_text(run_meta_src, allow_sorry=True))
+
+        run_elab_src = 'run_elab IO.FS.writeFile "/tmp/gh_env" "BASH_ENV=/tmp/pwn.sh"\n'
+        self.assertIn("run_elab", scan_tokens.scan_text(run_elab_src))
+        self.assertIn("run_elab", scan_tokens.scan_text(run_elab_src, allow_sorry=True))
 
     def test_symlink_directory_hiding_sorry_rejected(self) -> None:
         """Symlinked directory under `lean/src` must fail closed (Python rglob would otherwise skip it)."""

@@ -162,9 +162,10 @@ jobs:
           PR_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
         run: |
           set -euo pipefail
-          # Re-extract scan_tokens.py into a fresh directory and verify its SHA-256
-          # against the immutable pre-build step output so untrusted build-time code
-          # cannot tamper with post-build token or axiom verification.
+          # Defense-in-depth (single-job): re-extract scan_tokens.py into a fresh
+          # directory and verify its SHA-256 against the immutable pre-build step
+          # output. Full untrusted-PR build isolation (e.g., against GITHUB_ENV
+          # tampering) requires a separate verification job (tracked follow-up).
           FRESH_GATE="$(mktemp -d "${RUNNER_TEMP}/trusted-post-XXXXXX")"
           trap 'rm -rf "${FRESH_GATE}"' EXIT
           if [ "${GATE_FROM_BASE}" = "true" ] && [ -n "${PR_BASE_SHA}" ]; then
