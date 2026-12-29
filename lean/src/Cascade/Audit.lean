@@ -130,6 +130,7 @@ import Cascade.Transforms.DynamicBlock
 import Cascade.Transforms.OneSidedBridgeEvidence
 import Cascade.Kernels.MamsRapidityGuard
 import Cascade.Kernels.SkippingWalnuts
+import Cascade.Kernels.SkippingWalnutsGeneralMetric
 
 /-!
 # Axiom audit
@@ -2724,3 +2725,50 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.SkippingWalnuts.leapfrog_exp_logWeight_eq_wt_ratio
 #print axioms Cascade.SkippingWalnuts.leapfrog_stopped_asymmetric_finiteness_witness
 #print axioms Cascade.SkippingWalnuts.leapfrog_stopped_early_stop_witness
+
+/-! ## General-Metric SPD & Palindromic `OmelyanMn2` Skipping WALNUTS (`SkippingWalnutsGeneralMetric`) -/
+
+#print axioms Cascade.SkippingWalnutsGeneralMetric.generalDrift_generalDrift
+#print axioms Cascade.SkippingWalnutsGeneralMetric.generalDrift_zero
+#print axioms Cascade.SkippingWalnutsGeneralMetric.generalDrift_flip
+#print axioms Cascade.SkippingWalnutsGeneralMetric.flip_generalDrift_flip
+#print axioms Cascade.SkippingWalnutsGeneralMetric.flip_kick_flip
+#print axioms Cascade.SkippingWalnutsGeneralMetric.measurePreserving_generalDrift
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyanStep_half_eq_kdk
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyanStep_half_diag_eq_leapfrog
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyanStep_zero_eq_dkd
+#print axioms Cascade.SkippingWalnutsGeneralMetric.flip_omelyanStep_flip
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyanStep_reversible
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyanStep_iterate_reversible
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyanMidpoint_reverse_fst
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyanMicro_mp
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyanMacro_mp
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyanMicro_rev
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyanMacroEquiv_mp
+#print axioms Cascade.SkippingWalnutsGeneralMetric.generalHam_flip
+#print axioms Cascade.SkippingWalnutsGeneralMetric.measurable_generalHam
+#print axioms Cascade.SkippingWalnutsGeneralMetric.generalHam_diagonal_eq_leapfrogHam
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyanRun_eq_some
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyanRun_isSome_iff
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyanTrials_inverse
+#print axioms Cascade.SkippingWalnutsGeneralMetric.measurableSet_omelyanTrials_isSome
+#print axioms Cascade.SkippingWalnutsGeneralMetric.measurable_omelyanTrials_errors
+#print axioms Cascade.SkippingWalnutsGeneralMetric.measurable_skipMass_omelyanTrials
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyanLaw
+#print axioms Cascade.SkippingWalnutsGeneralMetric.shippedNoUTurnGeneral_diagonal
+#print axioms Cascade.SkippingWalnutsGeneralMetric.measurableSet_shippedNoUTurnGeneral
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyanStopped_gen_eq_zero_of_outside
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyan_edge_trials
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyan_exp_logWeight_eq_wt_ratio
+#print axioms Cascade.SkippingWalnutsGeneralMetric.gaussMomentumNormConst_pos
+#print axioms Cascade.SkippingWalnutsGeneralMetric.measurable_gaussMomentumDensity
+#print axioms Cascade.SkippingWalnutsGeneralMetric.lintegral_exp_neg_half_quad
+#print axioms Cascade.SkippingWalnutsGeneralMetric.lintegral_exp_neg_half_quad_pos_lt_top
+#print axioms Cascade.SkippingWalnutsGeneralMetric.lintegral_gaussMomentumDensity
+#print axioms Cascade.SkippingWalnutsGeneralMetric.gaussMomentumMeasure_isProbabilityMeasure
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyan_general_stopped_detailed_balance
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyan_general_stopped_invariant
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyan_general_stopped_invariant_restrict
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyan_general_stopped_marginal_invariant
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyan_general_stopped_marginal_invariant_restrict
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyan_general_nondiag_witness
