@@ -1,4 +1,5 @@
 import Foundations.RosenbrockHsgpSpec
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
@@ -26,10 +27,24 @@ theorem rosenbrock_shear_flattening_exact :
   field_simp [hne]
   ring
 
-theorem rosenbrock_multi_pair_rank_bound :
-    Cascade.Phase3RosenbrockHsgpSpec.rosenbrock_multi_pair_rank_bound := by
-  intro K r hr
-  omega
+theorem rosenbrock_multi_pair_kernel_dim_bound :
+    Cascade.Phase3RosenbrockHsgpSpec.rosenbrock_multi_pair_kernel_dim_bound := by
+  intro K r M hr
+  have hrn := LinearMap.finrank_range_add_finrank_ker M.mulVecLin
+  have hdom : Module.finrank ℝ (Fin (2 * K) → ℝ) = 2 * K := Module.finrank_fin_fun ℝ
+  have hrange : Module.finrank ℝ (LinearMap.range M.mulVecLin) ≤ r := by
+    calc Module.finrank ℝ (LinearMap.range M.mulVecLin)
+        ≤ Module.finrank ℝ (Fin r → ℝ) := Submodule.finrank_le _
+      _ = r := Module.finrank_fin_fun ℝ
+  have hker_ge : 2 * K - r ≤ Module.finrank ℝ (LinearMap.ker M.mulVecLin) := by omega
+  refine ⟨hker_ge, ?_⟩
+  have hker_pos : 0 < Module.finrank ℝ (LinearMap.ker M.mulVecLin) := by omega
+  have hker_ne : LinearMap.ker M.mulVecLin ≠ ⊥ := by
+    intro hbot
+    rw [hbot, finrank_bot] at hker_pos
+    exact Nat.lt_irrefl 0 hker_pos
+  obtain ⟨v, hv_mem, hv_ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hker_ne
+  exact ⟨v, hv_ne, LinearMap.mem_ker.mp hv_mem⟩
 
 theorem rosenbrock_multi_pair_shear_bijection :
     Cascade.Phase3RosenbrockHsgpSpec.rosenbrock_multi_pair_shear_bijection := by

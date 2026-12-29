@@ -4,8 +4,8 @@
 
   FROZEN SPEC: Prover agents MUST NOT edit this file once audited.
 
-  H1: Degrees-of-freedom rank-deficiency bound for dense `d x d` covariance estimation
-      (`N < d*(d+1)/2` and `N <= d` imply underdetermination).
+  H1: Pure `ℕ` parameter-count arithmetic comparing a count `N` against the
+      `d*(d+1)/2` free entries of a symmetric `d x d` matrix (`2 <= d`).
   H2: Exact algebraic equivalence of centered-column sufficient-statistic funnel regression
       (residual variance identity and shift-invariant centered log-residual covariance).
   H3: Strict positive-definiteness of `LowRankDiagMetric` via orthogonal projection
@@ -21,8 +21,11 @@ namespace Cascade.Phase3HighDBnnSpec
 
 open scoped BigOperators
 
-/-- H1: Degrees-of-freedom rank-deficiency bound for dense `d x d` covariance estimation. -/
-def DenseCovDofUnderdeterminedProp : Prop :=
+/-- H1: Pure `ℕ` parameter-count / DOF counting arithmetic for a symmetric `d × d` matrix
+(`2 ≤ d`): `N < d * (d + 1) / 2 → 2 * N < d * (d + 1)` and `N ≤ d → N < d * (d + 1) / 2`.
+(Pure `ℕ` DOF counting only; does not formalize sample covariance matrices or statistical
+underdetermination.) -/
+def DenseCovParamCountArithProp : Prop :=
   ∀ (d N : ℕ), 2 ≤ d →
     (N < d * (d + 1) / 2 → 2 * N < d * (d + 1)) ∧
     (N ≤ d → N < d * (d + 1) / 2)

@@ -188,9 +188,12 @@ end Prism.Audit
 #print axioms Prism.ExactRuntime.kde_bandwidth_mahalanobis_sq
 #print axioms Prism.ExactRuntime.kde_bandwidth_log_abs_det
 #print axioms Prism.ExactRuntime.kde_bandwidth_component_log_density
+#print axioms Prism.ExactRuntime.pairSwapFn_involutive
+#print axioms Prism.ExactRuntime.permutePairs_gram
 #print axioms Prism.ExactRuntime.irls_iter0_fisher_weight
 #print axioms Prism.ExactRuntime.irls_iter0_hessian_eq
 #print axioms Prism.ExactRuntime.irls_iter0_permutation_invariant
+#print axioms Prism.ExactRuntime.irls_iter0_grad_eq
 #print axioms Prism.ExactRuntime.irls_iter0_hessian_posDef
 #print axioms Prism.ExactRuntime.linear_forward_transpose
 #print axioms Prism.ExactRuntime.linear_backward_gw_transpose

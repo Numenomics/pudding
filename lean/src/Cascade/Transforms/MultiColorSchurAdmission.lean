@@ -32,9 +32,14 @@ Admission, `numenomics` `model_graph.rs` + `v06/mod.rs` + `v06/schur.rs`):
 4. **Distance-2 coloring & 2-probe symmetric arrowhead recovery**:
    - Distance-2 coloring recovers every nonzero entry of `H` in `K` HVPs without conflict.
    - A 1-hub arrowhead matrix is uniquely recovered in 2 probes (`e_hub`, `e_leaves`) via symmetry.
-5. **Exact conditional Gaussian lift preservation**:
-   - Sampling the core `u` under the exact Schur marginal and lifting `v | u ~ N(H(u)⁻¹ b(u), H(u)⁻¹)`
-     recovers the exact joint posterior density and preserves TV and KL divergence.
+5. **Exact Schur log-density decomposition & finite-discrete conditional lift preservation**:
+   - `arrowhead_schur_joint_log_density_exact`: exact algebraic decomposition of the
+     block-arrowhead quadratic log-density into the Schur marginal log-density plus the
+     conditional Gaussian log-density.
+   - `schur_lift_preserves_joint_and_divergences`: on finite discrete index sets
+     `[Fintype U] [Fintype V]`, lifting a discrete core pmf `π_U` (or core approximation `q_U`)
+     through a normalized discrete conditional kernel `K : U → V → ℝ` preserves the marginal
+     pmf, total mass, finite-sum TV, and finite-sum KL divergence identically.
 -/
 
 noncomputable section
@@ -603,7 +608,7 @@ theorem arrowhead_two_probe_recovery {n : ℕ}
     simp [H, A, B, eLeaves, mulVec, dotProduct, fromBlocks, Fintype.sum_sum_type,
       Matrix.diagonal_apply]
 
-/-! ## 5. Exact Conditional Gaussian Lift Preservation -/
+/-! ## 5. Exact Schur Log-Density Decomposition & Finite-Discrete Conditional Lift Preservation -/
 
 /-- Exact joint posterior density factorization under Schur marginalization:
 for any symmetric block-arrowhead precision `H = fromBlocks A B Bᵀ D` with `0 < D.det` and
@@ -655,11 +660,13 @@ theorem arrowhead_schur_joint_log_density_exact {m n : ℕ}
   rw [hquad, hlog]
   ring
 
-/-- Exact conditional lift preservation of target joint law, TV, and KL:
-given a core distribution `π_U` and normalized conditional lift kernel `K(u, v)` matching
-the target conditional `π(v | u)`, sampling `u ~ π_U` and lifting `v | u ~ K(u, ·)`
-targets the exact joint law `π(u, v) = π_U(u) * K(u, v)`, and any core approximation `q_U`
-lifted with the exact conditional `K` preserves both TV and KL divergence identically. -/
+/-- Exact conditional lift preservation of target joint pmf, TV, and KL on finite discrete
+index sets `[Fintype U] [Fintype V]`: given a discrete core pmf `π_U : U → ℝ` and a
+normalized discrete conditional kernel `K : U → V → ℝ`, the product lift
+`lift π_U K (u, v) = π_U u * K u v` recovers marginal `π_U` and total mass `1`, and lifting
+any discrete core approximation `q_U : U → ℝ` through `K` preserves finite-sum TV and KL
+divergence identically. (Formalized for finite discrete spaces `[Fintype U] [Fintype V]`,
+not continuous Gaussian measures.) -/
 theorem schur_lift_preserves_joint_and_divergences
     {U V : Type*} [Fintype U] [Fintype V]
     (π_U q_U : U → ℝ) (K : U → V → ℝ)

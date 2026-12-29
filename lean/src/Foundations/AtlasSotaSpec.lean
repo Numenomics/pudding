@@ -75,12 +75,28 @@ def systematic_stratum_offspring_bounds : Prop :=
       a ≤ t ∧ t < b) (Finset.range M)).card
     (M : ℝ) * (b - a) - 1 < (count : ℝ) ∧ (count : ℝ) < (M : ℝ) * (b - a) + 1
 
-/-- 4. Largest-remainder (Hamilton) integer apportionment: if each `c_k` is either
-`⌊q_k⌋` or `⌊q_k⌋ + 1` and `∑ c_k = N`, then `|c_k - q_k| < 1`. -/
+/-- 4. Largest-remainder (Hamilton) integer apportionment: for any `K` nonnegative
+weights `w : Fin K → ℝ` with `S = ∑ k, w k > 0` and total budget `N : ℕ`, let
+`q k = N * w k / S`, `f k = ⌊q k⌋₊`, `r k = q k - f k`, and `R = N - ∑ k, f k`.
+Then:
+- There exists a largest-remainder subset `T : Finset (Fin K)` of cardinality `R`
+  (`∀ k ∈ T, ∀ j ∉ T, r j ≤ r k`).
+- For EVERY such largest-remainder subset `T`, the integer counts
+  `c k = f k + (if k ∈ T then 1 else 0)` sum to `N` identically (`∑ k, c k = N`)
+  and satisfy the strict quota bound `|(c k : ℝ) - q k| < 1` for every `k`. -/
 def hamilton_apportionment_exact_sum_and_bound : Prop :=
-  ∀ (q : ℝ) (c : ℤ),
-    (c = Int.floor q ∨ ((Int.floor q : ℝ) < q ∧ c = Int.floor q + 1)) →
-    |(c : ℝ) - q| < 1
+  ∀ (K N : ℕ) (w : Fin K → ℝ),
+    (∀ k, 0 ≤ w k) →
+    0 < ∑ k : Fin K, w k →
+    let S : ℝ := ∑ k : Fin K, w k
+    let q : Fin K → ℝ := fun k => (N : ℝ) * w k / S
+    let f : Fin K → ℕ := fun k => Nat.floor (q k)
+    let r : Fin K → ℝ := fun k => q k - (f k : ℝ)
+    let R : ℕ := N - ∑ k : Fin K, f k
+    (∃ T : Finset (Fin K), T.card = R ∧ ∀ k ∈ T, ∀ j ∉ T, r j ≤ r k) ∧
+    (∀ T : Finset (Fin K), T.card = R → (∀ k ∈ T, ∀ j ∉ T, r j ≤ r k) →
+      let c : Fin K → ℕ := fun k => f k + if k ∈ T then 1 else 0
+      (∑ k : Fin K, c k) = N ∧ ∀ k : Fin K, |(c k : ℝ) - q k| < 1)
 
 /-- 5. Zero-magic-number shrinkage & quantile sizing laws:
 `λ(d, n) = (d + 1) / (n + d + 1) ∈ (0, 1)` is strictly decreasing in `n`, and

@@ -14,12 +14,15 @@ Formalizes the mathematical foundations of `NeckPencilTransport` (`neck_pencil.r
    `pencil_affine_generalized_eigen`): under any invertible affine reparameterization `z ↦ A z`,
    the transformed Hessian pencil `(Aᵀ H₁ A)⁻¹ (Aᵀ H₂ A)` is similar to `H₁⁻¹ H₂`, preserving all
    generalized eigenvalues and geometric multiplicities identically.
-2. **Exact `(m - 1)` generalized-eigenvalue multiplicity lemma** (`neck_pencil_subspace_eigen`,
-   `neck_pencil_multiplicity_ge`, `neck_pencil_affine_multiplicity_ge`): for any scale-coupled
-   child group of dimension `m` with prior term `-(1/2) exp(-2 aᵀ z) (z - μ)ᵀ P (z - μ)`, the
-   rank-1 cross terms involving `(z₁ - μ)ᵀ P e` cancel identically between `M(z₂) e` and
-   `exp(-2 aᵀ (z₂ - z₁)) M(z₁) e`, leaving a single linear constraint `(P (z₂ - z₁)) · e = 0`
-   whose kernel inside the `m`-dimensional child subspace has dimension at least `m - 1`.
+2. **Rank-1 cross-term cancellation & codimension-1 subspace dimension bounds**
+   (`neck_pencil_subspace_eigen`, `neck_pencil_multiplicity_ge`,
+   `neck_pencil_affine_multiplicity_ge`): for any scale-coupled child group with prior term
+   `-(1/2) exp(-2 aᵀ z) (z - μ)ᵀ P (z - μ)`, `neck_pencil_subspace_eigen` proves the rank-1
+   cross terms cancel between `M(z₂) e` and `exp(-2 aᵀ (z₂ - z₁)) M(z₁) e` on
+   `a · e = 0 ∧ (P (z₂ - z₁)) · e = 0`; separately, `neck_pencil_multiplicity_ge` and
+   `neck_pencil_affine_multiplicity_ge` prove the linear-algebraic dimension lower bound
+   `dim(V) - 1 ≤ dim(W)` (and `dim(V) - 1 ≤ dim(A⁻¹ W)`) for the kernel of a single linear
+   functional `w · -` inside any subspace `V ⊆ ℝᵈ`.
 3. **Exact eigenvalue-rescaled driver magnitude recovery** (`driver_scale_from_pencil_eig`):
    rescaling any positive scalar multiple `T = c • a` (`c > 0`, e.g. from the second-difference
    probe) by `-ln(r) / (2 (T / ‖T‖) · Δz)` where `r = exp(-2 a · Δz)` recovers `a` identically,
@@ -29,9 +32,10 @@ Formalizes the mathematical foundations of `NeckPencilTransport` (`neck_pencil.r
    with `K₀ - S Q` left-multiplies the frame `F = [Q; K₀]` by a lower block-unitriangular matrix
    of exact determinant `1`, preserving invertibility and volume for any shear `S` (including
    James-Stein empirical Bayes estimates).
-5. **Multi-driver saturated transport bijectivity, change of variables, and `C²` flat-top
-   saturation** (`neckPencil_bijective`, `neckPencil_lintegral`, `flatTopSat_eq_id`,
-   `flatTopSat_abs_lt`, `hasDerivAt_flatTopSat_core`, `hasDerivAt_flatTopSat_pos_wing`).
+5. **Multi-driver saturated transport bijectivity, core change of variables, and `C²` flat-top
+   saturation** (`multiDriverCore_bijective`, `multiDriverCore_lintegral`,
+   `neckPencil_bijective`, `flatTopSat_eq_id`, `flatTopSat_abs_lt`,
+   `hasDerivAt_flatTopSat_core`, `hasDerivAt_flatTopSat_pos_wing`).
 6. **Block-orthogonal gauge invariance** (`orthogonal_preserves_norm_sq`,
    `orthogonal_abs_det_one`, `orthogonal_commutes_group_scale`).
 7. **Neck-mass scaling (`κ/n`) prior-vs-likelihood separation** (`fiber_marginal_lintegral`,
@@ -155,10 +159,12 @@ theorem neck_pencil_multiplicity_ge {d : ℕ} (V : Submodule ℝ (Fin d → ℝ)
       _ = 1 := Module.finrank_self ℝ
   omega
 
-/-- Affine-invariant `(m - 1)` multiplicity theorem: under ANY invertible linear salt `A`, the
-pulled-back child hyperplane `W_A = { A⁻¹ e | e ∈ V, (P (z₂ - z₁)) · e = 0 }` has dimension at
-least `dim(V) - 1`, and every vector `ẽ ∈ W_A` is an exact generalized eigenvector of the salted
-Hessian pair with eigenvalue `exp(-2 (Aᵀ a) · (A⁻¹ (z₂ - z₁)))`. -/
+/-- Affine invariance of the codimension-1 subspace dimension bound: for any invertible
+linear map `A` (`A * A_inv = 1`, `A_inv * A = 1`), subspace `V ⊆ ℝᵈ`, and vector `w ∈ ℝᵈ`,
+the image `W_salted = A_inv(V ∩ ker(w · -))` satisfies `dim(V) - 1 ≤ dim(W_salted)`.
+(This theorem proves the subspace dimension lower bound only; generalized eigenvector
+transport under `A_inv` and the rank-1 cancellation on the child hyperplane are proved
+separately in `pencil_affine_generalized_eigen` and `neck_pencil_subspace_eigen`.) -/
 theorem neck_pencil_affine_multiplicity_ge {d : ℕ}
     (A : Matrix (Fin d) (Fin d) ℝ) (A_inv : Matrix (Fin d) (Fin d) ℝ)
     (hAA : A * A_inv = 1) (hA_invA : A_inv * A = 1)
