@@ -128,6 +128,55 @@ theorem map_backSolve (ht : L.IsLowerTriangular) (hd : ∀ i, 0 < L i i)
     funext (run_edges_eq L v ht hd)]
   exact map_edges L v p hp
 
+private lemma measurable_inv_entry {Θ : Type*} [MeasurableSpace Θ]
+    {A : Θ → Matrix (Fin n) (Fin n) ℝ}
+    (hA : ∀ i j, Measurable (fun θ => A θ i j)) (i j : Fin n) :
+    Measurable (fun θ => (A θ)⁻¹ i j) := by
+  have ha : Measurable (fun θ i j => A θ i j) :=
+    measurable_pi_iff.mpr fun k => measurable_pi_iff.mpr (hA k)
+  have hc : Continuous (fun x : Fin n → Fin n → ℝ => of x) := continuous_id.matrixOf
+  simp only [Matrix.inv_def, Ring.inverse_eq_inv', Matrix.smul_apply, smul_eq_mul]
+  exact (hc.matrix_det.measurable.comp ha).inv.mul
+    ((hc.matrix_adjugate.matrix_elem i j).measurable.comp ha)
+
+/-- Change variables jointly with the retained parameters. Each slice uses its own
+factor and shift. The solve preserves θ, so only the triangular Jacobian enters. -/
+theorem map_backSolve_joint {Θ : Type*} [MeasurableSpace Θ] (μ : Measure Θ)
+    (L : Θ → Matrix (Fin n) (Fin n) ℝ) (v : Θ → Fin n → ℝ)
+    (hL : ∀ i j, Measurable (fun θ => L θ i j)) (hv : Measurable v)
+    (ht : ∀ θ, (L θ).IsLowerTriangular) (hd : ∀ θ i, 0 < L θ i i)
+    (p : Θ × (Fin n → ℝ) → ℝ≥0∞) (hp : Measurable p) :
+    let T := fun q : Θ × (Fin n → ℝ) => (q.1, ((L q.1)⁻¹)ᵀ *ᵥ (v q.1 + q.2))
+    Measure.map T ((μ.prod volume).withDensity fun q =>
+      p (T q) * ENNReal.ofReal (Real.exp (-∑ i, Real.log (L q.1 i i)))) =
+      (μ.prod volume).withDensity p := by
+  intro T
+  have hT : Measurable T := by
+    refine measurable_fst.prodMk (measurable_pi_iff.mpr fun i => ?_)
+    change Measurable (fun q : Θ × (Fin n → ℝ) => ∑ j, (L q.1)⁻¹ j i * (v q.1 + q.2) j)
+    refine Finset.measurable_sum _ fun j _ => ?_
+    exact ((measurable_inv_entry hL j i).comp measurable_fst).mul
+        ((measurable_pi_apply j).comp ((hv.comp measurable_fst).add measurable_snd))
+  have hJ : Measurable fun q : Θ × (Fin n → ℝ) =>
+      ENNReal.ofReal (Real.exp (-∑ i, Real.log (L q.1 i i))) :=
+    (Finset.measurable_sum _ fun i _ => ((hL i i).comp measurable_fst).log).neg.exp.ennreal_ofReal
+  have hw : Measurable fun q => p (T q) * ENNReal.ofReal (Real.exp (-∑ i, Real.log (L q.1 i i))) :=
+    (hp.comp hT).mul hJ
+  ext s hs
+  rw [Measure.map_apply hT hs, withDensity_apply _ (hT hs), withDensity_apply _ hs,
+    ← lintegral_indicator (hT hs), ← lintegral_indicator hs,
+    lintegral_prod _ (hw.indicator (hT hs)).aemeasurable,
+    lintegral_prod _ (hp.indicator hs).aemeasurable]
+  refine lintegral_congr fun θ => ?_
+  have hsθ := measurable_prodMk_left (x := θ) hs
+  have hTθ : Measurable fun u => ((L θ)⁻¹)ᵀ *ᵥ (v θ + u) := (hT.comp measurable_prodMk_left).snd
+  have h := congrArg (fun ν => ν (Prod.mk θ ⁻¹' s))
+    (map_backSolve (L θ) (v θ) (ht θ) (hd θ) (fun x => p (θ, x)) (hp.comp measurable_prodMk_left))
+  simp only at h
+  rw [Measure.map_apply hTθ hsθ, withDensity_apply _ (hTθ hsθ), withDensity_apply _ hsθ,
+    ← lintegral_indicator (hTθ hsθ), ← lintegral_indicator hsθ] at h
+  exact h
+
 /-- Stationary first innovation, then unit diagonal and lag coefficient -φ. -/
 def innovations (n : ℕ) (φ : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   of fun i j => if i = j then (if i.val = 0 then √(1 - φ ^ 2) else 1)

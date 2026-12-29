@@ -6,6 +6,7 @@ on:
     paths:
       - "lean/src/NumenomicsPPL/**"
       - "lean/src/NumenomicsPPL.lean"
+      - "lean/src/Cascade/Transforms/TakahashiSelectedInverse.lean"
       - "lean/lean-toolchain"
       - "lean/lakefile.toml"
       - "lean/lake-manifest.json"
@@ -15,6 +16,7 @@ on:
     paths:
       - "lean/src/NumenomicsPPL/**"
       - "lean/src/NumenomicsPPL.lean"
+      - "lean/src/Cascade/Transforms/TakahashiSelectedInverse.lean"
       - "lean/lean-toolchain"
       - "lean/lakefile.toml"
       - "lean/lake-manifest.json"
@@ -340,6 +342,9 @@ jobs:
             --require-decl NumenomicsPPL.logQuad_nonCentered_blockDiag_mv_sound \
             --require-decl NumenomicsPPL.logQuad_multiObsMasked_blockDiag_sound \
             --require-decl NumenomicsPPL.denseGp_sound \
+            --require-decl NumenomicsPPL.denseGp_fiberwise \
+            --require-decl NumenomicsPPL.DenseGp.matheron_map \
+            --require-decl NumenomicsPPL.DenseGp.Model.log_marginal_deriv \
             --require-decl NumenomicsPPL.residualComposition_sound \
             --require-decl NumenomicsPPL.nonCenter_sound
 

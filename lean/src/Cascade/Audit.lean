@@ -1607,6 +1607,7 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.Transforms.SparseGaussian.logDet_edges
 #print axioms Cascade.Transforms.SparseGaussian.map_edges
 #print axioms Cascade.Transforms.SparseGaussian.map_backSolve
+#print axioms Cascade.Transforms.SparseGaussian.map_backSolve_joint
 #print axioms Cascade.Transforms.SparseGaussian.svPrecision_posDef
 
 /-! ## Multi-color & sub-block Schur collapse admission (`MultiColorSchurAdmission`) -/
