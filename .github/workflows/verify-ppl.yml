@@ -54,18 +54,15 @@ jobs:
           GATE_DIR="${RUNNER_TEMP}/trusted-gate"
           rm -rf "${GATE_DIR}"
           mkdir -p "${GATE_DIR}"
-          gate_from_base="false"
-          if [ -n "${PR_BASE_SHA}" ] && git cat-file -e "${PR_BASE_SHA}:comparator/scan_tokens.py" 2>/dev/null; then
-            git show "${PR_BASE_SHA}:comparator/scan_tokens.py" > "${GATE_DIR}/scan_tokens.py"
-            gate_from_base="true"
-            echo "Loaded trusted scan_tokens.py from base revision ${PR_BASE_SHA}"
-          else
-            cp comparator/scan_tokens.py "${GATE_DIR}/scan_tokens.py"
+          if [ -z "${PR_BASE_SHA}" ]; then
+            echo "ERROR: pull_request event missing PR_BASE_SHA" >&2
+            exit 1
           fi
+          git show "${PR_BASE_SHA}:comparator/scan_tokens.py" > "${GATE_DIR}/scan_tokens.py"
+          echo "Loaded trusted scan_tokens.py from base revision ${PR_BASE_SHA}"
           chmod 0444 "${GATE_DIR}/scan_tokens.py"
           scan_sha256="$(sha256sum "${GATE_DIR}/scan_tokens.py" | awk '{print $1}')"
           echo "gate_dir=${GATE_DIR}" >> "${GITHUB_OUTPUT}"
-          echo "gate_from_base=${gate_from_base}" >> "${GITHUB_OUTPUT}"
           echo "scan_tokens_sha256=${scan_sha256}" >> "${GITHUB_OUTPUT}"
 
       - name: Audit forbidden Lean tokens across NumenomicsPPL (pre-build)
@@ -204,19 +201,17 @@ jobs:
 
       - name: Audit forbidden Lean tokens across NumenomicsPPL (post-build verified)
         env:
-          GATE_DIR: ${{ steps.trusted-gate.outputs.gate_dir }}
-          GATE_FROM_BASE: ${{ steps.trusted-gate.outputs.gate_from_base }}
           EXPECTED_SCAN_SHA256: ${{ steps.trusted-gate.outputs.scan_tokens_sha256 }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
+          if [ -z "${PR_BASE_SHA}" ]; then
+            echo "ERROR: pull_request event missing PR_BASE_SHA" >&2
+            exit 1
+          fi
           FRESH_GATE="$(mktemp -d "${RUNNER_TEMP}/trusted-ppl-post-XXXXXX")"
           trap 'rm -rf "${FRESH_GATE}"' EXIT
-          if [ "${GATE_FROM_BASE}" = "true" ] && [ -n "${PR_BASE_SHA}" ]; then
-            git -C "${GITHUB_WORKSPACE}" show "${PR_BASE_SHA}:comparator/scan_tokens.py" > "${FRESH_GATE}/scan_tokens.py"
-          else
-            cp "${GATE_DIR}/scan_tokens.py" "${FRESH_GATE}/scan_tokens.py"
-          fi
+          git -C "${GITHUB_WORKSPACE}" show "${PR_BASE_SHA}:comparator/scan_tokens.py" > "${FRESH_GATE}/scan_tokens.py"
           chmod 0444 "${FRESH_GATE}/scan_tokens.py"
           actual_sha256="$(sha256sum "${FRESH_GATE}/scan_tokens.py" | awk '{print $1}')"
           if [ "${actual_sha256}" != "${EXPECTED_SCAN_SHA256}" ]; then
