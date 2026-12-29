@@ -358,7 +358,9 @@ def validate_specs(
                 f"{name}: expected challenge_module '{expected_chal}', got {chal!r}"
             )
         chal_file = CHALLENGES_DIR / f"{stem}.lean"
-        if not chal_file.is_file():
+        if chal_file.is_symlink():
+            errors.append(f"{name}: challenge file must not be a symlink: {chal_file.relative_to(ROOT)}")
+        elif not chal_file.is_file():
             errors.append(f"{name}: missing challenge file {chal_file.relative_to(ROOT)}")
         else:
             raw_chal = chal_file.read_text(encoding="utf-8")

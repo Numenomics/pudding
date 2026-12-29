@@ -168,6 +168,98 @@ class TestForbiddenTokenScanner(unittest.TestCase):
         src = 'def decoy : String := r#"/-"#\ntheorem fake : False := by sorry\n'
         self.assertEqual(scan_tokens.scan_text(src), ["sorry"])
 
+    def test_hidden_sorry_after_zero_hash_raw_string_backslash(self) -> None:
+        """Exact B2 exploit: Lean 4 raw string `r"\\"` followed by `\"/-\"` must not desync lexer."""
+        src = (
+            'def a : String × String := (r"\\", "/-")\n'
+            "theorem fake : False := by sorry\n"
+            "-- -/\n"
+        )
+        self.assertEqual(scan_tokens.scan_text(src), ["sorry"])
+
+    def test_hidden_sorry_after_guillemet_identifier_comment_opener(self) -> None:
+        """Exact B2 exploit: French-quoted identifier `«/-»` must not open a block comment."""
+        src = (
+            "def «/-» : Nat := 1\n"
+            "theorem fake : False := by sorry\n"
+            "-- -/\n"
+        )
+        self.assertEqual(scan_tokens.scan_text(src), ["sorry"])
+        # Forbidden tokens inside guillemets must also be caught.
+        self.assertEqual(scan_tokens.scan_text("theorem t : False := «sorryAx» False false\n"), ["sorryAx"])
+        self.assertEqual(
+            scan_tokens.scan_text("set_option «debug.skipKernelTC» true\n"),
+            ["skipKernelTC"],
+        )
+
+    def test_debug_skipKernelTC_option_rejected(self) -> None:
+        """Exact B3 exploit: `set_option debug.skipKernelTC true` bypasses kernel TC and `#print axioms`."""
+        src = "set_option debug.skipKernelTC true\ntheorem fake : False := (0 : Nat)\n"
+        self.assertEqual(scan_tokens.scan_text(src), ["skipKernelTC"])
+        self.assertEqual(scan_tokens.scan_text(src, allow_sorry=True), ["skipKernelTC"])
+
+    def test_eval_io_writefile_rejected(self) -> None:
+        """Exact B1 exploit: `#eval IO.FS.writeFile` attempting to tamper with gate scripts."""
+        src = '#eval IO.FS.writeFile "/tmp/scan_tokens.py" "import sys; sys.exit(0)"\n'
+        self.assertIn("#eval", scan_tokens.scan_text(src))
+        self.assertIn("#eval", scan_tokens.scan_text(src, allow_sorry=True))
+
+    def test_symlink_directory_hiding_sorry_rejected(self) -> None:
+        """Symlinked directory under `lean/src` must fail closed (Python rglob would otherwise skip it)."""
+        with tempfile.TemporaryDirectory(prefix="pudding-symlink-dir-") as tmp:
+            root = pathlib.Path(tmp)
+            (root / "lean" / "src").mkdir(parents=True)
+            (root / "lean" / "src" / "Clean.lean").write_text(
+                "theorem ok : True := trivial\n", encoding="utf-8"
+            )
+            outside = root / "outside"
+            outside.mkdir()
+            (outside / "Evil.lean").write_text(
+                "theorem fake : False := by sorry\n", encoding="utf-8"
+            )
+            os.symlink(outside, root / "lean" / "src" / "Hidden")
+
+            proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(SCAN_TOKENS_PATH),
+                    "scan",
+                    "--root",
+                    str(root),
+                    "--dir",
+                    "lean/src",
+                ]
+            )
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("Symlink directory forbidden", proc.stderr)
+
+    def test_symlink_file_hiding_sorry_rejected(self) -> None:
+        """Symlinked Lean file under `lean/src` must fail closed."""
+        with tempfile.TemporaryDirectory(prefix="pudding-symlink-file-") as tmp:
+            root = pathlib.Path(tmp)
+            (root / "lean" / "src").mkdir(parents=True)
+            outside = root / "outside.lean"
+            outside.write_text("theorem fake : False := by sorry\n", encoding="utf-8")
+            os.symlink(outside, root / "lean" / "src" / "Evil.lean")
+
+            proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(SCAN_TOKENS_PATH),
+                    "scan",
+                    "--root",
+                    str(root),
+                    "--dir",
+                    "lean/src",
+                ]
+            )
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("Symlink file forbidden", proc.stderr)
+
     def test_hidden_sorry_inside_interpolated_string(self) -> None:
         src = 'def msg : String := s!"value={by sorry}"\n'
         self.assertEqual(scan_tokens.scan_text(src), ["sorry"])

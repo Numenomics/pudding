@@ -5,19 +5,20 @@ This document makes explicit what a green verification run on `Numenomics/puddin
 ## 1. Proof Checkers & Multi-Kernel Replay
 
 - **Standard PR and `main` gate (`.github/workflows/verify.yml`, `.github/workflows/verify-ppl.yml`):**
-  - Replays proofs with the official Lean `v4.37.0` C++ kernel (`Lean default`, pinned in [`lean/lean-toolchain`](lean/lean-toolchain)).
-  - Enforces that every audited theorem and comparator specification depends strictly on the three standard Lean/Mathlib axioms: `propext`, `Quot.sound`, and `Classical.choice`. No custom axioms, `sorryAx`, `Lean.ofReduceBool`, or `Lean.trustCompiler` are permitted.
+  - Replays the **444 comparator-pinned theorems** (across 22 specs) inside `bwrap` with the official Lean `v4.37.0` C++ kernel (`Lean default`, pinned in [`lean/lean-toolchain`](lean/lean-toolchain)) against immutable base-revision exports.
+  - Checks the remaining **2,448 audited declarations** across `Cascade`, `Foundations`, `Sbi`, and `NumenomicsPPL` (2,892 total declarations across all five `*Audit.lean` files) by compiling with Lean `v4.37.0`, verifying `#print axioms` output against the three standard axioms (`propext`, `Quot.sound`, `Classical.choice`), and scanning all source trees with `comparator/scan_tokens.py` (which forbids `sorry`, `sorryAx`, `admit`, `axiom`, `native_decide`, `bv_decide`, `unsafe`, `opaque`, `implemented_by`, `extern`, `maxHeartbeats`, `ofReduceBool`, `trustCompiler`, `skipKernelTC`, `run_cmd`, `interpolatedStr`, `#eval`, and symlinks).
+  - Note that `#print axioms` alone can be bypassed if kernel typechecking is disabled via `set_option debug.skipKernelTC true`; PR/`main` CI therefore blocks `skipKernelTC` statically **before** `lake build`, and weekly `--paranoid` replay independently kernel-replays every exported proof term outside Lean's elaborator.
 - **Independent multi-kernel replay (`.github/workflows/paranoid.yml`):**
   - Runs weekly (and on `workflow_dispatch`) with `lake comparator --paranoid` and `lake check --from-export --paranoid`.
   - In addition to `Lean default`, every proof export must be accepted by **all five** independent checkers bundled in Lean `v4.37.0`:
-    1. `leanchecker-paranoid`
+    1. `Lean paranoid` (`leanchecker-paranoid`)
     2. `lean4lean`
     3. `nanoda`
     4. `con-leche`
     5. `con-ron`
   - Covers both:
     - All 22 pinned comparator specifications (444 theorems) compared against their immutable base-revision challenge exports.
-    - All audited declarations across `Cascade`, `Foundations`, `Sbi`, and `NumenomicsPPL` (2,892 declarations across all five `Audit.lean` files), exported via `leanexport` and independently replayed through `lake check --from-export --paranoid`.
+    - All 2,892 audited declarations across `Cascade`, `Foundations`, `Sbi`, and `NumenomicsPPL`, exported via `leanexport` and independently replayed through `lake check --from-export --paranoid`.
 
 ## 2. Exporter, Sandbox, and Dependency Manifest
 
@@ -28,11 +29,12 @@ This document makes explicit what a green verification run on `Numenomics/puddin
 ## 3. Verification Gate Scripts & Trusted Execution
 
 - **Gate scripts:** [`comparator/verify.py`](comparator/verify.py), [`comparator/scan_tokens.py`](comparator/scan_tokens.py), [`comparator/baseline.json`](comparator/baseline.json), and the workflow definitions in `.github/workflows/`.
-- **Trusted base-revision execution on PRs:**
-  - On `pull_request` runs, `.github/workflows/verify.yml` and `.github/workflows/verify-ppl.yml` extract `comparator/verify.py` and `comparator/scan_tokens.py` from `github.event.pull_request.base.sha` into a runner-temp directory outside the PR checkout and execute them with `python3 -I -B` (isolated mode so the PR working tree cannot shadow stdlib or gate modules).
+- **Trusted base-revision execution & ordering on PRs:**
+  - On `pull_request` runs, `.github/workflows/verify.yml` and `.github/workflows/verify-ppl.yml` extract `comparator/verify.py` and `comparator/scan_tokens.py` from `github.event.pull_request.base.sha` into a runner-temp directory outside the PR checkout (`chmod 0444`), record their SHA-256 hashes in immutable workflow step outputs, and execute all static checks (`verify.py --check-manifest-only` and `scan_tokens.py scan`) with `python3 -I -B` **before any untrusted PR code** (`lake build`, `overlap/audit_receipt.py`, or `comparator/test_gates.py`) runs.
+  - After `lake build`, post-build verification re-extracts `scan_tokens.py` from `github.event.pull_request.base.sha` into a fresh temporary directory, verifies its SHA-256 against the pre-build immutable step output, re-scans the Lean source tree, and verifies `#print axioms` outputs — preventing untrusted build-time code (e.g., Lean IO metaprograms) from tampering with the scanner before post-build checks execute.
   - `verify.py` loads `comparator/baseline.json` from `--base-ref` (not the PR checkout) and resolves any spec whose challenge file exists at `--base-ref` from the immutable base commit SHA. `"challenge_ref": "local"` is only permitted for brand-new specs whose challenge file does not yet exist at `--base-ref`, and all 22 merged specs in `comparator/baseline.json` are pinned to merged commit SHAs.
-- **GitHub Actions workflow boundary:** On same-repo `pull_request` events, GitHub Actions executes `.github/workflows/*.yml` from the PR head branch. Manual review via [`.github/CODEOWNERS`](.github/CODEOWNERS) and branch protection is therefore required to guard changes to workflow YAML and gate scripts themselves.
-- **Negative-control mutation suite:** [`comparator/test_gates.py`](comparator/test_gates.py) verifies that the gates reject weakened statements, co-edited challenge+solution pairs, extra axioms, hidden `sorry`/`sorryAx` (including string/comment-delimiter edge cases), and dropped audit lines for the expected diagnostic reasons.
+- **GitHub Actions workflow & `CODEOWNERS` boundary:** On same-repo `pull_request` events, GitHub Actions executes `.github/workflows/*.yml` from the PR head branch. Manual review via [`.github/CODEOWNERS`](.github/CODEOWNERS) guards changes to workflow YAML, gate scripts, Lean toolchain/manifests, `overlap/` checkers, and `*Audit.lean` files — **note that `CODEOWNERS` is advisory unless GitHub branch protection / repository rulesets on `main` enforce "Require review from Code Owners" and disallow self-approval/bypass**.
+- **Negative-control mutation suite:** [`comparator/test_gates.py`](comparator/test_gates.py) verifies that the gates reject weakened statements, co-edited challenge+solution pairs, extra axioms, hidden `sorry`/`sorryAx` (including raw-string `r"\"`, guillemet `«/-»`, interpolated-string, and symlink traversal bypasses), `set_option debug.skipKernelTC true`, `#eval`, and dropped audit lines for the expected diagnostic reasons.
 
 ## 4. `slean` PR Fast Path (`verify-ppl.yml`)
 

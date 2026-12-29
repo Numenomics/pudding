@@ -9,6 +9,7 @@ every check directly.
 from __future__ import annotations
 
 import argparse
+import os
 import pathlib
 import re
 import sys
@@ -30,14 +31,19 @@ FORBIDDEN_TOKENS: tuple[str, ...] = (
     "maxHeartbeats",
     "ofReduceBool",
     "trustCompiler",
+    "skipKernelTC",
+    "run_cmd",
+    "interpolatedStr",
 )
 
 CHALLENGE_FORBIDDEN_TOKENS: tuple[str, ...] = tuple(
     tok for tok in FORBIDDEN_TOKENS if tok != "sorry"
 )
 
-FORBIDDEN_RE = re.compile(r"\b(" + "|".join(FORBIDDEN_TOKENS) + r")\b")
-CHALLENGE_FORBIDDEN_RE = re.compile(r"\b(" + "|".join(CHALLENGE_FORBIDDEN_TOKENS) + r")\b")
+FORBIDDEN_RE = re.compile(r"#eval\b|\b(?:" + "|".join(FORBIDDEN_TOKENS) + r")\b")
+CHALLENGE_FORBIDDEN_RE = re.compile(
+    r"#eval\b|\b(?:" + "|".join(CHALLENGE_FORBIDDEN_TOKENS) + r")\b"
+)
 
 AXIOM_OUTPUT_RE = re.compile(
     r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",
@@ -141,13 +147,25 @@ def strip_lean_comments(text: str) -> str:
                 continue
             out.append("!")
             i += 1
+        elif depth == 0 and text[i] == "«":
+            # Lean 4 French-quoted (guillemet) identifier: characters inside
+            # `«...»` (such as `/-`, `--`, `"`) do not open comments or strings,
+            # while identifier content itself remains visible to token scanning.
+            out.append(" ")
+            i += 1
+            while i < n and text[i] not in "»\n":
+                out.append(text[i])
+                i += 1
+            if i < n and text[i] == "»":
+                out.append(" ")
+                i += 1
         elif (
             depth == 0
             and text[i] == "r"
-            and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'?!"))
-            and i + 1 < n
-            and text[i + 1] == "#"
+            and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'?!»"))
         ):
+            # Lean 4 raw string literals accept ZERO or more `#` delimiters:
+            # `r"..."`, `r#"..."#`, `r##"..."##`, etc., with no backslash escaping.
             j = i + 1
             while j < n and text[j] == "#":
                 j += 1
@@ -296,6 +314,21 @@ def verify_axiom_output(
     return len(matches), errors
 
 
+def _assert_no_symlink_components(root: pathlib.Path, target: pathlib.Path) -> None:
+    """Fail closed if ``target`` or any path component below ``root`` is a symlink."""
+    try:
+        rel = target.relative_to(root)
+    except ValueError:
+        if target.is_symlink():
+            raise RuntimeError(f"Symlink forbidden under scanned path: {target}")
+        return
+    cur = root
+    for part in rel.parts:
+        cur = cur / part
+        if cur.is_symlink():
+            raise RuntimeError(f"Symlink forbidden under scanned path: {cur}")
+
+
 def _collect_scan_files(
     root: pathlib.Path,
     dirs: Sequence[str],
@@ -304,27 +337,47 @@ def _collect_scan_files(
 ) -> list[pathlib.Path]:
     found: set[pathlib.Path] = set()
     for rel_dir in dirs:
-        d = (root / rel_dir).resolve()
+        d = root / rel_dir
+        _assert_no_symlink_components(root, d)
         if not d.is_dir():
             raise RuntimeError(f"Scan directory does not exist: {d}")
-        for p in d.rglob("*.lean"):
-            if p.is_file():
-                found.add(p)
+        for dirpath_str, dirnames, filenames in os.walk(d, followlinks=False):
+            dirpath = pathlib.Path(dirpath_str)
+            for name in dirnames:
+                sub = dirpath / name
+                if sub.is_symlink():
+                    raise RuntimeError(f"Symlink directory forbidden under scanned path: {sub}")
+            for name in filenames:
+                fp = dirpath / name
+                if fp.is_symlink():
+                    raise RuntimeError(f"Symlink file forbidden under scanned path: {fp}")
+                if name.endswith(".lean"):
+                    found.add(fp.resolve())
     for pattern in globs:
         for p in root.glob(pattern):
+            _assert_no_symlink_components(root, p)
+            if p.is_symlink():
+                raise RuntimeError(f"Symlink forbidden under scanned path: {p}")
             if p.is_file():
                 found.add(p.resolve())
     for rel_file in files:
-        p = (root / rel_file).resolve()
+        p = root / rel_file
+        _assert_no_symlink_components(root, p)
+        if p.is_symlink():
+            raise RuntimeError(f"Symlink file forbidden under scanned path: {p}")
         if not p.is_file():
             raise RuntimeError(f"Scan file does not exist: {p}")
-        found.add(p)
+        found.add(p.resolve())
     return sorted(found)
 
 
 def _cmd_scan(args: argparse.Namespace) -> int:
     root = args.root.resolve()
-    paths = _collect_scan_files(root, args.dir, args.glob, args.file)
+    try:
+        paths = _collect_scan_files(root, args.dir, args.glob, args.file)
+    except RuntimeError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
     if not paths:
         print("ERROR: no Lean files matched scan targets", file=sys.stderr)
         return 1

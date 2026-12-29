@@ -28,6 +28,73 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Prepare trusted gate scripts
+        id: trusted-gate
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+        run: |
+          set -euo pipefail
+          GATE_DIR="${RUNNER_TEMP}/trusted-gate"
+          rm -rf "${GATE_DIR}"
+          mkdir -p "${GATE_DIR}"
+          gate_from_base="false"
+          if [ "${EVENT_NAME}" = "pull_request" ] && [ -n "${PR_BASE_SHA}" ]; then
+            gate_edits="$(git diff --name-only "${PR_BASE_SHA}...HEAD" -- \
+              comparator/verify.py comparator/scan_tokens.py comparator/baseline.json \
+              comparator/test_gates.py overlap/audit_receipt.py overlap/check.py \
+              lean/lean-toolchain lean/lakefile.toml lean/lake-manifest.json \
+              'lean/src/**/Audit.lean' 'lean/src/**/*Audit.lean' \
+              .github/workflows/verify.yml .github/workflows/verify-ppl.yml \
+              .github/workflows/paranoid.yml .github/CODEOWNERS TRUSTED.md || true)"
+            if [ -n "${gate_edits}" ]; then
+              echo "::warning::PR modifies verification gate file(s) (requires manual CODEOWNERS review): $(printf '%s' "${gate_edits}" | tr '\n' ' ')"
+            fi
+            if git cat-file -e "${PR_BASE_SHA}:comparator/scan_tokens.py" 2>/dev/null \
+              && git cat-file -e "${PR_BASE_SHA}:comparator/verify.py" 2>/dev/null; then
+              git show "${PR_BASE_SHA}:comparator/verify.py" > "${GATE_DIR}/verify.py"
+              git show "${PR_BASE_SHA}:comparator/scan_tokens.py" > "${GATE_DIR}/scan_tokens.py"
+              gate_from_base="true"
+              echo "Loaded trusted gate scripts from base revision ${PR_BASE_SHA}"
+            else
+              echo "::notice::Base revision ${PR_BASE_SHA} predates trusted gate scripts; bootstrapping from checkout"
+              cp comparator/verify.py "${GATE_DIR}/verify.py"
+              cp comparator/scan_tokens.py "${GATE_DIR}/scan_tokens.py"
+            fi
+          else
+            cp comparator/verify.py "${GATE_DIR}/verify.py"
+            cp comparator/scan_tokens.py "${GATE_DIR}/scan_tokens.py"
+          fi
+          chmod 0444 "${GATE_DIR}/verify.py" "${GATE_DIR}/scan_tokens.py"
+          verify_sha256="$(sha256sum "${GATE_DIR}/verify.py" | awk '{print $1}')"
+          scan_sha256="$(sha256sum "${GATE_DIR}/scan_tokens.py" | awk '{print $1}')"
+          echo "gate_dir=${GATE_DIR}" >> "${GITHUB_OUTPUT}"
+          echo "gate_from_base=${gate_from_base}" >> "${GITHUB_OUTPUT}"
+          echo "verify_sha256=${verify_sha256}" >> "${GITHUB_OUTPUT}"
+          echo "scan_tokens_sha256=${scan_sha256}" >> "${GITHUB_OUTPUT}"
+
+      - name: Check comparator spec manifest and baseline pins (pre-build)
+        env:
+          GATE_DIR: ${{ steps.trusted-gate.outputs.gate_dir }}
+          PR_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+        run: |
+          set -euo pipefail
+          args=(--repo-root "${GITHUB_WORKSPACE}" --check-manifest-only)
+          if [ -n "${PR_BASE_SHA}" ]; then
+            args+=(--base-ref "${PR_BASE_SHA}")
+          fi
+          python3 -I -B "${GATE_DIR}/verify.py" "${args[@]}"
+
+      - name: Audit forbidden Lean tokens (pre-build)
+        env:
+          GATE_DIR: ${{ steps.trusted-gate.outputs.gate_dir }}
+        run: |
+          set -euo pipefail
+          python3 -I -B "${GATE_DIR}/scan_tokens.py" scan \
+            --root "${GITHUB_WORKSPACE}" \
+            --dir lean/src \
+            --glob 'overlap/*.lean'
+
       - name: Restore elan cache
         id: cache-elan
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -82,78 +149,43 @@ jobs:
           restore-keys: |
             lean-build-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-
 
-      - name: Prepare trusted gate scripts
-        id: trusted-gate
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          PR_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
-        run: |
-          set -euo pipefail
-          GATE_DIR="${RUNNER_TEMP}/trusted-gate"
-          rm -rf "${GATE_DIR}"
-          mkdir -p "${GATE_DIR}"
-          if [ "${EVENT_NAME}" = "pull_request" ] && [ -n "${PR_BASE_SHA}" ]; then
-            gate_edits="$(git diff --name-only "${PR_BASE_SHA}...HEAD" -- \
-              comparator/verify.py comparator/scan_tokens.py comparator/baseline.json \
-              comparator/test_gates.py .github/workflows/verify.yml .github/workflows/verify-ppl.yml \
-              .github/workflows/paranoid.yml .github/CODEOWNERS TRUSTED.md || true)"
-            if [ -n "${gate_edits}" ]; then
-              echo "::warning::PR modifies verification gate file(s) (requires manual CODEOWNERS review): $(printf '%s' "${gate_edits}" | tr '\n' ' ')"
-            fi
-            if git cat-file -e "${PR_BASE_SHA}:comparator/scan_tokens.py" 2>/dev/null \
-              && git cat-file -e "${PR_BASE_SHA}:comparator/verify.py" 2>/dev/null; then
-              git show "${PR_BASE_SHA}:comparator/verify.py" > "${GATE_DIR}/verify.py"
-              git show "${PR_BASE_SHA}:comparator/scan_tokens.py" > "${GATE_DIR}/scan_tokens.py"
-              echo "Loaded trusted gate scripts from base revision ${PR_BASE_SHA}"
-            else
-              echo "::notice::Base revision ${PR_BASE_SHA} predates trusted gate scripts; bootstrapping from checkout"
-              cp comparator/verify.py "${GATE_DIR}/verify.py"
-              cp comparator/scan_tokens.py "${GATE_DIR}/scan_tokens.py"
-            fi
-          else
-            cp comparator/verify.py "${GATE_DIR}/verify.py"
-            cp comparator/scan_tokens.py "${GATE_DIR}/scan_tokens.py"
-          fi
-          echo "gate_dir=${GATE_DIR}" >> "${GITHUB_OUTPUT}"
-
-      - name: Check pinned overlap source hashes and replay inventory
-        run: python3 -B overlap/audit_receipt.py
-
-      - name: Check comparator spec manifest and baseline pins
-        env:
-          GATE_DIR: ${{ steps.trusted-gate.outputs.gate_dir }}
-          PR_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
-        run: |
-          set -euo pipefail
-          args=(--repo-root "${GITHUB_WORKSPACE}" --check-manifest-only)
-          if [ -n "${PR_BASE_SHA}" ]; then
-            args+=(--base-ref "${PR_BASE_SHA}")
-          fi
-          python3 -I -B "${GATE_DIR}/verify.py" "${args[@]}"
-
-      - name: Run gate negative-control unit tests
-        run: python3 -B comparator/test_gates.py
-
       - name: Build Lean libraries
         working-directory: lean
         run: lake build Cascade Foundations Sbi
-
-      - name: Audit forbidden Lean tokens
-        env:
-          GATE_DIR: ${{ steps.trusted-gate.outputs.gate_dir }}
-        run: |
-          set -euo pipefail
-          python3 -I -B "${GATE_DIR}/scan_tokens.py" scan \
-            --root "${GITHUB_WORKSPACE}" \
-            --dir lean/src \
-            --glob 'overlap/*.lean'
 
       - name: Run axiom audit and verify standard-only axioms
         working-directory: lean
         env:
           GATE_DIR: ${{ steps.trusted-gate.outputs.gate_dir }}
+          GATE_FROM_BASE: ${{ steps.trusted-gate.outputs.gate_from_base }}
+          EXPECTED_SCAN_SHA256: ${{ steps.trusted-gate.outputs.scan_tokens_sha256 }}
+          PR_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
         run: |
           set -euo pipefail
+          # Re-extract scan_tokens.py into a fresh directory and verify its SHA-256
+          # against the immutable pre-build step output so untrusted build-time code
+          # cannot tamper with post-build token or axiom verification.
+          FRESH_GATE="$(mktemp -d "${RUNNER_TEMP}/trusted-post-XXXXXX")"
+          trap 'rm -rf "${FRESH_GATE}"' EXIT
+          if [ "${GATE_FROM_BASE}" = "true" ] && [ -n "${PR_BASE_SHA}" ]; then
+            git -C "${GITHUB_WORKSPACE}" show "${PR_BASE_SHA}:comparator/scan_tokens.py" > "${FRESH_GATE}/scan_tokens.py"
+          else
+            cp "${GATE_DIR}/scan_tokens.py" "${FRESH_GATE}/scan_tokens.py"
+          fi
+          chmod 0444 "${FRESH_GATE}/scan_tokens.py"
+          actual_sha256="$(sha256sum "${FRESH_GATE}/scan_tokens.py" | awk '{print $1}')"
+          if [ "${actual_sha256}" != "${EXPECTED_SCAN_SHA256}" ]; then
+            echo "ERROR: scan_tokens.py SHA-256 mismatch after build (expected ${EXPECTED_SCAN_SHA256}, got ${actual_sha256})" >&2
+            exit 1
+          fi
+
+          # Re-scan after build in case build-time code modified any Lean file.
+          python3 -I -B "${FRESH_GATE}/scan_tokens.py" scan \
+            --root "${GITHUB_WORKSPACE}" \
+            --dir lean/src \
+            --glob 'overlap/*.lean' \
+            --label post-build
+
           audit_files=(src/Cascade/Audit.lean src/Foundations/Audit.lean src/Sbi/Prism/Audit.lean src/Sbi/PfnAudit.lean)
           pids=()
           for i in "${!audit_files[@]}"; do
@@ -168,9 +200,15 @@ jobs:
               exit 1
             fi
             cat "${RUNNER_TEMP}/audit_output_${i}.txt"
-            python3 -I -B "${GATE_DIR}/scan_tokens.py" verify-axioms \
+            python3 -I -B "${FRESH_GATE}/scan_tokens.py" verify-axioms \
               "${audit_file}" "${RUNNER_TEMP}/audit_output_${i}.txt"
           done
+
+      - name: Check pinned overlap source hashes and replay inventory
+        run: python3 -B overlap/audit_receipt.py
+
+      - name: Run gate negative-control unit tests
+        run: python3 -B comparator/test_gates.py
 
       - name: Save Lean build cache
         if: github.ref == 'refs/heads/main' && steps.cache-lean-build.outputs.cache-hit != 'true'
@@ -212,6 +250,7 @@ jobs:
             cp comparator/verify.py "${GATE_DIR}/verify.py"
             cp comparator/scan_tokens.py "${GATE_DIR}/scan_tokens.py"
           fi
+          chmod 0444 "${GATE_DIR}/verify.py" "${GATE_DIR}/scan_tokens.py"
           echo "gate_dir=${GATE_DIR}" >> "${GITHUB_OUTPUT}"
 
       - name: Detect affected comparator specs
@@ -420,6 +459,7 @@ jobs:
             cp comparator/verify.py "${GATE_DIR}/verify.py"
             cp comparator/scan_tokens.py "${GATE_DIR}/scan_tokens.py"
           fi
+          chmod 0444 "${GATE_DIR}/verify.py" "${GATE_DIR}/scan_tokens.py"
           echo "gate_dir=${GATE_DIR}" >> "${GITHUB_OUTPUT}"
 
       - name: Verify comparator specs against pinned base revision
