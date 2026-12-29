@@ -28,6 +28,7 @@ import Cascade.Certificates.CompiledDensityAuditV071
 import Cascade.Certificates.CrownCert
 import Cascade.Certificates.DekkerDoubleFloat
 import Cascade.Certificates.DekkerFastTwoSumFaithful
+import Cascade.Certificates.FloatLibLogAddExp
 import Cascade.Certificates.PairSearch
 import Cascade.Certificates.ProgressiveBasinScreen
 import Cascade.Certificates.PsisFiniteSample
