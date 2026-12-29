@@ -61,6 +61,7 @@ import Cascade.Kernels.VerletReversibility
 import Cascade.Kernels.Walnuts
 import Cascade.Kernels.WalnutsNutsBridge
 import Cascade.Metrics.FisherDamping
+import Cascade.Metrics.SpdLdlGram
 import Cascade.Shells.Ensemble
 import Cascade.Shells.ExponentialAxis
 import Cascade.Shells.FiberNormal
@@ -160,3 +161,4 @@ import Cascade.Transforms.SqueezeRejection
 import Cascade.Transforms.CollapsedCore
 import Cascade.Transforms.CollapsedCoreEvidence
 import Cascade.Transforms.DynamicBlock
+import Cascade.Transforms.OneSidedBridgeEvidence

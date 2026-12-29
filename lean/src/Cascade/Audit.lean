@@ -119,6 +119,7 @@ import Cascade.Bridges.BudgetLeaseAndPathfinder
 import Cascade.Transforms.Stage0GaussianFastPaths
 import Cascade.Transforms.TakahashiSelectedInverse
 import Cascade.Metrics.FisherDamping
+import Cascade.Metrics.SpdLdlGram
 import Cascade.Transforms.GuardedRoot
 import Cascade.Transforms.GuardedTransport
 import Cascade.Transforms.PriorWarps
@@ -126,6 +127,7 @@ import Cascade.Transforms.SqueezeRejection
 import Cascade.Transforms.CollapsedCore
 import Cascade.Transforms.CollapsedCoreEvidence
 import Cascade.Transforms.DynamicBlock
+import Cascade.Transforms.OneSidedBridgeEvidence
 import Cascade.Kernels.MamsRapidityGuard
 
 /-!
@@ -2554,3 +2556,47 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.Certificates.FloatLibLogAddExp.collapsedCore_rounded_logZ_enclosure_sound
 #print axioms Cascade.Certificates.FloatLibLogAddExp.witness_b64_logAddExp
 #print axioms Cascade.Certificates.FloatLibLogAddExp.witness_two_school_rounded_logZ_enclosure
+
+/-! ## One-sided bridge `log Z` evidence bounds, tilted Gaussian moments & Gamma ratio shifts (`OneSidedBridgeEvidence`) -/
+
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.abs_exp_sub_one_sub_le
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.abs_exp_sub_one_sub_le_posPart
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.one_add_le_exp_le_quadratic_posPart
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.integrableOn_Ioi_iff_integrable_exp_smul
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.integral_Ioi_eq_integral_exp_smul
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.centered_log_evidence
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.shifted_log_evidence
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.shifted_log_evidence_abs_err
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.one_add_sq_sq_le
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.exists_integral_exp_sub_one_mul_le
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.norm_mul_pow_mul_cexp_le
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.hasDerivAt_integral_mul_pow_mul_cexp
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.integral_mul_pow_mul_cexp_eq
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.integrable_exp_neg_mul_sq_norm_add_mul_norm
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.integral_gaussian_mul_cexp
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.integral_gaussian_mul_self_mul_cexp
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.integral_real_gaussian_mul_exp
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.integral_real_gaussian_mul_self_mul_exp
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.log_norm_shift_taylor
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.tendsto_log_norm_gamma
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.log_norm_gamma_shift_bound
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.stirling_norm_gamma_add_bounds
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.real_gamma_shift_bounds
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.studentT_gamma_ratio_bounds
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.witness_rademacher_centered_and_shifted_log_evidence
+#print axioms Cascade.Transforms.OneSidedBridgeEvidence.witness_tilted_gaussian_and_studentT_gamma
+
+/-! ## Generalized SPD unitriangular LDL factorization & rank-free Gram orthogonal equivalence (`SpdLdlGram`) -/
+
+#print axioms Cascade.Metrics.SpdLdlGram.congruence_diag_entry
+#print axioms Cascade.Metrics.SpdLdlGram.unitLowerTriangular_det
+#print axioms Cascade.Metrics.SpdLdlGram.unitLowerTriangular_inv
+#print axioms Cascade.Metrics.SpdLdlGram.exists_unitriangular_ldl_congruence
+#print axioms Cascade.Metrics.SpdLdlGram.exists_unitriangular_ldl_factorization
+#print axioms Cascade.Metrics.SpdLdlGram.posDef_det_pos_of_ldl
+#print axioms Cascade.Metrics.SpdLdlGram.exists_isometry_of_gram_eq
+#print axioms Cascade.Metrics.SpdLdlGram.exists_unitary_mul_of_gram_eq
+#print axioms Cascade.Metrics.SpdLdlGram.exists_orthogonal_mul_of_gram_eq
+#print axioms Cascade.Metrics.SpdLdlGram.exists_mul_orthogonal_of_row_gram_eq
+#print axioms Cascade.Metrics.SpdLdlGram.witness_2x2_spd_ldl
+#print axioms Cascade.Metrics.SpdLdlGram.witness_rank_deficient_gram_equiv
