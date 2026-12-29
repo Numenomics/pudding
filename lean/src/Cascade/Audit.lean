@@ -117,6 +117,12 @@ import Cascade.Bridges.BudgetLeaseAndPathfinder
 import Cascade.Transforms.Stage0GaussianFastPaths
 import Cascade.Transforms.TakahashiSelectedInverse
 import Cascade.Metrics.FisherDamping
+import Cascade.Transforms.GuardedRoot
+import Cascade.Transforms.GuardedTransport
+import Cascade.Transforms.PriorWarps
+import Cascade.Transforms.SqueezeRejection
+import Cascade.Transforms.CollapsedCore
+import Cascade.Transforms.DynamicBlock
 
 /-!
 # Axiom audit
@@ -2358,3 +2364,48 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.Metrics.FisherDamping.witness_2x2_empiricalFisher_singular_and_psd
 #print axioms Cascade.Metrics.FisherDamping.witness_2x2_shrunk_and_generalizedDamped_nonvacuous
 #print axioms Cascade.Metrics.FisherDamping.witness_warmup_clean_and_adversarial
+
+/-! ## GuardedRoot -/
+
+#print axioms Cascade.Transforms.GuardedRoot.connected_icar_posDef
+#print axioms Cascade.Transforms.GuardedRoot.connected_softSum_posDef
+#print axioms Cascade.Transforms.GuardedRoot.grounded_icar_posDef
+#print axioms Cascade.Transforms.GuardedRoot.alpha_spec
+#print axioms Cascade.Transforms.GuardedRoot.softSum_rankOne_root
+
+/-! ## GuardedTransport -/
+
+#print axioms Cascade.Transforms.GuardedTransport.scaledRoot_pushforward
+#print axioms Cascade.Transforms.GuardedTransport.conditional_pushforward
+#print axioms Cascade.Transforms.GuardedTransport.guardedSemi_pushforward
+#print axioms Cascade.Transforms.GuardedTransport.map_guardedSemi_joint
+
+/-! ## PriorWarps -/
+
+#print axioms Cascade.Transforms.PriorWarps.halfCauchy_tangent_pushforward_uniform
+#print axioms Cascade.Transforms.PriorWarps.normalCDF_spec
+#print axioms Cascade.Transforms.PriorWarps.betaHalfWarp_jacobian
+#print axioms Cascade.Transforms.PriorWarps.betaHalfWarp_logJacobian
+#print axioms Cascade.Transforms.PriorWarps.betaHalfWarp_pushforward
+
+/-! ## SqueezeRejection -/
+
+#print axioms Cascade.Transforms.SqueezeRejection.squeeze_mass
+#print axioms Cascade.Transforms.SqueezeRejection.trial_mass
+#print axioms Cascade.Transforms.SqueezeRejection.evidence_bounds
+#print axioms Cascade.Transforms.SqueezeRejection.piecewise_squeeze_rejection_exact
+
+/-! ## CollapsedCore -/
+
+#print axioms Cascade.Transforms.CollapsedCore.residual_min
+#print axioms Cascade.Transforms.CollapsedCore.hierarchical_ell_monotone_split
+#print axioms Cascade.Transforms.CollapsedCore.rising_limit
+#print axioms Cascade.Transforms.CollapsedCore.finite_bin_bounds
+#print axioms Cascade.Transforms.CollapsedCore.terminal_bin_bounds
+#print axioms Cascade.Transforms.CollapsedCore.hierarchical_squeeze_exact
+
+/-! ## DynamicBlock -/
+
+#print axioms Cascade.Transforms.DynamicBlock.scaledDesign_precision
+#print axioms Cascade.Transforms.DynamicBlock.groupedDesign_precision
+#print axioms Cascade.Transforms.DynamicBlock.dynamicBlock_logMarginal_deriv
