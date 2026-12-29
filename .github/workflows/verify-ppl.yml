@@ -339,6 +339,8 @@ jobs:
             --require-decl NumenomicsPPL.logQuad_nonCentered_blockDiag_sound \
             --require-decl NumenomicsPPL.logQuad_nonCentered_blockDiag_mv_sound \
             --require-decl NumenomicsPPL.logQuad_multiObsMasked_blockDiag_sound \
+            --require-decl NumenomicsPPL.denseGp_sound \
+            --require-decl NumenomicsPPL.residualComposition_sound \
             --require-decl NumenomicsPPL.nonCenter_sound
 
       - name: Save Lean build cache

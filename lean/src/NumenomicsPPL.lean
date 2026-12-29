@@ -9,6 +9,8 @@ import NumenomicsPPL.HmmMarginal
 import NumenomicsPPL.FpRewrite
 import NumenomicsPPL.BijectorStability
 import NumenomicsPPL.PassCerts
+import NumenomicsPPL.ResidualComposition
+import NumenomicsPPL.DenseGp
 import NumenomicsPPL.DependentBijector
 import NumenomicsPPL.SoaReversibility
 import NumenomicsPPL.OrderedSoftplus

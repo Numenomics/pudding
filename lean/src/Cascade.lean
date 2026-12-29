@@ -103,6 +103,7 @@ import Cascade.Transforms.FusedDenseAdjoints
 import Cascade.Transforms.GirsanovWiener
 import Cascade.Transforms.GraphCompiledEquiv
 import Cascade.Transforms.GroupWhitening
+import Cascade.Transforms.SparseGaussian
 import Cascade.Transforms.HiddenMarkov
 import Cascade.Transforms.IltTransport
 import Cascade.Transforms.IntraLogSumExpAndTreeV06

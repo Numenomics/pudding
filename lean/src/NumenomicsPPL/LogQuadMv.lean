@@ -171,7 +171,7 @@ private lemma measurable_mv_eval {Θ : Type*} [MeasurableSpace Θ] {K : ℕ}
   unfold LogQuadMv.eval
   exact ((measurable_const.mul hquad).add hlin).add (hc.comp measurable_fst)
 
-private lemma measurable_det_fin {Θ : Type*} [MeasurableSpace Θ] {K : ℕ}
+lemma measurable_det_fin {Θ : Type*} [MeasurableSpace Θ] {K : ℕ}
     {L : Θ → Matrix (Fin K) (Fin K) ℝ} (hL : ∀ i j, Measurable (fun θ => L θ i j)) :
     Measurable (fun θ => (L θ).det) := by
   have heq : (fun θ => (L θ).det) =

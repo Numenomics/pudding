@@ -10,6 +10,8 @@ import NumenomicsPPL.NonCenter
 import NumenomicsPPL.OrderedSoftplus
 import NumenomicsPPL.NumericalKernels
 import NumenomicsPPL.PassCerts
+import NumenomicsPPL.ResidualComposition
+import NumenomicsPPL.DenseGp
 import NumenomicsPPL.DependentBijector
 import NumenomicsPPL.SoaReversibility
 import NumenomicsPPL.BijectorStability
@@ -17,8 +19,7 @@ import NumenomicsPPL.BijectorStability
 /-!
 # NumenomicsPPL axiom audit
 
-Audits all 8 certified `SoundRewrite` passes and all exported theorems and lemmas
-across all 15 `NumenomicsPPL` modules.
+Audits certified `SoundRewrite` passes and supporting declarations across `NumenomicsPPL`.
 Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 -/
 
@@ -350,3 +351,34 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.zero_sum_helmert_inverse
 #print axioms NumenomicsPPL.zero_sum_helmert_volume_factor
 #print axioms NumenomicsPPL.zero_sum_helmert_log_jac
+
+-- Residual composition
+#print axioms NumenomicsPPL.SoundRewrite.fst_eq_target
+#print axioms NumenomicsPPL.residualComposition_sound
+
+-- Dense GP
+#print axioms NumenomicsPPL.measurable_det_fin
+#print axioms NumenomicsPPL.DenseGp.duplicate_rows
+#print axioms NumenomicsPPL.DenseGp.rbf_posSemidef
+#print axioms NumenomicsPPL.DenseGp.prior_posDef
+#print axioms NumenomicsPPL.DenseGp.post_posDef
+#print axioms NumenomicsPPL.DenseGp.unitDet
+#print axioms NumenomicsPPL.DenseGp.normalized
+#print axioms NumenomicsPPL.DenseGp.post_eq_schur
+#print axioms NumenomicsPPL.DenseGp.symm_dot
+#print axioms NumenomicsPPL.DenseGp.factorization
+#print axioms NumenomicsPPL.DenseGp.measurable_pdf
+#print axioms NumenomicsPPL.DenseGp.pdf_factorization
+#print axioms NumenomicsPPL.DenseGp.shift_normalized
+#print axioms NumenomicsPPL.DenseGp.marginal
+#print axioms NumenomicsPPL.DenseGp.matheron_map
+#print axioms NumenomicsPPL.DenseGp.logPdf_deriv
+#print axioms NumenomicsPPL.DenseGp.marginal_deriv
+#print axioms NumenomicsPPL.DenseGp.Model.prior_spd
+#print axioms NumenomicsPPL.DenseGp.Model.noise_spd
+#print axioms NumenomicsPPL.DenseGp.Model.joint_eq
+#print axioms NumenomicsPPL.DenseGp.Model.log_marginal
+#print axioms NumenomicsPPL.DenseGp.Model.log_marginal_deriv
+#print axioms NumenomicsPPL.DenseGp.Model.reconstruct_apply
+#print axioms NumenomicsPPL.denseGp_sound
+#print axioms NumenomicsPPL.denseGp_fiberwise
