@@ -4,6 +4,7 @@ import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Module
 
 /-! Grounded ICAR precision and a soft sum constraint via a single triangular solve. -/
 
@@ -72,14 +73,42 @@ theorem alpha_spec {q : ℝ} (hq : 0 ≤ q) :
   unfold alpha
   refine ⟨inv_pos.mpr hp, ?_, ?_, fun hn => ?_⟩ <;> field_simp <;> nlinarith
 
+/-- The soft constraint adds one rank-one correction to the inverse core.
+The formula also holds when the update vector vanishes. -/
+theorem rankOne_core_inv (v : ι → ℝ) :
+    let q := v ⬝ᵥ v
+    let B := 1 + alpha q • vecMulVec v v
+    let C := 1 - (alpha q / Real.sqrt (1 + q)) • vecMulVec v v
+    B * C = 1 ∧ B⁻¹ = C := by
+  intro q B C
+  suffices h : B * C = 1 from ⟨h, Matrix.inv_eq_right_inv h⟩
+  have hq : 0 ≤ q := Finset.sum_nonneg fun i _ => mul_self_nonneg (v i)
+  obtain ⟨_, ha, _, _⟩ := alpha_spec hq
+  have hs : 0 < Real.sqrt (1 + q) := Real.sqrt_pos.mpr (by linarith)
+  have hv : vecMulVec v v * vecMulVec v v = q • vecMulVec v v := by
+    rw [vecMulVec_mul_vecMulVec, vecMulVec_smul]
+  let β := alpha q / Real.sqrt (1 + q)
+  have hc : alpha q - β - alpha q * β * q = 0 := by
+    unfold β
+    field_simp
+    nlinarith
+  unfold B C
+  rw [Matrix.add_mul, Matrix.one_mul, Matrix.mul_sub, Matrix.mul_one,
+    Matrix.smul_mul, Matrix.mul_smul, hv, smul_smul, smul_smul]
+  calc
+    _ = 1 + (alpha q - β - alpha q * β * q) • vecMulVec v v := by unfold β; module
+    _ = 1 := by rw [hc, zero_smul, add_zero]
+
+/-- Factor the updated precision as `R_root * R_rootᵀ`. The forward transport
+uses `(R_root⁻¹)ᵀ`, as certified by `GuardedTransport.precisionRoot_forward`. -/
 theorem softSum_rankOne_root (L : Matrix ι ι ℝ) (hL : IsUnit L.det)
     (κ : ℝ) (hκ : 0 < κ) :
     let v := Real.sqrt κ • (L⁻¹ *ᵥ (1 : ι → ℝ))
     let q := v ⬝ᵥ v
-    let R := L * (1 + alpha q • vecMulVec v v)
-    R * Rᵀ = L * Lᵀ + κ • vecMulVec 1 1 ∧
-    R.det = (1 + alpha q * q) * L.det ∧ R.det = Real.sqrt (1 + q) * L.det := by
-  intro v q R
+    let R_root := L * (1 + alpha q • vecMulVec v v)
+    R_root * R_rootᵀ = L * Lᵀ + κ • vecMulVec 1 1 ∧
+    R_root.det = (1 + alpha q * q) * L.det ∧ R_root.det = Real.sqrt (1 + q) * L.det := by
+  intro v q R_root
   have hq : 0 ≤ q := Finset.sum_nonneg fun i _ => mul_self_nonneg (v i)
   obtain ⟨_, ha, hb, _⟩ := alpha_spec hq
   let V := vecMulVec v v
@@ -90,8 +119,8 @@ theorem softSum_rankOne_root (L : Matrix ι ι ℝ) (hL : IsUnit L.det)
       Matrix.mul_add, Matrix.mul_one, Matrix.smul_mul, Matrix.mul_smul, hv,
       smul_smul, smul_smul, ← add_assoc, add_assoc 1, ← add_smul, add_assoc 1, ← add_smul]
     rw [show alpha q + alpha q + alpha q * alpha q * q = 1 by linarith, one_smul]
-  have hd : R.det = (1 + alpha q * q) * L.det := by
-    unfold R
+  have hd : R_root.det = (1 + alpha q * q) * L.det := by
+    unfold R_root
     rw [det_mul, mul_comm, vecMulVec_eq Unit, ← Matrix.smul_mul, det_one_add_mul_comm,
       det_unique]
     simp [Matrix.mul_apply, dotProduct, q, Finset.mul_sum]

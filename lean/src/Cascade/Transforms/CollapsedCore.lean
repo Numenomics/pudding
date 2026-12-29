@@ -161,7 +161,8 @@ private theorem measurable_ell (s : ℝ) : Measurable (ell p σ y s) := by
   fun_prop
 
 /-- End-to-end certificate for any finite partition of the tangent interval.
-The evidence is for exp(ell) with respect to du, before restoring constant factors. -/
+The evidence integrates exp(ell) with respect to du. Restoring the full log evidence
+adds `log(2/π) + ½ log p - (J/2) log(2π)` for J observations and is outside this theorem. -/
 theorem hierarchical_squeeze_exact [Nonempty ι] {κ : Type*} [Fintype κ]
     (s : ℝ) (hs : 0 < s) (a b : κ → ℝ)
     (ha : ∀ k, 0 ≤ a k) (hb : ∀ k, b k ≤ π / 2)

@@ -9,14 +9,14 @@
 Everything a skeptic needs to audit the proof base and Trusted Computing Base (TCB):
 
 - **[`TRUSTED.md`](TRUSTED.md) — Explicit Trusted Computing Base:**
-  - **3,070 total audited declarations** across five `*Audit.lean` files: `Cascade` 1,944 (including all 444 comparator-pinned theorems across 22 specs pinned in [`comparator/baseline.json`](comparator/baseline.json)), `Foundations` 611, `Sbi` 128 + 61, `NumenomicsPPL` 326; 2,626 are outside the comparator specs.
+  - **3,072 total audited declarations** across five `*Audit.lean` files: `Cascade` 1,946 (including all 444 comparator-pinned theorems across 22 specs pinned in [`comparator/baseline.json`](comparator/baseline.json)), `Foundations` 611, `Sbi` 128 + 61, `NumenomicsPPL` 326; 2,628 are outside the comparator specs.
   - **Fail-closed `PR_BASE_SHA` extraction:** On PRs, [`.github/workflows/verify.yml`](.github/workflows/verify.yml) and [`.github/workflows/verify-ppl.yml`](.github/workflows/verify-ppl.yml) extract [`comparator/verify.py`](comparator/verify.py) and [`comparator/scan_tokens.py`](comparator/scan_tokens.py) from `github.event.pull_request.base.sha` into a read-only runner-temp directory outside the PR checkout (failing closed if extraction fails) and run static checks before any untrusted PR build.
   - **Static token & metaprogramming scanner:** [`comparator/scan_tokens.py`](comparator/scan_tokens.py) rejects `sorry`, `sorryAx`, `admit`, `axiom`, `native_decide`, `bv_decide`, `unsafe`, `opaque`, `implemented_by`, `extern`, `maxHeartbeats`, `ofReduceBool`, `trustCompiler`, `skipKernelTC`, `#eval`, Lean metaprogramming / environment-mutation constructs (`\bLean\b`, `elab`, `*_elab`, `elab_rules`, `macro`, `macro_rules`, `syntax`, `declare_syntax_cat`, `initialize`, `builtin_initialize`, `simproc`, `dsimproc`, `simproc_decl`, `addDecl*`, `modifyEnv`, `run_cmd`, `run_meta`, `run_elab`, `run_tac`, `interpolatedStr`), interpolated/logging/trace calls, and symlinks as defense-in-depth alongside independent kernel replay.
 - **[`lean/src/NumenomicsPPL/`](lean/src/NumenomicsPPL/) & [`.github/workflows/verify-ppl.yml`](.github/workflows/verify-ppl.yml) — Compiler rewrite soundness (Passes 3–5):**
   - Certified `SoundRewrite` passes covering **HMM** marginalization & LOO deletion (`HmmMarginal.lean`), **LogQuad** conjugate block elimination (`LogQuad.lean`, `LogQuadMv.lean`, `LogQuadNonCentered.lean`, `LogQuadMultiObsMasked.lean`), **Dense GP** (`#186`: `DenseGp.lean`, `DenseGpDensity.lean`, `DenseGpKernel.lean`, `DenseGpMatheron.lean`, `DenseGpDerivative.lean`), **Residual Composition** (`ResidualComposition.lean`), and **Non-Centering** (`NonCenter.lean`).
   - PRs use `slean` for fast feedback (non-authoritative); pushes to `main` verify the full `NumenomicsPPL/Audit.lean` (326 declarations) with stock Lean `v4.37.0` and require 13 named soundness theorems covering all nine certified passes, residual composition, and dense GP fiber preservation, Matheron reconstruction, and marginal derivative.
 - **[`.github/workflows/paranoid.yml`](.github/workflows/paranoid.yml) — Independent multi-kernel replay (`--paranoid`):**
-  - Runs weekly (Sunday 04:00 UTC) and on `workflow_dispatch` inside `bwrap` sandboxes (read-only `/`, no network). Replays all 22 comparator specs (444 theorems) via `lake comparator --paranoid`, all 3,070 audited declarations via `lake check --from-export --paranoid`, and the full negative-control mutation suite (`comparator/test_gates.py --with-lean`).
+  - Runs weekly (Sunday 04:00 UTC) and on `workflow_dispatch` inside `bwrap` sandboxes (read-only `/`, no network). Replays all 22 comparator specs (444 theorems) via `lake comparator --paranoid`, all 3,072 audited declarations via `lake check --from-export --paranoid`, and the full negative-control mutation suite (`comparator/test_gates.py --with-lean`).
   - In addition to `Lean default` (Lean `v4.37.0` C++ kernel), every export must pass all five independent checkers bundled in Lean `v4.37.0`: `Lean paranoid` (`leanchecker-paranoid`), `lean4lean`, `nanoda`, `con-leche`, and `con-ron`.
 
 ### Local 1-command replay
@@ -30,7 +30,7 @@ python3 -B comparator/verify.py --check-manifest-only
 # Multi-kernel --paranoid replay of a single comparator spec (requires bwrap on Linux)
 python3 -B comparator/verify.py --paranoid --spec DiscoveryScreen
 
-# Multi-kernel --paranoid replay of all 3,070 audited declarations across all four libraries
+# Multi-kernel --paranoid replay of all 3,072 audited declarations across all four libraries
 python3 -B comparator/verify.py --replay-audits --paranoid --timeout 9000
 
 # Negative-control mutation suite (add --with-lean for live lake comparator mutants)

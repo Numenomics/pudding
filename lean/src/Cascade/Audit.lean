@@ -2371,10 +2371,12 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.Transforms.GuardedRoot.connected_softSum_posDef
 #print axioms Cascade.Transforms.GuardedRoot.grounded_icar_posDef
 #print axioms Cascade.Transforms.GuardedRoot.alpha_spec
+#print axioms Cascade.Transforms.GuardedRoot.rankOne_core_inv
 #print axioms Cascade.Transforms.GuardedRoot.softSum_rankOne_root
 
 /-! ## GuardedTransport -/
 
+#print axioms Cascade.Transforms.GuardedTransport.precisionRoot_forward
 #print axioms Cascade.Transforms.GuardedTransport.scaledRoot_pushforward
 #print axioms Cascade.Transforms.GuardedTransport.conditional_pushforward
 #print axioms Cascade.Transforms.GuardedTransport.guardedSemi_pushforward

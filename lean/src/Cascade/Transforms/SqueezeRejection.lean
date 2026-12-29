@@ -41,6 +41,8 @@ def trial (f : ℝ → ℝ≥0∞) : ℝ≥0∞ :=
   (∑' k, ∫⁻ x in I k, f x * (ENNReal.ofReal (exp (U k)) *
     squeeze (L k) (exp (ℓ x)) (exp (U k)))) / envelope I U
 
+/-- We define the first-success law directly by its geometric series.
+The construction of an independent trial product measure is outside this definition. -/
 def firstAccept (f : ℝ → ℝ≥0∞) : ℝ≥0∞ :=
   ∑' n : ℕ, (1 - trial I L U ℓ 1) ^ n * trial I L U ℓ f
 

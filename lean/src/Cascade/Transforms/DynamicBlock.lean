@@ -57,7 +57,9 @@ private theorem solve_diff (t : ℝ) (hp : (Q t).PosDef)
     exact differentiableAt_const _
   · simpa only [updateRow_apply, ite_eq_right h] using hd k l
 
-/-- The selected inverse need only cover the support of the symmetric precision derivative. -/
+/-- Differentiate the Gaussian marginal using the full trace. For a symmetric
+precision derivative, `TakahashiSelectedInverse.trace_mul_eq_sum_support` rewrites
+this trace as a sum over any set containing every nonzero derivative entry. -/
 theorem dynamicBlock_logMarginal_deriv (t : ℝ) (hp : (Q t).PosDef)
     (hf : DifferentiableAt ℝ base t) (hb : DifferentiableAt ℝ b t)
     (hQ : DifferentiableAt ℝ Q t) (hs : (deriv Q t)ᵀ = deriv Q t) :
