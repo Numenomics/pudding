@@ -238,6 +238,13 @@ jobs:
         working-directory: lean
         run: lake exe cache get
 
+      - name: Restore FloatLib build cache
+        if: matrix.target == 'Cascade'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lean/.lake/packages/FloatLib/.lake/build
+          key: floatlib-build-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+
       - name: Restore Lean build cache
         id: cache-lean-build
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

@@ -50,6 +50,7 @@ import Cascade.Kernels.CdoKinetic
 import Cascade.Bridges.PoeBridge
 import Cascade.Certificates.DekkerDoubleFloat
 import Cascade.Certificates.DekkerFastTwoSumFaithful
+import Cascade.Certificates.FloatLibLogAddExp
 import Cascade.Kernels.VerletReversibility
 import Cascade.Kernels.SpdmpCarryover
 import Cascade.Specs.EnginePhase2Sanity
@@ -2529,3 +2530,27 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.witness_quickTwoSum_ulpGrid_cancellation
 #print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.witness_quickTwoSum_ulpGrid_inexact_sum
 #print axioms Cascade.Certificates.DekkerFastTwoSumFaithful.witness_df_add_faithful_f32
+#print axioms Cascade.Certificates.FloatLibLogAddExp.unitRoundoffAt_binary64
+#print axioms Cascade.Certificates.FloatLibLogAddExp.underflowErrorAt_binary64
+#print axioms Cascade.Certificates.FloatLibLogAddExp.two_mul_underflowErrorAt_binary64
+#print axioms Cascade.Certificates.FloatLibLogAddExp.posMaxFinite_binary64_ge
+#print axioms Cascade.Certificates.FloatLibLogAddExp.logAddExp_b64_mixedError
+#print axioms Cascade.Certificates.FloatLibLogAddExp.logAddExp_b64_abs_error
+#print axioms Cascade.Certificates.FloatLibLogAddExp.logAddExp_b64_finite_of_bound
+#print axioms Cascade.Certificates.FloatLibLogAddExp.logAddExpDecomposed_mixedError
+#print axioms Cascade.Certificates.FloatLibLogAddExp.logAddExpDecomposed_finite_and_error
+#print axioms Cascade.Certificates.FloatLibLogAddExp.correctlyRounded_exp_contract
+#print axioms Cascade.Certificates.FloatLibLogAddExp.correctlyRounded_logp1_contract
+#print axioms Cascade.Certificates.FloatLibLogAddExp.logAddExpDecomposed_correctlyRounded_bound
+#print axioms Cascade.Certificates.FloatLibLogAddExp.logAddExpDecomposed_oneUlp_libm_bound
+#print axioms Cascade.Certificates.FloatLibLogAddExp.logSumExpExact_snoc
+#print axioms Cascade.Certificates.FloatLibLogAddExp.abs_logSumExpExact_le
+#print axioms Cascade.Certificates.FloatLibLogAddExp.logSumExpFold_abs_error
+#print axioms Cascade.Certificates.FloatLibLogAddExp.logSumExpFold_mixedError_bound
+#print axioms Cascade.Certificates.FloatLibLogAddExp.logSumExpFold_modelLogAddExp_bound
+#print axioms Cascade.Certificates.FloatLibLogAddExp.logSumExpFold_decomposed_bound
+#print axioms Cascade.Certificates.FloatLibLogAddExp.abs_toReal_add_logZ_const_sub_le
+#print axioms Cascade.Certificates.FloatLibLogAddExp.rounded_logZ_enclosure_sound
+#print axioms Cascade.Certificates.FloatLibLogAddExp.collapsedCore_rounded_logZ_enclosure_sound
+#print axioms Cascade.Certificates.FloatLibLogAddExp.witness_b64_logAddExp
+#print axioms Cascade.Certificates.FloatLibLogAddExp.witness_two_school_rounded_logZ_enclosure
