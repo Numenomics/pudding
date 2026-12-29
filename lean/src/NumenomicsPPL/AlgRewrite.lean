@@ -16,9 +16,14 @@ import NumenomicsPPL.NonCenter
 /-!
 # Proof-Carrying EqSat (`egg`/`egglog`) & Structural Invariant Code Motion (SICM) Soundness
 
-Formalizes exact real-arithmetic algebraic and structural log-density rewrites for
+Formalizes exact real-arithmetic (`ℝ`) algebraic and structural log-density rewrites for
 Numenomics PPL and lifts them directly onto the certified `SoundRewrite` and
 `SoundRewritePipeline` infrastructure.
+
+**Modeling boundary:** No `egg`/`egglog` dependency yet exists in `numenomics`; this module
+formalizes exact real-arithmetic (`ℝ`) proof-carrying rewrite certificates and measure-level
+soundness, while Rust `egg`/`egglog` pattern matching, e-graph extraction, and IEEE-754 `f64`
+floating-point execution of the rewritten expressions remain outside the Lean proof boundary.
 
 ## Sections
 
@@ -29,17 +34,22 @@ Numenomics PPL and lifts them directly onto the certified `SoundRewrite` and
    Every `AlgCert` lifts via `Kernel.id` to a `SoundRewrite` preserving unnormalized density
    measures, total mass, and `ENNReal.log` evidence, and composes seamlessly before or after
    any `SoundRewritePipeline`.
-2. **Distributive Quadratic-Sum SICM Rewrite (backing `gdsem`):**
+2. **Distributive Quadratic-Sum SICM Rewrite (algebraic core of `gdsem`):**
    Exact algebraic and measure-level hoisting of heteroscedastic weighted quadratic sums
    `∑ i, -(1/2) * w i * (y i - (a i + b (g i)))^2` into observation-level residuals plus
-   `O(G)` group-level `LogQuad` sufficient statistics `(W_k, B_k)`, lifted into
-   `sicm_weighted_quadratic_group_sound`.
-3. **Hoisted Gram Sufficient Statistics & `σ`-Cancellation Rewrite (backing `r2d2m2`):**
+   `G` group-level `LogQuad` sufficient statistics `(W_k, B_k)`, lifted into
+   `sicm_weighted_quadratic_group_sound`. Scope limits: precision weights `w` and offsets `a`
+   depend only on kept parameters `θ` (not on the group effect `b` itself), and `W_k`/`B_k`
+   remain `θ`-parameterized sums over `Fin N` rather than precomputed `N`-free constants.
+3. **Hoisted Gram Sufficient Statistics & `σ`-Cancellation Rewrite (algebraic core of `r2d2m2`):**
    - `hoisted_gram_quadratic_sound`: exact hoisting of `O(N·P)` Gaussian regression
      log-likelihoods into precomputable `O(P²)` Gram sufficient statistics `(yᵀy, Xᵀy, XᵀX)`.
    - `scale_reparam_sound` & `scale_cancellation_sound`: exact algebraic cancellation
      `((y - σ · X z) / σ)^2 = (y / σ - X z)^2` and exact Jacobian-corrected measure-level
      `SoundRewrite` for `(θ, σ, z) ↦ (θ, σ, σ • z)` with log-Jacobian `+P * Real.log σ`.
+   Scope limits: isotropic scalar scale `σ`, fixed response `y` and design matrix `X`, with
+   no observation-level offset or per-coordinate `sqrt(w * φ_k)` scaling inside the
+   reparameterization map.
 4. **Concrete Non-Vacuity Witnesses:**
    - `witness_sicm_group_quadratic` (4 observations, 2 heteroscedastic groups).
    - `witness_hoisted_gram_and_scale_cancel` (`N = 3, P = 2`, `σ = 2`).
@@ -81,9 +91,9 @@ theorem ofAeEq {X : Type*} [MeasurableSpace X] {base : Measure X} {f g : X → �
 
 end AlgStep
 
-/-- Finite proof-carrying certificate / trace of `base`-a.e. log-density equalities produced
-by an equality-saturation (`egg`/`egglog`) rewrite pass. Closed under reflexivity, symmetry,
-transitivity, additive congruence, and finite-sum congruence. -/
+/-- Finite proof-carrying certificate / trace of `base`-a.e. log-density equalities suitable
+for certifying traces from an equality-saturation (`egg`/`egglog`) rewrite pass. Closed under
+reflexivity, symmetry, transitivity, additive congruence, and finite-sum congruence. -/
 inductive AlgCert {X : Type u} [MeasurableSpace X] (base : Measure X) :
     (X → ℝ) → (X → ℝ) → Type (max u 1)
   | refl (f : X → ℝ) : AlgCert base f f
@@ -174,7 +184,10 @@ theorem preserves_logEvidence_ennreal {X : Type u} [MeasurableSpace X] {base : M
       ENNReal.log ((expTiltMeasure base f) Set.univ) :=
   soundRewrite_logEvidence_ennreal_eq c.toSoundRewrite
 
-/-- Exact real-valued `Real.log Z` preservation for any certified `AlgCert`. -/
+/-- Exact real-valued `Real.log Z` preservation for any certified `AlgCert`.
+Note: `Real.log (Z.toReal)` is meaningful only when `0 < Z < ⊤`, since
+`Real.log 0 = Real.log (1 : ℝ≥0∞).toReal = Real.log (⊤ : ℝ≥0∞).toReal = 0`; use
+`preserves_totalMass` or `preserves_logEvidence_ennreal` to distinguish `0`, `1`, and `⊤`. -/
 theorem preserves_logEvidence_real {X : Type u} [MeasurableSpace X] {base : Measure X}
     {f g : X → ℝ} (c : AlgCert base f g) :
     Real.log ((expTiltMeasure base g) Set.univ).toReal =
@@ -340,7 +353,7 @@ theorem zero_shift_exact {X : Type u} [MeasurableSpace X] {base : Measure X}
 
 end AlgShiftCert
 
-/-! ## Section 2: Distributive Quadratic-Sum SICM Rewrite (Backing `gdsem`) -/
+/-! ## Section 2: Distributive Quadratic-Sum SICM Rewrite (Algebraic Core of `gdsem`) -/
 
 /-- Hoisted per-group precision sufficient statistic `W_k = ∑_{i : g i = k} w i`. -/
 def sicmGroupPrec {N G : ℕ} (g : Fin N → Fin G) (w : Fin N → ℝ) (k : Fin G) : ℝ :=
@@ -434,9 +447,12 @@ def sicm_weighted_quadratic_group_cert {Θ : Type u} [MeasurableSpace Θ]
   AlgCert.addCongr (AlgCert.refl rest)
     (AlgCert.ofEq fun p => sicm_weighted_quadratic_group_eq g (w p.1) y (a p.1) p.2)
 
-/-- Certified `SoundRewrite` for distributive weighted-quadratic group SICM hoisting,
-preserving exact unnormalized joint measure and exact `log Z` while reducing the
-`b`-dependent likelihood from `O(N)` to `O(G)` `LogQuad` sufficient statistics. -/
+/-- Certified `SoundRewrite` for distributive weighted-quadratic group SICM hoisting
+(algebraic core of `gdsem`), preserving exact unnormalized joint measure and exact `log Z`
+while isolating the `b`-dependent likelihood into `G` group-level `LogQuad` sufficient
+statistics `(W_k(θ), B_k(θ))`. Here `w` and `a` depend only on kept parameters `θ` (not on
+`b`), and `W_k`/`B_k` remain `θ`-parameterized sums over `Fin N` rather than precomputed
+`N`-free constants. -/
 def sicm_weighted_quadratic_group_sound {Θ : Type u} [MeasurableSpace Θ]
     {N G : ℕ} (base : Measure (Θ × (Fin G → ℝ)))
     (g : Fin N → Fin G) (y : Fin N → ℝ)
@@ -468,7 +484,10 @@ theorem sicm_weighted_quadratic_group_evidence {Θ : Type u} [MeasurableSpace Θ
   have hc := sicm_weighted_quadratic_group_cert base g y w a rest
   exact ⟨rfl, hc.withDensity_eq.symm, hc.preserves_totalMass, hc.preserves_logEvidence_ennreal⟩
 
-/-! ## Section 3: Hoisted Gram Sufficient Statistics & Scale-Cancellation Rewrite (`r2d2m2`) -/
+/-! ## Section 3: Hoisted Gram Sufficient Statistics & Scale-Cancellation Rewrite (Algebraic Core of `r2d2m2`)
+
+Covers the isotropic scalar-scale (`σ`), fixed-`(X, y)` regression core without observation
+offsets or per-coordinate `sqrt(w * φ_k)` scaling inside the reparameterization map. -/
 
 /-- Exact Gram sufficient-statistic expansion of the squared residual norm
 `∑ i, (y i - (X *ᵥ β) i)^2 = yᵀy - 2 (Xᵀy)ᵀβ + βᵀ(XᵀX)β`. -/
