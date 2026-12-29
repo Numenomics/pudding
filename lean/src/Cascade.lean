@@ -150,3 +150,9 @@ import Cascade.Transforms.OdeScalarAndImqKsd
 import Cascade.Bridges.BudgetLeaseAndPathfinder
 import Cascade.Transforms.Stage0GaussianFastPaths
 import Cascade.Transforms.TakahashiSelectedInverse
+import Cascade.Transforms.GuardedRoot
+import Cascade.Transforms.GuardedTransport
+import Cascade.Transforms.PriorWarps
+import Cascade.Transforms.SqueezeRejection
+import Cascade.Transforms.CollapsedCore
+import Cascade.Transforms.DynamicBlock
