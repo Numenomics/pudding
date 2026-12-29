@@ -11,6 +11,7 @@ import NumenomicsPPL.OrderedSoftplus
 import NumenomicsPPL.NumericalKernels
 import NumenomicsPPL.PassCerts
 import NumenomicsPPL.ResidualComposition
+import NumenomicsPPL.EvidencePreservation
 import NumenomicsPPL.DenseGp
 import NumenomicsPPL.DependentBijector
 import NumenomicsPPL.SoaReversibility
@@ -355,6 +356,21 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 -- Residual composition
 #print axioms NumenomicsPPL.SoundRewrite.fst_eq_target
 #print axioms NumenomicsPPL.residualComposition_sound
+
+-- Evidence preservation
+#print axioms NumenomicsPPL.soundRewrite_totalMass_eq
+#print axioms NumenomicsPPL.soundRewrite_comp_totalMass_eq
+#print axioms NumenomicsPPL.soundRewrite_logEvidence_ennreal_eq
+#print axioms NumenomicsPPL.soundRewrite_logEvidence_real_eq
+#print axioms NumenomicsPPL.SoundRewritePipeline.compose
+#print axioms NumenomicsPPL.soundRewritePipeline_totalMass_eq
+#print axioms NumenomicsPPL.soundRewritePipeline_logEvidence_real_eq
+#print axioms NumenomicsPPL.soundRewrite_density_lintegral_eq
+#print axioms NumenomicsPPL.soundRewrite_density_integral_eq
+#print axioms NumenomicsPPL.soundRewrite_densitySpec_totalMass_eq
+#print axioms NumenomicsPPL.soundRewrite_preserves_admitted_exact_normalization
+#print axioms NumenomicsPPL.soundRewritePipeline_preserves_admitted_exact_normalization
+#print axioms NumenomicsPPL.residualComposition_totalMass_eq
 
 -- Dense GP
 #print axioms NumenomicsPPL.measurable_det_fin

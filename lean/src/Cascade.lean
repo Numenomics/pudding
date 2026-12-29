@@ -155,4 +155,5 @@ import Cascade.Transforms.GuardedTransport
 import Cascade.Transforms.PriorWarps
 import Cascade.Transforms.SqueezeRejection
 import Cascade.Transforms.CollapsedCore
+import Cascade.Transforms.CollapsedCoreEvidence
 import Cascade.Transforms.DynamicBlock

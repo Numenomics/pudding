@@ -10,6 +10,7 @@ import NumenomicsPPL.FpRewrite
 import NumenomicsPPL.BijectorStability
 import NumenomicsPPL.PassCerts
 import NumenomicsPPL.ResidualComposition
+import NumenomicsPPL.EvidencePreservation
 import NumenomicsPPL.DenseGp
 import NumenomicsPPL.DependentBijector
 import NumenomicsPPL.SoaReversibility

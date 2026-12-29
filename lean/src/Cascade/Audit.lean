@@ -122,6 +122,7 @@ import Cascade.Transforms.GuardedTransport
 import Cascade.Transforms.PriorWarps
 import Cascade.Transforms.SqueezeRejection
 import Cascade.Transforms.CollapsedCore
+import Cascade.Transforms.CollapsedCoreEvidence
 import Cascade.Transforms.DynamicBlock
 
 /-!
@@ -2405,6 +2406,34 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.Transforms.CollapsedCore.finite_bin_bounds
 #print axioms Cascade.Transforms.CollapsedCore.terminal_bin_bounds
 #print axioms Cascade.Transforms.CollapsedCore.hierarchical_squeeze_exact
+
+/-! ## CollapsedCoreEvidence -/
+
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.normalPDF_eq_gaussianPDFReal
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.normalPDF_pos
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.normalPDF_nonneg
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.normalPDF_eq_exp
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.normalPDF_prior_precision
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.integral_normalPDF_eq_one
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.integrable_normalPDF
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.loss_complete_square
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.hierarchical_mu_integrand_factorization
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.hierarchical_mu_marginal_integral
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.hierarchical_mu_marginal_integral_explicit
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.hierarchical_mu_marginal_lintegral
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.centered_school_marginal_integral
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.nonCentered_school_marginal_integral
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.centered_eq_nonCentered_plate_marginal
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.hierarchical_full_evidence_lintegral_eq
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.hierarchical_full_evidence_real_eq
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.centered_eq_nonCentered_logZ
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.hierarchical_full_evidence_eq_targetMass
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.enclosure_sound
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.collapsedCore_enclosure_sound
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.enclosure_width_bound
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.enclosure_refinement_monotone
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.collapsedCore_split_bounds_tighten
+#print axioms Cascade.Transforms.CollapsedCoreEvidence.witness_two_school_enclosure
 
 /-! ## DynamicBlock -/
 
