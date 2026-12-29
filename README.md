@@ -9,7 +9,7 @@
 Everything a skeptic needs to audit the proof base and Trusted Computing Base (TCB):
 
 - **[`TRUSTED.md`](TRUSTED.md) — Explicit Trusted Computing Base:**
-  - **2,984 total audited declarations** across five `*Audit.lean` files: **444 comparator-pinned theorems** (22 specs, pinned to base-revision commits in [`comparator/baseline.json`](comparator/baseline.json)) + **2,540 remaining audited declarations** across `Cascade` (1,858), `Foundations` (611), `Sbi` (`Prism` 128 + `Pfn` 61), and `NumenomicsPPL` (326).
+  - **2,984 total audited declarations** across five `*Audit.lean` files: `Cascade` 1,858 (including all 444 comparator-pinned theorems across 22 specs pinned in [`comparator/baseline.json`](comparator/baseline.json)), `Foundations` 611, `Sbi` 128 + 61, `NumenomicsPPL` 326; 2,540 are outside the comparator specs.
   - **Fail-closed `PR_BASE_SHA` extraction:** On PRs, [`.github/workflows/verify.yml`](.github/workflows/verify.yml) and [`.github/workflows/verify-ppl.yml`](.github/workflows/verify-ppl.yml) extract [`comparator/verify.py`](comparator/verify.py) and [`comparator/scan_tokens.py`](comparator/scan_tokens.py) from `github.event.pull_request.base.sha` into a read-only runner-temp directory outside the PR checkout (failing closed if extraction fails) and run static checks before any untrusted PR build.
   - **Static token & metaprogramming scanner:** [`comparator/scan_tokens.py`](comparator/scan_tokens.py) rejects `sorry`, `sorryAx`, `admit`, `axiom`, `native_decide`, `bv_decide`, `unsafe`, `opaque`, `implemented_by`, `extern`, `maxHeartbeats`, `ofReduceBool`, `trustCompiler`, `skipKernelTC`, `#eval`, Lean metaprogramming / environment-mutation constructs (`\bLean\b`, `elab`, `*_elab`, `elab_rules`, `macro`, `macro_rules`, `syntax`, `declare_syntax_cat`, `initialize`, `builtin_initialize`, `simproc`, `dsimproc`, `simproc_decl`, `addDecl*`, `modifyEnv`, `run_cmd`, `run_meta`, `run_elab`, `run_tac`, `interpolatedStr`), interpolated/logging/trace calls, and symlinks as defense-in-depth alongside independent kernel replay.
 - **[`lean/src/NumenomicsPPL/`](lean/src/NumenomicsPPL/) & [`.github/workflows/verify-ppl.yml`](.github/workflows/verify-ppl.yml) — Compiler rewrite soundness (Passes 3–5):**
@@ -21,6 +21,8 @@ Everything a skeptic needs to audit the proof base and Trusted Computing Base (T
 
 ### Local 1-command replay
 
+`--check-manifest-only` and offline `test_gates.py` run in seconds. The `--paranoid` kernel replays require Lean/`elan` plus `cd lean && lake exe cache get` (and `bwrap` on Linux) and take longer.
+
 ```bash
 # Fast offline check of baseline pins, spec policies, challenge files, and Audit.lean coverage
 python3 -B comparator/verify.py --check-manifest-only
@@ -29,7 +31,7 @@ python3 -B comparator/verify.py --check-manifest-only
 python3 -B comparator/verify.py --paranoid --spec DiscoveryScreen
 
 # Multi-kernel --paranoid replay of all 2,984 audited declarations across all four libraries
-python3 -B comparator/verify.py --replay-audits --paranoid
+python3 -B comparator/verify.py --replay-audits --paranoid --timeout 9000
 
 # Negative-control mutation suite (add --with-lean for live lake comparator mutants)
 python3 -B comparator/test_gates.py
