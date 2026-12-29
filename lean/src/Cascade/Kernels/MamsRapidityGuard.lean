@@ -15,20 +15,26 @@ Formalizes two high-leverage foundations for Moonshot #2 Phase-A `mams.rs` in Ca
      and the computable rational predicate `rapidityGuardOkRat`, proving exact equivalence.
    - Proves exact reversal invariance under the MAMS time-reversal rapidity map
      `(η_start, η_end) ↦ (-η_end, -η_start)` (as well as swap invariance
-     `(η_start, η_end) ↦ (η_end, η_start)`), and exhibits a concrete counterexample showing why
-     a naive one-sided guard (`|η_end| ≤ η_max`) breaks reversal symmetry.
+     `(η_start, η_end) ↦ (η_end, η_start)`), and exhibits a physically reachable (`δ = +2 > 0`)
+     counterexample `(-17, -15)` showing why a naive one-sided guard (`|η_end| ≤ η_max`) breaks
+     reversal symmetry.
    - Connects directly to `Cascade.mamsKick`, `Cascade.mamsKickRapidity`, and
      `Cascade.MamsGeometry.mamsKickBranchEquiv`: proves that for any unit velocity `u ∈ S^{d-1}`
      non-collinear with `e = mamsUnitForce f`, reversing the kicked velocity `u' = mamsKick f ε u`
-     to `-u'` transforms `(η_start, η_end)` to `(-η_end, -η_start)` identically, so
-     `rapidityGuardOk` is invariant under the exact MAMS kick reversal involution.
+     to `-u'` transforms `(η_start, η_end)` to `(-η_end, -η_start)` identically, and extends
+     exact reversal symmetry across all `f, u` with `sqn u = 1` (including `f = 0` and exact
+     measure-zero poles `u = ±e`).
+   - Formalizes the exact `mams.rs` kick guard (`δ ≤ 1 ∨ rapidityGuardOk ...`, evaluated only on
+     the `δ > 1` branch) lifted across all `2 m` kicks of an `m`-step Omelyan MN2 trajectory
+     (`mamsMn2TrajGuard`), discharging both measurability (`hG_meas`) and trajectory-reversal
+     symmetry (`hG_symm`) to prove `implemented_guard_invariant`.
    - Proves that gating any involutive proposal `T` by any `T`-symmetric predicate `G` preserves
      involutivity (`guarded_proposal_involutive`), preserves detailed balance and target
      invariance for standard involutive MH kernels (`guarded_mh_detailed_balance`,
      `guarded_mh_invariant`), AND preserves skew-involutivity, skew-detailed balance, and exact
      `(volume.withDensity ρ).prod (sphereUnif d)` invariance for MAMS MH kernels
-     (`guarded_mams_proposal_involutive`, `guarded_mams_mh_invariant`, and specialization to
-     `mamsMn2Traj`: `guarded_mams_mn2_mh_invariant`).
+     (`guarded_mams_proposal_involutive`, `guarded_mams_mh_invariant`,
+     `guarded_mams_mn2_mh_invariant`, `implemented_guard_invariant`).
 
 2. **Frozen-Parameter Post-Warmup Invariance after Arbitrary Measurable Warmup
    (`laps_warmup_frozen_mams_invariant`):**
@@ -38,13 +44,13 @@ Formalizes two high-leverage foundations for Moonshot #2 Phase-A `mams.rs` in Ca
    - Proves that after ANY warmup procedure (such as unadjusted MCLMC/LAPS ensemble tuning
      selecting `(M, ε, L, ν)` deterministically from warmup history or measurably from a
      probability space of warmup randomness), freezing `(M, ε, L, ν)` and running `n` post-warmup
-     Metropolis-adjusted MAMS steps preserves `π` unconditionally under the explicit per-tuple
-     invariance hypothesis `hK`.
+     Metropolis-adjusted MAMS steps preserves `π` under the explicit per-tuple invariance
+     hypothesis `hK`.
    - **Scope note:** Stationarity of the post-warmup chain is proved for each frozen parameter
-     tuple `(M, ε, L, ν)` under the explicit per-tuple invariance hypothesis `hK` (and hence
-     marginalized over any warmup probability distribution selecting `(M, ε, L, ν)`), not
-     stationarity of the unadjusted warmup endpoint or convergence from non-stationary
-     initializations.
+     tuple `(M, ε, L, ν)` under the explicit per-tuple invariance hypothesis `hK` (and for
+     `laps_measurable_warmup_marginal_mams_invariant`, starting the post-warmup chain from `π`
+     independently of the warmup draw `ω`), not stationarity of the unadjusted warmup endpoint
+     or convergence from non-stationary initializations.
 
 3. **Concrete Non-Vacuity Witnesses (`η_max = 16`):**
    - Concrete rational/real rapidity guard witnesses at `η_max = 16` (passing symmetric pair,
@@ -112,16 +118,21 @@ theorem rapidityGuardOkRat_rev (η_max η_start η_end : ℚ) :
   simp only [abs_neg, Bool.and_comm]
 
 /-- Negative control: a naive one-sided guard checking only `|η_end| ≤ η_max` is NOT
-symmetric under time reversal `(η_start, η_end) ↦ (-η_end, -η_start)` (witnessed at
-`η_max = 16`, `η_start = 17`, `η_end = 15`). -/
+symmetric under time reversal `(η_start, η_end) ↦ (-η_end, -η_start)`, witnessed by the
+physically reachable kick (`δ = +2 > 0`) at `η_max = 16`, `η_start = -17`, `η_end = -15`. -/
 theorem oneSidedRapidityGuard_not_rev_symm :
     ∃ η_max η_start η_end : ℝ,
-      |η_end| ≤ η_max ∧ ¬ (|-η_start| ≤ η_max) := by
-  refine ⟨16, 17, 15, ?_, ?_⟩ <;> norm_num
+      η_start < η_end ∧ |η_end| ≤ η_max ∧ ¬ (|-η_start| ≤ η_max) := by
+  refine ⟨16, -17, -15, by norm_num, ?_, ?_⟩ <;> norm_num
 
 /-- Pre-kick rapidity `η_start(f, u) = ½ log(aHalf / bHalf)` matching `Cascade.mamsKickRapidity`
 in `Cascade/Specs/Milestone3Spec.lean`, where `aHalf = ¼ ‖u + e‖²`, `bHalf = ¼ ‖u - e‖²`,
-and `e = mamsUnitForce f`. -/
+and `e = mamsUnitForce f`.
+
+**Pole convention note (measure-zero set `u = ±e`):** In `mams.rs`, exact poles are accepted
+explicitly without evaluating `log(a / b)`, whereas here the totalized `Real.log 0 = 0` yields
+`mamsKickStartRapidity f u = 0` at `u = ±e`. Both conventions are reversal-symmetric on the
+measure-zero pole set `{u = ±e}` (since `mamsKick` maps `{±e}` into `{±e}`). -/
 def mamsKickStartRapidity {d : ℕ} (f u : Vec d) : ℝ :=
   let e := mamsUnitForce f
   let aHalf := (1 / 4 : ℝ) * sqn (fun i => u i + e i)
@@ -733,6 +744,338 @@ theorem guarded_mams_mn2_mh_invariant {d : ℕ} (hd : 2 ≤ d)
     (fun g hg => MamsInvariance.mamsMn2PushforwardJacobian hd F hF lam ε m g hg)
     hG_symm
 
+/-! ### Exact `mams.rs` Trajectory Rapidity Guard (`δ ≤ 1` Branch Unguarded) -/
+
+/-- Totalized pole behavior: at the exact poles `u = ±mamsUnitForce f`,
+`mamsKickStartRapidity f u = 0`. -/
+theorem mamsKickStartRapidity_pole {d : ℕ} (f u : Vec d)
+    (h : u = mamsUnitForce f ∨ u = -mamsUnitForce f) :
+    mamsKickStartRapidity f u = 0 := by
+  unfold mamsKickStartRapidity
+  rcases h with h | h <;> subst h <;> simp [sqn]
+
+/-- Exact kick rapidity guard as implemented in `mams.rs` (`mams.rs:501–509, 663–671`):
+the rapidity saturation check is evaluated only on the hyperbolic-rapidity branch `δ > 1`;
+small-`δ` kicks (`δ ≤ 1`) are unguarded. -/
+def mamsRustKickGuard {d : ℕ} (η_max ε : ℝ) (f u : Vec d) : Prop :=
+  mamsKickDelta f ε ≤ 1 ∨
+    rapidityGuardOk η_max (mamsKickStartRapidity f u) (mamsKickEndRapidity f u ε)
+
+private lemma mamsKick_pole_of_not_lt_one {d : ℕ} (f u : Vec d) (hf : sqn f ≠ 0)
+    (hu : sqn u = 1) (hc : ¬ |vecDot (mamsUnitForce f) u| < 1) :
+    u = mamsUnitForce f ∨ u = -mamsUnitForce f := by
+  have he : sqn (mamsUnitForce f) = 1 := sqn_radProj hf
+  have hle := abs_vecDot_le_one he hu
+  have h1 : |vecDot (mamsUnitForce f) u| = 1 := le_antisymm hle (not_lt.mp hc)
+  rcases (abs_eq (by norm_num : (0 : ℝ) ≤ 1)).mp h1 with h | h
+  · left
+    have hsq : sqn (fun i => u i - mamsUnitForce f i) = 0 := by
+      have hs := sqn_sub_smul u (mamsUnitForce f) 1
+      simp only [one_mul] at hs
+      rw [hs, vecDot_comm, h, hu, he]
+      norm_num
+    funext i
+    have hi := congrFun ((sqn_eq_zero_iff _).mp hsq) i
+    simp at hi
+    linarith
+  · right
+    have hsq : sqn (fun i => u i + mamsUnitForce f i) = 0 := by
+      have hs := sqn_add_smul u (mamsUnitForce f) 1
+      simp only [one_mul] at hs
+      rw [hs, vecDot_comm, h, hu, he]
+      norm_num
+    funext i
+    have hi := congrFun ((sqn_eq_zero_iff _).mp hsq) i
+    simp at hi ⊢
+    linarith
+
+/-- Full reversal symmetry of `rapidityGuardOk` across all `f, u` with `sqn u = 1`
+(covering `f = 0`, non-collinear `|⟨e, u⟩| < 1`, and exact poles `u = ±e`). -/
+theorem mamsKick_rapidityGuardOk_rev_all {d : ℕ} (hd : 2 ≤ d) (η_max ε : ℝ) (f u : Vec d)
+    (hu : sqn u = 1) :
+    rapidityGuardOk η_max (mamsKickStartRapidity f (-mamsKick f ε u))
+        (mamsKickEndRapidity f (-mamsKick f ε u) ε) ↔
+      rapidityGuardOk η_max (mamsKickStartRapidity f u) (mamsKickEndRapidity f u ε) := by
+  by_cases hf : sqn f = 0
+  · have hf0 := (sqn_eq_zero_iff f).mp hf
+    have h0 : ∀ v : Vec d, mamsKickStartRapidity f v = 0 := by
+      intro v
+      subst hf0
+      by_cases hv : (1 / 4 : ℝ) * sqn v = 0
+      · simp [mamsKickStartRapidity, mamsUnitForce, radProj]
+      · simp only [mamsKickStartRapidity, mamsUnitForce, radProj, Pi.zero_apply, mul_zero,
+          add_zero, sub_zero]
+        rw [div_self hv]
+        simp
+    simp [mamsKickEndRapidity, h0]
+  · by_cases hc : |vecDot (mamsUnitForce f) u| < 1
+    · exact (mams_rapidity_guard_involution hd f u ε η_max hf hu hc).symm
+    · have hp := mamsKick_pole_of_not_lt_one f u hf hu hc
+      have hk1 := (MamsGeometry.mamsKickReversible hd f u ε hu).1
+      set w := -mamsKick f ε u with hw
+      have hwn : sqn w = 1 := by
+        have h1 := MamsGeometry.mamsKickNormOne hd f u ε hu
+        rw [hw]
+        simpa [sqn] using h1
+      have hcw : ¬ |vecDot (mamsUnitForce f) w| < 1 := by
+        intro hlt
+        have h := vecDot_mamsUnitForce_mamsKick hd f w ε hf hwn hlt
+        rw [hk1, vecDot_neg_right] at h
+        apply hc
+        have ht := Real.abs_tanh_lt_one (mamsKickEndRapidity f w ε)
+        rw [← h, abs_neg] at ht
+        exact ht
+      have hpw := mamsKick_pole_of_not_lt_one f w hf hwn hcw
+      simp [mamsKickEndRapidity, mamsKickStartRapidity_pole f u hp,
+        mamsKickStartRapidity_pole f w hpw]
+
+/-- Exact reversal symmetry of the implemented `mams.rs` kick guard (`δ ≤ 1 ∨ rapidityGuardOk`)
+for all `f, u` with `sqn u = 1`. -/
+theorem mamsRustKickGuard_rev {d : ℕ} (hd : 2 ≤ d) (η_max ε : ℝ) (f u : Vec d) (hu : sqn u = 1) :
+    mamsRustKickGuard η_max ε f (-mamsKick f ε u) ↔ mamsRustKickGuard η_max ε f u := by
+  unfold mamsRustKickGuard
+  rw [mamsKick_rapidityGuardOk_rev_all hd η_max ε f u hu]
+
+/-- Single Omelyan MN2 step kick guard checking kick predicate `g` at both kicks of
+`mamsMn2MacroStep F lam ε z`. -/
+def mamsMn2StepGuard {d : ℕ} (g : Vec d → Vec d → Prop) (F : Vec d → Vec d) (lam ε : ℝ)
+    (z : Vec d × Vec d) : Prop :=
+  let s1 := mamsDrift (lam * (2 * ε)) z
+  let s3 := mamsDrift ((1 - 2 * lam) * (2 * ε)) (s1.1, mamsKick (F s1.1) ε s1.2)
+  g (F s1.1) s1.2 ∧ g (F s3.1) s3.2
+
+/-- Multi-step Omelyan MN2 trajectory guard checking kick predicate `g` at all `2 m` kicks of
+`mamsMn2Traj F lam ε m z`. -/
+def mamsMn2TrajGuard {d : ℕ} (g : Vec d → Vec d → Prop) (F : Vec d → Vec d) (lam ε : ℝ) :
+    ℕ → Vec d × Vec d → Prop
+  | 0, _ => True
+  | m + 1, z => mamsMn2StepGuard g F lam ε z ∧ mamsMn2TrajGuard g F lam ε m (mamsMn2MacroStep F lam ε z).1
+
+private lemma mamsMn2TrajGuard_succ_right {d : ℕ} (g : Vec d → Vec d → Prop)
+    (F : Vec d → Vec d) (lam ε : ℝ) (m : ℕ) :
+    ∀ z, mamsMn2TrajGuard g F lam ε (m + 1) z ↔
+      mamsMn2TrajGuard g F lam ε m z ∧
+        mamsMn2StepGuard g F lam ε (mamsMn2Traj F lam ε m z).1 := by
+  induction m with
+  | zero =>
+      intro z
+      simp [mamsMn2TrajGuard, mamsMn2Traj]
+  | succ m ih =>
+      intro z
+      rw [mamsMn2TrajGuard, ih]
+      simp only [mamsMn2TrajGuard, mamsMn2Traj, and_assoc]
+
+/-- Any kick-reversal-symmetric guard `g` yields a reversal-symmetric single MN2 step guard. -/
+theorem mamsMn2StepGuard_rev {d : ℕ} (hd : 2 ≤ d) (g : Vec d → Vec d → Prop)
+    (F : Vec d → Vec d) (lam ε : ℝ)
+    (hg : ∀ f u : Vec d, sqn u = 1 → (g f (-mamsKick f ε u) ↔ g f u))
+    (z : Vec d × Vec d) (hz : sqn z.2 = 1) :
+    mamsMn2StepGuard g F lam ε (velFlip (mamsMn2MacroStep F lam ε z).1) ↔
+      mamsMn2StepGuard g F lam ε z := by
+  have hcancel : ∀ (h : ℝ) (x u : Vec d), (fun i => (x i + h * u i) + h * (-u) i) = x := by
+    intro h x u
+    funext i
+    simp
+  set x1 : Vec d := fun i => z.1 i + lam * (2 * ε) * z.2 i with hx1
+  set k1 := mamsKick (F x1) ε z.2 with hk1
+  set x2 : Vec d := fun i => x1 i + (1 - 2 * lam) * (2 * ε) * k1 i with hx2
+  set k2 := mamsKick (F x2) ε k1 with hk2
+  have hk1n : sqn k1 = 1 := MamsGeometry.mamsKickNormOne hd _ _ ε hz
+  have hrev : mamsKick (F x2) ε (-k2) = -k1 := (MamsGeometry.mamsKickReversible hd (F x2) k1 ε hk1n).1
+  have hL :
+      mamsMn2StepGuard g F lam ε (velFlip (mamsMn2MacroStep F lam ε z).1) ↔
+        (g (F x2) (-k2) ∧ g (F x1) (-k1)) := by
+    have e1 :
+        velFlip (mamsMn2MacroStep F lam ε z).1 =
+          ((fun i => x2 i + lam * (2 * ε) * k2 i), -k2) := rfl
+    rw [e1]
+    unfold mamsMn2StepGuard mamsDrift
+    simp only []
+    have e2 :
+        (fun i =>
+            (x2 i + lam * (2 * ε) * k2 i + lam * (2 * ε) * (-k2) i) +
+              (1 - 2 * lam) * (2 * ε) * (-k1) i) = x1 := by
+      funext i
+      simp [hx2]
+    rw [hcancel, hrev, e2]
+  rw [hL, hg _ _ hk1n, hg _ _ hz]
+  have hR : mamsMn2StepGuard g F lam ε z ↔ (g (F x1) z.2 ∧ g (F x2) k1) := Iff.rfl
+  rw [hR, and_comm]
+
+/-- Any kick-reversal-symmetric guard `g` lifts to an `m`-step Omelyan MN2 trajectory guard
+that is strictly symmetric under `velFlip ∘ mamsMn2Traj`. -/
+theorem mamsMn2TrajGuard_rev {d : ℕ} (hd : 2 ≤ d) (g : Vec d → Vec d → Prop)
+    (F : Vec d → Vec d) (lam ε : ℝ)
+    (hg : ∀ f u : Vec d, sqn u = 1 → (g f (-mamsKick f ε u) ↔ g f u)) (m : ℕ) :
+    ∀ z : Vec d × Vec d, sqn z.2 = 1 →
+      (mamsMn2TrajGuard g F lam ε m (velFlip (mamsMn2Traj F lam ε m z).1) ↔
+        mamsMn2TrajGuard g F lam ε m z) := by
+  have hvf : ∀ w : Vec d × Vec d, velFlip (velFlip w) = w := fun ⟨x, u⟩ => by simp [velFlip]
+  induction m with
+  | zero =>
+      intro z _
+      simp [mamsMn2TrajGuard]
+  | succ m ih =>
+      intro z hz
+      have h1 : sqn (mamsMn2MacroStep F lam ε z).1.2 = 1 := by
+        have h := MamsInvariance.mamsMn2NormOne hd F lam ε 1 z hz
+        simpa [mamsMn2Traj] using h
+      have hr := (MamsInvariance.mamsMn2Reversible hd F lam ε m _ h1).1
+      have hr' := congrArg velFlip hr
+      rw [hvf] at hr'
+      have e :
+          (mamsMn2Traj F lam ε (m + 1) z).1 =
+            (mamsMn2Traj F lam ε m (mamsMn2MacroStep F lam ε z).1).1 := rfl
+      rw [e, mamsMn2TrajGuard_succ_right, ih _ h1, hr',
+        mamsMn2StepGuard_rev hd g F lam ε hg z hz, mamsMn2TrajGuard, and_comm]
+
+/-- Discharges `hG_symm` for the exact implemented `mams.rs` trajectory guard across all
+`2 m` kicks (including `f = 0` and exact poles). -/
+theorem mamsRustTrajGuard_rev {d : ℕ} (hd : 2 ≤ d) (F : Vec d → Vec d) (lam ε η_max : ℝ) (m : ℕ) :
+    ∀ z : Vec d × Vec d, sqn z.2 = 1 →
+      (mamsMn2TrajGuard (mamsRustKickGuard η_max ε) F lam ε m (velFlip (mamsMn2Traj F lam ε m z).1) ↔
+        mamsMn2TrajGuard (mamsRustKickGuard η_max ε) F lam ε m z) :=
+  mamsMn2TrajGuard_rev hd _ F lam ε (fun f u hu => mamsRustKickGuard_rev hd η_max ε f u hu) m
+
+/-- Measurability of the implemented `mams.rs` single-kick guard set. -/
+theorem measurableSet_mamsRustKickGuard {d : ℕ} (η_max ε : ℝ) :
+    MeasurableSet {p : Vec d × Vec d | mamsRustKickGuard η_max ε p.1 p.2} := by
+  have hsqn : Measurable (sqn : Vec d → ℝ) := by unfold sqn; fun_prop
+  have heucl : Measurable (euclNorm : Vec d → ℝ) := Real.continuous_sqrt.measurable.comp hsqn
+  have hrad : Measurable (radProj : Vec d → Vec d) :=
+    measurable_pi_iff.2 fun i => heucl.inv.mul (measurable_pi_apply i)
+  have he : Measurable (fun p : Vec d × Vec d => mamsUnitForce p.1) := hrad.comp measurable_fst
+  have hi : ∀ i, Measurable (fun p : Vec d × Vec d => mamsUnitForce p.1 i) :=
+    fun i => (measurable_pi_apply i).comp he
+  have h2 : ∀ i, Measurable (fun p : Vec d × Vec d => p.2 i) :=
+    fun i => (measurable_pi_apply i).comp measurable_snd
+  have hstart : Measurable (fun p : Vec d × Vec d => mamsKickStartRapidity p.1 p.2) := by
+    unfold mamsKickStartRapidity
+    exact measurable_const.mul (Real.measurable_log.comp
+      ((measurable_const.mul (hsqn.comp (measurable_pi_iff.2 fun i => (h2 i).add (hi i)))).div
+        (measurable_const.mul (hsqn.comp (measurable_pi_iff.2 fun i => (h2 i).sub (hi i))))))
+  have hdelta : Measurable (fun p : Vec d × Vec d => mamsKickDelta p.1 ε) :=
+    (measurable_const.mul (heucl.comp measurable_fst)).div_const _
+  have habs : Measurable (fun x : ℝ => |x|) := continuous_abs.measurable
+  exact (measurableSet_le hdelta measurable_const).union
+    ((measurableSet_le (habs.comp hstart) measurable_const).inter
+      (measurableSet_le (habs.comp (hstart.add hdelta)) measurable_const))
+
+private lemma measurable_mamsKick_guard {d : ℕ} (ε : ℝ) :
+    Measurable (fun p : Vec d × Vec d => mamsKick p.1 ε p.2) := by
+  have hsqn : Measurable (sqn : Vec d → ℝ) := by unfold sqn; fun_prop
+  have heucl : Measurable (euclNorm : Vec d → ℝ) := Real.continuous_sqrt.measurable.comp hsqn
+  have hdot : Measurable (fun p : Vec d × Vec d => vecDot p.1 p.2) := by unfold vecDot; fun_prop
+  have hrad : Measurable (radProj : Vec d → Vec d) :=
+    measurable_pi_iff.2 fun i => heucl.inv.mul (measurable_pi_apply i)
+  have he : Measurable (fun p : Vec d × Vec d => mamsUnitForce p.1) := hrad.comp measurable_fst
+  have hc := hdot.comp (he.prodMk measurable_snd)
+  have hδ : Measurable (fun p : Vec d × Vec d => mamsKickDelta p.1 ε) :=
+    (measurable_const.mul (heucl.comp measurable_fst)).div_const _
+  have hch := Real.continuous_cosh.measurable.comp hδ
+  have hsh := Real.continuous_sinh.measurable.comp hδ
+  exact measurable_pi_iff.2 fun i =>
+    (((measurable_pi_apply i).comp measurable_snd).add
+      ((hsh.add (hc.mul (hch.sub measurable_const))).mul ((measurable_pi_apply i).comp he))).div
+      (hch.add (hc.mul hsh))
+
+private lemma measurable_mamsDrift_guard {d : ℕ} (h : ℝ) :
+    Measurable (mamsDrift (d := d) h) := by
+  unfold mamsDrift
+  refine Measurable.prodMk ?_ measurable_snd
+  exact measurable_pi_iff.2 fun i =>
+    ((measurable_pi_apply i).comp measurable_fst).add
+      (measurable_const.mul ((measurable_pi_apply i).comp measurable_snd))
+
+private def mamsGuardFp {d : ℕ} (F : Vec d → Vec d) (z : Vec d × Vec d) : Vec d × Vec d :=
+  (F z.1, z.2)
+
+private def mamsGuardKp {d : ℕ} (F : Vec d → Vec d) (ε : ℝ) (z : Vec d × Vec d) : Vec d × Vec d :=
+  (z.1, mamsKick (F z.1) ε z.2)
+
+private def mamsGuardPre2 {d : ℕ} (F : Vec d → Vec d) (lam ε : ℝ) (z : Vec d × Vec d) :
+    Vec d × Vec d :=
+  mamsDrift ((1 - 2 * lam) * (2 * ε)) (mamsGuardKp F ε (mamsDrift (lam * (2 * ε)) z))
+
+private lemma measurable_mamsGuardFp {d : ℕ} {F : Vec d → Vec d} (hF : Measurable F) :
+    Measurable (mamsGuardFp F) :=
+  (hF.comp measurable_fst).prodMk measurable_snd
+
+private lemma measurable_mamsGuardKp {d : ℕ} {F : Vec d → Vec d} (hF : Measurable F) (ε : ℝ) :
+    Measurable (mamsGuardKp F ε) := by
+  have h : Measurable (fun z : Vec d × Vec d =>
+      mamsKick (mamsGuardFp F z).1 ε (mamsGuardFp F z).2) :=
+    (measurable_mamsKick_guard ε).comp (measurable_mamsGuardFp hF)
+  exact measurable_fst.prodMk h
+
+private lemma measurable_mamsGuardPre2 {d : ℕ} {F : Vec d → Vec d} (hF : Measurable F) (lam ε : ℝ) :
+    Measurable (mamsGuardPre2 F lam ε) :=
+  (measurable_mamsDrift_guard _).comp
+    ((measurable_mamsGuardKp hF ε).comp (measurable_mamsDrift_guard _))
+
+private lemma measurable_mamsMn2MacroStep_fst {d : ℕ} {F : Vec d → Vec d} (hF : Measurable F)
+    (lam ε : ℝ) :
+    Measurable (fun z => (mamsMn2MacroStep F lam ε z).1) := by
+  have heq : (fun z => (mamsMn2MacroStep F lam ε z).1) =
+      (mamsDrift (lam * (2 * ε))) ∘ (mamsGuardKp F ε ∘ mamsGuardPre2 F lam ε) := by
+    funext z
+    rfl
+  rw [heq]
+  exact (measurable_mamsDrift_guard _).comp
+    ((measurable_mamsGuardKp hF ε).comp (measurable_mamsGuardPre2 hF lam ε))
+
+private lemma mamsMn2StepGuard_iff {d : ℕ} (g : Vec d → Vec d → Prop)
+    (F : Vec d → Vec d) (lam ε : ℝ) (z : Vec d × Vec d) :
+    mamsMn2StepGuard g F lam ε z ↔
+      (g (mamsGuardFp F (mamsDrift (lam * (2 * ε)) z)).1
+          (mamsGuardFp F (mamsDrift (lam * (2 * ε)) z)).2 ∧
+        g (mamsGuardFp F (mamsGuardPre2 F lam ε z)).1
+          (mamsGuardFp F (mamsGuardPre2 F lam ε z)).2) := Iff.rfl
+
+/-- Measurability of the `m`-step Omelyan MN2 trajectory guard set for any measurable kick
+guard `g`. -/
+theorem measurableSet_mamsMn2TrajGuard {d : ℕ} (g : Vec d → Vec d → Prop)
+    (hg : MeasurableSet {p : Vec d × Vec d | g p.1 p.2})
+    (F : Vec d → Vec d) (hF : Measurable F) (lam ε : ℝ) (m : ℕ) :
+    MeasurableSet {z : Vec d × Vec d | mamsMn2TrajGuard g F lam ε m z} := by
+  have hstep_meas : MeasurableSet {z : Vec d × Vec d | mamsMn2StepGuard g F lam ε z} := by
+    simp only [mamsMn2StepGuard_iff]
+    have ha : MeasurableSet
+        ((fun z => mamsGuardFp F (mamsDrift (lam * (2 * ε)) z)) ⁻¹' {p | g p.1 p.2}) :=
+      measurableSet_preimage ((measurable_mamsGuardFp hF).comp (measurable_mamsDrift_guard _)) hg
+    have hb : MeasurableSet
+        ((fun z => mamsGuardFp F (mamsGuardPre2 F lam ε z)) ⁻¹' {p | g p.1 p.2}) :=
+      measurableSet_preimage ((measurable_mamsGuardFp hF).comp (measurable_mamsGuardPre2 hF lam ε)) hg
+    exact ha.inter hb
+  induction m with
+  | zero => simp [mamsMn2TrajGuard]
+  | succ m ih =>
+      have hc : MeasurableSet
+          ((fun z => (mamsMn2MacroStep F lam ε z).1) ⁻¹' {z | mamsMn2TrajGuard g F lam ε m z}) :=
+        measurableSet_preimage (measurable_mamsMn2MacroStep_fst hF lam ε) ih
+      simp only [mamsMn2TrajGuard]
+      exact hstep_meas.inter hc
+
+/-- Full end-to-end guarded MN2 MAMS MH invariance for the exact rapidity guard as implemented
+in `mams.rs` (`δ ≤ 1` branch unguarded; `δ > 1` branch guarded symmetrically by
+`|η_start| ≤ η_max ∧ |η_end| ≤ η_max` at every kick of the `m`-step Omelyan MN2 trajectory):
+discharges both measurability (`hG_meas`) and trajectory-reversal symmetry (`hG_symm`) across
+all `m : ℕ` (including `f = 0` and exact poles). -/
+theorem implemented_guard_invariant {d : ℕ} (hd : 2 ≤ d)
+    (ρ : Vec d → ℝ≥0∞) (hρ : Measurable ρ) (hρTop : ∀ x, ρ x ≠ ⊤)
+    (F : Vec d → Vec d) (hF : Measurable F) (lam ε η_max : ℝ) (m : ℕ) :
+    letI := Classical.decPred (mamsMn2TrajGuard (mamsRustKickGuard η_max ε) F lam ε m)
+    IsInvariantOp ((volume.withDensity ρ).prod (sphereUnif d))
+      (guardedMamsMhExpect (mamsMn2TrajGuard (mamsRustKickGuard η_max ε) F lam ε m) ρ
+        (fun z => (mamsMn2Traj F lam ε m z).1)
+        (fun z => (mamsMn2Traj F lam ε m z).2)) := by
+  let : DecidablePred (mamsMn2TrajGuard (mamsRustKickGuard η_max ε) F lam ε m) :=
+    Classical.decPred _
+  exact guarded_mams_mn2_mh_invariant hd _
+    (measurableSet_mamsMn2TrajGuard _ (measurableSet_mamsRustKickGuard η_max ε) F hF lam ε m)
+    ρ hρ hρTop F hF lam ε m
+    (mamsRustTrajGuard_rev hd F lam ε η_max m)
+
 /-! ## 3. Frozen-Parameter Post-Warmup MAMS Invariance (`laps_warmup_frozen_mams_invariant`) -/
 
 /-- Frozen MAMS tuning parameters `(M, ε, L, ν)` produced at the end of warmup
@@ -753,7 +1096,7 @@ structure MamsFrozenParams (d : ℕ) where
 for ANY warmup procedure `freezeParams : W → MamsFrozenParams d` (e.g., unadjusted MCLMC/LAPS
 ensemble tuning of `(M, ε, L, ν)` from warmup trace/state `w : W`), freezing `(M, ε, L, ν)`
 at the end of warmup and running `n` post-warmup Metropolis-adjusted MAMS steps preserves `π`
-unconditionally under the explicit per-tuple invariance hypothesis `hK`.
+under the explicit per-tuple invariance hypothesis `hK`.
 
 **Scope:** Proves target stationarity of the post-warmup chain for each frozen parameter tuple
 `(M, ε, L, ν)` under explicit `hK`; does not prove stationarity of the unadjusted warmup
@@ -785,9 +1128,10 @@ theorem laps_warmup_frozen_mams_bind_invariant {X W : Type*} [MeasurableSpace X]
 
 /-- Marginalized stochastic-warmup form: if an arbitrary measurable warmup distribution
 `μ_warm` on a probability space `(Ω, μ_warm)` produces a random frozen MAMS parameter tuple
-`freezeParams ω = (M(ω), ε(ω), L(ω), ν(ω))`, then averaging the `n`-step post-warmup
-distribution `π.bind (kernelPow (K (freezeParams ω)) n)` over `μ_warm` preserves `π`
-identically on every measurable set `s` (under explicit per-tuple invariance `hK`). -/
+`freezeParams ω = (M(ω), ε(ω), L(ω), ν(ω))` and the post-warmup chain starts from `π`
+independently of the warmup draw `ω`, then averaging the `n`-step post-warmup distribution
+`π.bind (kernelPow (K (freezeParams ω)) n)` over `μ_warm` preserves `π` identically on every
+measurable set `s` (under the explicit per-tuple invariance hypothesis `hK`). -/
 theorem laps_measurable_warmup_marginal_mams_invariant {X Ω : Type*}
     [MeasurableSpace X] [MeasurableSpace Ω] {d : ℕ}
     (μ_warm : Measure Ω) [IsProbabilityMeasure μ_warm]
@@ -804,16 +1148,17 @@ theorem laps_measurable_warmup_marginal_mams_invariant {X Ω : Type*}
 
 /-- Non-vacuity witness 1 (`η_max = 16`): computable rational rapidity guard agrees with
 `rapidityGuardOk`, is symmetric under `(η_start, η_end) ↦ (-η_end, -η_start)` on both
-passing `(3, 15)` and failing `(15, 17)` pairs, and rejects the asymmetric one-sided pair
-`(17, 15)`. -/
+passing `(3, 15)` and failing `(15, 17)` / `(-17, -15)` pairs, and rejects the physically
+reachable (`δ = +2 > 0`) one-sided asymmetric pair `(-17, -15)` where `|-15| ≤ 16` holds
+while `|-(-17)| ≤ 16` fails. -/
 theorem witness_rapidity_guard_16 :
     rapidityGuardOkRat 16 3 15 = true ∧
       rapidityGuardOkRat 16 (-15) (-3) = true ∧
       rapidityGuardOk (16 : ℝ) 3 15 ∧
       rapidityGuardOkRat 16 15 17 = false ∧
       rapidityGuardOkRat 16 (-17) (-15) = false ∧
-      rapidityGuardOkRat 16 17 15 = false := by
-  refine ⟨by decide, by decide, ?_, by decide, by decide, by decide⟩
+      (|(-15 : ℝ)| ≤ 16 ∧ ¬ (|-(-17 : ℝ)| ≤ 16)) := by
+  refine ⟨by decide, by decide, ?_, by decide, by decide, by norm_num, by norm_num⟩
   exact (rapidityGuardOkRat_eq_true_iff 16 3 15).mp (by decide)
 
 /-- Non-vacuity witness 2 (`η_max = 16`, `d = 2`): concrete MAMS spherical kick at

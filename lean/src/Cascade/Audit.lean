@@ -2460,6 +2460,15 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.Kernels.MamsRapidityGuard.guarded_mams_proposal_involutive
 #print axioms Cascade.Kernels.MamsRapidityGuard.guarded_mams_mh_invariant
 #print axioms Cascade.Kernels.MamsRapidityGuard.guarded_mams_mn2_mh_invariant
+#print axioms Cascade.Kernels.MamsRapidityGuard.mamsKickStartRapidity_pole
+#print axioms Cascade.Kernels.MamsRapidityGuard.mamsKick_rapidityGuardOk_rev_all
+#print axioms Cascade.Kernels.MamsRapidityGuard.mamsRustKickGuard_rev
+#print axioms Cascade.Kernels.MamsRapidityGuard.mamsMn2StepGuard_rev
+#print axioms Cascade.Kernels.MamsRapidityGuard.mamsMn2TrajGuard_rev
+#print axioms Cascade.Kernels.MamsRapidityGuard.mamsRustTrajGuard_rev
+#print axioms Cascade.Kernels.MamsRapidityGuard.measurableSet_mamsRustKickGuard
+#print axioms Cascade.Kernels.MamsRapidityGuard.measurableSet_mamsMn2TrajGuard
+#print axioms Cascade.Kernels.MamsRapidityGuard.implemented_guard_invariant
 #print axioms Cascade.Kernels.MamsRapidityGuard.laps_warmup_frozen_mams_invariant
 #print axioms Cascade.Kernels.MamsRapidityGuard.laps_warmup_frozen_mams_bind_invariant
 #print axioms Cascade.Kernels.MamsRapidityGuard.laps_measurable_warmup_marginal_mams_invariant

@@ -16,12 +16,18 @@ import NumenomicsPPL.FpRewrite
 Formalizes the mathematical and numerical-stability foundations unlocking right-censored
 Wiener first-passage diffusion likelihoods with lapse mixtures (`apin#90`):
 
-1. **Exact `k`-independence of the small-time `erfcx` drift tilt (`wiener_erfcx_exponent_identity`):**
-   For any `u > 0`, `μ ∈ ℝ`, `k ∈ ℤ`, and reflection offset `δ_k ∈ {1 - w - 2k, -w - 2k}`,
-   `2 k μ - (δ_k - μ u)² / (2 u) = -(δ_k² / (2 u)) + μ (δ_k + 2 k) - ½ μ² u`,
-   where `δ_k + 2 k ∈ {1 - w, -w}` is strictly independent of `k`.
-   Factoring the Gaussian-scaled `erfcx` kernel eliminates the overflowing `exp(2 k μ)` factor
-   identically while leaving every `k`-dependent exponent `-(δ_k² / (2 u)) ≤ 0`.
+1. **Exact `k`-independence of the small-time `erfcx` drift tilt (direct & image-charge families,
+   `wiener_erfcx_exponent_identity`, `wiener_erfcx_image_exponent_identity`):**
+   - Direct reflection offsets `δ_k ∈ {1 - w - 2k, -w - 2k}` with prefactor `exp(2 k μ)`:
+     `2 k μ - (δ_k - μ u)² / (2 u) = -(δ_k² / (2 u)) + μ (δ_k + 2 k) - ½ μ² u`,
+     where `δ_k + 2 k ∈ {1 - w, -w}` is strictly independent of `k`.
+   - Image-charge reflection offsets `δ_k ∈ {1 + w - 2k, w - 2k}` with prefactor `exp(2 (k - w) μ)`:
+     `2 (k - w) μ - (δ_k - μ u)² / (2 u) = -(δ_k² / (2 u)) + μ (δ_k + 2 k - 2 w) - ½ μ² u`,
+     where `δ_k + 2 k - 2 w ∈ {1 - w, -w}` yields the exact same `k`-independent drift tilts
+     `μ (1 - w)` and `-μ w` as the direct terms, covering the full small-time survival series.
+   Factoring the Gaussian-scaled `erfcx` kernel eliminates the overflowing `exp(2 k μ)` and
+   `exp(2 (k - w) μ)` factors identically while leaving every `k`-dependent exponent
+   `-(δ_k² / (2 u)) ≤ 0`.
 
 2. **Overflow-free large-time spectral factorization (`wiener_large_time_shift_equiv`):**
    For any shift `M ∈ ℝ`, `u, w, μ ∈ ℝ`, and mode `k : ℕ`,
@@ -143,6 +149,77 @@ theorem wiener_erfcx_exp_factorization {u : ℝ} (hu : 0 < u) (μ δ erfcxVal : 
       2 * (k : ℝ) * μ + -((δ - μ * u) ^ 2 / (2 * u)) =
         (μ * (δ + 2 * (k : ℝ)) - (1 / 2 : ℝ) * μ ^ 2 * u) + -(δ ^ 2 / (2 * u)) := by
     have h := wiener_erfcx_exponent_identity_general hu.ne' μ δ k
+    linarith
+  rw [hexp]
+
+/-- Upper-boundary image-charge reflection offset `δ_k^{img,+} = 1 + w - 2 k`. -/
+def wienerDeltaImageUpper (w : ℝ) (k : ℤ) : ℝ :=
+  1 + w - 2 * (k : ℝ)
+
+/-- Lower-boundary image-charge reflection offset `δ_k^{img,-} = w - 2 k`. -/
+def wienerDeltaImageLower (w : ℝ) (k : ℤ) : ℝ :=
+  w - 2 * (k : ℝ)
+
+/-- General algebraic exponent identity for the image-charge terms of the small-time `erfcx`
+Wiener survival series (prefactor `exp(2 (k - w) μ)`): separates into a nonpositive Gaussian
+exponent `-(δ² / (2 u))`, a tilt `μ (δ + 2 k - 2 w)`, and `-½ μ² u`. -/
+theorem wiener_erfcx_image_exponent_identity_general {u : ℝ} (hu : u ≠ 0) (w μ δ : ℝ) (k : ℤ) :
+    2 * ((k : ℝ) - w) * μ - (δ - μ * u) ^ 2 / (2 * u) =
+      -(δ ^ 2 / (2 * u)) + μ * (δ + 2 * (k : ℝ) - 2 * w) - (1 / 2 : ℝ) * μ ^ 2 * u := by
+  field_simp [hu]
+  ring
+
+/-- Upper image-charge specialization (`δ_k = 1 + w - 2 k`, prefactor `exp(2 (k - w) μ)`):
+yields the exact same `k`-independent drift tilt `μ (1 - w) - ½ μ² u` as the direct upper
+reflection term. -/
+theorem wiener_erfcx_image_exponent_upper {u : ℝ} (hu : u ≠ 0) (w μ : ℝ) (k : ℤ) :
+    2 * ((k : ℝ) - w) * μ - (wienerDeltaImageUpper w k - μ * u) ^ 2 / (2 * u) =
+      -(wienerDeltaImageUpper w k ^ 2 / (2 * u)) + μ * (1 - w) - (1 / 2 : ℝ) * μ ^ 2 * u := by
+  unfold wienerDeltaImageUpper
+  field_simp [hu]
+  ring
+
+/-- Lower image-charge specialization (`δ_k = w - 2 k`, prefactor `exp(2 (k - w) μ)`):
+yields the exact same `k`-independent drift tilt `-μ w - ½ μ² u` as the direct lower
+reflection term. -/
+theorem wiener_erfcx_image_exponent_lower {u : ℝ} (hu : u ≠ 0) (w μ : ℝ) (k : ℤ) :
+    2 * ((k : ℝ) - w) * μ - (wienerDeltaImageLower w k - μ * u) ^ 2 / (2 * u) =
+      -(wienerDeltaImageLower w k ^ 2 / (2 * u)) - μ * w - (1 / 2 : ℝ) * μ ^ 2 * u := by
+  unfold wienerDeltaImageLower
+  field_simp [hu]
+  ring
+
+/-- Exact `k`-independence of the image-charge small-time `erfcx` drift tilt: for `u > 0` and
+either image-charge reflection offset `δ_k ∈ {1 + w - 2 k, w - 2 k}` with prefactor
+`exp(2 (k - w) μ)`, `δ_k + 2 k - 2 w ∈ {1 - w, -w}` is strictly independent of `k` and matches
+the direct reflection tilts identically. -/
+theorem wiener_erfcx_image_exponent_identity {u : ℝ} (hu : 0 < u) (w μ : ℝ) (k : ℤ)
+    (δ : ℝ) (hδ : δ = wienerDeltaImageUpper w k ∨ δ = wienerDeltaImageLower w k) :
+    2 * ((k : ℝ) - w) * μ - (δ - μ * u) ^ 2 / (2 * u) =
+      -(δ ^ 2 / (2 * u)) + μ * (δ + 2 * (k : ℝ) - 2 * w) - (1 / 2 : ℝ) * μ ^ 2 * u ∧
+      (δ + 2 * (k : ℝ) - 2 * w = 1 - w ∨ δ + 2 * (k : ℝ) - 2 * w = -w) := by
+  refine ⟨wiener_erfcx_image_exponent_identity_general hu.ne' w μ δ k, ?_⟩
+  rcases hδ with rfl | rfl
+  · left
+    unfold wienerDeltaImageUpper
+    ring
+  · right
+    unfold wienerDeltaImageLower
+    ring
+
+/-- Exponential-space `erfcx` factorization for the image-charge family: hoists the
+`k`-independent drift factor outside the sum and leaves only `exp(-(δ² / (2 u))) ∈ (0, 1]`
+inside. -/
+theorem wiener_erfcx_image_exp_factorization {u : ℝ} (hu : 0 < u) (w μ δ erfcxVal : ℝ) (k : ℤ) :
+    Real.exp (2 * ((k : ℝ) - w) * μ) *
+        (Real.exp (-((δ - μ * u) ^ 2 / (2 * u))) * erfcxVal) =
+      Real.exp (μ * (δ + 2 * (k : ℝ) - 2 * w) - (1 / 2 : ℝ) * μ ^ 2 * u) *
+        (Real.exp (-(δ ^ 2 / (2 * u))) * erfcxVal) := by
+  rw [← mul_assoc, ← Real.exp_add, ← mul_assoc, ← Real.exp_add]
+  have hexp :
+      2 * ((k : ℝ) - w) * μ + -((δ - μ * u) ^ 2 / (2 * u)) =
+        (μ * (δ + 2 * (k : ℝ) - 2 * w) - (1 / 2 : ℝ) * μ ^ 2 * u) + -(δ ^ 2 / (2 * u)) := by
+    have h := wiener_erfcx_image_exponent_identity_general hu.ne' w μ δ k
     linarith
   rw [hexp]
 
@@ -338,7 +415,8 @@ theorem wiener_large_time_bracket_bounds (w μ : ℝ) (k : ℕ) :
     exact ⟨by linarith [h.1], h.2, abs_le.mpr ⟨by linarith [h.1], h.2⟩⟩
 
 /-- Summability of both the shifted and unshifted large-time Wiener spectral series for any
-`u > 0` and any bounded mode-weight sequence `c : ℕ → ℝ` (e.g., `c k = sin(k π w) / (k π)`). -/
+`u > 0` and any bounded mode-weight sequence `c : ℕ → ℝ` (for instance, the drift-dependent
+Dirichlet survival weight `c k = 2 k π sin(k π w) / (μ² + (k π)²)`). -/
 theorem wiener_large_time_summable_of_bounded {u : ℝ} (hu : 0 < u) (w μ M : ℝ)
     (c : ℕ → ℝ) {C : ℝ} (hC : 0 ≤ C) (hc : ∀ k : ℕ, |c (k + 1)| ≤ C) :
     Summable (fun k : ℕ =>
@@ -389,6 +467,54 @@ theorem wiener_large_time_summable_of_bounded {u : ℝ} (hu : 0 < u) (w μ M : �
   unfold wienerLargeTimeMode wienerLargeTimeShiftedBracket wienerLargeTimeDecay
   rw [wiener_large_time_shift_equiv M u w μ (k + 1)]
   ring
+
+/-- True drift-dependent Dirichlet mode weight
+`c_k(w, μ) = 2 k π sin(k π w) / (μ² + (k π)²)` appearing in the large-time Wiener
+first-passage survival expansion. -/
+def wienerDirichletWeight (w μ : ℝ) (k : ℕ) : ℝ :=
+  2 * (k : ℝ) * Real.pi * Real.sin ((k : ℝ) * Real.pi * w) / (μ ^ 2 + ((k : ℝ) * Real.pi) ^ 2)
+
+/-- Uniform bound on the drift-dependent Dirichlet survival mode weight:
+`|2 k π sin(k π w) / (μ² + (k π)²)| ≤ 2 / π` for every mode `k ≥ 1`, `w ∈ ℝ`, `μ ∈ ℝ`. -/
+theorem wiener_dirichlet_weight_bounded (w μ : ℝ) (k : ℕ) :
+    |wienerDirichletWeight w μ (k + 1)| ≤ 2 / Real.pi := by
+  unfold wienerDirichletWeight
+  set x : ℝ := ((k + 1 : ℕ) : ℝ) * Real.pi
+  have hk1 : (1 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) := by
+    exact_mod_cast Nat.succ_le_succ (Nat.zero_le k)
+  have hx_ge : Real.pi ≤ x := by
+    dsimp only [x]
+    nlinarith [Real.pi_pos]
+  have hx_pos : 0 < x := lt_of_lt_of_le Real.pi_pos hx_ge
+  have hden_pos : 0 < μ ^ 2 + x ^ 2 := by positivity
+  have hnum : |2 * ((k + 1 : ℕ) : ℝ) * Real.pi * Real.sin (((k + 1 : ℕ) : ℝ) * Real.pi * w)| ≤ 2 * x := by
+    have heq : 2 * ((k + 1 : ℕ) : ℝ) * Real.pi = 2 * x := by dsimp only [x]; ring
+    rw [heq, abs_mul, abs_of_pos (by linarith : 0 < 2 * x)]
+    nlinarith [Real.abs_sin_le_one (x * w)]
+  rw [abs_div, abs_of_pos hden_pos]
+  calc
+    |2 * ((k + 1 : ℕ) : ℝ) * Real.pi * Real.sin (((k + 1 : ℕ) : ℝ) * Real.pi * w)| /
+        (μ ^ 2 + x ^ 2)
+        ≤ (2 * x) / (μ ^ 2 + x ^ 2) := div_le_div_of_nonneg_right hnum hden_pos.le
+    _ ≤ (2 * x) / (x ^ 2) := by
+        apply div_le_div_of_nonneg_left (by positivity) (sq_pos_of_pos hx_pos)
+        nlinarith [sq_nonneg μ]
+    _ = 2 / x := by
+        have hx_ne : x ≠ 0 := hx_pos.ne'
+        field_simp [hx_ne]
+    _ ≤ 2 / Real.pi := div_le_div_of_nonneg_left (by norm_num) Real.pi_pos hx_ge
+
+/-- Direct summability of both the shifted and unshifted large-time Wiener survival series
+weighted by the true drift-dependent Dirichlet mode weights
+`2 k π sin(k π w) / (μ² + (k π)²)`. -/
+theorem wiener_large_time_dirichlet_summable {u : ℝ} (hu : 0 < u) (w μ M : ℝ) :
+    Summable (fun k : ℕ =>
+        wienerDirichletWeight w μ (k + 1) * wienerLargeTimeShiftedBracket w μ M (k + 1) *
+          wienerLargeTimeDecay u (k + 1)) ∧
+      Summable (fun k : ℕ =>
+        wienerDirichletWeight w μ (k + 1) * wienerLargeTimeMode u w μ (k + 1)) :=
+  wiener_large_time_summable_of_bounded hu w μ M (wienerDirichletWeight w μ)
+    (div_nonneg (by norm_num) Real.pi_pos.le) (wiener_dirichlet_weight_bounded w μ)
 
 /-! ## 3. Censored + Lapse Mixture Exact Normalization & Strict Positivity -/
 
@@ -581,12 +707,15 @@ theorem witness_wiener_survival_and_lapse :
     let S : ℝ → ℝ := fun _ => 3 / 8
     (wienerDeltaUpper w 5 + 2 * (5 : ℤ) = 1 - w ∧
       2 * ((5 : ℤ) : ℝ) * μ - (wienerDeltaUpper w 5 - μ * 1) ^ 2 / (2 * 1) =
-        -(wienerDeltaUpper w 5 ^ 2 / (2 * 1)) + μ * (1 - w) - (1 / 2 : ℝ) * μ ^ 2 * 1) ∧
+        -(wienerDeltaUpper w 5 ^ 2 / (2 * 1)) + μ * (1 - w) - (1 / 2 : ℝ) * μ ^ 2 * 1 ∧
+      2 * (((5 : ℤ) : ℝ) - w) * μ - (wienerDeltaImageUpper w 5 - μ * 1) ^ 2 / (2 * 1) =
+        -(wienerDeltaImageUpper w 5 ^ 2 / (2 * 1)) + μ * (1 - w) - (1 / 2 : ℝ) * μ ^ 2 * 1) ∧
     (wienerLargeTimeShift w μ = 50 ∧
       -μ * w - wienerLargeTimeShift w μ ≤ 0 ∧
       μ * (1 - w) - wienerLargeTimeShift w μ ≤ 0 ∧
       |wienerLargeTimeShiftedBracket w μ (wienerLargeTimeShift w μ) 2| ≤ 1 ∧
-      |wienerLargeTimeShiftedBracket w μ (wienerLargeTimeShift w μ) 1| ≤ 2) ∧
+      |wienerLargeTimeShiftedBracket w μ (wienerLargeTimeShift w μ) 1| ≤ 2 ∧
+      |wienerDirichletWeight w μ 1| ≤ 2 / Real.pi) ∧
     ((∫ t in (0 : ℝ)..T_max, wienerLapseDensity T_max ε p_to f_u t) +
       (∫ t in (0 : ℝ)..T_max, wienerLapseDensity T_max ε p_to f_l t) +
       wienerLapseTimeout ε p_to (S T_max) = 1 ∧
@@ -597,14 +726,18 @@ theorem witness_wiener_survival_and_lapse :
   have h1 :
       wienerDeltaUpper w 5 + 2 * (5 : ℤ) = 1 - w ∧
         2 * ((5 : ℤ) : ℝ) * μ - (wienerDeltaUpper w 5 - μ * 1) ^ 2 / (2 * 1) =
-          -(wienerDeltaUpper w 5 ^ 2 / (2 * 1)) + μ * (1 - w) - (1 / 2 : ℝ) * μ ^ 2 * 1 := by
-    refine ⟨?_, wiener_erfcx_exponent_upper (by norm_num : (0 : ℝ) < 1) w μ 5⟩
+          -(wienerDeltaUpper w 5 ^ 2 / (2 * 1)) + μ * (1 - w) - (1 / 2 : ℝ) * μ ^ 2 * 1 ∧
+        2 * (((5 : ℤ) : ℝ) - w) * μ - (wienerDeltaImageUpper w 5 - μ * 1) ^ 2 / (2 * 1) =
+          -(wienerDeltaImageUpper w 5 ^ 2 / (2 * 1)) + μ * (1 - w) - (1 / 2 : ℝ) * μ ^ 2 * 1 := by
+    refine ⟨?_, wiener_erfcx_exponent_upper (by norm_num : (0 : ℝ) < 1) w μ 5,
+      wiener_erfcx_image_exponent_upper (by norm_num : (1 : ℝ) ≠ 0) w μ 5⟩
     norm_num [wienerDeltaUpper, w]
   have hM : wienerLargeTimeShift w μ = 50 := by
     norm_num [wienerLargeTimeShift, w, μ]
   have hexp := wiener_large_time_exponents_nonpos w μ
   have hb2 := (wiener_large_time_bracket_bounds w μ 2).1 (by decide : Even 2)
   have hb1 := (wiener_large_time_bracket_bounds w μ 1).2.2
+  have hdir1 : |wienerDirichletWeight w μ 1| ≤ 2 / Real.pi := wiener_dirichlet_weight_bounded w μ 0
   have hproper : (∫ t in (0 : ℝ)..T_max, (f_u t + f_l t)) + S T_max = 1 := by
     simp only [f_u, f_l, S, T_max, intervalIntegral.integral_const, sub_zero, smul_eq_mul]
     norm_num
@@ -615,7 +748,8 @@ theorem witness_wiener_survival_and_lapse :
     (by norm_num : (0 : ℝ) < p_to) (by norm_num : p_to < 1)
     (by norm_num : (0 : ℝ) ≤ S T_max)
     (by norm_num : (0 : ℝ) ≤ f_u 4) (by norm_num : (0 : ℝ) ≤ f_l 4)
-  exact ⟨h1, ⟨hM, hexp.1.1, hexp.1.2, hb2.2.2, hb1.2.2⟩, ⟨hnorm, hpos.1, hpos.2.1, hpos.2.2⟩⟩
+  exact ⟨h1, ⟨hM, hexp.1.1, hexp.1.2, hb2.2.2, hb1.2.2, hdir1⟩,
+    ⟨hnorm, hpos.1, hpos.2.1, hpos.2.2⟩⟩
 
 end NumenomicsPPL
 
