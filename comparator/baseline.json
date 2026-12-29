@@ -9,7 +9,7 @@
   "specs": {
     "AdaptiveWalnutsV06.json": {
       "module": "Cascade.Kernels.AdaptiveWalnutsV06",
-      "challenge_ref": "local",
+      "challenge_ref": "e79621dc30e04a24b1338d8988fc2d64d86740b0",
       "theorem_count": 33,
       "theorem_names_sha256": "bda7ef58f713e7761151b957975c6aaf2fc395b0dff3b313e2160f2b3b7b6fd9"
     },
@@ -20,25 +20,25 @@
     },
     "BasinEvidence.json": {
       "module": "Cascade.Transforms.BasinEvidence",
-      "challenge_ref": "local",
+      "challenge_ref": "e79621dc30e04a24b1338d8988fc2d64d86740b0",
       "theorem_count": 42,
       "theorem_names_sha256": "0dcdabebdf12533673df7fa873f78c9da2206a5ff7b90096d2510e5f0dbe3a23"
     },
     "CascadeV070.json": {
       "module": "Cascade.Transforms.CascadeV070",
-      "challenge_ref": "local",
+      "challenge_ref": "e79621dc30e04a24b1338d8988fc2d64d86740b0",
       "theorem_count": 27,
       "theorem_names_sha256": "f694a68987656e5c5ce915e892e857b1a0453d01a82872290d55e38d02764daa"
     },
     "ChildFunnels.json": {
       "module": "Cascade.Transforms.ChildFunnels",
-      "challenge_ref": "local",
+      "challenge_ref": "e79621dc30e04a24b1338d8988fc2d64d86740b0",
       "theorem_count": 23,
       "theorem_names_sha256": "b8e3bb6724e6b2059cce23b4a35fddfca69c6bf6b9de5054f55c0fd61ffa22bf"
     },
     "CoordinateSymmetry.json": {
       "module": "Cascade.Transforms.CoordinateSymmetry",
-      "challenge_ref": "local",
+      "challenge_ref": "e79621dc30e04a24b1338d8988fc2d64d86740b0",
       "theorem_count": 24,
       "theorem_names_sha256": "a86fde818df33774913737181e75948a7312d09dbd8e6d9723f5f78e01c4b207"
     },
@@ -54,7 +54,7 @@
     },
     "HiddenMarkov.json": {
       "module": "Cascade.Transforms.HiddenMarkov",
-      "challenge_ref": "local",
+      "challenge_ref": "e79621dc30e04a24b1338d8988fc2d64d86740b0",
       "theorem_count": 14,
       "theorem_names_sha256": "d5ae137cc5955fa4f7baaca8b3ed09a77ae07ddd05582e4010c49761f6a1186f"
     },
@@ -81,7 +81,7 @@
     },
     "PrincipledFixesV063.json": {
       "module": "Cascade.Transforms.PrincipledFixesV063",
-      "challenge_ref": "local",
+      "challenge_ref": "e79621dc30e04a24b1338d8988fc2d64d86740b0",
       "theorem_count": 38,
       "theorem_names_sha256": "2934e2cb24204cdfad8a5b9e49ce8017de97ba97572fa6f6b412f7efd9dc1abe"
     },
@@ -97,7 +97,7 @@
     },
     "SelectedWindow.json": {
       "module": "Cascade.Transforms.SelectedWindow",
-      "challenge_ref": "local",
+      "challenge_ref": "e79621dc30e04a24b1338d8988fc2d64d86740b0",
       "theorem_count": 2,
       "theorem_names_sha256": "479857846a6339bdf9d1e2e3d034b0a119c4fac64b2904ed3aa56f0d659afc9a"
     },
@@ -113,7 +113,7 @@
     },
     "StraightLine.json": {
       "module": "Cascade.Transforms.StraightLine",
-      "challenge_ref": "local",
+      "challenge_ref": "e79621dc30e04a24b1338d8988fc2d64d86740b0",
       "theorem_count": 12,
       "theorem_names_sha256": "dc1b77b6568c66ee1eaa7c4b1a5748b456d7a8d483e0be53e49ebd3bd930d362"
     },

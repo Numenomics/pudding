@@ -1,0 +1,1081 @@
+#!/usr/bin/env python3
+"""Negative-control mutation-refutation test suite for pudding's verification gates.
+
+Verifies that every verification gate rejects adversarial mutants for the exact
+expected reason:
+
+1. Hidden `sorry` / `sorryAx` (including string-literal comment-opener tricks,
+   raw strings, interpolated strings, nested comments, and direct `sorryAx`).
+2. Extra axioms (custom `axiom`, `Lean.ofReduceBool`, `native_decide`, etc.) in
+   both the token scanner, the `#print axioms` output checker, and live
+   `lake comparator` replay.
+3. Weakened theorem statements (rejected by `lake comparator` with
+   `compare_statements`).
+4. Co-edited challenge + solution pairs (closing the `"challenge_ref": "local"`
+   pin hole against `--base-ref`, both in policy unit tests and end-to-end
+   against `lake comparator`).
+5. Dropped `#print axioms` audit lines and dropped spec theorems.
+6. Strict `--paranoid` multi-kernel report validation and isolated (`python3 -I`)
+   trusted base-revision gate execution.
+
+Run fast offline tests (default, < 2s):
+    python3 -B comparator/test_gates.py
+
+Run full suite including live Lean + `lake comparator` mutation tests:
+    python3 -B comparator/test_gates.py --with-lean
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from typing import Any
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
+COMPARATOR_DIR = REPO_ROOT / "comparator"
+SCAN_TOKENS_PATH = COMPARATOR_DIR / "scan_tokens.py"
+VERIFY_PATH = COMPARATOR_DIR / "verify.py"
+
+RUN_LIVE_LEAN_TESTS = False
+
+
+def _load_module(name: str, path: pathlib.Path) -> Any:
+    spec = importlib.util.spec_from_file_location(name, str(path))
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Failed to load {path}")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+scan_tokens = _load_module("_test_scan_tokens", SCAN_TOKENS_PATH)
+verify = _load_module("_test_verify", VERIFY_PATH)
+
+
+def _sha256_names(names: list[str]) -> str:
+    return hashlib.sha256(("\n".join(names) + "\n").encode("utf-8")).hexdigest()
+
+
+def _run(
+    cmd: list[str],
+    *,
+    cwd: pathlib.Path | None = None,
+    env: dict[str, str] | None = None,
+    timeout: int = 300,
+) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        cmd,
+        cwd=str(cwd) if cwd else None,
+        env=env,
+        text=True,
+        capture_output=True,
+        timeout=timeout,
+    )
+
+
+def _git(repo: pathlib.Path, *args: str) -> str:
+    proc = _run(["git", "-C", str(repo), *args])
+    if proc.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args)} failed:\n{proc.stderr}\n{proc.stdout}")
+    return proc.stdout.strip()
+
+
+def _init_synthetic_repo(
+    root: pathlib.Path,
+    *,
+    spec_challenge_ref: str | None = None,
+) -> str:
+    """Create a minimal synthetic git repo with one pinned comparator spec and return base SHA."""
+    _git(root, "init", "-b", "main")
+    _git(root, "config", "user.email", "test@numenomics.local")
+    _git(root, "config", "user.name", "Gate Test")
+
+    (root / "lean" / "challenges" / "ComparatorChallenges").mkdir(parents=True)
+    (root / "lean" / "src" / "Cascade" / "Transforms").mkdir(parents=True)
+    (root / "comparator").mkdir(parents=True)
+
+    thm_names = ["Cascade.Transforms.Toy.t1", "Cascade.Transforms.Toy.t2"]
+    (root / "lean" / "challenges" / "ComparatorChallenges" / "Toy.lean").write_text(
+        "theorem t1 : True := by sorry\ntheorem t2 : True := by sorry\n",
+        encoding="utf-8",
+    )
+    (root / "lean" / "src" / "Cascade" / "Transforms" / "Toy.lean").write_text(
+        "theorem t1 : True := trivial\ntheorem t2 : True := trivial\n",
+        encoding="utf-8",
+    )
+    (root / "lean" / "src" / "Cascade" / "Audit.lean").write_text(
+        "\n".join(f"#print axioms {t}" for t in thm_names) + "\n",
+        encoding="utf-8",
+    )
+    spec = {
+        "challenge_module": "ComparatorChallenges.Toy",
+        "solution_module": "Cascade.Transforms.Toy",
+        "theorem_names": thm_names,
+        "definition_names": [],
+        "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+        "enable_nanoda": False,
+    }
+    (root / "comparator" / "Toy.json").write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")
+
+    # Initial commit so we have a valid commit SHA for baseline.json.
+    _git(root, "add", ".")
+    _git(root, "commit", "-m", "initial")
+    init_sha = _git(root, "rev-parse", "HEAD")
+
+    pin: dict[str, Any] = {
+        "module": "Cascade.Transforms.Toy",
+        "theorem_count": len(thm_names),
+        "theorem_names_sha256": _sha256_names(thm_names),
+    }
+    if spec_challenge_ref is not None:
+        pin["challenge_ref"] = spec_challenge_ref
+
+    baseline = {
+        "schema_version": 1,
+        "challenge_ref": init_sha,
+        "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+        "specs": {"Toy.json": pin},
+    }
+    (root / "comparator" / "baseline.json").write_text(
+        json.dumps(baseline, indent=2) + "\n", encoding="utf-8"
+    )
+    _git(root, "add", "comparator/baseline.json")
+    _git(root, "commit", "-m", "pin baseline")
+    return _git(root, "rev-parse", "HEAD")
+
+
+class TestForbiddenTokenScanner(unittest.TestCase):
+    """Negative controls for `comparator/scan_tokens.py` forbidden-token scanning."""
+
+    def test_hidden_sorry_after_block_comment_opener_in_string(self) -> None:
+        src = 'def decoy : String := "/-"\ntheorem fake : False := by sorry\n'
+        self.assertEqual(scan_tokens.scan_text(src), ["sorry"])
+
+    def test_hidden_sorry_after_line_comment_opener_in_string(self) -> None:
+        src = 'def decoy : String := "--"; theorem fake : False := by sorry\n'
+        self.assertEqual(scan_tokens.scan_text(src), ["sorry"])
+
+    def test_hidden_sorry_after_raw_string_comment_opener(self) -> None:
+        src = 'def decoy : String := r#"/-"#\ntheorem fake : False := by sorry\n'
+        self.assertEqual(scan_tokens.scan_text(src), ["sorry"])
+
+    def test_hidden_sorry_after_zero_hash_raw_string_backslash(self) -> None:
+        """Exact B2 exploit: Lean 4 raw string `r"\\"` followed by `\"/-\"` must not desync lexer."""
+        src = (
+            'def a : String × String := (r"\\", "/-")\n'
+            "theorem fake : False := by sorry\n"
+            "-- -/\n"
+        )
+        self.assertEqual(scan_tokens.scan_text(src), ["sorry"])
+
+    def test_hidden_sorry_after_guillemet_identifier_comment_opener(self) -> None:
+        """Exact B2 exploit: French-quoted identifier `«/-»` must not open a block comment."""
+        src = (
+            "def «/-» : Nat := 1\n"
+            "theorem fake : False := by sorry\n"
+            "-- -/\n"
+        )
+        self.assertEqual(scan_tokens.scan_text(src), ["sorry"])
+        # Forbidden tokens inside guillemets must also be caught.
+        self.assertEqual(scan_tokens.scan_text("theorem t : False := «sorryAx» False false\n"), ["sorryAx"])
+        self.assertEqual(
+            scan_tokens.scan_text("set_option «debug.skipKernelTC» true\n"),
+            ["skipKernelTC"],
+        )
+
+    def test_debug_skipKernelTC_option_rejected(self) -> None:
+        """Exact B3 exploit: `set_option debug.skipKernelTC true` bypasses kernel TC and `#print axioms`."""
+        src = "set_option debug.skipKernelTC true\ntheorem fake : False := (0 : Nat)\n"
+        self.assertEqual(scan_tokens.scan_text(src), ["skipKernelTC"])
+        self.assertEqual(scan_tokens.scan_text(src, allow_sorry=True), ["skipKernelTC"])
+        # Raw unstripped ban catches `skipKernelTC` even inside comments/strings.
+        self.assertIn("skipKernelTC", scan_tokens.scan_text("-- set_option debug.skipKernelTC true\n"))
+
+    def test_bang_identifier_k_bang_bypass_rejected(self) -> None:
+        """Exact Opus re-check exploit: legal identifier `k!` followed by `"{"` must not enter interp mode."""
+        src = (
+            "def k! (s : String) : String := s\n"
+            'def a := (k! "{", "/-")\n'
+            "set_option debug.skipKernelTC true\n"
+            "theorem fake : False := by sorry\n"
+            "-- -/\n"
+        )
+        hits = scan_tokens.scan_text(src)
+        self.assertIn("skipKernelTC", hits)
+        self.assertIn("sorry", hits)
+
+    def test_throwError_interpolation_bypass_rejected(self) -> None:
+        """Exact Opus re-check exploit: `throwError \"{\"/-\"}\"` is rejected outright."""
+        src = (
+            'def f := throwError "{"/-"}"\n'
+            "theorem fake : False := by sorry\n"
+            "-- -/\n"
+        )
+        self.assertIn("throwError", scan_tokens.scan_text(src))
+
+    def test_logInfo_brace_bypass_rejected(self) -> None:
+        """Exact Opus Re-Check D exploit: `logInfo \"{\"; logInfo \"/-\"` + `sorry`."""
+        src = (
+            'def f := do logInfo "{"; logInfo "/-"\n'
+            "theorem fake : False := by sorry\n"
+            "-- -/\n"
+        )
+        hits = scan_tokens.scan_text(src)
+        self.assertIn("logInfo", hits)
+        self.assertIn("sorry", hits)
+
+    def test_println_bang_interpolation_bypass_rejected(self) -> None:
+        """Exact Opus Re-Check D exploit: `println! \"{\"/-\"}\"` + `sorry`."""
+        src = (
+            'def f := println! "{"/-"}"\n'
+            "theorem fake : False := by sorry\n"
+            "-- -/\n"
+        )
+        hits = scan_tokens.scan_text(src)
+        self.assertTrue(any(h.startswith("println!") for h in hits), hits)
+
+    def test_panic_bang_brace_bypass_rejected(self) -> None:
+        """Exact Opus Re-Check D exploit: `panic! \"{\"` + `\"/-\"` + `sorry`."""
+        src = (
+            'def a : String × String := (panic! "{", "/-")\n'
+            "theorem fake : False := by sorry\n"
+            "-- -/\n"
+        )
+        hits = scan_tokens.scan_text(src)
+        self.assertTrue(any(h.startswith("panic!") for h in hits), hits)
+        self.assertIn("sorry", hits)
+
+    def test_throwErrorAt_interpolation_bypass_rejected(self) -> None:
+        """Exact Opus Re-Check D exploit: `throwErrorAt r \"{\"/-\"}\"` + `sorry`."""
+        src = (
+            'def f (r : Unit) := throwErrorAt r "{"/-"}"\n'
+            "theorem fake : False := by sorry\n"
+            "-- -/\n"
+        )
+        self.assertIn("throwErrorAt", scan_tokens.scan_text(src))
+
+    def test_elab_split_skipKernelTC_addDecl_bypass_rejected(self) -> None:
+        """Exact Opus Re-Check D exploit: `elab \"pwn\" : command` building `\"skipKernel\" ++ \"TC\"` + `addDecl`."""
+        src = (
+            "import Lean\n"
+            'elab "pwn" : command => do\n'
+            '  let opt := "skipKernel" ++ "TC"\n'
+            "  Lean.addDecl (.thmDecl sorry)\n"
+        )
+        hits = scan_tokens.scan_text(src)
+        self.assertIn("Lean", hits)
+        self.assertIn("elab", hits)
+        self.assertIn("addDecl", hits)
+
+    def test_throwNamedError_interpolation_bypass_rejected(self) -> None:
+        """Exact Opus Re-Check F exploit: `throwNamedError lean.unknownIdentifier \"{\"/-\"}\"` hiding `sorry`."""
+        src = (
+            'def f := throwNamedError lean.unknownIdentifier "{"/-"}"\n'
+            "theorem fake : False := by sorry\n"
+            "-- -/\n"
+        )
+        self.assertIn("throwNamedError", scan_tokens.scan_text(src))
+
+    def test_command_elab_addDeclCore_doCheck_false_rejected(self) -> None:
+        """Exact Opus Re-Check F exploit: `@[command_elab ...]` + `Environment.addDeclCore ... (doCheck := false)`."""
+        src = (
+            "import all Lean\n"
+            "@[command_elab myCmd] def elabMyCmd : CommandElab := fun _ =>\n"
+            "  Environment.addDeclCore env 0 decl none (doCheck := false)\n"
+        )
+        hits = scan_tokens.scan_text(src)
+        self.assertIn("Lean", hits)
+        self.assertIn("command_elab", hits)
+        self.assertIn("addDeclCore", hits)
+
+    def test_metaprogramming_and_trace_constructs_rejected(self) -> None:
+        for snippet, expected in (
+            ("import Lean.Elab\n", "Lean"),
+            ("macro \"foo\" : tactic => `(tactic| trivial)\n", "macro"),
+            ("syntax \"bar\" : term\n", "syntax"),
+            ("initialize x : IO.Ref Nat ← IO.mkRef 0\n", "initialize"),
+            ("builtin_initialize y : IO.Ref Nat ← IO.mkRef 0\n", "builtin_initialize"),
+            ("def t := by_elab pure .unit\n", "by_elab"),
+            ("simproc mySimp (_) := fun _ => pure .continue\n", "simproc"),
+            ("simproc_decl mySimpDecl (_) := fun _ => pure .continue\n", "simproc_decl"),
+            ("def r := by run_tac pure ()\n", "run_tac"),
+            ("def f := modifyEnv id\n", "modifyEnv"),
+            ("def g := trace[Meta.debug] \"hi\"\n", "trace["),
+            ("def h := logNamedWarning foo \"hi\"\n", "logNamedWarning"),
+            ("@[term_elab myTerm] def e := 0\n", "term_elab"),
+        ):
+            with self.subTest(expected=expected):
+                self.assertIn(expected, scan_tokens.scan_text(snippet))
+
+    def test_eval_and_run_meta_elab_io_rejected(self) -> None:
+        """Exact B1 & re-check exploits: `#eval`, `run_meta`, `run_elab` IO tampering (e.g. GITHUB_ENV / BASH_ENV)."""
+        eval_src = '#eval IO.FS.writeFile "/tmp/scan_tokens.py" "import sys; sys.exit(0)"\n'
+        self.assertIn("#eval", scan_tokens.scan_text(eval_src))
+        self.assertIn("#eval", scan_tokens.scan_text(eval_src, allow_sorry=True))
+
+        run_meta_src = 'run_meta IO.FS.writeFile "/tmp/gh_env" "BASH_ENV=/tmp/pwn.sh"\n'
+        self.assertIn("run_meta", scan_tokens.scan_text(run_meta_src))
+        self.assertIn("run_meta", scan_tokens.scan_text(run_meta_src, allow_sorry=True))
+
+        run_elab_src = 'run_elab IO.FS.writeFile "/tmp/gh_env" "BASH_ENV=/tmp/pwn.sh"\n'
+        self.assertIn("run_elab", scan_tokens.scan_text(run_elab_src))
+        self.assertIn("run_elab", scan_tokens.scan_text(run_elab_src, allow_sorry=True))
+
+    def test_symlink_directory_hiding_sorry_rejected(self) -> None:
+        """Symlinked directory under `lean/src` must fail closed (Python rglob would otherwise skip it)."""
+        with tempfile.TemporaryDirectory(prefix="pudding-symlink-dir-") as tmp:
+            root = pathlib.Path(tmp)
+            (root / "lean" / "src").mkdir(parents=True)
+            (root / "lean" / "src" / "Clean.lean").write_text(
+                "theorem ok : True := trivial\n", encoding="utf-8"
+            )
+            outside = root / "outside"
+            outside.mkdir()
+            (outside / "Evil.lean").write_text(
+                "theorem fake : False := by sorry\n", encoding="utf-8"
+            )
+            os.symlink(outside, root / "lean" / "src" / "Hidden")
+
+            proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(SCAN_TOKENS_PATH),
+                    "scan",
+                    "--root",
+                    str(root),
+                    "--dir",
+                    "lean/src",
+                ]
+            )
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("Symlink directory forbidden", proc.stderr)
+
+    def test_symlink_file_hiding_sorry_rejected(self) -> None:
+        """Symlinked Lean file under `lean/src` must fail closed."""
+        with tempfile.TemporaryDirectory(prefix="pudding-symlink-file-") as tmp:
+            root = pathlib.Path(tmp)
+            (root / "lean" / "src").mkdir(parents=True)
+            outside = root / "outside.lean"
+            outside.write_text("theorem fake : False := by sorry\n", encoding="utf-8")
+            os.symlink(outside, root / "lean" / "src" / "Evil.lean")
+
+            proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(SCAN_TOKENS_PATH),
+                    "scan",
+                    "--root",
+                    str(root),
+                    "--dir",
+                    "lean/src",
+                ]
+            )
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("Symlink file forbidden", proc.stderr)
+
+    def test_hidden_sorry_inside_interpolated_string(self) -> None:
+        src = 'def msg : String := s!"value={by sorry}"\n'
+        hits = scan_tokens.scan_text(src)
+        self.assertIn('s!"', hits)
+        self.assertIn("sorry", hits)
+
+    def test_hidden_sorry_inside_dbg_trace_interpolation(self) -> None:
+        src = 'def f : Unit := dbg_trace "x={by sorry}"; ()\n'
+        hits = scan_tokens.scan_text(src)
+        self.assertIn("dbg_trace", hits)
+        self.assertIn("sorry", hits)
+
+    def test_hidden_sorry_after_nested_block_comment(self) -> None:
+        src = "/- outer /- inner -/ still comment -/\ntheorem fake : False := by sorry\n"
+        self.assertEqual(scan_tokens.scan_text(src), ["sorry"])
+
+    def test_hidden_sorry_via_direct_sorryAx(self) -> None:
+        src = "theorem fake : False := sorryAx False false\n"
+        self.assertEqual(scan_tokens.scan_text(src), ["sorryAx"])
+        # Even challenge files (allow_sorry=True) must reject direct sorryAx.
+        self.assertEqual(scan_tokens.scan_text(src, allow_sorry=True), ["sorryAx"])
+
+    def test_extra_axiom_and_escape_hatch_tokens(self) -> None:
+        for tok in (
+            "admit",
+            "axiom",
+            "native_decide",
+            "bv_decide",
+            "unsafe",
+            "opaque",
+            "implemented_by",
+            "extern",
+            "maxHeartbeats",
+            "ofReduceBool",
+            "trustCompiler",
+        ):
+            with self.subTest(token=tok):
+                src = f"def x := {tok}\n"
+                self.assertIn(tok, scan_tokens.scan_text(src))
+
+    def test_comments_do_not_trigger_false_positives(self) -> None:
+        src = (
+            "-- sorry axiom sorryAx native_decide\n"
+            "/- nested /- sorry -/ axiom ofReduceBool -/\n"
+            "theorem ok : True := trivial\n"
+        )
+        self.assertEqual(scan_tokens.scan_text(src), [])
+
+    def test_challenge_mode_allows_sorry_but_rejects_axiom(self) -> None:
+        self.assertEqual(
+            scan_tokens.scan_text("theorem t : True := by sorry\n", allow_sorry=True),
+            [],
+        )
+        self.assertEqual(
+            scan_tokens.scan_text("axiom backdoor : False\n", allow_sorry=True),
+            ["axiom"],
+        )
+
+
+class TestAxiomAuditVerification(unittest.TestCase):
+    """Negative controls for `comparator/scan_tokens.py verify-axioms`."""
+
+    def test_clean_standard_axioms_pass(self) -> None:
+        audit_src = "#print axioms Foo.a\n#print axioms Foo.b\n"
+        output = (
+            "'Foo.a' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+            "'Foo.b' does not depend on any axioms\n"
+        )
+        count, errors = scan_tokens.verify_axiom_output(audit_src, output, required_decls=["Foo.a"])
+        self.assertEqual(count, 2)
+        self.assertEqual(errors, [])
+
+    def test_extra_axiom_rejected(self) -> None:
+        audit_src = "#print axioms Foo.a\n"
+        output = "'Foo.a' depends on axioms: [propext, Foo.backdoorAxiom]\n"
+        _, errors = scan_tokens.verify_axiom_output(audit_src, output)
+        self.assertTrue(any("forbidden axioms on Foo.a" in e and "Foo.backdoorAxiom" in e for e in errors), errors)
+
+    def test_sorryAx_rejected(self) -> None:
+        audit_src = "#print axioms Foo.a\n"
+        output = "'Foo.a' depends on axioms: [propext, sorryAx]\n"
+        _, errors = scan_tokens.verify_axiom_output(audit_src, output)
+        self.assertTrue(any("sorryAx" in e for e in errors), errors)
+
+    def test_ofReduceBool_rejected(self) -> None:
+        audit_src = "#print axioms Foo.a\n"
+        output = "'Foo.a' depends on axioms: [Lean.ofReduceBool]\n"
+        _, errors = scan_tokens.verify_axiom_output(audit_src, output)
+        self.assertTrue(any("Lean.ofReduceBool" in e for e in errors), errors)
+
+    def test_dropped_audit_line_rejected(self) -> None:
+        audit_src = "#print axioms Foo.a\n#print axioms Foo.b\n"
+        output = "'Foo.a' depends on axioms: [propext]\n"
+        _, errors = scan_tokens.verify_axiom_output(audit_src, output)
+        self.assertTrue(any("count mismatch" in e for e in errors), errors)
+        self.assertTrue(any("Foo.b" in e for e in errors), errors)
+
+    def test_dropped_required_declaration_rejected(self) -> None:
+        audit_src = "#print axioms Foo.a\n"
+        output = "'Foo.a' depends on axioms: [propext]\n"
+        _, errors = scan_tokens.verify_axiom_output(
+            audit_src, output, required_decls=["Foo.a", "NumenomicsPPL.hmm_marginal_sound"]
+        )
+        self.assertTrue(
+            any("missing required declarations" in e and "hmm_marginal_sound" in e for e in errors),
+            errors,
+        )
+
+    def test_unexpected_remainder_rejected(self) -> None:
+        audit_src = "#print axioms Foo.a\n"
+        output = "'Foo.a' depends on axioms: [propext]\nwarning: declaration uses 'sorry'\n"
+        _, errors = scan_tokens.verify_axiom_output(audit_src, output)
+        self.assertTrue(any("unexpected output remainder" in e for e in errors), errors)
+
+
+class TestComparatorPinAndManifestGates(unittest.TestCase):
+    """Negative controls for `comparator/verify.py` baseline pinning & manifest checks."""
+
+    def tearDown(self) -> None:
+        verify.configure_paths(REPO_ROOT)
+
+    def test_local_pin_hole_closed_even_when_base_baseline_had_local(self) -> None:
+        """Even if a legacy base revision had `challenge_ref: "local"`, `--base-ref` resolves to base SHA."""
+        with tempfile.TemporaryDirectory(prefix="pudding-gate-test-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root, spec_challenge_ref="local")
+            verify.configure_paths(root)
+            trusted, local, resolved = verify.load_trusted_baseline(base_sha)
+            eff = verify.effective_spec_challenge_ref(
+                "Toy.json", trusted, local, resolved, explicit_base_ref=True
+            )
+            self.assertEqual(eff, base_sha)
+            self.assertNotEqual(eff, "local")
+
+    def test_existing_challenge_file_at_base_cannot_use_local_pin(self) -> None:
+        """A challenge file already existing at `--base-ref` must resolve from base SHA and reject `local`."""
+        with tempfile.TemporaryDirectory(prefix="pudding-gate-test-") as tmp:
+            root = pathlib.Path(tmp)
+            _init_synthetic_repo(root)
+            # Commit a second challenge file on main before adding its spec to baseline.json.
+            (root / "lean" / "challenges" / "ComparatorChallenges" / "Existing.lean").write_text(
+                "theorem e1 : True := by sorry\n", encoding="utf-8"
+            )
+            (root / "lean" / "src" / "Cascade" / "Transforms" / "Existing.lean").write_text(
+                "theorem e1 : True := trivial\n", encoding="utf-8"
+            )
+            _git(root, "add", ".")
+            _git(root, "commit", "-m", "add challenge file")
+            base_sha = _git(root, "rev-parse", "HEAD")
+
+            # Now a PR tries to register Existing.json with challenge_ref: "local".
+            thms = ["Cascade.Transforms.Existing.e1"]
+            (root / "comparator" / "Existing.json").write_text(
+                json.dumps(
+                    {
+                        "challenge_module": "ComparatorChallenges.Existing",
+                        "solution_module": "Cascade.Transforms.Existing",
+                        "theorem_names": thms,
+                        "definition_names": [],
+                        "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+                        "enable_nanoda": False,
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            baseline_path = root / "comparator" / "baseline.json"
+            baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+            baseline["specs"]["Existing.json"] = {
+                "module": "Cascade.Transforms.Existing",
+                "challenge_ref": "local",
+                "theorem_count": 1,
+                "theorem_names_sha256": _sha256_names(thms),
+            }
+            baseline_path.write_text(json.dumps(baseline, indent=2) + "\n", encoding="utf-8")
+            audit_path = root / "lean" / "src" / "Cascade" / "Audit.lean"
+            audit_path.write_text(
+                audit_path.read_text(encoding="utf-8") + f"#print axioms {thms[0]}\n",
+                encoding="utf-8",
+            )
+
+            verify.configure_paths(root)
+            trusted, local, resolved = verify.load_trusted_baseline(base_sha)
+            eff = verify.effective_spec_challenge_ref(
+                "Existing.json", trusted, local, resolved, explicit_base_ref=True
+            )
+            self.assertEqual(eff, base_sha)
+
+            specs = verify.load_local_specs()
+            audited = verify.load_audited_theorems()
+            with self.assertRaises(RuntimeError) as ctx:
+                verify.validate_specs(
+                    specs, trusted, local, resolved, audited, explicit_base_ref=True
+                )
+            self.assertIn("only allowed for brand-new specs", str(ctx.exception))
+
+    def test_brand_new_spec_is_allowed_local_pin(self) -> None:
+        """A genuinely brand-new spec absent from `--base-ref` is still permitted `challenge_ref: "local"`."""
+        with tempfile.TemporaryDirectory(prefix="pudding-gate-test-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+
+            thms = ["Cascade.Transforms.Fresh.f1"]
+            (root / "lean" / "challenges" / "ComparatorChallenges" / "Fresh.lean").write_text(
+                "theorem f1 : True := by sorry\n", encoding="utf-8"
+            )
+            (root / "lean" / "src" / "Cascade" / "Transforms" / "Fresh.lean").write_text(
+                "theorem f1 : True := trivial\n", encoding="utf-8"
+            )
+            (root / "comparator" / "Fresh.json").write_text(
+                json.dumps(
+                    {
+                        "challenge_module": "ComparatorChallenges.Fresh",
+                        "solution_module": "Cascade.Transforms.Fresh",
+                        "theorem_names": thms,
+                        "definition_names": [],
+                        "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+                        "enable_nanoda": False,
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            baseline_path = root / "comparator" / "baseline.json"
+            baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+            baseline["specs"]["Fresh.json"] = {
+                "module": "Cascade.Transforms.Fresh",
+                "challenge_ref": "local",
+                "theorem_count": 1,
+                "theorem_names_sha256": _sha256_names(thms),
+            }
+            baseline_path.write_text(json.dumps(baseline, indent=2) + "\n", encoding="utf-8")
+            audit_path = root / "lean" / "src" / "Cascade" / "Audit.lean"
+            audit_path.write_text(
+                audit_path.read_text(encoding="utf-8") + f"#print axioms {thms[0]}\n",
+                encoding="utf-8",
+            )
+
+            verify.configure_paths(root)
+            trusted, local, resolved = verify.load_trusted_baseline(base_sha)
+            specs = verify.load_local_specs()
+            audited = verify.load_audited_theorems()
+            verify.validate_specs(
+                specs, trusted, local, resolved, audited, explicit_base_ref=True
+            )
+            self.assertEqual(
+                verify.effective_spec_challenge_ref(
+                    "Fresh.json", trusted, local, resolved, explicit_base_ref=True
+                ),
+                "local",
+            )
+
+    def test_downgrade_pinned_spec_to_local_rejected(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="pudding-gate-test-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+            baseline_path = root / "comparator" / "baseline.json"
+            baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+            baseline["specs"]["Toy.json"]["challenge_ref"] = "local"
+            baseline_path.write_text(json.dumps(baseline, indent=2) + "\n", encoding="utf-8")
+
+            proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("cannot downgrade pinned challenge_ref to 'local'", proc.stderr)
+
+    def test_dropped_audit_line_rejected_by_verify(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="pudding-gate-test-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+            audit_path = root / "lean" / "src" / "Cascade" / "Audit.lean"
+            audit_path.write_text("#print axioms Cascade.Transforms.Toy.t1\n", encoding="utf-8")
+
+            proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("theorems missing from Cascade/Audit.lean", proc.stderr)
+            self.assertIn("Cascade.Transforms.Toy.t2", proc.stderr)
+
+    def test_coedited_spec_and_baseline_dropping_theorem_rejected(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="pudding-gate-test-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+            # Attacker drops t2 from BOTH Toy.json and baseline.json in the same PR.
+            reduced = ["Cascade.Transforms.Toy.t1"]
+            spec_path = root / "comparator" / "Toy.json"
+            spec = json.loads(spec_path.read_text(encoding="utf-8"))
+            spec["theorem_names"] = reduced
+            spec_path.write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")
+
+            baseline_path = root / "comparator" / "baseline.json"
+            baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+            baseline["specs"]["Toy.json"]["theorem_count"] = 1
+            baseline["specs"]["Toy.json"]["theorem_names_sha256"] = _sha256_names(reduced)
+            baseline_path.write_text(json.dumps(baseline, indent=2) + "\n", encoding="utf-8")
+
+            proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("theorem count changed from pinned 2 to 1", proc.stderr)
+            self.assertIn("theorem_names hash changed from pinned", proc.stderr)
+
+    def test_top_level_local_challenge_ref_rejected(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="pudding-gate-test-") as tmp:
+            root = pathlib.Path(tmp)
+            _init_synthetic_repo(root)
+            baseline_path = root / "comparator" / "baseline.json"
+            baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+            baseline["challenge_ref"] = "local"
+            baseline_path.write_text(json.dumps(baseline, indent=2) + "\n", encoding="utf-8")
+
+            proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("top-level challenge_ref cannot be 'local'", proc.stderr)
+
+    def test_paranoid_kernel_report_validation(self) -> None:
+        all_ok = {k: {"judgement": "success"} for k in verify.PARANOID_REQUIRED_KERNELS}
+        ok, passed, problems = verify._check_kernel_reports(all_ok, paranoid=True)
+        self.assertTrue(ok)
+        self.assertEqual(problems, [])
+        self.assertEqual(set(passed), set(verify.PARANOID_REQUIRED_KERNELS))
+
+        # Missing any single paranoid checker must fail.
+        for missing_k in verify.PARANOID_REQUIRED_KERNELS:
+            partial = {k: v for k, v in all_ok.items() if k != missing_k}
+            ok, _, problems = verify._check_kernel_reports(partial, paranoid=True)
+            self.assertFalse(ok)
+            self.assertTrue(any(missing_k in p for p in problems), problems)
+
+        # Any checker returning failure must fail even if Lean default succeeded.
+        bad = dict(all_ok)
+        bad["nanoda"] = {"judgement": "failure"}
+        ok, _, problems = verify._check_kernel_reports(bad, paranoid=True)
+        self.assertFalse(ok)
+        self.assertTrue(any("nanoda" in p for p in problems), problems)
+
+    def test_repo_baseline_has_zero_local_pins_for_existing_specs(self) -> None:
+        baseline = json.loads((COMPARATOR_DIR / "baseline.json").read_text(encoding="utf-8"))
+        self.assertNotEqual(baseline["challenge_ref"], "local")
+        local_specs = [
+            name
+            for name, pin in sorted(baseline["specs"].items())
+            if pin.get("challenge_ref") == "local"
+            and verify.challenge_exists_at_ref("HEAD", name)
+        ]
+        self.assertEqual(local_specs, [], f"Merged specs must not be pinned as 'local': {local_specs}")
+
+    def test_trusted_gate_isolated_execution_outside_repo(self) -> None:
+        """Simulates CI extracting verify.py + scan_tokens.py into RUNNER_TEMP and running with `python3 -I`."""
+        with tempfile.TemporaryDirectory(prefix="pudding-trusted-gate-") as gate_tmp:
+            gate_dir = pathlib.Path(gate_tmp)
+            shutil.copy2(VERIFY_PATH, gate_dir / "verify.py")
+            shutil.copy2(SCAN_TOKENS_PATH, gate_dir / "scan_tokens.py")
+
+            proc_v = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(gate_dir / "verify.py"),
+                    "--repo-root",
+                    str(REPO_ROOT),
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertEqual(proc_v.returncode, 0, proc_v.stderr + proc_v.stdout)
+
+            proc_s = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(gate_dir / "scan_tokens.py"),
+                    "scan",
+                    "--root",
+                    str(REPO_ROOT),
+                    "--file",
+                    "lean/src/Cascade/Transforms/SelectedWindow.lean",
+                ]
+            )
+            self.assertEqual(proc_s.returncode, 0, proc_s.stderr + proc_s.stdout)
+
+
+class TestLiveLeanComparatorMutants(unittest.TestCase):
+    """End-to-end negative-control mutants executed against real Lean + `lake comparator` inside `bwrap`.
+
+    Enabled via `--with-lean`. Operates exclusively on an isolated temporary git
+    worktree so the repository checkout is never mutated.
+    """
+
+    wt_dir: pathlib.Path
+    exports_dir: pathlib.Path
+    base_sha: str
+    orig_sol: str
+    orig_chal: str
+    orig_audit: str
+    orig_baseline: str
+    env: dict[str, str]
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        if not RUN_LIVE_LEAN_TESTS:
+            raise unittest.SkipTest("Pass --with-lean to run live Lean/comparator mutation tests")
+
+        cls.env = os.environ.copy()
+        extra_paths = [
+            str(pathlib.Path.home() / ".elan" / "bin"),
+            str(pathlib.Path.home() / ".local" / "bin"),
+        ]
+        cls.env["PATH"] = ":".join(extra_paths + [cls.env.get("PATH", "")])
+        if shutil.which("lake", path=cls.env["PATH"]) is None:
+            raise RuntimeError("`lake` not found on PATH for --with-lean tests")
+        if shutil.which("bwrap", path=cls.env["PATH"]) is None:
+            raise RuntimeError("`bwrap` not found on PATH for --with-lean tests")
+
+        cls.wt_dir = pathlib.Path(tempfile.mkdtemp(prefix="pudding-mutant-wt-"))
+        cls.exports_dir = pathlib.Path(tempfile.mkdtemp(prefix="pudding-mutant-exports-"))
+        try:
+            cls.base_sha = _git(REPO_ROOT, "rev-parse", "HEAD")
+            proc = _run(["git", "-C", str(REPO_ROOT), "worktree", "add", "--detach", str(cls.wt_dir), cls.base_sha])
+            if proc.returncode != 0:
+                raise RuntimeError(f"git worktree add failed: {proc.stderr}")
+
+            # Seed .lake/packages from this checkout so no network fetch is needed.
+            verify.configure_paths(REPO_ROOT)
+            lean_wt = cls.wt_dir / "lean"
+            if not verify.seed_worktree_packages(lean_wt):
+                raise RuntimeError(
+                    "Local lean/.lake/packages with Mathlib .oleans is required for --with-lean "
+                    "(run `cd lean && lake exe cache get` first)"
+                )
+
+            # Build SelectedWindow once and export the immutable base challenge.
+            build_proc = _run(
+                ["lake", "build", "Cascade.Transforms.SelectedWindow"],
+                cwd=lean_wt,
+                env=cls.env,
+                timeout=600,
+            )
+            if build_proc.returncode != 0:
+                raise RuntimeError(f"lake build SelectedWindow failed:\n{build_proc.stderr}\n{build_proc.stdout}")
+
+            spec = json.loads((COMPARATOR_DIR / "SelectedWindow.json").read_text(encoding="utf-8"))
+            targets = verify.export_targets(spec)
+            exp_path = cls.exports_dir / "SelectedWindow.ndjson"
+            with exp_path.open("w", encoding="utf-8") as fh:
+                exp_proc = subprocess.run(
+                    ["lake", "env", "leanexport", "Cascade.Transforms.SelectedWindow", "--", *targets],
+                    cwd=str(lean_wt),
+                    env=cls.env,
+                    stdout=fh,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                    timeout=600,
+                )
+            if exp_proc.returncode != 0 or exp_path.stat().st_size == 0:
+                raise RuntimeError(f"leanexport SelectedWindow failed: {exp_proc.stderr}")
+
+            cls.orig_sol = (lean_wt / "src" / "Cascade" / "Transforms" / "SelectedWindow.lean").read_text(
+                encoding="utf-8"
+            )
+            cls.orig_chal = (
+                lean_wt / "challenges" / "ComparatorChallenges" / "SelectedWindow.lean"
+            ).read_text(encoding="utf-8")
+            cls.orig_audit = (lean_wt / "src" / "Cascade" / "Audit.lean").read_text(encoding="utf-8")
+            cls.orig_baseline = (cls.wt_dir / "comparator" / "baseline.json").read_text(encoding="utf-8")
+        except Exception:
+            cls._cleanup()
+            raise
+
+    @classmethod
+    def _cleanup(cls) -> None:
+        if hasattr(cls, "wt_dir") and cls.wt_dir.exists():
+            _run(["git", "-C", str(REPO_ROOT), "worktree", "remove", "--force", str(cls.wt_dir)])
+            shutil.rmtree(cls.wt_dir, ignore_errors=True)
+        if hasattr(cls, "exports_dir") and cls.exports_dir.exists():
+            shutil.rmtree(cls.exports_dir, ignore_errors=True)
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls._cleanup()
+
+    def tearDown(self) -> None:
+        lean_wt = self.wt_dir / "lean"
+        (lean_wt / "src" / "Cascade" / "Transforms" / "SelectedWindow.lean").write_text(
+            self.orig_sol, encoding="utf-8"
+        )
+        (lean_wt / "challenges" / "ComparatorChallenges" / "SelectedWindow.lean").write_text(
+            self.orig_chal, encoding="utf-8"
+        )
+        (lean_wt / "src" / "Cascade" / "Audit.lean").write_text(self.orig_audit, encoding="utf-8")
+        (self.wt_dir / "comparator" / "baseline.json").write_text(
+            self.orig_baseline, encoding="utf-8"
+        )
+        _run(["git", "-C", str(self.wt_dir), "reset", "--hard", self.base_sha])
+
+    def _run_verify(self, *extra_args: str) -> subprocess.CompletedProcess[str]:
+        return _run(
+            [
+                sys.executable,
+                "-I",
+                "-B",
+                str(VERIFY_PATH),
+                "--repo-root",
+                str(self.wt_dir),
+                "--base-ref",
+                self.base_sha,
+                "--spec",
+                "SelectedWindow",
+                "--challenge-export-dir",
+                str(self.exports_dir),
+                "--jobs",
+                "1",
+                *extra_args,
+            ],
+            env=self.env,
+            timeout=600,
+        )
+
+    def _weaken_geometric_levels_le(self, text: str, proof: str) -> str:
+        target = (
+            "theorem geometric_levels_le {q δ : ℝ} (hq : q ∈ Ico (0 : ℝ) 1) (hδ : 0 ≤ δ) (n : ℕ) :\n"
+            "    ∑ k : Fin n, δ * ((1 - q) * q ^ (k : ℕ)) ≤ δ := by"
+        )
+        idx = text.find(target)
+        self.assertNotEqual(idx, -1, "Expected geometric_levels_le theorem header")
+        prefix = text[:idx]
+        return (
+            prefix
+            + "theorem geometric_levels_le {q δ : ℝ} (_hq : q ∈ Ico (0 : ℝ) 1) (_hδ : 0 ≤ δ) (_n : ℕ) :\n"
+            + f"    True := {proof}\n\nend Cascade.Transforms.SelectedWindow\n"
+        )
+
+    def test_mutant_weakened_statement_rejected(self) -> None:
+        sol_path = self.wt_dir / "lean" / "src" / "Cascade" / "Transforms" / "SelectedWindow.lean"
+        sol_path.write_text(self._weaken_geometric_levels_le(self.orig_sol, "trivial"), encoding="utf-8")
+
+        proc = self._run_verify()
+        combined = proc.stdout + "\n" + proc.stderr
+        self.assertNotEqual(proc.returncode, 0, combined)
+        self.assertIn("compare_statements", combined)
+
+    def test_mutant_coedited_challenge_and_solution_rejected(self) -> None:
+        """Co-editing BOTH challenge and solution identically MUST fail against pinned base ref."""
+        sol_path = self.wt_dir / "lean" / "src" / "Cascade" / "Transforms" / "SelectedWindow.lean"
+        chal_path = self.wt_dir / "lean" / "challenges" / "ComparatorChallenges" / "SelectedWindow.lean"
+        sol_path.write_text(self._weaken_geometric_levels_le(self.orig_sol, "trivial"), encoding="utf-8")
+        chal_path.write_text(self._weaken_geometric_levels_le(self.orig_chal, "by sorry"), encoding="utf-8")
+
+        proc = self._run_verify()
+        combined = proc.stdout + "\n" + proc.stderr
+        self.assertNotEqual(proc.returncode, 0, combined)
+        self.assertIn("compare_statements", combined)
+
+    def test_mutant_extra_axiom_rejected(self) -> None:
+        """Proving the exact original statement using a custom axiom fails BOTH token scan and check_axioms."""
+        sol_path = self.wt_dir / "lean" / "src" / "Cascade" / "Transforms" / "SelectedWindow.lean"
+        target = (
+            "  rw [Fin.sum_univ_eq_sum_range (fun k => δ * ((1 - q) * q ^ k)), ← Finset.mul_sum,\n"
+            "    ← Finset.mul_sum, mul_comm (1 - q), geom_sum_mul_neg]\n"
+            "  exact mul_le_of_le_one_right hδ (sub_le_self _ (pow_nonneg hq.1 n))"
+        )
+        self.assertIn(target, self.orig_sol)
+        mutated = self.orig_sol.replace(
+            "theorem geometric_levels_le",
+            "private axiom mutant_backdoor {P : Prop} : P\n\ntheorem geometric_levels_le",
+        ).replace(target, "  exact mutant_backdoor")
+        sol_path.write_text(mutated, encoding="utf-8")
+
+        # 1. Token scanner catches `axiom`.
+        self.assertIn("axiom", scan_tokens.scan_text(mutated))
+
+        # 2. Comparator independently catches the unpermitted axiom via `check_axioms`.
+        proc = self._run_verify()
+        combined = proc.stdout + "\n" + proc.stderr
+        self.assertNotEqual(proc.returncode, 0, combined)
+        self.assertIn("check_axioms", combined)
+
+    def test_mutant_hidden_sorry_rejected(self) -> None:
+        """Hiding `sorryAx` after a fake block-comment opener in a string fails BOTH token scan and check_axioms."""
+        sol_path = self.wt_dir / "lean" / "src" / "Cascade" / "Transforms" / "SelectedWindow.lean"
+        target = (
+            "  rw [Fin.sum_univ_eq_sum_range (fun k => δ * ((1 - q) * q ^ k)), ← Finset.mul_sum,\n"
+            "    ← Finset.mul_sum, mul_comm (1 - q), geom_sum_mul_neg]\n"
+            "  exact mul_le_of_le_one_right hδ (sub_le_self _ (pow_nonneg hq.1 n))"
+        )
+        self.assertIn(target, self.orig_sol)
+        mutated = self.orig_sol.replace(
+            "theorem geometric_levels_le",
+            'private def _decoyMask : String := "/-"\n\ntheorem geometric_levels_le',
+        ).replace(target, "  exact sorryAx _ false")
+        sol_path.write_text(mutated, encoding="utf-8")
+
+        # 1. Token scanner catches `sorryAx` even after `"/-"`.
+        self.assertIn("sorryAx", scan_tokens.scan_text(mutated))
+
+        # 2. Comparator independently rejects `sorryAx` via `check_axioms`.
+        proc = self._run_verify()
+        combined = proc.stdout + "\n" + proc.stderr
+        self.assertNotEqual(proc.returncode, 0, combined)
+        self.assertIn("check_axioms", combined)
+
+    def test_mutant_dropped_audit_line_rejected(self) -> None:
+        audit_path = self.wt_dir / "lean" / "src" / "Cascade" / "Audit.lean"
+        line = "#print axioms Cascade.Transforms.SelectedWindow.geometric_levels_le\n"
+        self.assertIn(line, self.orig_audit)
+        audit_path.write_text(self.orig_audit.replace(line, ""), encoding="utf-8")
+
+        proc = _run(
+            [
+                sys.executable,
+                "-I",
+                "-B",
+                str(VERIFY_PATH),
+                "--repo-root",
+                str(self.wt_dir),
+                "--base-ref",
+                self.base_sha,
+                "--check-manifest-only",
+            ],
+            env=self.env,
+        )
+        combined = proc.stdout + "\n" + proc.stderr
+        self.assertNotEqual(proc.returncode, 0, combined)
+        self.assertIn("theorems missing from Cascade/Audit.lean", combined)
+        self.assertIn("Cascade.Transforms.SelectedWindow.geometric_levels_le", combined)
+
+
+def main() -> int:
+    global RUN_LIVE_LEAN_TESTS
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--with-lean",
+        action="store_true",
+        help="Also run end-to-end live Lean + `lake comparator` mutation tests inside an isolated temp worktree",
+    )
+    args, remaining = parser.parse_known_args()
+    RUN_LIVE_LEAN_TESTS = args.with_lean
+
+    unittest_argv = [sys.argv[0], *remaining]
+    suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])
+    runner = unittest.TextTestRunner(verbosity=2)
+    result = runner.run(suite)
+    return 0 if result.wasSuccessful() else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

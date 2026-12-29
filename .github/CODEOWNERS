@@ -1,0 +1,20 @@
+# Require manual maintainer review for any change to verification gates,
+# pinned comparator baselines, Lean toolchain/manifests, audit files,
+# CI workflows, or the TCB specification.
+# NOTE: Enforcement requires GitHub branch protection / rulesets on `main`
+# with "Require review from Code Owners" enabled.
+/comparator/verify.py @sims1253
+/comparator/scan_tokens.py @sims1253
+/comparator/baseline.json @sims1253
+/comparator/test_gates.py @sims1253
+/overlap/audit_receipt.py @sims1253
+/overlap/check.py @sims1253
+/lean/lean-toolchain @sims1253
+/lean/lakefile.toml @sims1253
+/lean/lake-manifest.json @sims1253
+*Audit.lean @sims1253
+/.github/workflows/verify.yml @sims1253
+/.github/workflows/verify-ppl.yml @sims1253
+/.github/workflows/paranoid.yml @sims1253
+/.github/CODEOWNERS @sims1253
+/TRUSTED.md @sims1253
