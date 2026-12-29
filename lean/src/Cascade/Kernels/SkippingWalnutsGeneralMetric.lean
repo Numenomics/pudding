@@ -13,10 +13,12 @@ Lifts the concrete diagonal-metric velocity-Verlet instantiation of
    matching `numenomics` (`crates/numenomics-algo/src/nuts.rs:5555-5701` at `numenomics@0ea0b12`):
    `K(λh) ∘ D(h/2) ∘ K((1 - 2λ)h) ∘ D(h/2) ∘ K(λh)`
    (covering Omelyan–Mryglod–Folk MN2 `λ ≈ 0.1931833275`, velocity Verlet KDK at `λ = 1/2`, and
-   position Verlet DKD at `λ = 0`), including the Stage-3 midpoint finite-domain check
-   (`nuts.rs:5629-5640`).
+   position Verlet DKD at `λ = 0`), with midpoint guard `midGuard D_pos lam` enforcing the
+   Stage-3 midpoint finite-domain check (`nuts.rs:5629-5640`) for `λ ≠ 1/2` while omitting it at
+   `λ = 1/2` to match `leapfrog_step_in_place` (`nuts.rs:5481`) verbatim even on non-convex
+   `D_pos` (`omelyanTrials_half_diag_eq_leapfrogTrials`).
 3. **General-metric U-turn guard** (`shippedNoUTurnGeneral invMass`) matching
-   `no_u_turn_rho` / `check_merged_no_u_turn` (`nuts.rs:5036, 5273-5295, 6279, 6428`).
+   `check_merged_no_u_turn` (`nuts.rs:5273-5295`, called at `6279` and `6428`).
 4. **Discharged multivariate correlated Gaussian momentum normalizer** for EVERY
    `invMass.PosDef`: via `SpdLdlGram.exists_unitriangular_ldl_factorization`, proves the exact
    partition function `∫ exp(-½ pᵀ M⁻¹ p) dp = (2π)^(n/2) / √(det M⁻¹)` and constructs a genuine
@@ -33,12 +35,18 @@ Lifts the concrete diagonal-metric velocity-Verlet instantiation of
 This module formalizes exact real (`ℝ`) arithmetic, deterministic density/gradient evaluation on a
 measurable finite position domain `D_pos` and flip-symmetric phase-space domain `D_fin`, a finite
 starting state, and fixed post-warmup tuning parameters (`h`, `λ`, `δ`, `K`, `D`, `maxDeltaH`,
-SPD inverse mass `invMass`). Note that in `numenomics@0ea0b12` (`nuts.rs:5969-6059`), `OmelyanMn2`
-is dispatched on the `K = 0` macro-step path while `K ≥ 1` WALNUTS micro-stepping currently uses
-leapfrog (`λ = 1/2`); proving invariance for all `K : ℕ` and all `λ : ℝ` covers both shipped paths
-and arbitrary Omelyan micro-stepping simultaneously. Randomized mode (`walnuts_randomized = true`)
-only; IEEE-754 `f64` rounding, finite-bit `Substream` PRNG discretization, and Rust-to-model
-refinement remain outside the formalized theorem boundary.
+SPD inverse mass `invMass`). Note that:
+- In `numenomics@0ea0b12` (`nuts.rs:5969-6059`), `OmelyanMn2` is dispatched on the `K = 0`
+  macro-step path (which returns before `walnuts_randomized` is read, so the `K = 0` path holds in
+  both randomized and deterministic modes; with WALNUTS disabled, Rust caps the Omelyan doubling
+  depth at `max(max_tree_depth - 1, 1)`, `nuts.rs:6362`), while `K ≥ 1` WALNUTS micro-stepping
+  currently uses leapfrog (`λ = 1/2`, `nuts.rs:5481`, randomized mode `walnuts_randomized = true`
+  only). Proving invariance for all `K : ℕ` and all `λ : ℝ` covers both shipped paths and
+  arbitrary Omelyan micro-stepping simultaneously.
+- `gaussMomentumMeasure` defines `N(0, M)` directly by its normalized Lebesgue density; it does
+  not verify Rust's factorized `LowRankDiagMetric::sample_momentum` (`nuts.rs:2939`).
+- IEEE-754 `f64` rounding, finite-bit `Substream` PRNG discretization, and Rust-to-model
+  refinement remain outside the formalized theorem boundary.
 -/
 
 noncomputable section
@@ -382,16 +390,53 @@ theorem omelyanRun_isSome_iff (D_pos : Set (Fin n → ℝ)) [DecidablePred (· �
       (omelyanRun_eq_some D_pos D_fin F invMass eps lam m z _).mpr ⟨rfl, h⟩
     simp [hw]
 
+/-- Stage-3 midpoint finite-domain guard: requires `q ∈ D_pos` for `lam ≠ 1/2` (matching
+`omelyan_mn2_step_in_place` at `nuts.rs:5629-5640`), and is vacuous at `lam = 1/2` (matching
+`leapfrog_step_in_place` at `nuts.rs:5481`, which performs no midpoint evaluation, even on
+non-convex `D_pos`). -/
+def midGuard (D_pos : Set (Fin n → ℝ)) (lam : ℝ) : Set (Fin n → ℝ) :=
+  {q | lam = 1 / 2 ∨ q ∈ D_pos}
+
+instance (D_pos : Set (Fin n → ℝ)) (lam : ℝ) : DecidablePred (· ∈ midGuard D_pos lam) :=
+  fun _ => Classical.propDecidable _
+
+/-- `midGuard D_pos lam` is measurable whenever `D_pos` is measurable. -/
+theorem measurableSet_midGuard {D_pos : Set (Fin n → ℝ)} (h : MeasurableSet D_pos) (lam : ℝ) :
+    MeasurableSet (midGuard D_pos lam) :=
+  (MeasurableSet.const (lam = 1 / 2)).union h
+
 /-- Concrete skipping trials on `ℝ^n × ℝ^n` using `maskedForce D_pos gradU`, arbitrary inverse
 mass `invMass`, and Omelyan parameter `lam`, checking `D_fin` at all micro-step boundaries and
-`D_pos` at all Stage-3 midpoints. -/
+`midGuard D_pos lam` at all Stage-3 midpoints. -/
 def omelyanTrials (D_pos : Set (Fin n → ℝ)) [DecidablePred (· ∈ D_pos)]
     (D_fin : Set (Verlet.Phase (Fin n))) [DecidablePred (· ∈ D_fin)]
     (U : (Fin n → ℝ) → ℝ) (gradU : (Fin n → ℝ) → (Fin n → ℝ))
     (invMass : Matrix (Fin n) (Fin n) ℝ) (h lam : ℝ) : Trials (Verlet.Phase (Fin n)) :=
   fun k z =>
-    (omelyanRun D_pos D_fin (maskedForce D_pos gradU) invMass (h / (2 : ℝ) ^ k) lam (2 ^ k) z).map
+    (omelyanRun (midGuard D_pos lam) D_fin (maskedForce D_pos gradU) invMass
+      (h / (2 : ℝ) ^ k) lam (2 ^ k) z).map
       fun w => (Verlet.flip w, |generalHam U invMass w - generalHam U invMass z|)
+
+/-- At `lam = 1/2` and diagonal `invMass = Matrix.diagonal im`, `omelyanTrials` coincides
+identically with `SkippingWalnuts.leapfrogTrials`, even on non-convex `D_pos`. -/
+theorem omelyanTrials_half_diag_eq_leapfrogTrials (D_pos : Set (Fin n → ℝ))
+    [DecidablePred (· ∈ D_pos)] (D_fin : Set (Verlet.Phase (Fin n))) [DecidablePred (· ∈ D_fin)]
+    (U : (Fin n → ℝ) → ℝ) (gradU : (Fin n → ℝ) → (Fin n → ℝ)) (im : Fin n → ℝ) (h : ℝ) :
+    omelyanTrials D_pos D_fin U gradU (Matrix.diagonal im) h (1 / 2) =
+      leapfrogTrials D_pos D_fin U gradU im h := by
+  funext k z
+  have hs : omelyanStep (maskedForce D_pos gradU) (Matrix.diagonal im) (h / 2 ^ k) (1 / 2) =
+      leapfrogMicro (maskedForce D_pos gradU) im h k :=
+    funext fun w => omelyanStep_half_diag_eq_leapfrog _ _ _ _
+  have hH : generalHam U (Matrix.diagonal im) = leapfrogHam U im :=
+    funext fun w => generalHam_diagonal_eq_leapfrogHam _ _ _
+  have hr : omelyanRun (midGuard D_pos (1 / 2)) D_fin (maskedForce D_pos gradU)
+      (Matrix.diagonal im) (h / 2 ^ k) (1 / 2) (2 ^ k) z =
+      run (· ∈ D_fin) (leapfrogMicro (maskedForce D_pos gradU) im h k) (2 ^ k) z := by
+    ext w
+    rw [omelyanRun_eq_some, run_eq_some, hs]
+    simp [midGuard]
+  simp only [omelyanTrials, leapfrogTrials, trials, hr, hH]
 
 /-- Exact trial symmetry: discharges `Law.inverse` from `OmelyanMn2` reversibility and midpoint
 symmetry (`omelyanMidpoint_reverse_fst`). -/
@@ -425,7 +470,7 @@ theorem omelyanTrials_inverse
   · have hidx : 2 ^ k - i = (2 ^ k - 1 - i) + 1 := by omega
     rw [key i (le_of_lt hi), hidx, Function.iterate_succ_apply']
     change (omelyanMidpoint F invMass eps lam
-      (Verlet.flip (omelyanStep F invMass eps lam (φ^[2 ^ k - 1 - i] x)))).1 ∈ D_pos
+      (Verlet.flip (omelyanStep F invMass eps lam (φ^[2 ^ k - 1 - i] x)))).1 ∈ midGuard D_pos lam
     rw [omelyanMidpoint_reverse_fst]
     exact hmid (2 ^ k - 1 - i) (by omega)
   · rw [generalHam_flip, generalHam_flip, abs_sub_comm]
@@ -447,7 +492,7 @@ theorem measurableSet_omelyanTrials_isSome
   have heq : {z | (omelyanTrials D_pos D_fin U gradU invMass h lam k z).isSome} =
       (⋂ i : Fin (2 ^ k + 1), ((omelyanMicro F invMass h lam k)^[i.1]) ⁻¹' D_fin) ∩
       (⋂ i : Fin (2 ^ k), (fun z => (omelyanMidpoint F invMass (h / (2 : ℝ) ^ k) lam
-        ((omelyanMicro F invMass h lam k)^[i.1] z)).1) ⁻¹' D_pos) := by
+        ((omelyanMicro F invMass h lam k)^[i.1] z)).1) ⁻¹' (midGuard D_pos lam)) := by
     ext z
     simp only [Set.mem_ofPred_eq, omelyanTrials, Option.isSome_map, omelyanRun_isSome_iff,
       Set.mem_inter_iff, Set.mem_iInter, Set.mem_preimage]
@@ -458,7 +503,8 @@ theorem measurableSet_omelyanTrials_isSome
         fun h i hi => h ⟨i, hi⟩⟩
   rw [heq]
   exact (MeasurableSet.iInter fun (i : Fin (2 ^ k + 1)) => hDfin.preimage (hφ.iterate i.1)).inter
-    (MeasurableSet.iInter fun (i : Fin (2 ^ k)) => hDpos.preimage (hmid.comp (hφ.iterate i.1)))
+    (MeasurableSet.iInter fun (i : Fin (2 ^ k)) =>
+      (measurableSet_midGuard hDpos lam).preimage (hmid.comp (hφ.iterate i.1)))
 
 theorem measurable_omelyanTrials_errors
     (D_pos : Set (Fin n → ℝ)) [DecidablePred (· ∈ D_pos)] (hDpos : MeasurableSet D_pos)
@@ -479,9 +525,11 @@ theorem measurable_omelyanTrials_errors
     ext z
     by_cases hs : (omelyanTrials D_pos D_fin U gradU invMass h lam k z).isSome
     · simp only [Set.piecewise, Set.mem_ofPred_eq, hs, ↓reduceIte]
-      have hrun : (omelyanRun D_pos D_fin F invMass (h / (2 : ℝ) ^ k) lam (2 ^ k) z).isSome := by
+      have hrun : (omelyanRun (midGuard D_pos lam) D_fin F invMass
+          (h / (2 : ℝ) ^ k) lam (2 ^ k) z).isSome := by
         simpa [omelyanTrials, F] using hs
-      have hval : omelyanRun D_pos D_fin F invMass (h / (2 : ℝ) ^ k) lam (2 ^ k) z =
+      have hval : omelyanRun (midGuard D_pos lam) D_fin F invMass
+          (h / (2 : ℝ) ^ k) lam (2 ^ k) z =
           some (omelyanMacro F invMass h lam k z) :=
         (omelyanRun_eq_some _ _ _ _ _ _ _ _ _).mpr
           ⟨rfl, (omelyanRun_isSome_iff _ _ _ _ _ _ _ _).mp hrun⟩
@@ -542,10 +590,10 @@ theorem omelyanLaw (K : ℕ) (δ : ℝ)
       Verlet.measurePreserving_flip.comp (omelyanMacro_mp _ hF invMass h lam k)
     refine endpoint_mp _ k Φ hΦmp S hS ?_ ?_ ?_
     · intro x hx
-      have hrun : (omelyanRun D_pos D_fin (maskedForce D_pos gradU) invMass
+      have hrun : (omelyanRun (midGuard D_pos lam) D_fin (maskedForce D_pos gradU) invMass
           (h / (2 : ℝ) ^ k) lam (2 ^ k) x).isSome := by
         simpa [S, omelyanTrials] using hx
-      have hval : omelyanRun D_pos D_fin (maskedForce D_pos gradU) invMass
+      have hval : omelyanRun (midGuard D_pos lam) D_fin (maskedForce D_pos gradU) invMass
           (h / (2 : ℝ) ^ k) lam (2 ^ k) x =
           some (omelyanMacro (maskedForce D_pos gradU) invMass h lam k x) :=
         (omelyanRun_eq_some _ _ _ _ _ _ _ _ _).mpr
@@ -563,7 +611,7 @@ theorem omelyanLaw (K : ℕ) (δ : ℝ)
         dsimp only [S] at hΦx
         rw [Set.mem_ofPred_eq, Option.isSome_iff_exists] at hΦx
         obtain ⟨⟨y, e⟩, hy⟩ := hΦx
-        have hrun : omelyanRun D_pos D_fin (maskedForce D_pos gradU) invMass
+        have hrun : omelyanRun (midGuard D_pos lam) D_fin (maskedForce D_pos gradU) invMass
             (h / (2 : ℝ) ^ k) lam (2 ^ k) (Φ x) =
             some (omelyanMacro (maskedForce D_pos gradU) invMass h lam k (Φ x)) :=
           (omelyanRun_eq_some _ _ _ _ _ _ _ _ _).mpr ⟨rfl, by
@@ -582,7 +630,7 @@ theorem omelyanLaw (K : ℕ) (δ : ℝ)
         dsimp only [S] at hx
         rw [Set.mem_ofPred_eq, Option.isSome_iff_exists] at hx
         obtain ⟨⟨y, e⟩, hy⟩ := hx
-        have hrun : omelyanRun D_pos D_fin (maskedForce D_pos gradU) invMass
+        have hrun : omelyanRun (midGuard D_pos lam) D_fin (maskedForce D_pos gradU) invMass
             (h / (2 : ℝ) ^ k) lam (2 ^ k) x =
             some (omelyanMacro (maskedForce D_pos gradU) invMass h lam k x) :=
           (omelyanRun_eq_some _ _ _ _ _ _ _ _ _).mpr ⟨rfl, by
@@ -600,11 +648,11 @@ theorem omelyanLaw (K : ℕ) (δ : ℝ)
     exact measurable_skipMass_omelyanTrials K δ D_pos hDpos D_fin hDfin U hU gradU hgrad
       invMass h lam hk
 
-/-- Shipped general-metric U-turn predicate on a depth-`d` phase-space orbit
-(`nuts.rs:5036, 5273-5295, 6279, 6428`): `True` at depth `0`, and
-`mergedNoUTurn invMass (decide (1 ≤ d))` on the left and right halves at depth `d + 1`, checking
-`⟨ρ, M⁻¹ p_-⟩ ≥ 0 ∧ ⟨ρ, M⁻¹ p_+⟩ ≥ 0` on the cumulative momentum sum `ρ = ∑ p_k` (and on both
-cross-boundary spans when `d ≥ 1`). -/
+/-- Shipped general-metric U-turn predicate on a depth-`d` phase-space orbit matching
+`check_merged_no_u_turn` (`nuts.rs:5273-5295`, called at `6279` and `6428`): `True` at depth `0`,
+and `mergedNoUTurn invMass (decide (1 ≤ d))` on the left and right halves at depth `d + 1`,
+checking `⟨ρ, M⁻¹ p_-⟩ ≥ 0 ∧ ⟨ρ, M⁻¹ p_+⟩ ≥ 0` on the cumulative momentum sum `ρ = ∑ p_k` (and on
+both cross-boundary spans when `d ≥ 1`). -/
 def shippedNoUTurnGeneral (invMass : Matrix (Fin n) (Fin n) ℝ) :
     ∀ d, (Root d → Verlet.Phase (Fin n)) → Prop
   | 0, _ => True
@@ -880,7 +928,7 @@ theorem omelyan_exp_logWeight_eq_wt_ratio (D K : ℕ) (δ maxDeltaH : ℝ)
 
 end GeneralMetricLawAndGrowth
 
-/-! ## Section 3: Discharged Multivariate Correlated Gaussian Momentum Normalizer (`Matrix.PosDef`) -/
+/-! ## Section 3: Discharged Multivariate Correlated Gaussian Momentum Normalizer (`PosDef`) -/
 
 section CorrelatedGaussianMomentum
 
@@ -1223,7 +1271,10 @@ Instantiates `omelyan_general_stopped_marginal_invariant_restrict` with:
   `invMass.PosDef` proved via `SpdLdlGram.witness_2x2_spd_ldl`),
 - Non-zero Omelyan parameter `λ = 193 / 1000` (`λ ≠ 0`, `λ ≠ 1/2`),
 - Restricted-support domain `D_pos = {q | -2 < q 0}` / `D_fin = {z | -2 < z.1 0}`,
-- `U(q) = ((q 0)² + (q 1)²) / 2`, `D = 1`, `K = 1`, `h = 1 / 2`, `δ = 1 / 4`, `maxDeltaH = 1`,
+- `U(q) = ((q 0)² + (q 1)²) / 2`, `D = 1`, `K = 1`, `h = 1 / 2`, `δ = 1 / 4`, `maxDeltaH = 1`
+  (this `K = 1, λ = 193 / 1000` configuration exercises the general theorem jointly across both
+  micro-stepping and non-leapfrog `OmelyanMn2`; shipped Rust dispatches `OmelyanMn2` at `K = 0`
+  and leapfrog `λ = 1 / 2` at `K ≥ 1`, `nuts.rs:5969-6059`),
 proving:
 1. `invMass.PosDef` and `invMass 0 1 ≠ 0`,
 2. `IsProbabilityMeasure (gaussMomentumMeasure invMass hpos)` (correlated Gaussian momentum),
@@ -1299,7 +1350,9 @@ theorem omelyan_general_nondiag_witness :
     · simp only [omelyanMidpoint, generalDrift, Verlet.kick, hF0, z₀,
         Pi.add_apply, Pi.smul_apply, smul_eq_mul]
       norm_num
-  have hmid_mem : (omelyanMidpoint (maskedForce D_pos gradU) invMass (1 / 2) lam z₀).1 ∈ D_pos := by
+  have hmid_mem : (omelyanMidpoint (maskedForce D_pos gradU) invMass (1 / 2) lam z₀).1 ∈
+      midGuard D_pos lam := by
+    refine Or.inr ?_
     change (omelyanMidpoint F invMass (1 / 2) lam z₀).1 ∈ D_pos
     rw [hmid]; norm_num [D_pos]
   let q_mid : Fin 2 → ℝ := ![1, 1 / 2]

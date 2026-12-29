@@ -2750,6 +2750,8 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.SkippingWalnutsGeneralMetric.generalHam_diagonal_eq_leapfrogHam
 #print axioms Cascade.SkippingWalnutsGeneralMetric.omelyanRun_eq_some
 #print axioms Cascade.SkippingWalnutsGeneralMetric.omelyanRun_isSome_iff
+#print axioms Cascade.SkippingWalnutsGeneralMetric.measurableSet_midGuard
+#print axioms Cascade.SkippingWalnutsGeneralMetric.omelyanTrials_half_diag_eq_leapfrogTrials
 #print axioms Cascade.SkippingWalnutsGeneralMetric.omelyanTrials_inverse
 #print axioms Cascade.SkippingWalnutsGeneralMetric.measurableSet_omelyanTrials_isSome
 #print axioms Cascade.SkippingWalnutsGeneralMetric.measurable_omelyanTrials_errors
