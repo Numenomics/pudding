@@ -664,9 +664,9 @@ theorem arrowhead_schur_joint_log_density_exact {m n : ℕ}
 index sets `[Fintype U] [Fintype V]`: given a discrete core pmf `π_U : U → ℝ` and a
 normalized discrete conditional kernel `K : U → V → ℝ`, the product lift
 `lift π_U K (u, v) = π_U u * K u v` recovers marginal `π_U` and total mass `1`, and lifting
-any discrete core approximation `q_U : U → ℝ` through `K` preserves finite-sum TV and KL
-divergence identically. (Formalized for finite discrete spaces `[Fintype U] [Fintype V]`,
-not continuous Gaussian measures.) -/
+any discrete core approximation `q_U : U → ℝ` satisfying `π_U u = 0 → q_U u = 0` through `K`
+preserves finite-sum TV and KL divergence identically. (Formalized for finite discrete spaces
+`[Fintype U] [Fintype V]`, not continuous Gaussian measures.) -/
 theorem schur_lift_preserves_joint_and_divergences
     {U V : Type*} [Fintype U] [Fintype V]
     (π_U q_U : U → ℝ) (K : U → V → ℝ)

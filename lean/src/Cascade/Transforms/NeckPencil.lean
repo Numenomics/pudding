@@ -11,9 +11,11 @@ import Mathlib.Tactic
 Formalizes the mathematical foundations of `NeckPencilTransport` (`neck_pencil.rs`):
 
 1. **Affine-invariant Hessian pencil similarity** (`pencil_affine_similar`,
-   `pencil_affine_generalized_eigen`): under any invertible affine reparameterization `z ↦ A z`,
-   the transformed Hessian pencil `(Aᵀ H₁ A)⁻¹ (Aᵀ H₂ A)` is similar to `H₁⁻¹ H₂`, preserving all
-   generalized eigenvalues and geometric multiplicities identically.
+   `pencil_affine_generalized_eigen`): under an invertible linear reparameterization `z ↦ A z`,
+   `pencil_affine_similar` proves the transformed Hessian pencil `(Aᵀ H₁ A)⁻¹ (Aᵀ H₂ A)` is
+   conjugate to `H₁⁻¹ H₂` via `A⁻¹`, and `pencil_affine_generalized_eigen` maps generalized
+   eigenvectors of `(H₁, H₂)` via `A⁻¹` to generalized eigenvectors of `(Aᵀ H₁ A, Aᵀ H₂ A)`
+   with the same eigenvalue `λ`.
 2. **Rank-1 cross-term cancellation & codimension-1 subspace dimension bounds**
    (`neck_pencil_subspace_eigen`, `neck_pencil_multiplicity_ge`,
    `neck_pencil_affine_multiplicity_ge`): for any scale-coupled child group with prior term
@@ -32,10 +34,12 @@ Formalizes the mathematical foundations of `NeckPencilTransport` (`neck_pencil.r
    with `K₀ - S Q` left-multiplies the frame `F = [Q; K₀]` by a lower block-unitriangular matrix
    of exact determinant `1`, preserving invertibility and volume for any shear `S` (including
    James-Stein empirical Bayes estimates).
-5. **Multi-driver saturated transport bijectivity, core change of variables, and `C²` flat-top
+5. **Multi-driver saturated transport bijectivity, core change of variables, and flat-top
    saturation** (`multiDriverCore_bijective`, `multiDriverCore_lintegral`,
    `neckPencil_bijective`, `flatTopSat_eq_id`, `flatTopSat_abs_lt`,
-   `hasDerivAt_flatTopSat_core`, `hasDerivAt_flatTopSat_pos_wing`).
+   `hasDerivAt_flatTopSat_core`, `hasDerivAt_flatTopSat_pos_wing`; global `C²` smoothness across
+   the boundary `|t| = 3B/4` is not formalized here — only first derivatives on the open core and
+   positive wing are proved).
 6. **Block-orthogonal gauge invariance** (`orthogonal_preserves_norm_sq`,
    `orthogonal_abs_det_one`, `orthogonal_commutes_group_scale`).
 7. **Neck-mass scaling (`κ/n`) prior-vs-likelihood separation** (`fiber_marginal_lintegral`,
@@ -82,8 +86,8 @@ theorem pencil_affine_similar {d : ℕ}
         = A_inv * H₁_inv * (A_invᵀ * Aᵀ) * H₂ * A := by simp only [Matrix.mul_assoc]
       _ = A_inv * (H₁_inv * H₂) * A := by rw [hAt, Matrix.mul_one]; simp only [Matrix.mul_assoc]
 
-/-- Generalized eigenvectors of `(H₁, H₂)` map bijectively via `A⁻¹` to generalized eigenvectors
-of `(Aᵀ H₁ A, Aᵀ H₂ A)` with the exact same eigenvalue `λ`. -/
+/-- Generalized eigenvectors of `(H₁, H₂)` map via `A⁻¹` to generalized eigenvectors
+of `(Aᵀ H₁ A, Aᵀ H₂ A)` with the same eigenvalue `λ` (given `A * A_inv = 1`). -/
 theorem pencil_affine_generalized_eigen {d : ℕ}
     (A A_inv H₁ H₂ : Matrix (Fin d) (Fin d) ℝ)
     (hAA : A * A_inv = 1) (lam : ℝ) (e : Fin d → ℝ)
@@ -98,7 +102,7 @@ theorem pencil_affine_generalized_eigen {d : ℕ}
     _ = lam • ((Aᵀ * H₁ * A) *ᵥ (A_inv *ᵥ e)) := by
         simp only [Matrix.mul_assoc, Matrix.mulVec_mulVec]
 
-/-! ## 2. Exact `(m - 1)` Generalized-Eigenvalue Multiplicity Lemma -/
+/-! ## 2. Rank-1 Cancellation & Codimension-1 Subspace Dimension Bounds -/
 
 /-- Action of the prior negative Hessian of a scale-coupled child group
 `-(1/2) exp(-2 aᵀ z) (z - μ)ᵀ P (z - μ)` at point `z` on a vector `e`:
@@ -251,7 +255,7 @@ theorem complementShear_bijective {nq r : ℕ} (S : Matrix (Fin r) (Fin nq) ℝ)
     dsimp only
     rw [Matrix.mulVec_mulVec, h1, Matrix.one_mulVec]
 
-/-! ## 5. Multi-Driver Saturated Transport & `C²` Flat-Top Saturation -/
+/-! ## 5. Multi-Driver Saturated Transport & Flat-Top Saturation -/
 
 /-- Multi-driver nonlinear core map on `(q, t, b)`: rescales each child coordinate `q_j` belonging
 to driver group `group j` by `exp(φ (t (group j)))`, leaving drivers `t` and leftover coordinates
@@ -339,8 +343,9 @@ theorem neckPencil_bijective {d nc K r : ℕ}
       simp [Matrix.mulVec_mulVec, hBF, Matrix.one_mulVec]
   exact haff.comp (equivCoords.bijective.comp (multiDriverCore_bijective group φ))
 
-/-- Smooth `C²` flat-top log-scale saturation map with bound `B > 0` and linear core `[-3B/4, 3B/4]`,
-matching `smooth_log_scale` in `neck_pencil.rs`. -/
+/-- Flat-top log-scale saturation map with bound `B > 0` and linear core `[-3B/4, 3B/4]`,
+matching `smooth_log_scale` in `neck_pencil.rs` (first derivatives are proved on the open core and
+positive wing; global `C²` smoothness across `|t| = 3B/4` is unformalized here). -/
 def flatTopSat (B t : ℝ) : ℝ :=
   if |t| ≤ (3 / 4 : ℝ) * B then t
   else if 0 ≤ t then (3 / 4 : ℝ) * B + (1 / 4 : ℝ) * B * Real.tanh ((t - (3 / 4 : ℝ) * B) / ((1 / 4 : ℝ) * B))
