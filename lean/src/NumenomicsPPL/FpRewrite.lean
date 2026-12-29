@@ -32,10 +32,9 @@ theorem denote_expr_congr (h : ∀ x, f.fn x = g.fn x) :
   rw [heq]
 
 /-- Pointwise equality gives exact reconstruction by the identity kernel. -/
-def soundRewrite_expr_congr (h : ∀ x, f.fn x = g.fn x) :
-    SoundRewrite X X (DensitySpec.mk base (before ++ f :: after)).denote where
-  ν := (DensitySpec.mk base (before ++ g :: after)).denote
-  K := Kernel.id
+theorem soundRewrite_expr_congr (h : ∀ x, f.fn x = g.fn x) :
+    SoundRewrite (DensitySpec.mk base (before ++ f :: after)).denote
+      (DensitySpec.mk base (before ++ g :: after)).denote Kernel.id where
   markov := inferInstance
   sound := by
     rw [← denote_expr_congr base before after h]

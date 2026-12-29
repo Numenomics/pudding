@@ -413,15 +413,52 @@ theorem multiObsMasked_grouped_density_factorization {G M : ℕ} {N : Fin M → 
   have hP : 0 < (q g).P := multiObsMaskedGroupLogQuad_precision_pos μ τ grp missing y c s σ hτ g
   exact (exp_logQuad_eval_eq_marginal_mul_gaussianPDFReal (q g) hP (α g)).symm
 
-/-! ## Measure-theoretic `SoundRewrite` and exact marginal integral -/
+/-! ## Measure-theoretic `FiberwiseSoundRewrite` and exact marginal integral -/
 
-/-- Transport a `SoundRewrite` along a measure equality, preserving `ν` and `K` definitionally. -/
-private def soundRewrite_of_eq {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
-    {μ₁ μ₂ : Measure X} (r : SoundRewrite X Y μ₁) (h : μ₁ = μ₂) : SoundRewrite X Y μ₂ where
-  ν := r.ν
-  K := r.K
-  markov := r.markov
-  sound := r.sound.trans h
+lemma measurable_multiObsMaskedGroup_P {Θ : Type*} [MeasurableSpace Θ] {G M : ℕ} {N : Fin M → ℕ}
+    (μ τ : Fin G → Θ → ℝ)
+    (grp : ∀ m : Fin M, Fin (N m) → Fin G)
+    (missing : ∀ m : Fin M, Fin (N m) → Bool)
+    (y : ∀ m : Fin M, Fin (N m) → ℝ)
+    (c s σ : ∀ m : Fin M, Fin (N m) → Θ → ℝ)
+    (hτ : ∀ g, Measurable (τ g))
+    (hs : ∀ m i, Measurable (s m i)) (hσ : ∀ m i, Measurable (σ m i)) (g : Fin G) :
+    Measurable (fun θ =>
+      (multiObsMaskedGroupLogQuad (fun g' => μ g' θ) (fun g' => τ g' θ) grp missing y
+        (fun m i => c m i θ) (fun m i => s m i θ) (fun m i => σ m i θ) g).P) := by
+  change Measurable (fun θ =>
+    1 / (τ g θ) ^ 2 +
+      ∑ m : Fin M, ∑ i ∈ Finset.univ.filter (fun i : Fin (N m) => grp m i = g),
+        if missing m i then 0 else (s m i θ) ^ 2 / (σ m i θ) ^ 2)
+  refine (measurable_const.div ((hτ g).pow_const 2)).add ?_
+  refine Finset.measurable_sum _ fun m _ => Finset.measurable_sum _ fun i _ => ?_
+  cases missing m i
+  · simp only [Bool.false_eq_true, ↓reduceIte]
+    exact ((hs m i).pow_const 2).div ((hσ m i).pow_const 2)
+  · simp
+
+lemma measurable_multiObsMaskedGroup_b {Θ : Type*} [MeasurableSpace Θ] {G M : ℕ} {N : Fin M → ℕ}
+    (μ τ : Fin G → Θ → ℝ)
+    (grp : ∀ m : Fin M, Fin (N m) → Fin G)
+    (missing : ∀ m : Fin M, Fin (N m) → Bool)
+    (y : ∀ m : Fin M, Fin (N m) → ℝ)
+    (c s σ : ∀ m : Fin M, Fin (N m) → Θ → ℝ)
+    (hμ : ∀ g, Measurable (μ g)) (hτ : ∀ g, Measurable (τ g))
+    (hc : ∀ m i, Measurable (c m i)) (hs : ∀ m i, Measurable (s m i))
+    (hσ : ∀ m i, Measurable (σ m i)) (g : Fin G) :
+    Measurable (fun θ =>
+      (multiObsMaskedGroupLogQuad (fun g' => μ g' θ) (fun g' => τ g' θ) grp missing y
+        (fun m i => c m i θ) (fun m i => s m i θ) (fun m i => σ m i θ) g).b) := by
+  change Measurable (fun θ =>
+    μ g θ / (τ g θ) ^ 2 +
+      ∑ m : Fin M, ∑ i ∈ Finset.univ.filter (fun i : Fin (N m) => grp m i = g),
+        if missing m i then 0 else s m i θ * (y m i - c m i θ) / (σ m i θ) ^ 2)
+  refine ((hμ g).div ((hτ g).pow_const 2)).add ?_
+  refine Finset.measurable_sum _ fun m _ => Finset.measurable_sum _ fun i _ => ?_
+  cases missing m i
+  · simp only [Bool.false_eq_true, ↓reduceIte]
+    exact ((hs m i).mul (measurable_const.sub (hc m i))).div ((hσ m i).pow_const 2)
+  · simp
 
 /-- Soundness of Pass 4 multi-observation affine-Gaussian + `Stage::Data` `| mi(mask)`
 block-diagonal elimination.
@@ -431,10 +468,10 @@ Eliminates an independent 1D Gaussian latent vector `α : Fin G → ℝ` with pr
 `y_m[i] ~ N(c m i θ + s m i θ * α[grp m i], σ m i θ) | mi(missing m i)` (`σ m i θ > 0`,
 arbitrary slopes `s m i θ ∈ ℝ`, arbitrary offsets `c m i θ ∈ ℝ`, data-only masks `missing m i`).
 
-Returns a `SoundRewrite (Θ × (Fin G → ℝ)) Θ` whose reduced measure `ν` adds the exact marginal
-log-density `∑ g, (multiObsMaskedGroupLogQuad ... g).marginalLogZ` and whose Markov kernel `K`
-reconstructs `α[g] | θ ~ N(η_g(θ) / Λ_g(θ), 1 / Λ_g(θ))` independently across `g : Fin G`. -/
-def logQuad_multiObsMasked_blockDiag_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ)
+Exposes in its `FiberwiseSoundRewrite` type the reduced measure `ν` adding
+`∑ g, (multiObsMaskedGroupLogQuad ... g).marginalLogZ` and the fiberwise Markov kernel `K`
+reconstructing `α[g] | θ ~ N(η_g(θ) / Λ_g(θ), 1 / Λ_g(θ))` independently across `g : Fin G`. -/
+theorem logQuad_multiObsMasked_blockDiag_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ)
     (G M : ℕ) (N : Fin M → ℕ)
     (μ τ : Fin G → Θ → ℝ)
     (grp : ∀ m : Fin M, Fin (N m) → Fin G)
@@ -445,13 +482,32 @@ def logQuad_multiObsMasked_blockDiag_sound {Θ : Type*} [MeasurableSpace Θ] (μ
     (hc : ∀ m i, Measurable (c m i)) (hs : ∀ m i, Measurable (s m i))
     (hσ : ∀ m i, Measurable (σ m i))
     (hτpos : ∀ g θ, 0 < τ g θ) (hσpos : ∀ m i θ, 0 < σ m i θ) :
-    SoundRewrite (Θ × (Fin G → ℝ)) Θ
+    FiberwiseSoundRewrite
       ((μΘ.prod (Measure.pi fun _ : Fin G => (volume : Measure ℝ))).withDensity
         (fun p => ENNReal.ofReal (Real.exp
           ((∑ g : Fin G, normalLogPdf (p.2 g) (μ g p.1) (τ g p.1)) +
             ∑ m : Fin M, ∑ i : Fin (N m),
               maskedNormalLogPdf (missing m i) (y m i) (c m i p.1) (s m i p.1)
-                (p.2 (grp m i)) (σ m i p.1))))) := by
+                (p.2 (grp m i)) (σ m i p.1)))))
+      (μΘ.withDensity fun θ => ENNReal.ofReal (Real.exp
+        (∑ g : Fin G,
+          (multiObsMaskedGroupLogQuad (fun g' => μ g' θ) (fun g' => τ g' θ) grp missing y
+            (fun m i => c m i θ) (fun m i => s m i θ) (fun m i => σ m i θ) g).marginalLogZ)))
+      (Kernel.id ×ₖ gaussBlockKernel G
+        (fun g θ =>
+          (multiObsMaskedGroupLogQuad (fun g' => μ g' θ) (fun g' => τ g' θ) grp missing y
+            (fun m i => c m i θ) (fun m i => s m i θ) (fun m i => σ m i θ) g).b /
+          (multiObsMaskedGroupLogQuad (fun g' => μ g' θ) (fun g' => τ g' θ) grp missing y
+            (fun m i => c m i θ) (fun m i => s m i θ) (fun m i => σ m i θ) g).P)
+        (fun g θ =>
+          invPrec (multiObsMaskedGroupLogQuad (fun g' => μ g' θ) (fun g' => τ g' θ) grp missing y
+            (fun m i => c m i θ) (fun m i => s m i θ) (fun m i => σ m i θ) g).P)
+        (fun g =>
+          (measurable_multiObsMaskedGroup_b μ τ grp missing y c s σ hμ hτ hc hs hσ g).div
+            (measurable_multiObsMaskedGroup_P μ τ grp missing y c s σ hτ hs hσ g))
+        (fun g =>
+          measurable_invPrec
+            (measurable_multiObsMaskedGroup_P μ τ grp missing y c s σ hτ hs hσ g))) := by
   let P : Fin G → Θ → ℝ := fun g θ =>
     (multiObsMaskedGroupLogQuad (fun g' => μ g' θ) (fun g' => τ g' θ) grp missing y
       (fun m i => c m i θ) (fun m i => s m i θ) (fun m i => σ m i θ) g).P
@@ -461,28 +517,10 @@ def logQuad_multiObsMasked_blockDiag_sound {Θ : Type*} [MeasurableSpace Θ] (μ
   let c₀ : Fin G → Θ → ℝ := fun g θ =>
     (multiObsMaskedGroupLogQuad (fun g' => μ g' θ) (fun g' => τ g' θ) grp missing y
       (fun m i => c m i θ) (fun m i => s m i θ) (fun m i => σ m i θ) g).c
-  have hP : ∀ g, Measurable (P g) := fun g => by
-    change Measurable (fun θ =>
-      1 / (τ g θ) ^ 2 +
-        ∑ m : Fin M, ∑ i ∈ Finset.univ.filter (fun i : Fin (N m) => grp m i = g),
-          if missing m i then 0 else (s m i θ) ^ 2 / (σ m i θ) ^ 2)
-    refine (measurable_const.div ((hτ g).pow_const 2)).add ?_
-    refine Finset.measurable_sum _ fun m _ => Finset.measurable_sum _ fun i _ => ?_
-    cases missing m i
-    · simp only [Bool.false_eq_true, ↓reduceIte]
-      exact ((hs m i).pow_const 2).div ((hσ m i).pow_const 2)
-    · simp
-  have hb : ∀ g, Measurable (b g) := fun g => by
-    change Measurable (fun θ =>
-      μ g θ / (τ g θ) ^ 2 +
-        ∑ m : Fin M, ∑ i ∈ Finset.univ.filter (fun i : Fin (N m) => grp m i = g),
-          if missing m i then 0 else s m i θ * (y m i - c m i θ) / (σ m i θ) ^ 2)
-    refine ((hμ g).div ((hτ g).pow_const 2)).add ?_
-    refine Finset.measurable_sum _ fun m _ => Finset.measurable_sum _ fun i _ => ?_
-    cases missing m i
-    · simp only [Bool.false_eq_true, ↓reduceIte]
-      exact ((hs m i).mul (measurable_const.sub (hc m i))).div ((hσ m i).pow_const 2)
-    · simp
+  have hP : ∀ g, Measurable (P g) :=
+    measurable_multiObsMaskedGroup_P μ τ grp missing y c s σ hτ hs hσ
+  have hb : ∀ g, Measurable (b g) :=
+    measurable_multiObsMaskedGroup_b μ τ grp missing y c s σ hμ hτ hc hs hσ
   have hc₀ : ∀ g, Measurable (c₀ g) := fun g => by
     change Measurable (fun θ =>
       -((μ g θ) ^ 2) / (2 * (τ g θ) ^ 2) - Real.log (τ g θ) - (1 / 2) * Real.log (2 * Real.pi) +
@@ -503,7 +541,7 @@ def logQuad_multiObsMasked_blockDiag_sound {Θ : Type*} [MeasurableSpace Θ] (μ
     multiObsMaskedGroupLogQuad_precision_pos (fun g' => μ g' θ) (fun g' => τ g' θ)
       grp missing y (fun m i => c m i θ) (fun m i => s m i θ) (fun m i => σ m i θ)
       (fun g' => hτpos g' θ) g
-  let hbase := logQuad_blockDiag_sound μΘ G P b c₀ hP hb hc₀ hPpos
+  have hbase := logQuad_blockDiag_sound μΘ G P b c₀ hP hb hc₀ hPpos
   have heq :
       ((μΘ.prod (Measure.pi fun _ : Fin G => (volume : Measure ℝ))).withDensity
         (fun p => ENNReal.ofReal (Real.exp
@@ -520,7 +558,40 @@ def logQuad_multiObsMasked_blockDiag_sound {Θ : Type*} [MeasurableSpace Θ] (μ
     exact (multiObsMasked_grouped_logQuad_eq (fun g' => μ g' p.1) (fun g' => τ g' p.1)
       grp missing y (fun m i => c m i p.1) (fun m i => s m i p.1) (fun m i => σ m i p.1) p.2
       (fun g' => hτpos g' p.1) (fun m i => hσpos m i p.1)).symm
-  exact soundRewrite_of_eq hbase heq
+  rw [← heq]
+  exact hbase
+
+/-- Fiberwise preservation (`IsFiberwiseKernel`) for multi-observation masked `BlockDiag`
+Gaussian elimination. -/
+theorem logQuad_multiObsMasked_blockDiag_fiberwise {Θ : Type*} [MeasurableSpace Θ]
+    (G M : ℕ) (N : Fin M → ℕ)
+    (μ τ : Fin G → Θ → ℝ)
+    (grp : ∀ m : Fin M, Fin (N m) → Fin G)
+    (missing : ∀ m : Fin M, Fin (N m) → Bool)
+    (y : ∀ m : Fin M, Fin (N m) → ℝ)
+    (c s σ : ∀ m : Fin M, Fin (N m) → Θ → ℝ)
+    (hμ : ∀ g, Measurable (μ g)) (hτ : ∀ g, Measurable (τ g))
+    (hc : ∀ m i, Measurable (c m i)) (hs : ∀ m i, Measurable (s m i))
+    (hσ : ∀ m i, Measurable (σ m i)) :
+    IsFiberwiseKernel
+      (Kernel.id ×ₖ gaussBlockKernel G
+        (fun g θ =>
+          (multiObsMaskedGroupLogQuad (fun g' => μ g' θ) (fun g' => τ g' θ) grp missing y
+            (fun m i => c m i θ) (fun m i => s m i θ) (fun m i => σ m i θ) g).b /
+          (multiObsMaskedGroupLogQuad (fun g' => μ g' θ) (fun g' => τ g' θ) grp missing y
+            (fun m i => c m i θ) (fun m i => s m i θ) (fun m i => σ m i θ) g).P)
+        (fun g θ =>
+          invPrec (multiObsMaskedGroupLogQuad (fun g' => μ g' θ) (fun g' => τ g' θ) grp missing y
+            (fun m i => c m i θ) (fun m i => s m i θ) (fun m i => σ m i θ) g).P)
+        (fun g =>
+          (measurable_multiObsMaskedGroup_b μ τ grp missing y c s σ hμ hτ hc hs hσ g).div
+            (measurable_multiObsMaskedGroup_P μ τ grp missing y c s σ hτ hs hσ g))
+        (fun g =>
+          measurable_invPrec
+            (measurable_multiObsMaskedGroup_P μ τ grp missing y c s σ hτ hs hσ g))) :=
+  logQuad_blockDiag_fiberwise G _ _
+    (measurable_multiObsMaskedGroup_P μ τ grp missing y c s σ hτ hs hσ)
+    (measurable_multiObsMaskedGroup_b μ τ grp missing y c s σ hμ hτ hc hs hσ)
 
 /-- Exact Lebesgue marginalization integral over `α ∈ ℝ^G`: integrating the pre-density over
 `α : Fin G → ℝ` equals the post-density `exp(∑ g, (q g).marginalLogZ)` pointwise in `θ`. -/
@@ -540,7 +611,7 @@ theorem logQuad_multiObsMasked_blockDiag_marginal_lintegral {G M : ℕ} {N : Fin
     ENNReal.ofReal (Real.exp
       (∑ g : Fin G, (multiObsMaskedGroupLogQuad μ τ grp missing y c s σ g).marginalLogZ)) := by
   let q := multiObsMaskedGroupLogQuad μ τ grp missing y c s σ
-  let hrew := logQuad_multiObsMasked_blockDiag_sound (Measure.dirac ()) G M N
+  have hrew := logQuad_multiObsMasked_blockDiag_sound (Measure.dirac ()) G M N
     (fun g _ => μ g) (fun g _ => τ g) grp missing y
     (fun m i _ => c m i) (fun m i _ => s m i) (fun m i _ => σ m i)
     (fun _ => measurable_const) (fun _ => measurable_const)
@@ -578,10 +649,10 @@ theorem logQuad_multiObsMasked_blockDiag_marginal_lintegral {G M : ℕ} {N : Fin
       refine Finset.measurable_sum _ fun g _ => ?_
       unfold LogQuad.eval
       fun_prop
-  have hpost : hrew.ν Set.univ =
+  have hpost :
+      ((Measure.dirac ()).withDensity
+        (fun _ => ENNReal.ofReal (Real.exp (∑ g : Fin G, (q g).marginalLogZ)))) Set.univ =
       ENNReal.ofReal (Real.exp (∑ g : Fin G, (q g).marginalLogZ)) := by
-    change ((Measure.dirac ()).withDensity
-      (fun _ => ENNReal.ofReal (Real.exp (∑ g : Fin G, (q g).marginalLogZ)))) Set.univ = _
     rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ, lintegral_dirac]
   rw [← hpre, ← huniv, hpost]
 

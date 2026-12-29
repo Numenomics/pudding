@@ -41,6 +41,15 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.SoundRewrite.comp
 #print axioms NumenomicsPPL.SoundRewrite.preserves_univ
 #print axioms NumenomicsPPL.SoundRewrite.ofDeterministic
+#print axioms NumenomicsPPL.FiberwiseSoundRewrite.preserves_univ
+#print axioms NumenomicsPPL.FiberwiseSoundRewrite.marginal_eq
+#print axioms NumenomicsPPL.isFiberwiseKernel_iff_map_fst
+#print axioms NumenomicsPPL.isFiberwiseKernel_id_prod
+#print axioms NumenomicsPPL.const_kernel_soundRewrite_iff
+#print axioms NumenomicsPPL.const_kernel_not_fiberwise
+#print axioms NumenomicsPPL.const_kernel_not_fiberwiseSoundRewrite
+#print axioms NumenomicsPPL.wrong_target_not_fiberwiseSoundRewrite
+#print axioms NumenomicsPPL.const_kernel_fails_on_real
 
 -- FpRewrite
 #print axioms NumenomicsPPL.denote_expr_congr
@@ -81,11 +90,19 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.hmmJointWeight_snoc
 #print axioms NumenomicsPPL.hmm_forward_vec_eq_sum
 #print axioms NumenomicsPPL.hmm_forward_eq_sum
+#print axioms NumenomicsPPL.discretePosteriorKernel_fiberwise
 #print axioms NumenomicsPPL.discrete_marginal_sound
+#print axioms NumenomicsPPL.measurable_hmmJointWeight
 #print axioms NumenomicsPPL.hmm_marginal_sound
+#print axioms NumenomicsPPL.hmm_marginal_fiberwise
+#print axioms NumenomicsPPL.hmm_forward_mul_ffbsCondProb
+#print axioms NumenomicsPPL.hmm_ffbs_factorization
 #print axioms NumenomicsPPL.hmmJointWeight_eq_delete_mul
 #print axioms NumenomicsPPL.hmm_deletion_loo_identity
 #print axioms NumenomicsPPL.hmm_deletion_state_marginal
+#print axioms NumenomicsPPL.hmm_forward_backward_split
+#print axioms NumenomicsPPL.hmm_forward_backward_state_marginal
+#print axioms NumenomicsPPL.hmm_forward_backward_deletion_marginal
 
 -- LogQuad
 #print axioms NumenomicsPPL.sufficient_stats_normal_sum
@@ -107,17 +124,22 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.ofReal_exp_logQuad_eval_eq
 #print axioms NumenomicsPPL.logQuad_integral_eq
 #print axioms NumenomicsPPL.logQuad_lintegral_eq
+#print axioms NumenomicsPPL.measurable_invPrec
 #print axioms NumenomicsPPL.gaussBlockKernel_apply
 #print axioms NumenomicsPPL.logQuad_eliminate_sound
+#print axioms NumenomicsPPL.logQuad_eliminate_fiberwise
 #print axioms NumenomicsPPL.logQuad_blockDiag_sound
+#print axioms NumenomicsPPL.logQuad_blockDiag_fiberwise
 
 -- LogQuadMv
+#print axioms NumenomicsPPL.measurable_cholesky_mean
 #print axioms NumenomicsPPL.sum_quadForm_eq_trace_outer
 #print axioms NumenomicsPPL.logQuadMv_group_prior_hoist
 #print axioms NumenomicsPPL.logQuadMv_add
 #print axioms NumenomicsPPL.logQuadMv_complete_square
 #print axioms NumenomicsPPL.logQuadMv_lintegral_eq
 #print axioms NumenomicsPPL.logQuad_blockDiag_mv_sound
+#print axioms NumenomicsPPL.logQuad_blockDiag_mv_fiberwise
 
 -- LogQuadNonCentered
 #print axioms NumenomicsPPL.nonCentered_normal_logQuad_eq
@@ -130,7 +152,10 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.nonCentered_conditional_pushforward_eq
 #print axioms NumenomicsPPL.nonCenteredGroupLogQuad_precision_pos
 #print axioms NumenomicsPPL.nonCentered_grouped_logQuad_eq
+#print axioms NumenomicsPPL.measurable_nonCenteredGroup_P
+#print axioms NumenomicsPPL.measurable_nonCenteredGroup_b
 #print axioms NumenomicsPPL.logQuad_nonCentered_blockDiag_sound
+#print axioms NumenomicsPPL.logQuad_nonCentered_blockDiag_fiberwise
 #print axioms NumenomicsPPL.nonCentered_mv_logQuad_eq
 #print axioms NumenomicsPPL.nonCentered_mv_prec_symm
 #print axioms NumenomicsPPL.nonCentered_mv_prec_posDef
@@ -138,7 +163,9 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.nonCentered_mv_conditional_mean_equiv
 #print axioms NumenomicsPPL.nonCentered_mv_conditional_cov_equiv
 #print axioms NumenomicsPPL.nonCentered_mv_grouped_logQuad_eq
+#print axioms NumenomicsPPL.measurable_nonCenteredMvGroup_b
 #print axioms NumenomicsPPL.logQuad_nonCentered_blockDiag_mv_sound
+#print axioms NumenomicsPPL.logQuad_nonCentered_blockDiag_mv_fiberwise
 
 -- LogQuadMultiObsMasked
 #print axioms NumenomicsPPL.obsWeight_mem
@@ -161,7 +188,10 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.multiObsMaskedGroupLogQuad_all_missing
 #print axioms NumenomicsPPL.multiObsMasked_grouped_logQuad_eq
 #print axioms NumenomicsPPL.multiObsMasked_grouped_density_factorization
+#print axioms NumenomicsPPL.measurable_multiObsMaskedGroup_P
+#print axioms NumenomicsPPL.measurable_multiObsMaskedGroup_b
 #print axioms NumenomicsPPL.logQuad_multiObsMasked_blockDiag_sound
+#print axioms NumenomicsPPL.logQuad_multiObsMasked_blockDiag_fiberwise
 #print axioms NumenomicsPPL.logQuad_multiObsMasked_blockDiag_marginal_lintegral
 
 -- NonCenter
@@ -173,7 +203,9 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.nonCenter_pushforward_normal
 #print axioms NumenomicsPPL.nonCenter_pushforward_normal_plate
 #print axioms NumenomicsPPL.nonCenter_sound_1d
+#print axioms NumenomicsPPL.measurable_nonCenterPlateMap
 #print axioms NumenomicsPPL.nonCenter_plate_sound
+#print axioms NumenomicsPPL.measurable_nonCenterMap
 #print axioms NumenomicsPPL.nonCenter_sound
 
 -- OrderedSoftplus
@@ -257,9 +289,12 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.dependent_support_couples_marginal
 #print axioms NumenomicsPPL.exact_normalization_single
 #print axioms NumenomicsPPL.measurableSet_supportSet
+#print axioms NumenomicsPPL.measurableSet_prefixSupportSet
 #print axioms NumenomicsPPL.PriorModel.jointDensity_eq_exp_sum
 #print axioms NumenomicsPPL.conditionalPriorKernel_apply
 #print axioms NumenomicsPPL.conditionalPriorKernel_isMarkov
+#print axioms NumenomicsPPL.supportedConditionalPriorKernel_apply_of_mem
+#print axioms NumenomicsPPL.supportedConditionalPriorKernel_isMarkov
 #print axioms NumenomicsPPL.factorTarget_targets
 #print axioms NumenomicsPPL.factorTarget_eq_of_targets
 #print axioms NumenomicsPPL.factorIndexEquiv_targets
@@ -271,6 +306,7 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.snocCoord_map_prod
 #print axioms NumenomicsPPL.pi_fin_zero_eq_dirac
 #print axioms NumenomicsPPL.measurable_prefixDensity
+#print axioms NumenomicsPPL.ae_mem_prefixSupportSet
 #print axioms NumenomicsPPL.exact_normalization_prefix_of_admitted
 #print axioms NumenomicsPPL.prefixProductMeasure_eq_admittedPrefixMeasure
 #print axioms NumenomicsPPL.factorProductMeasure_eq_admittedPrefixMeasure
@@ -283,6 +319,11 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.truncated_normal_positive_mass_ne_one
 #print axioms NumenomicsPPL.duplicate_standard_normal_mass_ne_one
 #print axioms NumenomicsPPL.raw_potential_shift_mass_ne_one
+#print axioms NumenomicsPPL.lintegral_exponential_eq_one
+#print axioms NumenomicsPPL.lintegral_normal_zero_scale_eq_one
+#print axioms NumenomicsPPL.expNormalModel_admitted
+#print axioms NumenomicsPPL.expNormalModel_normalized
+#print axioms NumenomicsPPL.witness_exp_normal_priorModel
 
 -- DependentBijector
 #print axioms NumenomicsPPL.lower_triangular_det_eq_prod
@@ -403,6 +444,16 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.denseGp_fiberwise
 
 -- WienerSurvival
+#print axioms NumenomicsPPL.erfc_eq_exp_neg_sq_mul_erfcx
+#print axioms NumenomicsPPL.erfc_reflection
+#print axioms NumenomicsPPL.erfcx_reflection
+#print axioms NumenomicsPPL.erfc_eq_two_sub_exp_neg_sq_mul_erfcx_neg
+#print axioms NumenomicsPPL.erfcx_zero
+#print axioms NumenomicsPPL.erfcx_pos
+#print axioms NumenomicsPPL.erfcx_le_one_of_nonneg
+#print axioms NumenomicsPPL.stdNormalCdf_eq_half_erfc
+#print axioms NumenomicsPPL.stdNormalCdf_eq_half_erfcx_neg
+#print axioms NumenomicsPPL.stdNormalCdf_eq_one_sub_half_erfcx
 #print axioms NumenomicsPPL.wiener_erfcx_exponent_identity_general
 #print axioms NumenomicsPPL.wiener_erfcx_exponent_identity
 #print axioms NumenomicsPPL.wiener_erfcx_exponent_upper
@@ -414,6 +465,9 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.wiener_erfcx_image_exponent_lower
 #print axioms NumenomicsPPL.wiener_erfcx_image_exponent_identity
 #print axioms NumenomicsPPL.wiener_erfcx_image_exp_factorization
+#print axioms NumenomicsPPL.wiener_erfcx_pair_sign_split
+#print axioms NumenomicsPPL.wiener_erfcx_direct_pair_sign_split
+#print axioms NumenomicsPPL.wiener_erfcx_image_pair_sign_split
 #print axioms NumenomicsPPL.wiener_large_time_shift_equiv
 #print axioms NumenomicsPPL.wiener_large_time_shift_finset_sum
 #print axioms NumenomicsPPL.wiener_large_time_shift_tsum

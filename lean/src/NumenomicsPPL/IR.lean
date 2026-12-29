@@ -162,10 +162,8 @@ theorem denote_const_factor (base : Measure X) (fs : List (LogFactor X)) (c : �
   exact ENNReal.ofReal_mul (Real.exp_nonneg _)
 
 /-- Permuting the factors of a `DensitySpec` induces a `SoundRewrite` (via `Kernel.id`). -/
-def soundRewrite_perm {base : Measure X} {fs gs : List (LogFactor X)} (h : fs.Perm gs) :
-    SoundRewrite X X (⟨base, fs⟩ : DensitySpec X).denote where
-  ν := (⟨base, gs⟩ : DensitySpec X).denote
-  K := Kernel.id
+theorem soundRewrite_perm {base : Measure X} {fs gs : List (LogFactor X)} (h : fs.Perm gs) :
+    SoundRewrite (⟨base, fs⟩ : DensitySpec X).denote (⟨base, gs⟩ : DensitySpec X).denote Kernel.id where
   markov := inferInstance
   sound := by
     rw [← denote_perm h]

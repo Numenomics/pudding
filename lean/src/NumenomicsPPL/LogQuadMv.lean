@@ -138,7 +138,7 @@ private lemma measurable_mat_mulVec_joint {Θ : Type*} [MeasurableSpace Θ] {K :
     exact hAij.mul hzj
   exact hmi.add hsum
 
-private lemma measurable_cholesky_mean {Θ : Type*} [MeasurableSpace Θ] {K : ℕ}
+lemma measurable_cholesky_mean {Θ : Type*} [MeasurableSpace Θ] {K : ℕ}
     {Linv : Θ → Matrix (Fin K) (Fin K) ℝ} {b : Θ → Fin K → ℝ}
     (hLinv : ∀ i j, Measurable (fun θ => Linv θ i j)) (hb : Measurable b) :
     Measurable (fun θ => (Linv θ)ᵀ.mulVec ((Linv θ).mulVec (b θ))) := by
@@ -768,7 +768,7 @@ private lemma lintegral_mvGaussBlockKernel {Θ : Type*} [MeasurableSpace Θ] (K 
 correlated `K`-dimensional conditionally Gaussian blocks (`P g θ = L g θ * (L g θ)ᵀ` with
 inverse `Linv g θ`) from a joint measure on `Θ × (Fin G → Fin K → ℝ)` yields the marginalized
 measure on `Θ` together with the exact Cholesky conditional Markov kernel. -/
-def logQuad_blockDiag_mv_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ)
+theorem logQuad_blockDiag_mv_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ)
     (G K : ℕ)
     (L Linv : Fin G → Θ → Matrix (Fin K) (Fin K) ℝ)
     (b : Fin G → Θ → Fin K → ℝ) (c : Fin G → Θ → ℝ)
@@ -777,12 +777,21 @@ def logQuad_blockDiag_mv_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure
     (hb : ∀ g, Measurable (b g)) (hc : ∀ g, Measurable (c g))
     (hLinv_left : ∀ g θ, Linv g θ * L g θ = 1)
     (hLinv_right : ∀ g θ, L g θ * Linv g θ = 1) :
-    SoundRewrite (Θ × (Fin G → Fin K → ℝ)) Θ
+    FiberwiseSoundRewrite
       ((μΘ.prod (Measure.pi fun _ : Fin G =>
           Measure.pi fun _ : Fin K => (volume : Measure ℝ))).withDensity
         (fun p => ENNReal.ofReal (Real.exp
           (∑ g : Fin G,
-            (LogQuadMv.mk (L g p.1 * (L g p.1)ᵀ) (b g p.1) (c g p.1)).eval (p.2 g))))) := by
+            (LogQuadMv.mk (L g p.1 * (L g p.1)ᵀ) (b g p.1) (c g p.1)).eval (p.2 g)))))
+      (μΘ.withDensity fun θ => ENNReal.ofReal (Real.exp
+        (∑ g : Fin G,
+          (LogQuadMv.mk (L g θ * (L g θ)ᵀ) (b g θ) (c g θ)).marginalLogZOf (L g θ)
+            ((Linv g θ)ᵀ.mulVec ((Linv g θ).mulVec (b g θ))))))
+      (Kernel.id ×ₖ mvGaussBlockKernel K G
+        (fun g θ => (Linv g θ)ᵀ.mulVec ((Linv g θ).mulVec (b g θ)))
+        Linv
+        (fun g => measurable_cholesky_mean (hLinv g) (hb g))
+        hLinv) := by
   let mFn : Fin G → Θ → Fin K → ℝ :=
     fun g θ => (Linv g θ)ᵀ.mulVec ((Linv g θ).mulVec (b g θ))
   have hm_meas : ∀ g, Measurable (mFn g) := fun g =>
@@ -824,10 +833,9 @@ def logQuad_blockDiag_mv_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure
     unfold LogQuadMv.eval
     exact ((measurable_const.mul hq).add hl).add ((hc g).comp measurable_fst)
   refine
-    { ν := μΘ.withDensity w
-      K := Kernel.id ×ₖ kBlock
-      markov := inferInstance
-      sound := ?_ }
+    { markov := inferInstance
+      sound := ?_
+      fiberwise := isFiberwiseKernel_id_prod kBlock }
   ext s hs
   let Kprod : Kernel Θ (Θ × (Fin G → Fin K → ℝ)) := Kernel.id ×ₖ kBlock
   have hKprod_aemeas : AEMeasurable (Kprod : Θ → Measure (Θ × (Fin G → Fin K → ℝ)))
@@ -854,5 +862,27 @@ def logQuad_blockDiag_mv_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure
     θ hm_ind).trans ?_
   refine lintegral_congr fun x => ?_
   by_cases hmem : (θ, x) ∈ s <;> simp [hmem, d]
+
+/-- Fiberwise preservation (`IsFiberwiseKernel`) for multivariate block-diagonal `LogQuadMv`
+elimination. -/
+theorem logQuad_blockDiag_mv_fiberwise {Θ : Type*} [MeasurableSpace Θ]
+    (G K : ℕ)
+    (Linv : Fin G → Θ → Matrix (Fin K) (Fin K) ℝ)
+    (b : Fin G → Θ → Fin K → ℝ)
+    (hLinv : ∀ g i j, Measurable (fun θ => Linv g θ i j))
+    (hb : ∀ g, Measurable (b g)) :
+    IsFiberwiseKernel
+      (Kernel.id ×ₖ mvGaussBlockKernel K G
+        (fun g θ => (Linv g θ)ᵀ.mulVec ((Linv g θ).mulVec (b g θ)))
+        Linv
+        (fun g => measurable_cholesky_mean (hLinv g) (hb g))
+        hLinv) := by
+  have : IsMarkovKernel (mvGaussBlockKernel K G
+      (fun g θ => (Linv g θ)ᵀ.mulVec ((Linv g θ).mulVec (b g θ)))
+      Linv
+      (fun g => measurable_cholesky_mean (hLinv g) (hb g))
+      hLinv) :=
+    instIsMarkovKernelMvGaussBlockKernel K G _ Linv _ hLinv
+  exact isFiberwiseKernel_id_prod _
 
 end NumenomicsPPL

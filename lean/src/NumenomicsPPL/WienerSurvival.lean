@@ -1,8 +1,11 @@
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -25,9 +28,12 @@ Wiener first-passage diffusion likelihoods with lapse mixtures (`apin#90`):
      `2 (k - w) μ - (δ_k - μ u)² / (2 u) = -(δ_k² / (2 u)) + μ (δ_k + 2 k - 2 w) - ½ μ² u`,
      where `δ_k + 2 k - 2 w ∈ {1 - w, -w}` yields the exact same `k`-independent drift tilts
      `μ (1 - w)` and `-μ w` as the direct terms, covering the full small-time survival series.
-   Factoring the Gaussian-scaled `erfcx` kernel eliminates the overflowing `exp(2 k μ)` and
-   `exp(2 (k - w) μ)` factors identically while leaving every `k`-dependent exponent
-   `-(δ_k² / (2 u)) ≤ 0`.
+   Factoring the Gaussian-scaled `erfcx` kernel (`erfcx z = exp(z²) * erfc z`, evaluated only
+   on nonnegative arguments `|z| ≥ 0` via the exact reflection identity
+   `erfc z = 2 - exp(-z²) * erfcx(-z)` for `z < 0`, matching the three-branch sign split in
+   `numenomics-ir/src/wiener.rs:465-477`) eliminates the overflowing `exp(2 k μ)` and
+   `exp(2 (k - w) μ)` factors in the non-straddling branches and leaves every `k`-dependent
+   Gaussian exponent `-(δ_k² / (2 u)) ≤ 0` with `erfcx(|z_k|) ∈ (0, 1]`.
 
 2. **Overflow-free large-time spectral factorization (`wiener_large_time_shift_equiv`):**
    For any shift `M ∈ ℝ`, `u, w, μ ∈ ℝ`, and mode `k : ℕ`,
@@ -65,7 +71,223 @@ open scoped BigOperators ENNReal
 
 namespace NumenomicsPPL
 
-/-! ## 1. Small-Time `erfcx` Drift-Tilt `k`-Independence -/
+/-! ## 1. Real `erfc` / `erfcx`, Reflection, and Small-Time Drift-Tilt `k`-Independence -/
+
+/-- Complementary error function `erfc(z) = (2 / √π) ∫_z^∞ exp(-t²) dt`. -/
+def erfc (z : ℝ) : ℝ :=
+  (2 / Real.sqrt Real.pi) * ∫ t in Set.Ioi z, Real.exp (-(t ^ 2))
+
+/-- Scaled complementary error function `erfcx(z) = exp(z²) * erfc(z)`. -/
+def erfcx (z : ℝ) : ℝ :=
+  Real.exp (z ^ 2) * erfc z
+
+/-- Standard normal cumulative distribution function `Φ(x) = ∫_{-∞}^x φ(t) dt`. -/
+def stdNormalCdf (x : ℝ) : ℝ :=
+  ∫ t in Set.Iic x, ProbabilityTheory.gaussianPDFReal 0 1 t
+
+private lemma integrable_exp_neg_sq : Integrable (fun t : ℝ => Real.exp (-(t ^ 2))) volume := by
+  simpa using integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1)
+
+private lemma integral_exp_neg_sq_univ :
+    ∫ t : ℝ, Real.exp (-(t ^ 2)) = Real.sqrt Real.pi := by
+  simpa using integral_gaussian (1 : ℝ)
+
+/-- Exact identity `erfc(z) = exp(-z²) * erfcx(z)` for every `z ∈ ℝ`. -/
+theorem erfc_eq_exp_neg_sq_mul_erfcx (z : ℝ) :
+    erfc z = Real.exp (-(z ^ 2)) * erfcx z := by
+  unfold erfcx
+  rw [← mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul]
+
+/-- Exact reflection identity `erfc(-z) = 2 - erfc(z)` for every `z ∈ ℝ`. -/
+theorem erfc_reflection (z : ℝ) : erfc (-z) = 2 - erfc z := by
+  unfold erfc
+  have hpi : Real.sqrt Real.pi ≠ 0 := (Real.sqrt_pos.mpr Real.pi_pos).ne'
+  have hneg :
+      ∫ t in Set.Ioi (-z), Real.exp (-(t ^ 2)) =
+        ∫ t in Set.Iic z, Real.exp (-(t ^ 2)) := by
+    have h1 := integral_comp_neg_Ioi (c := -z) (f := fun t : ℝ => Real.exp (-(t ^ 2)))
+    simp only [neg_sq, neg_neg] at h1
+    exact h1
+  have hdisj : Disjoint (Set.Iic z) (Set.Ioi z) :=
+    Set.disjoint_left.mpr fun _ hx hy => not_lt.mpr (Set.mem_Iic.mp hx) (Set.mem_Ioi.mp hy)
+  have hunion :
+      (∫ t in Set.Iic z, Real.exp (-(t ^ 2))) + (∫ t in Set.Ioi z, Real.exp (-(t ^ 2))) =
+        ∫ t in Set.Iic z ∪ Set.Ioi z, Real.exp (-(t ^ 2)) :=
+    (setIntegral_union hdisj measurableSet_Ioi
+      integrable_exp_neg_sq.integrableOn integrable_exp_neg_sq.integrableOn).symm
+  have hsum :
+      (∫ t in Set.Iic z, Real.exp (-(t ^ 2))) + (∫ t in Set.Ioi z, Real.exp (-(t ^ 2))) =
+        Real.sqrt Real.pi := by
+    rw [hunion, Set.Iic_union_Ioi, setIntegral_univ, integral_exp_neg_sq_univ]
+  rw [hneg]
+  have h2 : (2 / Real.sqrt Real.pi) * (∫ t in Set.Iic z, Real.exp (-(t ^ 2))) +
+      (2 / Real.sqrt Real.pi) * (∫ t in Set.Ioi z, Real.exp (-(t ^ 2))) = 2 := by
+    rw [← mul_add, hsum]
+    field_simp [hpi]
+  linarith
+
+/-- Exact reflection identity for `erfcx`: for every `z ∈ ℝ` (in particular `z < 0`, where
+`-z > 0` lies in the bounded nonnegative domain of `erfcx_nonneg`),
+`erfcx(z) = 2 * exp(z²) - erfcx(-z)`. -/
+theorem erfcx_reflection (z : ℝ) :
+    erfcx z = 2 * Real.exp (z ^ 2) - erfcx (-z) := by
+  have href := erfc_reflection (-z)
+  rw [neg_neg] at href
+  unfold erfcx
+  rw [neg_sq, href]
+  ring
+
+/-- Reflection form of `erfc(z)` using `erfcx(-z)` (for `z < 0`, so `-z > 0`):
+`erfc(z) = 2 - exp(-z²) * erfcx(-z)`. -/
+theorem erfc_eq_two_sub_exp_neg_sq_mul_erfcx_neg (z : ℝ) :
+    erfc z = 2 - Real.exp (-(z ^ 2)) * erfcx (-z) := by
+  rw [erfc_eq_exp_neg_sq_mul_erfcx, erfcx_reflection, mul_sub]
+  have hcancel : Real.exp (-(z ^ 2)) * (2 * Real.exp (z ^ 2)) = 2 := by
+    rw [mul_left_comm, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
+  rw [hcancel]
+
+/-- Exact value `erfcx(0) = 1`. -/
+theorem erfcx_zero : erfcx 0 = 1 := by
+  unfold erfcx erfc
+  have h0 : ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(t ^ 2)) = Real.sqrt Real.pi / 2 := by
+    simpa using integral_gaussian_Ioi (1 : ℝ)
+  have hpi : Real.sqrt Real.pi ≠ 0 := (Real.sqrt_pos.mpr Real.pi_pos).ne'
+  rw [h0]
+  field_simp [hpi]
+  norm_num
+
+/-- Strict positivity `0 < erfcx(z)` for every `z ∈ ℝ`. -/
+theorem erfcx_pos (z : ℝ) : 0 < erfcx z := by
+  unfold erfcx erfc
+  have hpi : 0 < 2 / Real.sqrt Real.pi := div_pos (by norm_num) (Real.sqrt_pos.mpr Real.pi_pos)
+  set c : ℝ := Real.exp (-((|z| + 1) ^ 2))
+  have hc : 0 < c := Real.exp_pos _
+  have hsub : Set.Ioo z (z + 1) ⊆ Set.Ioi z := fun _ ht => ht.1
+  have hle1 :
+      ∫ _ in Set.Ioo z (z + 1), c ≤ ∫ t in Set.Ioo z (z + 1), Real.exp (-(t ^ 2)) := by
+    refine setIntegral_mono_on (integrableOn_const (by simp))
+      integrable_exp_neg_sq.integrableOn measurableSet_Ioo fun t ht => ?_
+    apply Real.exp_le_exp.mpr
+    have htabs : |t| ≤ |z| + 1 := by
+      have h1 : -(|z| + 1) ≤ t := by linarith [neg_abs_le z, ht.1]
+      have h2 : t ≤ |z| + 1 := by linarith [le_abs_self z, ht.2]
+      exact abs_le.mpr ⟨h1, h2⟩
+    have hsq : t ^ 2 ≤ (|z| + 1) ^ 2 := by
+      rw [← sq_abs t]
+      exact pow_le_pow_left₀ (abs_nonneg t) htabs 2
+    linarith
+  have hle2 :
+      ∫ t in Set.Ioo z (z + 1), Real.exp (-(t ^ 2)) ≤
+        ∫ t in Set.Ioi z, Real.exp (-(t ^ 2)) :=
+    setIntegral_mono_set integrable_exp_neg_sq.integrableOn
+      (Filter.Eventually.of_forall fun _ => (Real.exp_pos _).le)
+      (Filter.Eventually.of_forall hsub)
+  have hconst : ∫ _ in Set.Ioo z (z + 1), c = c := by
+    rw [setIntegral_const, smul_eq_mul, Real.volume_real_Ioo_of_le (by linarith)]
+    ring
+  have hint : 0 < ∫ t in Set.Ioi z, Real.exp (-(t ^ 2)) := by linarith
+  exact mul_pos (Real.exp_pos _) (mul_pos hpi hint)
+
+/-- Upper bound `erfcx(z) ≤ 1` for every `z ≥ 0`, certifying why `erfcx_nonneg` lies in
+`(0, 1]` and never overflows on `[0, ∞)`. -/
+theorem erfcx_le_one_of_nonneg {z : ℝ} (hz : 0 ≤ z) : erfcx z ≤ 1 := by
+  unfold erfcx erfc
+  have hpi : Real.sqrt Real.pi ≠ 0 := (Real.sqrt_pos.mpr Real.pi_pos).ne'
+  have hshift :
+      ∫ t in Set.Ioi z, Real.exp (-(t ^ 2)) =
+        ∫ s in Set.Ioi (0 : ℝ), Real.exp (-((s + z) ^ 2)) := by
+    rw [← integral_indicator measurableSet_Ioi, ← integral_indicator measurableSet_Ioi,
+      ← integral_add_right_eq_self (fun t : ℝ => (Set.Ioi z).indicator (fun x => Real.exp (-(x ^ 2))) t) z]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun s => ?_)
+    by_cases hs : 0 < s
+    · have hsz : z < s + z := by linarith
+      simp [Set.indicator_of_mem, hs, hsz]
+    · have hsz : ¬ z < s + z := by linarith
+      simp [Set.indicator_of_notMem, hs, hsz]
+  have hint_shift : IntegrableOn (fun s : ℝ => Real.exp (-((s + z) ^ 2))) (Set.Ioi 0) volume :=
+    (integrable_exp_neg_sq.comp_add_right z).integrableOn
+  have hmono :
+      ∫ s in Set.Ioi (0 : ℝ), Real.exp (z ^ 2) * Real.exp (-((s + z) ^ 2)) ≤
+        ∫ s in Set.Ioi (0 : ℝ), Real.exp (-(s ^ 2)) := by
+    refine setIntegral_mono_on (hint_shift.const_mul (Real.exp (z ^ 2)))
+      integrable_exp_neg_sq.integrableOn measurableSet_Ioi fun s hs => ?_
+    have hs0 : 0 ≤ s := le_of_lt hs
+    rw [← Real.exp_add]
+    apply Real.exp_le_exp.mpr
+    nlinarith
+  have h0 : ∫ s in Set.Ioi (0 : ℝ), Real.exp (-(s ^ 2)) = Real.sqrt Real.pi / 2 := by
+    simpa using integral_gaussian_Ioi (1 : ℝ)
+  calc
+    Real.exp (z ^ 2) * ((2 / Real.sqrt Real.pi) * ∫ t in Set.Ioi z, Real.exp (-(t ^ 2)))
+        = (2 / Real.sqrt Real.pi) *
+            (Real.exp (z ^ 2) * ∫ s in Set.Ioi (0 : ℝ), Real.exp (-((s + z) ^ 2))) := by
+          rw [hshift]; ring
+    _ = (2 / Real.sqrt Real.pi) *
+          ∫ s in Set.Ioi (0 : ℝ), Real.exp (z ^ 2) * Real.exp (-((s + z) ^ 2)) := by
+          rw [← integral_const_mul]
+    _ ≤ (2 / Real.sqrt Real.pi) * ∫ s in Set.Ioi (0 : ℝ), Real.exp (-(s ^ 2)) :=
+          mul_le_mul_of_nonneg_left hmono (by positivity)
+    _ = (2 / Real.sqrt Real.pi) * (Real.sqrt Real.pi / 2) := by rw [h0]
+    _ = 1 := by field_simp [hpi]
+
+/-- Exact relation between the standard normal CDF `Φ(x)` and `erfc`:
+`Φ(x) = (1 / 2) * erfc(-x / √2)`. -/
+theorem stdNormalCdf_eq_half_erfc (x : ℝ) :
+    stdNormalCdf x = (1 / 2 : ℝ) * erfc (-(x / Real.sqrt 2)) := by
+  unfold stdNormalCdf erfc
+  have hsqrt2 : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+  have hsqrtpi : 0 < Real.sqrt Real.pi := Real.sqrt_pos.mpr Real.pi_pos
+  have hpdf :
+      (fun t : ℝ => ProbabilityTheory.gaussianPDFReal 0 1 t) =
+        fun t : ℝ => (Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-(t ^ 2) / 2) := by
+    funext t
+    simp [ProbabilityTheory.gaussianPDFReal]
+  rw [hpdf, integral_const_mul]
+  have hneg :
+      ∫ t in Set.Iic x, Real.exp (-(t ^ 2) / 2) =
+        ∫ t in Set.Ioi (-x), Real.exp (-(t ^ 2) / 2) := by
+    have h1 := integral_comp_neg_Ioi (c := -x) (f := fun t : ℝ => Real.exp (-(t ^ 2) / 2))
+    simp only [neg_sq, neg_neg] at h1
+    exact h1.symm
+  rw [hneg]
+  have hsub := integral_comp_mul_left_Ioi
+    (g := fun t : ℝ => Real.exp (-(t ^ 2) / 2)) (-(x / Real.sqrt 2)) hsqrt2
+  have hlim : Real.sqrt 2 * -(x / Real.sqrt 2) = -x := by
+    field_simp [hsqrt2.ne']
+  have hintegrand :
+      (fun s : ℝ => Real.exp (-((Real.sqrt 2 * s) ^ 2) / 2)) =
+        fun s : ℝ => Real.exp (-(s ^ 2)) := by
+    funext s
+    rw [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+    congr 1
+    ring
+  rw [hlim, hintegrand, smul_eq_mul] at hsub
+  have hint_eq :
+      ∫ t in Set.Ioi (-x), Real.exp (-(t ^ 2) / 2) =
+        Real.sqrt 2 * ∫ s in Set.Ioi (-(x / Real.sqrt 2)), Real.exp (-(s ^ 2)) := by
+    have h2 : Real.sqrt 2 * ((Real.sqrt 2)⁻¹ * ∫ t in Set.Ioi (-x), Real.exp (-(t ^ 2) / 2)) =
+        Real.sqrt 2 * ∫ s in Set.Ioi (-(x / Real.sqrt 2)), Real.exp (-(s ^ 2)) :=
+      congrArg (Real.sqrt 2 * ·) hsub.symm
+    rwa [← mul_assoc, mul_inv_cancel₀ hsqrt2.ne', one_mul] at h2
+  rw [hint_eq, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
+  field_simp [hsqrt2.ne', hsqrtpi.ne']
+
+/-- Lower-tail `erfcx` representation of `Φ(√2 * a)` (used when `a ≤ 0` so `-a ≥ 0`):
+`Φ(√2 * a) = (1 / 2) * exp(-a²) * erfcx(-a)`. -/
+theorem stdNormalCdf_eq_half_erfcx_neg (a : ℝ) :
+    stdNormalCdf (Real.sqrt 2 * a) = (1 / 2 : ℝ) * (Real.exp (-(a ^ 2)) * erfcx (-a)) := by
+  rw [stdNormalCdf_eq_half_erfc]
+  have hsqrt2 : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
+  rw [mul_div_cancel_left₀ a hsqrt2, erfc_eq_exp_neg_sq_mul_erfcx, neg_sq]
+
+/-- Upper-tail `erfcx` representation of `Φ(√2 * a)` (used when `a ≥ 0`):
+`Φ(√2 * a) = 1 - (1 / 2) * exp(-a²) * erfcx(a)`. -/
+theorem stdNormalCdf_eq_one_sub_half_erfcx (a : ℝ) :
+    stdNormalCdf (Real.sqrt 2 * a) = 1 - (1 / 2 : ℝ) * (Real.exp (-(a ^ 2)) * erfcx a) := by
+  rw [stdNormalCdf_eq_half_erfc]
+  have hsqrt2 : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
+  rw [mul_div_cancel_left₀ a hsqrt2, erfc_reflection, erfc_eq_exp_neg_sq_mul_erfcx]
+  ring
 
 /-- Upper-boundary reflection offset `δ_k^+ = 1 - w - 2 k`. -/
 def wienerDeltaUpper (w : ℝ) (k : ℤ) : ℝ :=
@@ -136,21 +358,37 @@ theorem wiener_erfcx_gaussian_exponent_nonpos {u : ℝ} (hu : 0 < u) (δ : ℝ) 
   have hle : -(δ ^ 2 / (2 * u)) ≤ 0 := neg_nonpos.mpr hnn
   exact ⟨hle, Real.exp_pos _, Real.exp_le_one_iff.mpr hle⟩
 
-/-- Exponential-space `erfcx` factorization: rewriting `exp(2 k μ) · (exp(-z_k²) · erfcx(z_k))`
-with `z_k² = (δ - μ u)² / (2 u)` hoists the entire `k`-independent drift factor outside the
-sum and leaves only the bounded Gaussian weight `exp(-(δ² / (2 u))) ∈ (0, 1]` inside. -/
-theorem wiener_erfcx_exp_factorization {u : ℝ} (hu : 0 < u) (μ δ erfcxVal : ℝ) (k : ℤ) :
-    Real.exp (2 * (k : ℝ) * μ) *
-        (Real.exp (-((δ - μ * u) ^ 2 / (2 * u))) * erfcxVal) =
-      Real.exp (μ * (δ + 2 * (k : ℝ)) - (1 / 2 : ℝ) * μ ^ 2 * u) *
-        (Real.exp (-(δ ^ 2 / (2 * u))) * erfcxVal) := by
-  rw [← mul_assoc, ← Real.exp_add, ← mul_assoc, ← Real.exp_add]
+/-- Exponential-space `erfcx` factorization for the direct reflection family at
+`z_k = (δ - μ u) / √(2 u)` (`z_k² = (δ - μ u)² / (2 u)`):
+- Direct branch (`z_k ≥ 0`): `exp(2 k μ) * erfc(z_k)` factors into the `k`-independent drift
+  factor `exp(μ (δ + 2 k) - ½ μ² u)` times `exp(-(δ² / (2 u))) * erfcx(z_k)` with
+  `exp(-(δ² / (2 u))) ∈ (0, 1]` and `erfcx(z_k) ∈ (0, 1]`.
+- Reflected branch (`z_k < 0`, matching `numenomics-ir/src/wiener.rs:465-477`): applies
+  `erfc(z_k) = 2 - exp(-z_k²) * erfcx(-z_k)` so `erfcx` is evaluated only at `-z_k > 0`. -/
+theorem wiener_erfcx_exp_factorization {u : ℝ} (hu : 0 < u) (μ δ : ℝ) (k : ℤ) :
+    let z := (δ - μ * u) / Real.sqrt (2 * u)
+    Real.exp (2 * (k : ℝ) * μ) * erfc z =
+        Real.exp (μ * (δ + 2 * (k : ℝ)) - (1 / 2 : ℝ) * μ ^ 2 * u) *
+          (Real.exp (-(δ ^ 2 / (2 * u))) * erfcx z) ∧
+      Real.exp (2 * (k : ℝ) * μ) * erfc z =
+        2 * Real.exp (2 * (k : ℝ) * μ) -
+          Real.exp (μ * (δ + 2 * (k : ℝ)) - (1 / 2 : ℝ) * μ ^ 2 * u) *
+            (Real.exp (-(δ ^ 2 / (2 * u))) * erfcx (-z)) := by
+  intro z
+  have hz2 : z ^ 2 = (δ - μ * u) ^ 2 / (2 * u) := by
+    dsimp only [z]
+    rw [div_pow, Real.sq_sqrt (by linarith)]
   have hexp :
-      2 * (k : ℝ) * μ + -((δ - μ * u) ^ 2 / (2 * u)) =
+      2 * (k : ℝ) * μ + -(z ^ 2) =
         (μ * (δ + 2 * (k : ℝ)) - (1 / 2 : ℝ) * μ ^ 2 * u) + -(δ ^ 2 / (2 * u)) := by
+    rw [hz2]
     have h := wiener_erfcx_exponent_identity_general hu.ne' μ δ k
     linarith
-  rw [hexp]
+  constructor
+  · rw [erfc_eq_exp_neg_sq_mul_erfcx, ← mul_assoc, ← Real.exp_add, hexp, Real.exp_add, mul_assoc]
+  · rw [erfc_eq_two_sub_exp_neg_sq_mul_erfcx_neg, mul_sub, ← mul_assoc, ← Real.exp_add, hexp,
+      Real.exp_add]
+    ring
 
 /-- Upper-boundary image-charge reflection offset `δ_k^{img,+} = 1 + w - 2 k`. -/
 def wienerDeltaImageUpper (w : ℝ) (k : ℤ) : ℝ :=
@@ -207,21 +445,192 @@ theorem wiener_erfcx_image_exponent_identity {u : ℝ} (hu : 0 < u) (w μ : ℝ)
     unfold wienerDeltaImageLower
     ring
 
-/-- Exponential-space `erfcx` factorization for the image-charge family: hoists the
-`k`-independent drift factor outside the sum and leaves only `exp(-(δ² / (2 u))) ∈ (0, 1]`
-inside. -/
-theorem wiener_erfcx_image_exp_factorization {u : ℝ} (hu : 0 < u) (w μ δ erfcxVal : ℝ) (k : ℤ) :
-    Real.exp (2 * ((k : ℝ) - w) * μ) *
-        (Real.exp (-((δ - μ * u) ^ 2 / (2 * u))) * erfcxVal) =
-      Real.exp (μ * (δ + 2 * (k : ℝ) - 2 * w) - (1 / 2 : ℝ) * μ ^ 2 * u) *
-        (Real.exp (-(δ ^ 2 / (2 * u))) * erfcxVal) := by
-  rw [← mul_assoc, ← Real.exp_add, ← mul_assoc, ← Real.exp_add]
+/-- Exponential-space `erfcx` factorization for the image-charge family at
+`z_k = (δ - μ u) / √(2 u)` (`z_k² = (δ - μ u)² / (2 u)`):
+- Direct branch (`z_k ≥ 0`): hoists `exp(μ (δ + 2 k - 2 w) - ½ μ² u)` and leaves
+  `exp(-(δ² / (2 u))) * erfcx(z_k)` bounded in `(0, 1]`.
+- Reflected branch (`z_k < 0`, matching `numenomics-ir/src/wiener.rs:465-477`): applies
+  `erfc(z_k) = 2 - exp(-z_k²) * erfcx(-z_k)` so `erfcx` is evaluated only at `-z_k > 0`. -/
+theorem wiener_erfcx_image_exp_factorization {u : ℝ} (hu : 0 < u) (w μ δ : ℝ) (k : ℤ) :
+    let z := (δ - μ * u) / Real.sqrt (2 * u)
+    Real.exp (2 * ((k : ℝ) - w) * μ) * erfc z =
+        Real.exp (μ * (δ + 2 * (k : ℝ) - 2 * w) - (1 / 2 : ℝ) * μ ^ 2 * u) *
+          (Real.exp (-(δ ^ 2 / (2 * u))) * erfcx z) ∧
+      Real.exp (2 * ((k : ℝ) - w) * μ) * erfc z =
+        2 * Real.exp (2 * ((k : ℝ) - w) * μ) -
+          Real.exp (μ * (δ + 2 * (k : ℝ) - 2 * w) - (1 / 2 : ℝ) * μ ^ 2 * u) *
+            (Real.exp (-(δ ^ 2 / (2 * u))) * erfcx (-z)) := by
+  intro z
+  have hz2 : z ^ 2 = (δ - μ * u) ^ 2 / (2 * u) := by
+    dsimp only [z]
+    rw [div_pow, Real.sq_sqrt (by linarith)]
   have hexp :
-      2 * ((k : ℝ) - w) * μ + -((δ - μ * u) ^ 2 / (2 * u)) =
+      2 * ((k : ℝ) - w) * μ + -(z ^ 2) =
         (μ * (δ + 2 * (k : ℝ) - 2 * w) - (1 / 2 : ℝ) * μ ^ 2 * u) + -(δ ^ 2 / (2 * u)) := by
+    rw [hz2]
     have h := wiener_erfcx_image_exponent_identity_general hu.ne' w μ δ k
     linarith
-  rw [hexp]
+  constructor
+  · rw [erfc_eq_exp_neg_sq_mul_erfcx, ← mul_assoc, ← Real.exp_add, hexp, Real.exp_add, mul_assoc]
+  · rw [erfc_eq_two_sub_exp_neg_sq_mul_erfcx_neg, mul_sub, ← mul_assoc, ← Real.exp_add, hexp,
+      Real.exp_add]
+    ring
+
+/-- Exact three-branch sign-split identity matching `eval_pair` in
+`numenomics-ir/src/wiener.rs:451-484`: for `u > 0`, arbitrary reflection endpoints `d₁, d₀`,
+drift `μ`, prefactor `pref`, and shift `c_shift`, letting
+`a₁ = (d₁ - μ u) / √(2 u)`, `a₀ = (d₀ - μ u) / √(2 u)`,
+`e₁ = pref - (d₁ - μ u)² / (2 u) - c_shift`, and `e₀ = pref - (d₀ - μ u)² / (2 u) - c_shift`:
+1. Both nonpositive (`a₀ ≤ a₁ ≤ 0`): `½ exp(e₁) erfcx(-a₁) - ½ exp(e₀) erfcx(-a₀)` (lines 467-470).
+2. Both nonnegative (`0 ≤ a₀ ≤ a₁`): `½ exp(e₀) erfcx(a₀) - ½ exp(e₁) erfcx(a₁)` (lines 471-474).
+3. Straddling (`a₀ < 0 < a₁`): `exp(pref - c_shift) - ½ exp(e₁) erfcx(a₁) - ½ exp(e₀) erfcx(-a₀)`
+   (lines 475-483; subtracting `exp(pref - c_shift)` when `skip_unit` is true gives `-(t₁ + t₀)`).
+In every branch, `erfcx` is evaluated solely on nonnegative arguments (`∈ (0, 1]`). -/
+theorem wiener_erfcx_pair_sign_split {u : ℝ} (hu : 0 < u)
+    (d₁ d₀ μ pref c_shift : ℝ) :
+    let a₁ := (d₁ - μ * u) / Real.sqrt (2 * u)
+    let a₀ := (d₀ - μ * u) / Real.sqrt (2 * u)
+    let e₁ := pref - (d₁ - μ * u) ^ 2 / (2 * u) - c_shift
+    let e₀ := pref - (d₀ - μ * u) ^ 2 / (2 * u) - c_shift
+    let lhs := Real.exp (pref - c_shift) *
+      (stdNormalCdf ((d₁ - μ * u) / Real.sqrt u) - stdNormalCdf ((d₀ - μ * u) / Real.sqrt u))
+    lhs = (1 / 2 : ℝ) * (Real.exp e₁ * erfcx (-a₁)) -
+            (1 / 2 : ℝ) * (Real.exp e₀ * erfcx (-a₀)) ∧
+      lhs = (1 / 2 : ℝ) * (Real.exp e₀ * erfcx a₀) -
+            (1 / 2 : ℝ) * (Real.exp e₁ * erfcx a₁) ∧
+      lhs = Real.exp (pref - c_shift) -
+            (1 / 2 : ℝ) * (Real.exp e₁ * erfcx a₁) -
+            (1 / 2 : ℝ) * (Real.exp e₀ * erfcx (-a₀)) := by
+  intro a₁ a₀ e₁ e₀ lhs
+  have hsqrt2_pos : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+  have hsqrtu_pos : 0 < Real.sqrt u := Real.sqrt_pos.mpr hu
+  have harg : ∀ d : ℝ, (d - μ * u) / Real.sqrt u =
+      Real.sqrt 2 * ((d - μ * u) / Real.sqrt (2 * u)) := fun d => by
+    rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
+    field_simp [hsqrt2_pos.ne', hsqrtu_pos.ne']
+  have ha1_sq : a₁ ^ 2 = (d₁ - μ * u) ^ 2 / (2 * u) := by
+    dsimp only [a₁]
+    rw [div_pow, Real.sq_sqrt (by linarith)]
+  have ha0_sq : a₀ ^ 2 = (d₀ - μ * u) ^ 2 / (2 * u) := by
+    dsimp only [a₀]
+    rw [div_pow, Real.sq_sqrt (by linarith)]
+  have he1 : Real.exp (pref - c_shift) * Real.exp (-(a₁ ^ 2)) = Real.exp e₁ := by
+    rw [← Real.exp_add, ha1_sq]
+    congr 1
+    dsimp only [e₁]
+    ring
+  have he0 : Real.exp (pref - c_shift) * Real.exp (-(a₀ ^ 2)) = Real.exp e₀ := by
+    rw [← Real.exp_add, ha0_sq]
+    congr 1
+    dsimp only [e₀]
+    ring
+  have h1 : lhs = (1 / 2 : ℝ) * (Real.exp e₁ * erfcx (-a₁)) -
+      (1 / 2 : ℝ) * (Real.exp e₀ * erfcx (-a₀)) := by
+    dsimp only [lhs]
+    rw [harg d₁, harg d₀, stdNormalCdf_eq_half_erfcx_neg a₁, stdNormalCdf_eq_half_erfcx_neg a₀]
+    calc
+      Real.exp (pref - c_shift) *
+          ((1 / 2 : ℝ) * (Real.exp (-(a₁ ^ 2)) * erfcx (-a₁)) -
+            (1 / 2 : ℝ) * (Real.exp (-(a₀ ^ 2)) * erfcx (-a₀)))
+          = (1 / 2 : ℝ) * ((Real.exp (pref - c_shift) * Real.exp (-(a₁ ^ 2))) * erfcx (-a₁)) -
+            (1 / 2 : ℝ) * ((Real.exp (pref - c_shift) * Real.exp (-(a₀ ^ 2))) * erfcx (-a₀)) := by
+            ring
+      _ = _ := by rw [he1, he0]
+  have h2 : lhs = (1 / 2 : ℝ) * (Real.exp e₀ * erfcx a₀) -
+      (1 / 2 : ℝ) * (Real.exp e₁ * erfcx a₁) := by
+    dsimp only [lhs]
+    rw [harg d₁, harg d₀, stdNormalCdf_eq_one_sub_half_erfcx a₁,
+      stdNormalCdf_eq_one_sub_half_erfcx a₀]
+    calc
+      Real.exp (pref - c_shift) *
+          ((1 - (1 / 2 : ℝ) * (Real.exp (-(a₁ ^ 2)) * erfcx a₁)) -
+            (1 - (1 / 2 : ℝ) * (Real.exp (-(a₀ ^ 2)) * erfcx a₀)))
+          = (1 / 2 : ℝ) * ((Real.exp (pref - c_shift) * Real.exp (-(a₀ ^ 2))) * erfcx a₀) -
+            (1 / 2 : ℝ) * ((Real.exp (pref - c_shift) * Real.exp (-(a₁ ^ 2))) * erfcx a₁) := by
+            ring
+      _ = _ := by rw [he1, he0]
+  have h3 : lhs = Real.exp (pref - c_shift) -
+      (1 / 2 : ℝ) * (Real.exp e₁ * erfcx a₁) -
+      (1 / 2 : ℝ) * (Real.exp e₀ * erfcx (-a₀)) := by
+    dsimp only [lhs]
+    rw [harg d₁, harg d₀, stdNormalCdf_eq_one_sub_half_erfcx a₁,
+      stdNormalCdf_eq_half_erfcx_neg a₀]
+    calc
+      Real.exp (pref - c_shift) *
+          ((1 - (1 / 2 : ℝ) * (Real.exp (-(a₁ ^ 2)) * erfcx a₁)) -
+            (1 / 2 : ℝ) * (Real.exp (-(a₀ ^ 2)) * erfcx (-a₀)))
+          = Real.exp (pref - c_shift) -
+            (1 / 2 : ℝ) * ((Real.exp (pref - c_shift) * Real.exp (-(a₁ ^ 2))) * erfcx a₁) -
+            (1 / 2 : ℝ) * ((Real.exp (pref - c_shift) * Real.exp (-(a₀ ^ 2))) * erfcx (-a₀)) := by
+            ring
+      _ = _ := by rw [he1, he0]
+  exact ⟨h1, h2, h3⟩
+
+/-- Direct-family specialization of `wiener_erfcx_pair_sign_split` using the `k`-independent
+exponents `e₁ = μ (1 - w) - ½ μ² u - (δ_k^+)² / (2 u) - c_shift` and
+`e₀ = -μ w - ½ μ² u - (δ_k^-)² / (2 u) - c_shift`, matching `wiener.rs:448-484` identically. -/
+theorem wiener_erfcx_direct_pair_sign_split {u : ℝ} (hu : 0 < u)
+    (w μ c_shift : ℝ) (k : ℤ) :
+    let d₁ := wienerDeltaUpper w k
+    let d₀ := wienerDeltaLower w k
+    let pref := 2 * (k : ℝ) * μ
+    let a₁ := (d₁ - μ * u) / Real.sqrt (2 * u)
+    let a₀ := (d₀ - μ * u) / Real.sqrt (2 * u)
+    let e₁ := (μ * (1 - w) - (1 / 2 : ℝ) * μ ^ 2 * u) - d₁ ^ 2 / (2 * u) - c_shift
+    let e₀ := (-(μ * w) - (1 / 2 : ℝ) * μ ^ 2 * u) - d₀ ^ 2 / (2 * u) - c_shift
+    let lhs := Real.exp (pref - c_shift) *
+      (stdNormalCdf ((d₁ - μ * u) / Real.sqrt u) - stdNormalCdf ((d₀ - μ * u) / Real.sqrt u))
+    lhs = (1 / 2 : ℝ) * (Real.exp e₁ * erfcx (-a₁)) -
+            (1 / 2 : ℝ) * (Real.exp e₀ * erfcx (-a₀)) ∧
+      lhs = (1 / 2 : ℝ) * (Real.exp e₀ * erfcx a₀) -
+            (1 / 2 : ℝ) * (Real.exp e₁ * erfcx a₁) ∧
+      lhs = Real.exp (pref - c_shift) -
+            (1 / 2 : ℝ) * (Real.exp e₁ * erfcx a₁) -
+            (1 / 2 : ℝ) * (Real.exp e₀ * erfcx (-a₀)) := by
+  intro d₁ d₀ pref a₁ a₀ e₁ e₀ lhs
+  have h := wiener_erfcx_pair_sign_split hu d₁ d₀ μ pref c_shift
+  have he1 : pref - (d₁ - μ * u) ^ 2 / (2 * u) - c_shift = e₁ := by
+    have hup := wiener_erfcx_exponent_upper hu w μ k
+    dsimp only [pref, d₁, e₁]
+    linarith
+  have he0 : pref - (d₀ - μ * u) ^ 2 / (2 * u) - c_shift = e₀ := by
+    have hlo := wiener_erfcx_exponent_lower hu w μ k
+    dsimp only [pref, d₀, e₀]
+    linarith
+  simpa only [he1, he0] using h
+
+/-- Image-charge specialization of `wiener_erfcx_pair_sign_split` using the identical
+`k`-independent drift tilts `μ (1 - w) - ½ μ² u` and `-μ w - ½ μ² u`, matching
+`wiener.rs:448-484` identically. -/
+theorem wiener_erfcx_image_pair_sign_split {u : ℝ} (hu : 0 < u)
+    (w μ c_shift : ℝ) (k : ℤ) :
+    let d₁ := wienerDeltaImageUpper w k
+    let d₀ := wienerDeltaImageLower w k
+    let pref := 2 * ((k : ℝ) - w) * μ
+    let a₁ := (d₁ - μ * u) / Real.sqrt (2 * u)
+    let a₀ := (d₀ - μ * u) / Real.sqrt (2 * u)
+    let e₁ := (μ * (1 - w) - (1 / 2 : ℝ) * μ ^ 2 * u) - d₁ ^ 2 / (2 * u) - c_shift
+    let e₀ := (-(μ * w) - (1 / 2 : ℝ) * μ ^ 2 * u) - d₀ ^ 2 / (2 * u) - c_shift
+    let lhs := Real.exp (pref - c_shift) *
+      (stdNormalCdf ((d₁ - μ * u) / Real.sqrt u) - stdNormalCdf ((d₀ - μ * u) / Real.sqrt u))
+    lhs = (1 / 2 : ℝ) * (Real.exp e₁ * erfcx (-a₁)) -
+            (1 / 2 : ℝ) * (Real.exp e₀ * erfcx (-a₀)) ∧
+      lhs = (1 / 2 : ℝ) * (Real.exp e₀ * erfcx a₀) -
+            (1 / 2 : ℝ) * (Real.exp e₁ * erfcx a₁) ∧
+      lhs = Real.exp (pref - c_shift) -
+            (1 / 2 : ℝ) * (Real.exp e₁ * erfcx a₁) -
+            (1 / 2 : ℝ) * (Real.exp e₀ * erfcx (-a₀)) := by
+  intro d₁ d₀ pref a₁ a₀ e₁ e₀ lhs
+  have h := wiener_erfcx_pair_sign_split hu d₁ d₀ μ pref c_shift
+  have he1 : pref - (d₁ - μ * u) ^ 2 / (2 * u) - c_shift = e₁ := by
+    have hup := wiener_erfcx_image_exponent_upper hu.ne' w μ k
+    dsimp only [pref, d₁, e₁]
+    linarith
+  have he0 : pref - (d₀ - μ * u) ^ 2 / (2 * u) - c_shift = e₀ := by
+    have hlo := wiener_erfcx_image_exponent_lower hu.ne' w μ k
+    dsimp only [pref, d₀, e₀]
+    linarith
+  simpa only [he1, he0] using h
 
 /-! ## 2. Overflow-Free Large-Time Spectral Factorization -/
 

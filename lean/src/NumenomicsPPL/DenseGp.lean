@@ -154,10 +154,9 @@ open DenseGp
 variable {Θ : Type*} [MeasurableSpace Θ] {n d : ℕ}
 
 /-- Native Pass 4 rewrite. The base measure includes all retained factors. -/
-def denseGp_sound (μ : Measure Θ) (M : Model Θ n d) :
-    SoundRewrite (Θ × Vec n) Θ ((μ.prod volume).withDensity M.joint) where
-  ν := μ.withDensity M.evidence
-  K := Kernel.id ×ₖ M.reconstruct
+theorem denseGp_sound (μ : Measure Θ) (M : Model Θ n d) :
+    FiberwiseSoundRewrite ((μ.prod volume).withDensity M.joint)
+      (μ.withDensity M.evidence) (Kernel.id ×ₖ M.reconstruct) where
   markov := inferInstance
   sound := by
     ext s hs
@@ -172,12 +171,10 @@ def denseGp_sound (μ : Measure Θ) (M : Model Θ n d) :
       ← lintegral_const_mul' _ _ (show M.evidence θ ≠ ⊤ from ENNReal.ofReal_ne_top)]
     refine lintegral_congr fun f => ?_
     by_cases h : (θ, f) ∈ s <;> simp [h, M.joint_eq]
+  fiberwise := isFiberwiseKernel_id_prod M.reconstruct
 
-theorem denseGp_fiberwise (μ : Measure Θ) (M : Model Θ n d) :
-    IsFiberwiseKernel (denseGp_sound μ M).K := by
-  intro θ s hs
-  change (Kernel.id ×ₖ M.reconstruct) θ _ = _
-  rw [Kernel.id_prod_apply' _ _ (hs.prod MeasurableSet.univ)]
-  by_cases h : θ ∈ s <;> simp [h, Set.preimage, Set.indicator]
+theorem denseGp_fiberwise (M : Model Θ n d) :
+    IsFiberwiseKernel (Kernel.id ×ₖ M.reconstruct) :=
+  isFiberwiseKernel_id_prod M.reconstruct
 
 end NumenomicsPPL

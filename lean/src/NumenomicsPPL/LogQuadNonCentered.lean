@@ -268,41 +268,64 @@ theorem nonCentered_grouped_logQuad_eq {N G : ℕ} (grp : Fin N → Fin G)
   simp only [I]
   ring
 
-/-- Soundness of Pass 4 1D non-centered Gaussian block-diagonal elimination.
+lemma measurable_nonCenteredGroup_P {Θ : Type*} [MeasurableSpace Θ] {N G : ℕ}
+    (grp : Fin N → Fin G) (y : Fin N → ℝ) (μ τ : Θ → ℝ) (s : Fin N → Θ → ℝ)
+    (hτ : Measurable τ) (hs : ∀ i, Measurable (s i)) (g : Fin G) :
+    Measurable (fun θ => (nonCenteredGroupLogQuad grp y (fun i => s i θ) (μ θ) (τ θ) g).P) := by
+  let I := Finset.univ.filter (fun i : Fin N => grp i = g)
+  change Measurable (fun θ => 1 + (τ θ) ^ 2 * ∑ i ∈ I, 1 / (s i θ) ^ 2)
+  refine measurable_const.add ((hτ.pow_const 2).mul ?_)
+  exact Finset.measurable_sum I fun i _ => measurable_const.div ((hs i).pow_const 2)
+
+lemma measurable_nonCenteredGroup_b {Θ : Type*} [MeasurableSpace Θ] {N G : ℕ}
+    (grp : Fin N → Fin G) (y : Fin N → ℝ) (μ τ : Θ → ℝ) (s : Fin N → Θ → ℝ)
+    (hμ : Measurable μ) (hτ : Measurable τ) (hs : ∀ i, Measurable (s i)) (g : Fin G) :
+    Measurable (fun θ => (nonCenteredGroupLogQuad grp y (fun i => s i θ) (μ θ) (τ θ) g).b) := by
+  let I := Finset.univ.filter (fun i : Fin N => grp i = g)
+  change Measurable (fun θ => τ θ * ∑ i ∈ I, 1 / (s i θ) ^ 2 * (y i - μ θ))
+  refine hτ.mul ?_
+  exact Finset.measurable_sum I fun i _ =>
+    (measurable_const.div ((hs i).pow_const 2)).mul (measurable_const.sub hμ)
+
+/-- Soundness of Pass 4 1D non-centered `BlockDiag` Gaussian elimination.
 
 Eliminates an independent plate `z : Fin G → ℝ` of standard-normal latents (`z[g] ~ N(0, 1)`)
 coupled to `N` heteroscedastic observations `y[i] ~ N(μ(θ) + τ(θ) * z[grp i], s(i, θ))`
 (for ANY measurable `μ, τ : Θ → ℝ` and strictly positive `s : Fin N → Θ → ℝ`, without requiring
-`τ > 0`), yielding the marginalized measure on `Θ` together with the exact conditional Gaussian
-Markov kernel for `z`. -/
-def logQuad_nonCentered_blockDiag_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ)
+`τ > 0`), yielding the marginalized measure on `Θ` together with the exact fiberwise conditional
+Gaussian Markov kernel for `z`. -/
+theorem logQuad_nonCentered_blockDiag_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ)
     (N G : ℕ) (grp : Fin N → Fin G) (y : Fin N → ℝ)
     (μ τ : Θ → ℝ) (s : Fin N → Θ → ℝ)
     (hμ : Measurable μ) (hτ : Measurable τ) (hs : ∀ i, Measurable (s i))
     (hspos : ∀ i θ, 0 < s i θ) :
-    SoundRewrite (Θ × (Fin G → ℝ)) Θ
+    FiberwiseSoundRewrite
       ((μΘ.prod (Measure.pi fun _ : Fin G => (volume : Measure ℝ))).withDensity
         (fun p => ENNReal.ofReal (Real.exp
           ((∑ g : Fin G, (-(p.2 g) ^ 2 / 2 - (1 / 2) * Real.log (2 * Real.pi))) +
             ∑ i : Fin N, (-(y i - (μ p.1 + τ p.1 * p.2 (grp i))) ^ 2 / (2 * (s i p.1) ^ 2) -
-              Real.log (s i p.1) - (1 / 2) * Real.log (2 * Real.pi)))))) := by
+              Real.log (s i p.1) - (1 / 2) * Real.log (2 * Real.pi))))))
+      (μΘ.withDensity fun θ => ENNReal.ofReal (Real.exp
+        (∑ g : Fin G, (nonCenteredGroupLogQuad grp y (fun i => s i θ) (μ θ) (τ θ) g).marginalLogZ)))
+      (Kernel.id ×ₖ gaussBlockKernel G
+        (fun g θ =>
+          (nonCenteredGroupLogQuad grp y (fun i => s i θ) (μ θ) (τ θ) g).b /
+            (nonCenteredGroupLogQuad grp y (fun i => s i θ) (μ θ) (τ θ) g).P)
+        (fun g θ =>
+          invPrec (nonCenteredGroupLogQuad grp y (fun i => s i θ) (μ θ) (τ θ) g).P)
+        (fun g =>
+          (measurable_nonCenteredGroup_b grp y μ τ s hμ hτ hs g).div
+            (measurable_nonCenteredGroup_P grp y μ τ s hτ hs g))
+        (fun g =>
+          measurable_invPrec (measurable_nonCenteredGroup_P grp y μ τ s hτ hs g))) := by
   let P : Fin G → Θ → ℝ := fun g θ =>
     (nonCenteredGroupLogQuad grp y (fun i => s i θ) (μ θ) (τ θ) g).P
   let b : Fin G → Θ → ℝ := fun g θ =>
     (nonCenteredGroupLogQuad grp y (fun i => s i θ) (μ θ) (τ θ) g).b
   let c : Fin G → Θ → ℝ := fun g θ =>
     (nonCenteredGroupLogQuad grp y (fun i => s i θ) (μ θ) (τ θ) g).c
-  have hP : ∀ g, Measurable (P g) := fun g => by
-    let I := Finset.univ.filter (fun i : Fin N => grp i = g)
-    change Measurable (fun θ => 1 + (τ θ) ^ 2 * ∑ i ∈ I, 1 / (s i θ) ^ 2)
-    refine measurable_const.add ((hτ.pow_const 2).mul ?_)
-    exact Finset.measurable_sum I fun i _ => measurable_const.div ((hs i).pow_const 2)
-  have hb : ∀ g, Measurable (b g) := fun g => by
-    let I := Finset.univ.filter (fun i : Fin N => grp i = g)
-    change Measurable (fun θ => τ θ * ∑ i ∈ I, 1 / (s i θ) ^ 2 * (y i - μ θ))
-    refine hτ.mul ?_
-    exact Finset.measurable_sum I fun i _ =>
-      (measurable_const.div ((hs i).pow_const 2)).mul (measurable_const.sub hμ)
+  have hP : ∀ g, Measurable (P g) := measurable_nonCenteredGroup_P grp y μ τ s hτ hs
+  have hb : ∀ g, Measurable (b g) := measurable_nonCenteredGroup_b grp y μ τ s hμ hτ hs
   have hc : ∀ g, Measurable (c g) := fun g => by
     let I := Finset.univ.filter (fun i : Fin N => grp i = g)
     change Measurable (fun θ =>
@@ -330,6 +353,27 @@ def logQuad_nonCentered_blockDiag_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ 
       (fun i => hspos i p.1)).symm
   rw [← heq]
   exact hbase
+
+/-- Fiberwise preservation (`IsFiberwiseKernel`) for 1D non-centered `BlockDiag` elimination. -/
+theorem logQuad_nonCentered_blockDiag_fiberwise {Θ : Type*} [MeasurableSpace Θ]
+    (N G : ℕ) (grp : Fin N → Fin G) (y : Fin N → ℝ)
+    (μ τ : Θ → ℝ) (s : Fin N → Θ → ℝ)
+    (hμ : Measurable μ) (hτ : Measurable τ) (hs : ∀ i, Measurable (s i)) :
+    IsFiberwiseKernel
+      (Kernel.id ×ₖ gaussBlockKernel G
+        (fun g θ =>
+          (nonCenteredGroupLogQuad grp y (fun i => s i θ) (μ θ) (τ θ) g).b /
+            (nonCenteredGroupLogQuad grp y (fun i => s i θ) (μ θ) (τ θ) g).P)
+        (fun g θ =>
+          invPrec (nonCenteredGroupLogQuad grp y (fun i => s i θ) (μ θ) (τ θ) g).P)
+        (fun g =>
+          (measurable_nonCenteredGroup_b grp y μ τ s hμ hτ hs g).div
+            (measurable_nonCenteredGroup_P grp y μ τ s hτ hs g))
+        (fun g =>
+          measurable_invPrec (measurable_nonCenteredGroup_P grp y μ τ s hτ hs g))) :=
+  logQuad_blockDiag_fiberwise G _ _
+    (measurable_nonCenteredGroup_P grp y μ τ s hτ hs)
+    (measurable_nonCenteredGroup_b grp y μ τ s hμ hτ hs)
 
 /-! ## Part 2: Multivariate `K`-Dimensional Non-Centered Gaussian Elimination -/
 
@@ -672,6 +716,30 @@ theorem nonCentered_mv_grouped_logQuad_eq {N G K : ℕ} (grp : Fin N → Fin G)
   push_cast
   ring
 
+lemma measurable_nonCenteredMvGroup_b {Θ : Type*} [MeasurableSpace Θ] {N G K : ℕ}
+    (grp : Fin N → Fin G) (X : Fin N → Fin K → ℝ) (y : Fin N → ℝ)
+    (μ : Θ → Fin K → ℝ) (L₀ : Θ → Matrix (Fin K) (Fin K) ℝ) (s : Fin N → Θ → ℝ)
+    (hμ : Measurable μ) (hL₀ : ∀ i j, Measurable (fun θ => L₀ θ i j))
+    (hs : ∀ i, Measurable (s i)) (g : Fin G) :
+    Measurable (fun θ =>
+      (nonCenteredMvGroupLogQuad grp X y (fun i => s i θ) (μ θ) (L₀ θ) g).b) := by
+  have hXμ : ∀ i : Fin N, Measurable (fun θ => X i ⬝ᵥ μ θ) := fun i => by
+    change Measurable (fun θ => ∑ j : Fin K, X i j * μ θ j)
+    exact Finset.measurable_sum _ fun j _ => measurable_const.mul ((measurable_pi_apply j).comp hμ)
+  let I := Finset.univ.filter (fun i : Fin N => grp i = g)
+  refine measurable_pi_iff.mpr fun j => ?_
+  have heq :
+      (fun θ => (nonCenteredMvGroupLogQuad grp X y (fun i => s i θ) (μ θ) (L₀ θ) g).b j) =
+        fun θ => ∑ r : Fin K, L₀ θ r j *
+          ∑ i ∈ I, (1 / (s i θ) ^ 2 * (y i - X i ⬝ᵥ μ θ)) * X i r := by
+    funext θ
+    simp [nonCenteredMvGroupLogQuad, I, Matrix.mulVec, dotProduct, Finset.sum_apply]
+  rw [heq]
+  refine Finset.measurable_sum Finset.univ fun r _ => (hL₀ r j).mul ?_
+  refine Finset.measurable_sum I fun i _ => ?_
+  exact ((measurable_const.div ((hs i).pow_const 2)).mul
+    (measurable_const.sub (hXμ i))).mul measurable_const
+
 /-- Soundness of Pass 4 multivariate `BlockDiag(k)` non-centered Gaussian elimination.
 
 Eliminates an independent plate `z : Fin G → Fin K → ℝ` of standard-normal `K`-dimensional blocks
@@ -680,8 +748,8 @@ Eliminates an independent plate `z : Fin G → Fin K → ℝ` of standard-normal
 measurable `L₀` (not required to be invertible or diagonal), and strictly positive `s`, given
 measurable upper-triangular QR/Cholesky factors `U g θ` (`(U g θ)ᵀ * U g θ = P_z(g, θ)`) with
 inverses `Uinv g θ`. Yields the exact marginalized measure on `Θ` together with the exact
-conditional Markov kernel `z_g = m_z(g) + (Uinv g θ) *ᵥ ε`. -/
-def logQuad_nonCentered_blockDiag_mv_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ)
+fiberwise conditional Markov kernel `z_g = m_z(g) + (Uinv g θ) *ᵥ ε`. -/
+theorem logQuad_nonCentered_blockDiag_mv_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ)
     (N G K : ℕ) (grp : Fin N → Fin G)
     (X : Fin N → Fin K → ℝ) (y : Fin N → ℝ)
     (μ : Θ → Fin K → ℝ) (L₀ : Θ → Matrix (Fin K) (Fin K) ℝ)
@@ -696,7 +764,7 @@ def logQuad_nonCentered_blockDiag_mv_sound {Θ : Type*} [MeasurableSpace Θ] (μ
     (hUinv_right : ∀ g θ, U g θ * Uinv g θ = 1)
     (hUtU : ∀ g θ, (U g θ)ᵀ * U g θ =
       (nonCenteredMvGroupLogQuad grp X y (fun i => s i θ) (μ θ) (L₀ θ) g).P) :
-    SoundRewrite (Θ × (Fin G → Fin K → ℝ)) Θ
+    FiberwiseSoundRewrite
       ((μΘ.prod (Measure.pi fun _ : Fin G =>
           Measure.pi fun _ : Fin K => (volume : Measure ℝ))).withDensity
         (fun p => ENNReal.ofReal (Real.exp
@@ -704,7 +772,21 @@ def logQuad_nonCentered_blockDiag_mv_sound {Θ : Type*} [MeasurableSpace Θ] (μ
             ∑ i : Fin N,
               (-(y i - X i ⬝ᵥ (μ p.1 + (L₀ p.1).mulVec (p.2 (grp i)))) ^ 2 /
                 (2 * (s i p.1) ^ 2) -
-                Real.log (s i p.1) - (1 / 2) * Real.log (2 * Real.pi)))))) := by
+                Real.log (s i p.1) - (1 / 2) * Real.log (2 * Real.pi))))))
+      (μΘ.withDensity fun θ => ENNReal.ofReal (Real.exp
+        (∑ g : Fin G,
+          (nonCenteredMvGroupLogQuad grp X y (fun i => s i θ) (μ θ) (L₀ θ) g).marginalLogZOf
+            (U g θ)ᵀ
+            (((Uinv g θ)ᵀ)ᵀ.mulVec ((Uinv g θ)ᵀ.mulVec
+              (nonCenteredMvGroupLogQuad grp X y (fun i => s i θ) (μ θ) (L₀ θ) g).b)))))
+      (Kernel.id ×ₖ mvGaussBlockKernel K G
+        (fun g θ =>
+          ((Uinv g θ)ᵀ)ᵀ.mulVec ((Uinv g θ)ᵀ.mulVec
+            (nonCenteredMvGroupLogQuad grp X y (fun i => s i θ) (μ θ) (L₀ θ) g).b))
+        (fun g θ => (Uinv g θ)ᵀ)
+        (fun g => measurable_cholesky_mean (fun i j => hUinv g j i)
+          (measurable_nonCenteredMvGroup_b grp X y μ L₀ s hμ hL₀ hs g))
+        (fun g i j => hUinv g j i)) := by
   let L : Fin G → Θ → Matrix (Fin K) (Fin K) ℝ := fun g θ => (U g θ)ᵀ
   let Linv : Fin G → Θ → Matrix (Fin K) (Fin K) ℝ := fun g θ => (Uinv g θ)ᵀ
   let b : Fin G → Θ → Fin K → ℝ := fun g θ =>
@@ -716,19 +798,8 @@ def logQuad_nonCentered_blockDiag_mv_sound {Θ : Type*} [MeasurableSpace Θ] (μ
   have hXμ : ∀ i : Fin N, Measurable (fun θ => X i ⬝ᵥ μ θ) := fun i => by
     change Measurable (fun θ => ∑ j : Fin K, X i j * μ θ j)
     exact Finset.measurable_sum _ fun j _ => measurable_const.mul ((measurable_pi_apply j).comp hμ)
-  have hb : ∀ g, Measurable (b g) := fun g => by
-    let I := Finset.univ.filter (fun i : Fin N => grp i = g)
-    refine measurable_pi_iff.mpr fun j => ?_
-    have heq : (fun θ => b g θ j) = fun θ =>
-        ∑ r : Fin K, L₀ θ r j *
-          ∑ i ∈ I, (1 / (s i θ) ^ 2 * (y i - X i ⬝ᵥ μ θ)) * X i r := by
-      funext θ
-      simp [b, nonCenteredMvGroupLogQuad, I, Matrix.mulVec, dotProduct, Finset.sum_apply]
-    rw [heq]
-    refine Finset.measurable_sum Finset.univ fun r _ => (hL₀ r j).mul ?_
-    refine Finset.measurable_sum I fun i _ => ?_
-    exact ((measurable_const.div ((hs i).pow_const 2)).mul
-      (measurable_const.sub (hXμ i))).mul measurable_const
+  have hb : ∀ g, Measurable (b g) :=
+    measurable_nonCenteredMvGroup_b grp X y μ L₀ s hμ hL₀ hs
   have hc : ∀ g, Measurable (c g) := fun g => by
     let I := Finset.univ.filter (fun i : Fin N => grp i = g)
     change Measurable (fun θ =>
@@ -746,6 +817,12 @@ def logQuad_nonCentered_blockDiag_mv_sound {Θ : Type*} [MeasurableSpace Θ] (μ
     dsimp only [L, Linv]
     rw [← Matrix.transpose_mul, hUinv_left g θ, Matrix.transpose_one]
   have hbase := logQuad_blockDiag_mv_sound μΘ G K L Linv b c hL hLinv hb hc hLinv_left hLinv_right
+  have hPeq : ∀ (g : Fin G) (θ : Θ),
+      LogQuadMv.mk (L g θ * (L g θ)ᵀ) (b g θ) (c g θ) =
+        nonCenteredMvGroupLogQuad grp X y (fun i => s i θ) (μ θ) (L₀ θ) g := by
+    intro g θ
+    dsimp only [L, b, c]
+    rw [Matrix.transpose_transpose, hUtU g θ]
   have heq :
       (fun p : Θ × (Fin G → Fin K → ℝ) => ENNReal.ofReal (Real.exp
         (∑ g : Fin G,
@@ -758,16 +835,35 @@ def logQuad_nonCentered_blockDiag_mv_sound {Θ : Type*} [MeasurableSpace Θ] (μ
               Real.log (s i p.1) - (1 / 2) * Real.log (2 * Real.pi))))) := by
     funext p
     congr 2
-    have hPeq : ∀ g : Fin G,
-        LogQuadMv.mk (L g p.1 * (L g p.1)ᵀ) (b g p.1) (c g p.1) =
-          nonCenteredMvGroupLogQuad grp X y (fun i => s i p.1) (μ p.1) (L₀ p.1) g := by
-      intro g
-      dsimp only [L, b, c]
-      rw [Matrix.transpose_transpose, hUtU g p.1]
-    simp_rw [hPeq]
+    simp_rw [hPeq _ p.1]
     exact (nonCentered_mv_grouped_logQuad_eq grp X y (fun i => s i p.1) (μ p.1) (L₀ p.1) p.2
       (fun i => hspos i p.1)).symm
   rw [← heq]
   exact hbase
+
+/-- Fiberwise preservation (`IsFiberwiseKernel`) for multivariate non-centered `BlockDiag(k)`
+Gaussian elimination. -/
+theorem logQuad_nonCentered_blockDiag_mv_fiberwise {Θ : Type*} [MeasurableSpace Θ]
+    (N G K : ℕ) (grp : Fin N → Fin G)
+    (X : Fin N → Fin K → ℝ) (y : Fin N → ℝ)
+    (μ : Θ → Fin K → ℝ) (L₀ : Θ → Matrix (Fin K) (Fin K) ℝ)
+    (s : Fin N → Θ → ℝ)
+    (Uinv : Fin G → Θ → Matrix (Fin K) (Fin K) ℝ)
+    (hμ : Measurable μ) (hL₀ : ∀ i j, Measurable (fun θ => L₀ θ i j))
+    (hs : ∀ i, Measurable (s i))
+    (hUinv : ∀ g i j, Measurable (fun θ => Uinv g θ i j)) :
+    IsFiberwiseKernel
+      (Kernel.id ×ₖ mvGaussBlockKernel K G
+        (fun g θ =>
+          ((Uinv g θ)ᵀ)ᵀ.mulVec ((Uinv g θ)ᵀ.mulVec
+            (nonCenteredMvGroupLogQuad grp X y (fun i => s i θ) (μ θ) (L₀ θ) g).b))
+        (fun g θ => (Uinv g θ)ᵀ)
+        (fun g => measurable_cholesky_mean (fun i j => hUinv g j i)
+          (measurable_nonCenteredMvGroup_b grp X y μ L₀ s hμ hL₀ hs g))
+        (fun g i j => hUinv g j i)) :=
+  logQuad_blockDiag_mv_fiberwise G K (fun g θ => (Uinv g θ)ᵀ)
+    (fun g θ => (nonCenteredMvGroupLogQuad grp X y (fun i => s i θ) (μ θ) (L₀ θ) g).b)
+    (fun g i j => hUinv g j i)
+    (measurable_nonCenteredMvGroup_b grp X y μ L₀ s hμ hL₀ hs)
 
 end NumenomicsPPL

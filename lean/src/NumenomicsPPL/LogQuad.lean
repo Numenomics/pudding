@@ -283,7 +283,7 @@ theorem conditional_var_obs_anchored_eq_precision (τ W : ℝ) (hτ : 0 < τ) (h
 /-! ## Bridge to `gaussianPDFReal` and exact 1D integration -/
 
 /-- Nonnegative variance `1 / P` as an `ℝ≥0` (using `Real.toNNReal` for clean measurability). -/
-private def invPrec (p : ℝ) : ℝ≥0 :=
+def invPrec (p : ℝ) : ℝ≥0 :=
   Real.toNNReal (1 / p)
 
 private lemma coe_invPrec {p : ℝ} (hp : 0 < p) : (invPrec p : ℝ) = 1 / p :=
@@ -295,7 +295,7 @@ private lemma invPrec_ne_zero {p : ℝ} (hp : 0 < p) : invPrec p ≠ 0 := by
   rw [coe_invPrec hp] at this
   exact (by positivity : (0 : ℝ) < 1 / p).ne' this
 
-private lemma measurable_invPrec {Θ : Type*} [MeasurableSpace Θ] {P : Θ → ℝ}
+lemma measurable_invPrec {Θ : Type*} [MeasurableSpace Θ] {P : Θ → ℝ}
     (hP : Measurable P) : Measurable (fun θ => invPrec (P θ)) :=
   measurable_real_toNNReal.comp (measurable_const.div hP)
 
@@ -470,16 +470,16 @@ private lemma lintegral_logQuad_mul (q : LogQuad) (hP : 0 < q.P)
 
 /-- Eliminating a single conditionally Gaussian latent variable `x : ℝ` from a joint measure
 on `Θ × ℝ` whose log-density is a `LogQuad` in `x` with parameters `(P θ, b θ, c θ)`. -/
-def logQuad_eliminate_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ)
+theorem logQuad_eliminate_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ)
     (P b c : Θ → ℝ) (hP : Measurable P) (hb : Measurable b) (hc : Measurable c)
     (hPpos : ∀ θ, 0 < P θ) :
-    SoundRewrite (Θ × ℝ) Θ
+    FiberwiseSoundRewrite
       ((μΘ.prod volume).withDensity
-        (fun p => ENNReal.ofReal (Real.exp ((LogQuad.mk (P p.1) (b p.1) (c p.1)).eval p.2)))) where
-  ν := μΘ.withDensity
-    (fun θ => ENNReal.ofReal (Real.exp ((LogQuad.mk (P θ) (b θ) (c θ)).marginalLogZ)))
-  K := Kernel.id ×ₖ gaussKernel (fun θ => b θ / P θ) (fun θ => invPrec (P θ))
-    (hb.div hP) (measurable_invPrec hP)
+        (fun p => ENNReal.ofReal (Real.exp ((LogQuad.mk (P p.1) (b p.1) (c p.1)).eval p.2))))
+      (μΘ.withDensity
+        (fun θ => ENNReal.ofReal (Real.exp ((LogQuad.mk (P θ) (b θ) (c θ)).marginalLogZ))))
+      (Kernel.id ×ₖ gaussKernel (fun θ => b θ / P θ) (fun θ => invPrec (P θ))
+        (hb.div hP) (measurable_invPrec hP)) where
   markov := by infer_instance
   sound := by
     let kGauss : Kernel Θ ℝ := gaussKernel (fun θ => b θ / P θ) (fun θ => invPrec (P θ))
@@ -514,6 +514,15 @@ def logQuad_eliminate_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ
     refine (lintegral_logQuad_mul (LogQuad.mk (P θ) (b θ) (c θ)) (hPpos θ) hm_ind).trans ?_
     refine lintegral_congr fun x => ?_
     by_cases hmem : (θ, x) ∈ s <;> simp [hmem, d]
+  fiberwise := isFiberwiseKernel_id_prod _
+
+/-- Fiberwise preservation (`IsFiberwiseKernel`) for 1D `LogQuad` Gaussian elimination. -/
+theorem logQuad_eliminate_fiberwise {Θ : Type*} [MeasurableSpace Θ]
+    (P b : Θ → ℝ) (hP : Measurable P) (hb : Measurable b) :
+    IsFiberwiseKernel
+      (Kernel.id ×ₖ gaussKernel (fun θ => b θ / P θ) (fun θ => invPrec (P θ))
+        (hb.div hP) (measurable_invPrec hP)) :=
+  isFiberwiseKernel_id_prod _
 
 /-- Inductive Fubini identity for a finite plate `Fin G → ℝ` of conditionally independent
 1D `LogQuad` factors integrated against `gaussBlockKernel`. -/
@@ -657,22 +666,22 @@ private lemma lintegral_gaussBlockKernel {Θ : Type*} [MeasurableSpace Θ] :
 /-- Eliminating an independent finite plate `Fin G → ℝ` of conditionally Gaussian `LogQuad`
 factors from a joint measure on `Θ × (Fin G → ℝ)`, yielding the marginalized measure on `Θ`
 with exact product-Gaussian conditional Markov kernel. -/
-def logQuad_blockDiag_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ)
+theorem logQuad_blockDiag_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ)
     (G : ℕ) (P b c : Fin G → Θ → ℝ)
     (hP : ∀ g, Measurable (P g)) (hb : ∀ g, Measurable (b g)) (hc : ∀ g, Measurable (c g))
     (hPpos : ∀ g θ, 0 < P g θ) :
-    SoundRewrite (Θ × (Fin G → ℝ)) Θ
+    FiberwiseSoundRewrite
       ((μΘ.prod (Measure.pi fun _ => volume)).withDensity
         (fun p => ENNReal.ofReal (Real.exp
-          (∑ g : Fin G, (LogQuad.mk (P g p.1) (b g p.1) (c g p.1)).eval (p.2 g))))) where
-  ν := μΘ.withDensity
-    (fun θ => ENNReal.ofReal (Real.exp
-      (∑ g : Fin G, (LogQuad.mk (P g θ) (b g θ) (c g θ)).marginalLogZ)))
-  K := Kernel.id ×ₖ gaussBlockKernel G
-    (fun g θ => b g θ / P g θ)
-    (fun g θ => invPrec (P g θ))
-    (fun g => (hb g).div (hP g))
-    (fun g => measurable_invPrec (hP g))
+          (∑ g : Fin G, (LogQuad.mk (P g p.1) (b g p.1) (c g p.1)).eval (p.2 g)))))
+      (μΘ.withDensity
+        (fun θ => ENNReal.ofReal (Real.exp
+          (∑ g : Fin G, (LogQuad.mk (P g θ) (b g θ) (c g θ)).marginalLogZ))))
+      (Kernel.id ×ₖ gaussBlockKernel G
+        (fun g θ => b g θ / P g θ)
+        (fun g θ => invPrec (P g θ))
+        (fun g => (hb g).div (hP g))
+        (fun g => measurable_invPrec (hP g))) where
   markov := by
     have : IsMarkovKernel (gaussBlockKernel G
         (fun g θ => b g θ / P g θ)
@@ -722,5 +731,31 @@ def logQuad_blockDiag_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ
     refine (lintegral_gaussBlockKernel G P b c hP hb hc hPpos θ hm_ind).trans ?_
     refine lintegral_congr fun x => ?_
     by_cases hmem : (θ, x) ∈ s <;> simp [hmem, d]
+  fiberwise := by
+    have : IsMarkovKernel (gaussBlockKernel G
+        (fun g θ => b g θ / P g θ)
+        (fun g θ => invPrec (P g θ))
+        (fun g => (hb g).div (hP g))
+        (fun g => measurable_invPrec (hP g))) :=
+      instIsMarkovKernelGaussBlockKernel G _ _ _ _
+    exact isFiberwiseKernel_id_prod _
+
+/-- Fiberwise preservation (`IsFiberwiseKernel`) for block-diagonal plate `LogQuad` elimination. -/
+theorem logQuad_blockDiag_fiberwise {Θ : Type*} [MeasurableSpace Θ]
+    (G : ℕ) (P b : Fin G → Θ → ℝ)
+    (hP : ∀ g, Measurable (P g)) (hb : ∀ g, Measurable (b g)) :
+    IsFiberwiseKernel
+      (Kernel.id ×ₖ gaussBlockKernel G
+        (fun g θ => b g θ / P g θ)
+        (fun g θ => invPrec (P g θ))
+        (fun g => (hb g).div (hP g))
+        (fun g => measurable_invPrec (hP g))) := by
+  have : IsMarkovKernel (gaussBlockKernel G
+      (fun g θ => b g θ / P g θ)
+      (fun g θ => invPrec (P g θ))
+      (fun g => (hb g).div (hP g))
+      (fun g => measurable_invPrec (hP g))) :=
+    instIsMarkovKernelGaussBlockKernel G _ _ _ _
+  exact isFiberwiseKernel_id_prod _
 
 end NumenomicsPPL

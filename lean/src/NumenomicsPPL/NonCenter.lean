@@ -120,22 +120,34 @@ theorem nonCenter_pushforward_normal_plate (G : ℕ) (μ σ : Fin G → ℝ)
 /-! ## Soundness of Gaussian non-centering -/
 
 /-- `SoundRewrite` witnessing 1D Gaussian non-centering (`z ↦ μ + σ * z`, `σ > 0`). -/
-def nonCenter_sound_1d (μ σ : ℝ) (hσ : 0 < σ) :
-    SoundRewrite ℝ ℝ (gaussianReal μ ⟨σ ^ 2, sq_nonneg σ⟩) :=
+theorem nonCenter_sound_1d (μ σ : ℝ) (hσ : 0 < σ) :
+    SoundRewrite (gaussianReal μ ⟨σ ^ 2, sq_nonneg σ⟩) (gaussianReal 0 1)
+      (Kernel.deterministic (fun z => μ + σ * z)
+        ((measurable_const_add μ).comp (measurable_const_mul σ))) :=
   SoundRewrite.ofDeterministic
     (fun z => μ + σ * z)
     ((measurable_const_add μ).comp (measurable_const_mul σ))
     (nonCenter_pushforward_normal μ σ hσ)
 
+/-- Measurability of the plate affine non-centering map `z ↦ fun g => μ g + σ g * z g`. -/
+lemma measurable_nonCenterPlateMap (G : ℕ) (μ σ : Fin G → ℝ) :
+    Measurable (fun (z : Fin G → ℝ) (g : Fin G) => μ g + σ g * z g) :=
+  measurable_pi_iff.mpr fun g =>
+    ((measurable_const_add (μ g)).comp (measurable_const_mul (σ g))).comp
+      (measurable_pi_apply g)
+
 /-- `SoundRewrite` witnessing plate Gaussian non-centering on `Fin G → ℝ`. -/
-def nonCenter_plate_sound (G : ℕ) (μ σ : Fin G → ℝ) (hσ : ∀ g, 0 < σ g) :
-    SoundRewrite (Fin G → ℝ) (Fin G → ℝ)
-      (Measure.pi fun g => gaussianReal (μ g) ⟨(σ g) ^ 2, sq_nonneg (σ g)⟩) :=
-  SoundRewrite.ofDeterministic
+theorem nonCenter_plate_sound (G : ℕ) (μ σ : Fin G → ℝ) (hσ : ∀ g, 0 < σ g) :
+    SoundRewrite
+      (Measure.pi fun g => gaussianReal (μ g) ⟨(σ g) ^ 2, sq_nonneg (σ g)⟩)
+      (Measure.pi fun _ : Fin G => gaussianReal 0 1)
+      (Kernel.deterministic (fun z g => μ g + σ g * z g)
+        (measurable_nonCenterPlateMap G μ σ)) := by
+  refine SoundRewrite.ofDeterministic (X := Fin G → ℝ) (Y := Fin G → ℝ)
+    (μ := Measure.pi fun g => gaussianReal (μ g) ⟨(σ g) ^ 2, sq_nonneg (σ g)⟩)
+    (ν := Measure.pi fun _ : Fin G => gaussianReal 0 1)
     (fun z g => μ g + σ g * z g)
-    (measurable_pi_iff.mpr fun g =>
-      ((measurable_const_add (μ g)).comp (measurable_const_mul (σ g))).comp
-        (measurable_pi_apply g))
+    (measurable_nonCenterPlateMap G μ σ)
     (nonCenter_pushforward_normal_plate G μ σ hσ)
 
 /-- Nonnegative variance `σ^2` as an `ℝ≥0` is measurable whenever `σ` is measurable. -/
@@ -149,6 +161,15 @@ private lemma measurable_sq_nnreal {Θ : Type*} [MeasurableSpace Θ] {σ : Θ �
   rw [heq]
   exact measurable_real_toNNReal.comp (hσ.pow_const 2)
 
+/-- Measurability of the hierarchical non-centering map `(p, z) ↦ (p, fun g => μ p + σ p * z g)`. -/
+lemma measurable_nonCenterMap {Θ : Type*} [MeasurableSpace Θ] (G : ℕ) (μ σ : Θ → ℝ)
+    (hμ : Measurable μ) (hσ : Measurable σ) :
+    Measurable (fun p : Θ × (Fin G → ℝ) => (p.1, fun g => μ p.1 + σ p.1 * p.2 g)) :=
+  measurable_fst.prodMk
+    (measurable_pi_iff.mpr fun g =>
+      (hμ.comp measurable_fst).add
+        ((hσ.comp measurable_fst).mul ((measurable_pi_apply g).comp measurable_snd)))
+
 /-- Soundness of hierarchical non-centering.
 
 For any parent space `Θ` with `SFinite` measure `μΘ`, measurable location and strictly positive
@@ -157,26 +178,27 @@ scale functions `μ σ : Θ → ℝ`, and ANY measurable likelihood density
 `bernoulli_logit` or `poisson_log`), replacing the centered hierarchical block
 `θ[g] ~ N(μ, σ²)` with `z[g] ~ N(0, 1)` and deterministic reconstruction
 `(p, z) ↦ (p, fun g => μ p + σ p * z g)` is a `SoundRewrite`. -/
-def nonCenter_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ) [SFinite μΘ]
+theorem nonCenter_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ) [SFinite μΘ]
     (G : ℕ) (μ σ : Θ → ℝ) (hμ : Measurable μ) (hσ : Measurable σ)
     (hσpos : ∀ θ, 0 < σ θ)
     (lik : Θ × (Fin G → ℝ) → ℝ≥0∞) (hlik : Measurable lik) :
-    SoundRewrite (Θ × (Fin G → ℝ)) (Θ × (Fin G → ℝ))
+    SoundRewrite
       ((μΘ ⊗ₘ gaussBlockKernel G
         (fun _ θ => μ θ)
         (fun _ θ => (⟨(σ θ) ^ 2, sq_nonneg (σ θ)⟩ : ℝ≥0))
         (fun _ => hμ)
-        (fun _ => measurable_sq_nnreal hσ)).withDensity lik) := by
+        (fun _ => measurable_sq_nnreal hσ)).withDensity lik)
+      ((μΘ.prod (Measure.pi fun _ : Fin G => gaussianReal 0 1)).withDensity
+        (fun p => lik (p.1, fun g => μ p.1 + σ p.1 * p.2 g)))
+      (Kernel.deterministic
+        (fun p : Θ × (Fin G → ℝ) => (p.1, fun g => μ p.1 + σ p.1 * p.2 g))
+        (measurable_nonCenterMap G μ σ hμ hσ)) := by
   let v : Θ → ℝ≥0 := fun θ => ⟨(σ θ) ^ 2, sq_nonneg (σ θ)⟩
   have hv : Measurable v := measurable_sq_nnreal hσ
   let kCentered := gaussBlockKernel G (fun _ => μ) (fun _ => v) (fun _ => hμ) (fun _ => hv)
   let f : Θ × (Fin G → ℝ) → Θ × (Fin G → ℝ) :=
     fun p => (p.1, fun g => μ p.1 + σ p.1 * p.2 g)
-  have hf : Measurable f :=
-    measurable_fst.prodMk
-      (measurable_pi_iff.mpr fun g =>
-        (hμ.comp measurable_fst).add
-          ((hσ.comp measurable_fst).mul ((measurable_pi_apply g).comp measurable_snd)))
+  have hf : Measurable f := measurable_nonCenterMap G μ σ hμ hσ
   let ν₀ : Measure (Fin G → ℝ) := Measure.pi fun _ : Fin G => gaussianReal 0 1
   have hmap_prior : (μΘ.prod ν₀).map f = μΘ ⊗ₘ kCentered := by
     ext s hs
@@ -200,9 +222,7 @@ def nonCenter_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ) [SFini
       ← lintegral_indicator_one (hgθ hpre)]
     refine lintegral_congr fun z => ?_
     by_cases hz : (θ, gθ z) ∈ s <;> simp [f, gθ, hz]
-  refine SoundRewrite.ofDeterministic
-    (ν := (μΘ.prod ν₀).withDensity (fun p => lik (f p)))
-    f hf ?_
+  refine SoundRewrite.ofDeterministic f hf ?_
   ext s hs
   rw [Measure.map_apply hf hs,
     withDensity_apply _ (hf hs),
@@ -212,6 +232,6 @@ def nonCenter_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ) [SFini
     ← hmap_prior,
     lintegral_map (hlik.indicator hs) hf]
   refine lintegral_congr fun p => ?_
-  by_cases hp : f p ∈ s <;> simp [hp]
+  by_cases hp : f p ∈ s <;> simp [hp, f]
 
 end NumenomicsPPL
