@@ -124,6 +124,7 @@ import Cascade.Transforms.SqueezeRejection
 import Cascade.Transforms.CollapsedCore
 import Cascade.Transforms.CollapsedCoreEvidence
 import Cascade.Transforms.DynamicBlock
+import Cascade.Kernels.MamsRapidityGuard
 
 /-!
 # Axiom audit
@@ -2440,3 +2441,28 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.Transforms.DynamicBlock.scaledDesign_precision
 #print axioms Cascade.Transforms.DynamicBlock.groupedDesign_precision
 #print axioms Cascade.Transforms.DynamicBlock.dynamicBlock_logMarginal_deriv
+
+/-! ## MamsRapidityGuard -/
+
+#print axioms Cascade.Kernels.MamsRapidityGuard.rapidityGuardOkRat_eq_true_iff
+#print axioms Cascade.Kernels.MamsRapidityGuard.rapidityGuardOk_rev_iff
+#print axioms Cascade.Kernels.MamsRapidityGuard.rapidityGuardOk_swap_iff
+#print axioms Cascade.Kernels.MamsRapidityGuard.rapidityGuardOkRat_rev
+#print axioms Cascade.Kernels.MamsRapidityGuard.oneSidedRapidityGuard_not_rev_symm
+#print axioms Cascade.Kernels.MamsRapidityGuard.mamsKickStartRapidity_neg
+#print axioms Cascade.Kernels.MamsRapidityGuard.vecDot_mamsUnitForce_mamsKick
+#print axioms Cascade.Kernels.MamsRapidityGuard.mamsKickStartRapidity_after_kick
+#print axioms Cascade.Kernels.MamsRapidityGuard.mamsKick_rapidity_rev
+#print axioms Cascade.Kernels.MamsRapidityGuard.mams_rapidity_guard_involution
+#print axioms Cascade.Kernels.MamsRapidityGuard.guarded_proposal_involutive
+#print axioms Cascade.Kernels.MamsRapidityGuard.guarded_mh_detailed_balance
+#print axioms Cascade.Kernels.MamsRapidityGuard.guarded_mh_invariant
+#print axioms Cascade.Kernels.MamsRapidityGuard.guarded_mams_proposal_involutive
+#print axioms Cascade.Kernels.MamsRapidityGuard.guarded_mams_mh_invariant
+#print axioms Cascade.Kernels.MamsRapidityGuard.guarded_mams_mn2_mh_invariant
+#print axioms Cascade.Kernels.MamsRapidityGuard.laps_warmup_frozen_mams_invariant
+#print axioms Cascade.Kernels.MamsRapidityGuard.laps_warmup_frozen_mams_bind_invariant
+#print axioms Cascade.Kernels.MamsRapidityGuard.laps_measurable_warmup_marginal_mams_invariant
+#print axioms Cascade.Kernels.MamsRapidityGuard.witness_rapidity_guard_16
+#print axioms Cascade.Kernels.MamsRapidityGuard.witness_mams_kick_rapidity_involution_16
+#print axioms Cascade.Kernels.MamsRapidityGuard.witness_guarded_involution_and_frozen_mams

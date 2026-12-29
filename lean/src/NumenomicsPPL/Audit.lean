@@ -16,6 +16,7 @@ import NumenomicsPPL.DenseGp
 import NumenomicsPPL.DependentBijector
 import NumenomicsPPL.SoaReversibility
 import NumenomicsPPL.BijectorStability
+import NumenomicsPPL.WienerSurvival
 
 /-!
 # NumenomicsPPL axiom audit
@@ -399,3 +400,25 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.DenseGp.Model.reconstruct_apply
 #print axioms NumenomicsPPL.denseGp_sound
 #print axioms NumenomicsPPL.denseGp_fiberwise
+
+-- WienerSurvival
+#print axioms NumenomicsPPL.wiener_erfcx_exponent_identity_general
+#print axioms NumenomicsPPL.wiener_erfcx_exponent_identity
+#print axioms NumenomicsPPL.wiener_erfcx_exponent_upper
+#print axioms NumenomicsPPL.wiener_erfcx_exponent_lower
+#print axioms NumenomicsPPL.wiener_erfcx_gaussian_exponent_nonpos
+#print axioms NumenomicsPPL.wiener_erfcx_exp_factorization
+#print axioms NumenomicsPPL.wiener_large_time_shift_equiv
+#print axioms NumenomicsPPL.wiener_large_time_shift_finset_sum
+#print axioms NumenomicsPPL.wiener_large_time_shift_tsum
+#print axioms NumenomicsPPL.wiener_large_time_exponents_nonpos
+#print axioms NumenomicsPPL.wiener_large_time_decay_bounds
+#print axioms NumenomicsPPL.wiener_large_time_bracket_bounds
+#print axioms NumenomicsPPL.wiener_large_time_summable_of_bounded
+#print axioms NumenomicsPPL.wiener_lapse_boundary_integral
+#print axioms NumenomicsPPL.wiener_lapse_mixture_proper
+#print axioms NumenomicsPPL.wiener_lapse_mixture_nonneg
+#print axioms NumenomicsPPL.wiener_lapse_mixture_pos
+#print axioms NumenomicsPPL.wiener_lapse_mixture_lintegral_eq_one
+#print axioms NumenomicsPPL.wiener_lapse_log_mix_stable
+#print axioms NumenomicsPPL.witness_wiener_survival_and_lapse

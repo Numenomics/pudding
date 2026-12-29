@@ -44,6 +44,7 @@ import Cascade.Kernels.DelayedAcceptance
 import Cascade.Kernels.Leapfrog
 import Cascade.Kernels.MamsGeometry
 import Cascade.Kernels.MamsInvariance
+import Cascade.Kernels.MamsRapidityGuard
 import Cascade.Kernels.NutsOrbit
 import Cascade.Kernels.RandomizedWalnuts
 import Cascade.Kernels.RankOne
