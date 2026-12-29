@@ -2639,6 +2639,9 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.SkippingWalnuts.Stopped.detailed_balance
 #print axioms Cascade.SkippingWalnuts.Stopped.invariant
 #print axioms Cascade.SkippingWalnuts.Stopped.invariant_withDensity
+#print axioms Cascade.SkippingWalnuts.Stopped.step_congr_of_pos
+#print axioms Cascade.SkippingWalnuts.Stopped.step_indicator_outside
+#print axioms Cascade.SkippingWalnuts.Stopped.invariant_restrict
 #print axioms Cascade.SkippingWalnuts.intervalRootedProb_split_right
 #print axioms Cascade.SkippingWalnuts.intervalRootedProb_split_left
 #print axioms Cascade.SkippingWalnuts.measurable_nutsDoublingKernel_true
@@ -2714,4 +2717,10 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.SkippingWalnuts.stopped_marginal_invariant_of_separable
 #print axioms Cascade.SkippingWalnuts.leapfrog_stopped_marginal_invariant
 #print axioms Cascade.SkippingWalnuts.leapfrog_stopped_stdGauss_marginal_invariant
+#print axioms Cascade.SkippingWalnuts.leapfrog_stopped_invariant_restrict
+#print axioms Cascade.SkippingWalnuts.leapfrog_stopped_marginal_invariant_restrict
+#print axioms Cascade.SkippingWalnuts.leapfrog_stopped_stdGauss_marginal_invariant_restrict
+#print axioms Cascade.SkippingWalnuts.leapfrog_edge_trials
+#print axioms Cascade.SkippingWalnuts.leapfrog_exp_logWeight_eq_wt_ratio
 #print axioms Cascade.SkippingWalnuts.leapfrog_stopped_asymmetric_finiteness_witness
+#print axioms Cascade.SkippingWalnuts.leapfrog_stopped_early_stop_witness

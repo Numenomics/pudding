@@ -8,7 +8,7 @@ import Cascade.Transforms.Normalization
 Closes the exact mathematical gap between `Cascade.Kernels.PartialWalnuts` (which terminates on
 any non-finite trial and assigns zero mass to finer levels) and the shipped randomized WALNUTS
 micro-stepping + variable-depth stopped doubling tree in `numenomics`
-(`crates/numenomics-algo/src/nuts.rs:6007-6415`):
+(`crates/numenomics-algo/src/nuts.rs:5960-6455` at `numenomics@0ea0b12`):
 
 1. **Skipping 1-Step PMF, Coarse-Only Log Ratio & Macro-Step Balance (Section 1):**
    - When a coarse trial `t j x = none` fails (outside finite domain / non-finite density or
@@ -29,33 +29,53 @@ micro-stepping + variable-depth stopped doubling tree in `numenomics`
      `PartialWalnuts.mass 1 (1/4) tw 1 z = 0`.
 3. **Nonnegative-Weight Doubling, Label-Involution Mixture & Abstract `Stopped` Tree (Section 3):**
    - `doubling_balance_nonneg`, `doubling_stochastic_nonneg`, `mixture_balance`, and the abstract
-     terminal-tree framework `Stopped` (`Stopped.detailed_balance`, `Stopped.invariant`).
+     terminal-tree framework `Stopped` (`Stopped.detailed_balance`, `Stopped.invariant`,
+     `Stopped.invariant_restrict`).
 4. **Shipped Variable-Depth Stopped Doubling Tree Growth Law (`Growth`, Section 4):**
    - Instantiates `Stopped` with `gen d ℓ z i = 2^(-d) · path(ℓ, z, i) · reach(O) · stop(O)` where
-     `reach(O)` and `stop(O)` depend purely on the ordered orbit `O`.
+     `reach(O)` and `stop(O)` depend purely on the ordered orbit `O` (top-level selection at
+     `nuts.rs:6410`, subtree/top-level U-turn checks at `nuts.rs:6279, 6420-6428`).
    - Discharges all 5 end-to-end growth-law obligations:
      1. `Growth.gen_total` (exact depth-telescoping induction on `D`),
      2. `Growth.reach_root_invariant` and `Growth.stopProb_root_invariant`,
      3. `Growth.toStopped_q_measurable` (full measurability of `skipMass`, `gen`, and `Stopped.q`),
      4. `Growth.orbitLogPath_eq_log_path_ratio` and `Growth.exp_logWeight_eq_wt_ratio` (exact match
-        with `nuts.rs:6074-6145`),
-     5. Concrete `ℝ^n × ℝ^n` total-leapfrog instantiation (Section 5).
+        with `nuts.rs:6066-6088, 6140-6145`),
+     5. Concrete `ℝ^n × ℝ^n` total-leapfrog instantiation (Section 5), including
+        `leapfrog_edge_trials` and `leapfrog_exp_logWeight_eq_wt_ratio`.
 5. **Concrete Total-Leapfrog End-to-End Instantiation on `ℝ^n × ℝ^n` (Section 5):**
    - Constructs the total volume-preserving, momentum-reversible leapfrog (`grad = 0` outside the
      finite position domain `D_pos`), yielding genuine concrete instances of both `Law` (1-step)
      and `Stopped` (variable-depth doubling tree with shipped `orbitEnergyGuard` and
-     `mergedNoUTurn`), where any depth `d ≥ 1` orbit touching outside `D_fin` has `gen = 0`.
-   - Headline theorems: `leapfrog_stopped_detailed_balance`, `leapfrog_stopped_invariant`,
-     `leapfrog_stopped_marginal_invariant`, `leapfrog_stopped_stdGauss_marginal_invariant`, and
-     the concrete non-vacuity witness `leapfrog_stopped_asymmetric_finiteness_witness`.
+     `mergedNoUTurn`), where any depth `d ≥ 1` orbit touching outside the flip-symmetric finite
+     domain `D_fin` has `gen = 0`.
+   - Headline restricted-support target invariance theorems (matching the shipped target supported
+     on `D_fin` / `D_pos`): `leapfrog_stopped_invariant_restrict`,
+     `leapfrog_stopped_marginal_invariant_restrict`, and
+     `leapfrog_stopped_stdGauss_marginal_invariant_restrict` (alongside the unrestricted
+     `leapfrog_stopped_detailed_balance`, `leapfrog_stopped_invariant`,
+     `leapfrog_stopped_marginal_invariant`, and `leapfrog_stopped_stdGauss_marginal_invariant`),
+     plus concrete non-vacuity witnesses `leapfrog_stopped_asymmetric_finiteness_witness` and
+     `leapfrog_stopped_early_stop_witness` (`D = 2`, `0 < stopProb < 1`).
 
 ## Scope & Trusted Computing Base Note
 
 This module formalizes exact real (`ℝ`) arithmetic, deterministic density/gradient evaluation on a
-measurable finite domain, finite starting state, and fixed post-warmup tuning parameters (`h`,
-`δ`, `K`, `D`, `maxDeltaH`, inverse mass `im`). IEEE-754 `f64` floating-point rounding, finite-bit
-PRNG (`Substream`) discretization, and Rust-to-Lean source correspondence remain outside the
-formalized theorem boundary.
+measurable finite domain, a finite starting state, and fixed post-warmup tuning parameters (`h`,
+`δ`, `K`, `D`, `maxDeltaH`, inverse mass `im`). Specifically:
+- **Randomized mode only (`walnuts_randomized = true`):** the deterministic `ReversibilityRejected`
+  branch is not covered.
+- **Leapfrog integrator only:** the concrete Section 5 instantiation covers position-only velocity
+  Verlet / leapfrog micro-stepping (not `OmelyanMn2`).
+- **Diagonal inverse mass only in the concrete instance:** Section 5 uses a diagonal inverse mass
+  vector `im : Fin n → ℝ` (low-rank, block, and dense mass matrices are not covered by the concrete
+  instance, though the abstract Section 4 `Growth` theorems are metric-agnostic). Matching Rust's
+  domain semantics requires `D_fin` to be flip-symmetric and lie over `D_pos`
+  (`∀ z ∈ D_fin, z.1 ∈ D_pos`), as made explicit in the `*_restrict` headline theorems. The
+  Gaussian normalizer hypothesis `hprob` is explicitly discharged for `im = fun _ => 1`
+  (`stdGaussMeasure n`) and is satisfiable for any strictly positive diagonal `im_i > 0`.
+- **Outside the theorem boundary:** IEEE-754 `f64` floating-point rounding, finite-bit PRNG
+  (`Substream`) discretization, and Rust-to-Lean source refinement remain outside the proof kernel.
 -/
 
 noncomputable section
@@ -170,7 +190,7 @@ theorem log_cont_eq_walnutsLogContinue {x : X} {j : ℕ}
   rw [hc, ← exp_walnutsLogContinue he hδ, Real.log_exp]
 
 /-- Exact logarithmic form of `skipMass_ratio`: matches `log_reverse - log_forward` in
-`nuts.rs:6040-6052`, where failed coarse trials contribute `Real.log 1 = 0`. -/
+`nuts.rs:6066-6088`, where failed coarse trials contribute `Real.log 1 = 0`. -/
 theorem skipMass_log_ratio {k : ℕ} (hk : k ≤ K) {x y : X} {e : ℝ}
     (hf : t k x = some (y, e)) (hr : t k y = some (x, e))
     (hpx : 0 < skipMass K δ t k x) (hpy : 0 < skipMass K δ t k y) :
@@ -715,6 +735,44 @@ theorem invariant_withDensity (mq : ∀ a, Measurable (s.q a))
   rw [lintegral_withDensity_eq_lintegral_mul _ hd (s.step_meas mq hg),
     lintegral_withDensity_eq_lintegral_mul _ hd hg]
   exact s.invariant mq total g hg
+
+theorem step_congr_of_pos (S : Set X)
+    (hS : ∀ d l z i j, s.gen d l z i ≠ 0 → (s.point d l i z ∈ S ↔ s.point d l j z ∈ S))
+    (g : X → ℝ≥0∞) (x : X) (hx : x ∈ S) : s.step (S.indicator g) x = s.step g x := by
+  classical
+  unfold Stopped.step
+  refine Finset.sum_congr rfl fun a _ => ?_
+  by_cases hq : s.gen a.1 a.2.1 ((s.point a.1 a.2.1 a.2.2.1).symm x) a.2.2.1 = 0
+  · simp [Stopped.q, hq]
+  · have h : s.T a x ∈ S := (hS a.1 a.2.1 _ a.2.2.1 a.2.2.2 hq).mp (by simpa using hx)
+    rw [Set.indicator_of_mem h]
+
+theorem step_indicator_outside (S : Set X)
+    (hS : ∀ d l z i j, s.gen d l z i ≠ 0 → (s.point d l i z ∈ S ↔ s.point d l j z ∈ S))
+    (g : X → ℝ≥0∞) (x : X) (hx : x ∉ S) : s.step (S.indicator g) x = 0 := by
+  classical
+  unfold Stopped.step
+  refine Finset.sum_eq_zero fun a _ => ?_
+  by_cases hq : s.gen a.1 a.2.1 ((s.point a.1 a.2.1 a.2.2.1).symm x) a.2.2.1 = 0
+  · simp [Stopped.q, hq]
+  · have h : s.T a x ∉ S := (hS a.1 a.2.1 _ a.2.2.1 a.2.2.2 hq).not.mp (by simpa using hx)
+    rw [Set.indicator_of_notMem h, mul_zero]
+
+/-- Restricted-support target invariance: whenever positive-mass orbits never cross the boundary
+of a measurable set `S`, the stopped tree leaves `(μ.withDensity (exp (-H))).restrict S` invariant. -/
+theorem invariant_restrict (mq : ∀ a, Measurable (s.q a))
+    (total : ∀ x, ∑ d, ∑ l : s.L d, ∑ i, s.gen d l ((s.point d l i).symm x) i = 1)
+    (S : Set X) (hSm : MeasurableSet S)
+    (hS : ∀ d l z i j, s.gen d l z i ≠ 0 → (s.point d l i z ∈ S ↔ s.point d l j z ∈ S)) :
+    IsInvariantOp ((μ.withDensity fun x => ENNReal.ofReal (Real.exp (-s.H x))).restrict S) s.step := by
+  intro g hg
+  have h := s.invariant_withDensity mq total (S.indicator g) (hg.indicator hSm)
+  rw [lintegral_indicator hSm] at h
+  rw [← h, ← lintegral_indicator hSm]
+  refine lintegral_congr fun x => ?_
+  by_cases hx : x ∈ S
+  · rw [Set.indicator_of_mem hx, s.step_congr_of_pos S hS g x hx]
+  · rw [Set.indicator_of_notMem hx, s.step_indicator_outside S hS g x hx]
 
 end Stopped
 
@@ -1917,15 +1975,22 @@ theorem toStopped_invariant :
     IsInvariantOp (μ.withDensity fun x => ENNReal.ofReal (Real.exp (-g.H x))) g.toStopped.step :=
   g.toStopped.invariant_withDensity g.toStopped_q_measurable g.gen_total
 
-/-! ### Obligation 4: Exact `log_path` Ratio Matching `nuts.rs:6074-6145` -/
+/-! ### Obligation 4: Exact `log_path` Ratio Matching `nuts.rs:6066-6088, 6140-6145`
 
-/-- Single-edge skipping log continuation ratio (`log_reverse - log_forward` in `nuts.rs:6040-6052`),
+Note on exact zero reverse error: if a coarser reverse trial `j < k` succeeds with exact `0`
+energy error (`cont = 0`), Rust's `log_continue(0, tol) = -∞` sends `log_path` to `-∞` (yielding
+zero weight `exp(-∞) = 0`), whereas Lean's total real logarithm satisfies `Real.log 0 = 0`. The
+`hrev` hypothesis (`0 < skipMass` on the reverse edge) excludes exact-zero reverse continuation
+from the finite-log identities below; the stopped-tree kernel `Stopped.wt` handles exact-zero
+reverse mass directly with weight `0`. -/
+
+/-- Single-edge skipping log continuation ratio (`log_reverse - log_forward` in `nuts.rs:6066-6088`),
 where failed trials contribute `log 1 = 0`. -/
 def edgeLogRatio (k : Fin (K + 1)) (x y : X) : ℝ :=
   ∑ j ∈ Finset.range k.1, (Real.log (cont δ g.t (g.flip y) j) - Real.log (cont δ g.t x j))
 
 /-- Accumulated `log_path` from initial root `s` to vertex `i` along the orbit `O = g.orb d ℓ z`
-(matching `next_log_path = ws.start.log_path + log_ratio` in `nuts.rs:6075`). -/
+(matching `next_log_path = ws.start.log_path + log_ratio` in `nuts.rs:6140`). -/
 def orbitLogPath (d : ℕ) (ℓ : EdgeLabels K d) (z : X) (s i : Root d) : ℝ :=
   if s.1 ≤ i.1 then
     ∑ e ∈ Finset.Ico s.1 i.1,
@@ -1942,7 +2007,7 @@ theorem orbitLogPath_self (d : ℕ) (ℓ : EdgeLabels K d) (z : X) (s : Root d) 
     g.orbitLogPath d ℓ z s s = 0 := by
   simp [orbitLogPath]
 
-/-- Rightward recurrence matching `next_log_path = start.log_path + log_ratio` (`nuts.rs:6075`). -/
+/-- Rightward recurrence matching `next_log_path = start.log_path + log_ratio` (`nuts.rs:6140`). -/
 theorem orbitLogPath_step_right (d : ℕ) (ℓ : EdgeLabels K d) (z : X) (s : Root d)
     (e : ℕ) (he : e + 1 < 2 ^ d) :
     g.orbitLogPath d ℓ z s ⟨e + 1, he⟩ =
@@ -1969,7 +2034,7 @@ theorem orbitLogPath_step_right (d : ℕ) (ℓ : EdgeLabels K d) (z : X) (s : Ro
       simp only [he', ↓reduceDIte]
       ring
 
-/-- Exact `exp(orbitLogPath) = path(i) / path(s)` identity matching `nuts.rs:6074-6145`. -/
+/-- Exact `exp(orbitLogPath) = path(i) / path(s)` identity matching `nuts.rs:6066-6088, 6140-6145`. -/
 theorem exp_orbitLogPath_eq_path_ratio (d : ℕ) (ℓ : EdgeLabels K d) (z : X) (s i : Root d)
     (ht : ∀ e (he : e < 2 ^ d - 1),
       let x := g.orb d ℓ z ⟨e, by omega⟩
@@ -2062,7 +2127,7 @@ theorem orbitLogPath_eq_log_path_ratio (d : ℕ) (ℓ : EdgeLabels K d) (z : X) 
   rw [← g.exp_orbitLogPath_eq_path_ratio d ℓ z s i ht hfwd hrev, Real.log_exp]
 
 /-- Exact unnormalized log-weight identity matching `log_w = -(H_i - H_s) + log_path` in
-`nuts.rs:6076-6079`: the common root-invariant factor `2^(-d) · reach(O) · stop(O)` cancels. -/
+`nuts.rs:6141-6145`: the common root-invariant factor `2^(-d) · reach(O) · stop(O)` cancels. -/
 theorem exp_logWeight_eq_wt_ratio (d : Fin (D + 1)) (ℓ : EdgeLabels K d) (z : X) (s i : Root d)
     (hreach : g.reach d.1 (g.orb d.1 ℓ z))
     (hstop : 0 < g.stopProb d (g.orb d.1 ℓ z))
@@ -2294,7 +2359,7 @@ theorem leapfrogLaw (K : ℕ) (δ : ℝ)
   · intro k hk
     exact measurable_skipMass_trials K δ (· ∈ D_fin) hDfin Verlet.flip _ hφ (leapfrogHam U im) hH hk
 
-/-- Shipped U-turn predicate on a depth-`d` phase-space orbit (`nuts.rs:6274, 6389`):
+/-- Shipped U-turn predicate on a depth-`d` phase-space orbit (`nuts.rs:6279, 6420-6428`):
 `True` at depth `0`, and `mergedNoUTurn (Matrix.diagonal im) (decide (1 ≤ d))` on the left and
 right halves at depth `d + 1`. -/
 def shippedNoUTurn (im : Fin n → ℝ) : ∀ d, (Root d → Verlet.Phase (Fin n)) → Prop
@@ -2655,7 +2720,10 @@ theorem stopped_marginal_invariant_of_separable {D : ℕ}
     (s.invariant mq total (fun qp => f qp.1) (hf.comp measurable_fst))
 
 /-- **Position-Marginal Invariance** after independent Gaussian momentum refresh `p ~ μp` with
-normalizer `c > 0` matching kinetic energy `½ ∑_i im_i · p_i²`. -/
+normalizer `c > 0` matching diagonal kinetic energy `½ ∑_i im_i · p_i²`.
+The normalization hypothesis `hprob` is explicitly discharged for `im = fun _ => 1` in
+`leapfrog_stopped_stdGauss_marginal_invariant` and is satisfiable for any strictly positive
+diagonal `∀ i, 0 < im i`. -/
 theorem leapfrog_stopped_marginal_invariant (D K : ℕ) (δ maxDeltaH : ℝ)
     (D_pos : Set (Fin n → ℝ)) [DecidablePred (· ∈ D_pos)] (hDpos : MeasurableSet D_pos)
     (D_fin : Set (Verlet.Phase (Fin n))) [DecidablePred (· ∈ D_fin)] (hDfin : MeasurableSet D_fin)
@@ -2708,14 +2776,221 @@ theorem leapfrog_stopped_stdGauss_marginal_invariant (D K : ℕ) (δ maxDeltaH :
   · rw [hdens]
     exact Normalization.lintegral_gaussStd n
 
-/-! ### Concrete End-to-End Non-Vacuity Witness for the Full `Stopped` Tree Theorem -/
+/-! ### Headline Restricted-Support Target Invariance (`exp(-H) · 1_{D_fin}` & `exp(-U) · 1_{D_pos}`) -/
+
+/-- **Headline Restricted-Support Phase-Space Invariance on `D_fin`:**
+For any flip-symmetric measurable finite domain `D_fin`, positive-mass orbits never cross the
+boundary of `D_fin`, so the shipped variable-depth stopped skipping-WALNUTS doubling tree leaves
+the restricted target `(volume.withDensity (exp (-H))).restrict D_fin` invariant.
+(Matching Rust's masked-force evaluation further pairs `D_fin` with `∀ z ∈ D_fin, z.1 ∈ D_pos`.) -/
+theorem leapfrog_stopped_invariant_restrict (D K : ℕ) (δ maxDeltaH : ℝ)
+    (D_pos : Set (Fin n → ℝ)) [DecidablePred (· ∈ D_pos)] (hDpos : MeasurableSet D_pos)
+    (D_fin : Set (Verlet.Phase (Fin n))) [DecidablePred (· ∈ D_fin)] (hDfin : MeasurableSet D_fin)
+    (hflip : ∀ z, Verlet.flip z ∈ D_fin ↔ z ∈ D_fin)
+    (U : (Fin n → ℝ) → ℝ) (hU : Measurable U)
+    (gradU : (Fin n → ℝ) → (Fin n → ℝ)) (hgrad : Measurable gradU)
+    (im : Fin n → ℝ) (h : ℝ) :
+    let s := leapfrogStopped D K δ maxDeltaH D_pos hDpos D_fin hDfin U hU gradU hgrad im h
+    IsInvariantOp
+      (((volume : Measure (Verlet.Phase (Fin n))).withDensity
+        fun z => ENNReal.ofReal (Real.exp (-leapfrogHam U im z))).restrict D_fin) s.step := by
+  intro s
+  let g := leapfrogGrowth D K δ maxDeltaH D_pos hDpos D_fin hDfin U hU gradU hgrad im h
+  refine Stopped.invariant_restrict g.toStopped g.toStopped_q_measurable g.gen_total D_fin hDfin ?_
+  intro d l z i j hne
+  by_cases hd : 1 ≤ d.1
+  · have key : ∀ v, g.point d.1 l v z ∈ D_fin := by
+      intro v
+      by_contra hv
+      exact hne (leapfrogStopped_gen_eq_zero_of_outside D K δ maxDeltaH D_pos hDpos D_fin hDfin
+        hflip U hU gradU hgrad im h d hd l z i v hv)
+    exact ⟨fun _ => key j, fun _ => key i⟩
+  · have h0 : d.1 = 0 := by omega
+    have hij : i = j := by
+      apply Fin.ext
+      have hi := i.2
+      have hj := j.2
+      simp only [h0, pow_zero] at hi hj
+      omega
+    rw [hij]
+
+/-- **Headline Restricted-Support Position-Marginal Invariance on `D_pos`:**
+When `D_fin` is flip-symmetric and lies over `D_pos` (`∀ z ∈ D_fin, z.1 ∈ D_pos`), refreshing
+momentum `p ~ μp` followed by one variable-depth stopped skipping-WALNUTS doubling transition
+leaves the truncated target `(volume.withDensity (exp (-U))).restrict D_pos` invariant.
+(The normalizer hypothesis `hprob` is explicitly discharged for `im = fun _ => 1` in
+`leapfrog_stopped_stdGauss_marginal_invariant_restrict` and is satisfiable for any `∀ i, 0 < im i`.) -/
+theorem leapfrog_stopped_marginal_invariant_restrict (D K : ℕ) (δ maxDeltaH : ℝ)
+    (D_pos : Set (Fin n → ℝ)) [DecidablePred (· ∈ D_pos)] (hDpos : MeasurableSet D_pos)
+    (D_fin : Set (Verlet.Phase (Fin n))) [DecidablePred (· ∈ D_fin)] (hDfin : MeasurableSet D_fin)
+    (hflip : ∀ z, Verlet.flip z ∈ D_fin ↔ z ∈ D_fin) (hsub : ∀ z ∈ D_fin, z.1 ∈ D_pos)
+    (U : (Fin n → ℝ) → ℝ) (hU : Measurable U)
+    (gradU : (Fin n → ℝ) → (Fin n → ℝ)) (hgrad : Measurable gradU)
+    (im : Fin n → ℝ) (h : ℝ) (c : ℝ) (hc : 0 < c) (μp : Measure (Fin n → ℝ))
+    (hμp : μp = (volume : Measure (Fin n → ℝ)).withDensity
+      fun p => ENNReal.ofReal (c * Real.exp (-((1 / 2 : ℝ) * ∑ i : Fin n, im i * (p i) ^ 2))))
+    (hprob : ∫⁻ p, ENNReal.ofReal (c * Real.exp (-((1 / 2 : ℝ) * ∑ i : Fin n, im i * (p i) ^ 2)))
+      ∂(volume : Measure (Fin n → ℝ)) = 1) :
+    let s := leapfrogStopped D K δ maxDeltaH D_pos hDpos D_fin hDfin U hU gradU hgrad im h
+    IsInvariantOp
+      (((volume : Measure (Fin n → ℝ)).withDensity
+        fun q => ENNReal.ofReal (Real.exp (-U q))).restrict D_pos)
+      (nutsMarginalExpect μp s.step) := by
+  classical
+  intro s f hf
+  have hS : ∀ d l z i j, s.gen d l z i ≠ 0 →
+      ((s.point d l i z).1 ∈ D_pos ↔ (s.point d l j z).1 ∈ D_pos) := by
+    intro d l z i j hne
+    by_cases hd : 1 ≤ d.1
+    · have key : ∀ v, (s.point d l v z).1 ∈ D_pos := by
+        intro v
+        refine hsub _ ?_
+        by_contra hv
+        exact hne (leapfrogStopped_gen_eq_zero_of_outside D K δ maxDeltaH D_pos hDpos D_fin hDfin
+          hflip U hU gradU hgrad im h d hd l z i v hv)
+      exact ⟨fun _ => key j, fun _ => key i⟩
+    · have hij : i = j := by
+        apply Fin.ext
+        have hi := i.2
+        have hj := j.2
+        have h0 : d.1 = 0 := by omega
+        simp only [h0, pow_zero] at hi hj
+        omega
+      rw [hij]
+  have hin : ∀ q ∈ D_pos, ∀ p, s.step (fun qp => D_pos.indicator f qp.1) (q, p) =
+      s.step (fun qp => f qp.1) (q, p) := by
+    intro q hq p
+    unfold Stopped.step
+    refine Finset.sum_congr rfl fun a _ => ?_
+    by_cases hg : s.gen a.1 a.2.1 ((s.point a.1 a.2.1 a.2.2.1).symm (q, p)) a.2.2.1 = 0
+    · simp [Stopped.q, hg]
+    · have h1 : (s.T a (q, p)).1 ∈ D_pos :=
+        (hS a.1 a.2.1 _ a.2.2.1 a.2.2.2 hg).mp (by simpa using hq)
+      dsimp only
+      rw [Set.indicator_of_mem h1]
+  have hout : ∀ q ∉ D_pos, ∀ p, s.step (fun qp => D_pos.indicator f qp.1) (q, p) = 0 := by
+    intro q hq p
+    unfold Stopped.step
+    refine Finset.sum_eq_zero fun a _ => ?_
+    by_cases hg : s.gen a.1 a.2.1 ((s.point a.1 a.2.1 a.2.2.1).symm (q, p)) a.2.2.1 = 0
+    · simp [Stopped.q, hg]
+    · have h1 : (s.T a (q, p)).1 ∉ D_pos :=
+        (hS a.1 a.2.1 _ a.2.2.1 a.2.2.2 hg).not.mp (by simpa using hq)
+      dsimp only
+      rw [Set.indicator_of_notMem h1, mul_zero]
+  have hbase := leapfrog_stopped_marginal_invariant D K δ maxDeltaH D_pos hDpos D_fin hDfin
+    U hU gradU hgrad im h c hc μp hμp hprob (D_pos.indicator f) (hf.indicator hDpos)
+  rw [lintegral_indicator hDpos] at hbase
+  rw [← hbase, ← lintegral_indicator hDpos]
+  refine lintegral_congr fun q => ?_
+  by_cases hq : q ∈ D_pos
+  · rw [Set.indicator_of_mem hq]
+    exact lintegral_congr fun p => (hin q hq p).symm
+  · rw [Set.indicator_of_notMem hq]
+    unfold nutsMarginalExpect
+    rw [lintegral_congr (hout q hq), lintegral_zero]
+
+/-- **Headline Restricted-Support Standard-Gaussian Position-Marginal Invariance on `D_pos`:**
+Specialization of `leapfrog_stopped_marginal_invariant_restrict` to `im = fun _ => 1` and
+`p ~ stdGaussMeasure n` (discharging `hprob` via `Normalization.lintegral_gaussStd`). -/
+theorem leapfrog_stopped_stdGauss_marginal_invariant_restrict (D K : ℕ) (δ maxDeltaH : ℝ)
+    (D_pos : Set (Fin n → ℝ)) [DecidablePred (· ∈ D_pos)] (hDpos : MeasurableSet D_pos)
+    (D_fin : Set (Verlet.Phase (Fin n))) [DecidablePred (· ∈ D_fin)] (hDfin : MeasurableSet D_fin)
+    (hflip : ∀ z, Verlet.flip z ∈ D_fin ↔ z ∈ D_fin) (hsub : ∀ z ∈ D_fin, z.1 ∈ D_pos)
+    (U : (Fin n → ℝ) → ℝ) (hU : Measurable U)
+    (gradU : (Fin n → ℝ) → (Fin n → ℝ)) (hgrad : Measurable gradU) (h : ℝ) :
+    let s := leapfrogStopped D K δ maxDeltaH D_pos hDpos D_fin hDfin U hU gradU hgrad (fun _ => 1) h
+    IsInvariantOp
+      (((volume : Measure (Fin n → ℝ)).withDensity
+        fun q => ENNReal.ofReal (Real.exp (-U q))).restrict D_pos)
+      (nutsMarginalExpect (stdGaussMeasure n) s.step) := by
+  have hc : 0 < (2 * Real.pi) ^ (-(n : ℝ) / 2) := Real.rpow_pos_of_pos (by positivity) _
+  have hdens : (fun p : Fin n → ℝ =>
+      ENNReal.ofReal ((2 * Real.pi) ^ (-(n : ℝ) / 2) *
+        Real.exp (-((1 / 2 : ℝ) * ∑ i : Fin n, (1 : ℝ) * (p i) ^ 2)))) =
+      fun p : Fin n → ℝ => ENNReal.ofReal (gaussStd n p) := by
+    funext p
+    congr 1
+    unfold gaussStd sqn
+    congr 2
+    simp only [one_mul]
+    ring
+  refine leapfrog_stopped_marginal_invariant_restrict D K δ maxDeltaH D_pos hDpos D_fin hDfin
+    hflip hsub U hU gradU hgrad (fun _ => 1) h ((2 * Real.pi) ^ (-(n : ℝ) / 2)) hc
+    (stdGaussMeasure n) ?_ ?_
+  · rw [hdens]
+    rfl
+  · rw [hdens]
+    exact Normalization.lintegral_gaussStd n
+
+/-! ### Discharging Obligation 4 (`ht` and `exp_logWeight_eq_wt_ratio`) on the Concrete Leapfrog -/
+
+/-- Discharges the symmetric edge-trial hypothesis `ht` of Obligation 4 directly on the concrete
+total-leapfrog instance from flip-symmetry of `D_fin` and positive forward `skipMass`. -/
+theorem leapfrog_edge_trials (D K : ℕ) (δ maxDeltaH : ℝ)
+    (D_pos : Set (Fin n → ℝ)) [DecidablePred (· ∈ D_pos)] (hDpos : MeasurableSet D_pos)
+    (D_fin : Set (Verlet.Phase (Fin n))) [DecidablePred (· ∈ D_fin)] (hDfin : MeasurableSet D_fin)
+    (hflip : ∀ z, Verlet.flip z ∈ D_fin ↔ z ∈ D_fin)
+    (U : (Fin n → ℝ) → ℝ) (hU : Measurable U)
+    (gradU : (Fin n → ℝ) → (Fin n → ℝ)) (hgrad : Measurable gradU)
+    (im : Fin n → ℝ) (h : ℝ) (k : Fin (K + 1)) (x : Verlet.Phase (Fin n)) :
+    let g := leapfrogGrowth D K δ maxDeltaH D_pos hDpos D_fin hDfin U hU gradU hgrad im h
+    0 < skipMass K δ g.t k x →
+    ∃ err, g.t k x = some (g.flip (g.step k x), err) ∧
+      g.t k (g.flip (g.step k x)) = some (x, err) := by
+  intro g hp
+  have hs : (g.t k x).isSome := by
+    by_contra hn
+    simp [skipMass, hn] at hp
+  have law := leapfrogLaw K δ D_pos hDpos D_fin hDfin hflip U hU gradU hgrad im h
+  obtain ⟨⟨y, e⟩, hy⟩ := Option.isSome_iff_exists.mp hs
+  have hyx : y = g.flip (g.step k x) := by
+    have hy' := hy
+    simp only [g, leapfrogGrowth, leapfrogTrials, trials, Option.map_eq_some_iff, Prod.mk.injEq,
+      run_eq_some] at hy'
+    obtain ⟨w, ⟨hw, _⟩, rfl, _⟩ := hy'
+    rw [← hw]
+    rfl
+  subst hyx
+  exact ⟨e, hy, law.inverse k (Nat.le_of_lt_succ k.2) _ _ _ hy⟩
+
+/-- Concrete Obligation 4 corollary: on the concrete leapfrog instance, positive forward and reverse
+`skipMass` along every edge directly implies the exact `nuts.rs:6141-6145` log-weight ratio
+identity `exp(-(H_i - H_s) + log_path) = wt(i) / wt(s)` with no separate `ht` assumption. -/
+theorem leapfrog_exp_logWeight_eq_wt_ratio (D K : ℕ) (δ maxDeltaH : ℝ)
+    (D_pos : Set (Fin n → ℝ)) [DecidablePred (· ∈ D_pos)] (hDpos : MeasurableSet D_pos)
+    (D_fin : Set (Verlet.Phase (Fin n))) [DecidablePred (· ∈ D_fin)] (hDfin : MeasurableSet D_fin)
+    (hflip : ∀ z, Verlet.flip z ∈ D_fin ↔ z ∈ D_fin)
+    (U : (Fin n → ℝ) → ℝ) (hU : Measurable U)
+    (gradU : (Fin n → ℝ) → (Fin n → ℝ)) (hgrad : Measurable gradU)
+    (im : Fin n → ℝ) (h : ℝ)
+    (d : Fin (D + 1)) (ℓ : EdgeLabels K d) (z : Verlet.Phase (Fin n)) (s i : Root d) :
+    let g := leapfrogGrowth D K δ maxDeltaH D_pos hDpos D_fin hDfin U hU gradU hgrad im h
+    g.reach d.1 (g.orb d.1 ℓ z) →
+    0 < g.stopProb d (g.orb d.1 ℓ z) →
+    (∀ e (he : e < 2 ^ d.1 - 1),
+      0 < skipMass K δ g.t (ℓ ⟨e, he⟩) (g.orb d.1 ℓ z ⟨e, by omega⟩)) →
+    (∀ e (he : e < 2 ^ d.1 - 1),
+      0 < skipMass K δ g.t (ℓ ⟨e, he⟩) (g.flip (g.orb d.1 ℓ z ⟨e + 1, by omega⟩))) →
+    Real.exp (-(g.H (g.orb d.1 ℓ z i) - g.H (g.orb d.1 ℓ z s)) + g.orbitLogPath d.1 ℓ z s i) =
+      g.toStopped.wt d ℓ z i / g.toStopped.wt d ℓ z s := by
+  intro g hreach hstop hfwd hrev
+  refine g.exp_logWeight_eq_wt_ratio d ℓ z s i hreach hstop ?_ hfwd hrev
+  intro e he
+  exact leapfrog_edge_trials D K δ maxDeltaH D_pos hDpos D_fin hDfin hflip U hU gradU hgrad im h
+    (ℓ ⟨e, he⟩) (g.orb d.1 ℓ z ⟨e, by omega⟩) (hfwd e he)
+
+/-! ### Concrete End-to-End Non-Vacuity Witnesses for the Full `Stopped` Tree Theorem -/
 
 /-- Concrete 1D harmonic oscillator witness (`n = 1, D = 1, K = 1, h = 2, δ = 1/4, maxDeltaH = 1`,
 `U(q) = q²/2`, `D_pos = {q | -2 < q 0}`) exercising the full end-to-end `leapfrogStopped` theorem:
-1. Target Boltzmann invariance holds for this concrete variable-depth stopped tree kernel.
-2. At `z₀ = (1, -1)`, level `0` fails (`t 0 z₀ = none`), so `PartialWalnuts.mass 1 (1/4) t 1 z₀ = 0`,
-   while our concrete `Stopped` tree transitions from `z₀` to `z₁ = (-3/2, -1/4)` with strictly
-   positive probability `s.q a z₀ > 0`! -/
+1. Restricted-support target invariance on `D_fin` holds for this concrete stopped tree kernel.
+2. At `z₀ = (1, -1)`, level `0` fails forward (`t 0 z₀ = none`), so
+   `PartialWalnuts.mass 1 (1/4) t 1 z₀ = 0`, while the reverse level-0 trial from `flip z₁`
+   succeeds (`t 0 (Verlet.flip z₁) = some ((2, 1/4), 7/8)`), demonstrating genuine asymmetric
+   finiteness.
+3. Our concrete `Stopped` tree transitions from `z₀` to `z₁ = (-3/2, -1/4)` with strictly positive
+   probability `s.q a z₀ > 0`. -/
 theorem leapfrog_stopped_asymmetric_finiteness_witness :
     let D_pos : Set (Fin 1 → ℝ) := {q | -2 < q 0}
     let D_fin : Set (Verlet.Phase (Fin 1)) := {z | -2 < z.1 0}
@@ -2733,15 +3008,16 @@ theorem leapfrog_stopped_asymmetric_finiteness_witness :
     let z₁ : Verlet.Phase (Fin 1) := (fun _ => -3 / 2, fun _ => -1 / 4)
     let a : s.Lab := ⟨⟨1, by omega⟩, (fun _ => ⟨1, by omega⟩), ⟨0, by decide⟩, ⟨1, by decide⟩⟩
     IsInvariantOp
-      ((volume : Measure (Verlet.Phase (Fin 1))).withDensity
-        fun z => ENNReal.ofReal (Real.exp (-leapfrogHam U (fun _ => 1) z))) s.step ∧
+      (((volume : Measure (Verlet.Phase (Fin 1))).withDensity
+        fun z => ENNReal.ofReal (Real.exp (-leapfrogHam U (fun _ => 1) z))).restrict D_fin) s.step ∧
     t 0 z₀ = none ∧
+    t 0 (Verlet.flip z₁) = some ((fun _ => 2, fun _ => 1 / 4), 7 / 8) ∧
     mass 1 (1 / 4) t 1 z₀ = 0 ∧
     s.T a z₀ = z₁ ∧
     0 < s.q a z₀ := by
   intro D_pos D_fin U gradU hDpos hDfin hU s t z₀ z₁ a
-  have hinv := leapfrog_stopped_invariant 1 1 (1 / 4) 1 D_pos hDpos D_fin hDfin
-    U hU gradU measurable_id (fun _ => 1) 2
+  have hinv := leapfrog_stopped_invariant_restrict 1 1 (1 / 4) 1 D_pos hDpos D_fin hDfin
+    (fun z => by simp [D_fin, Verlet.flip]) U hU gradU measurable_id (fun _ => 1) 2
   have hstep0 : leapfrogMicro (maskedForce D_pos gradU) (fun _ => 1) 2 0 z₀ =
       (fun _ => -3, fun _ => -2) := by
     ext i <;> fin_cases i <;>
@@ -2888,7 +3164,214 @@ theorem leapfrog_stopped_asymmetric_finiteness_witness :
       nutsDoublingKernel (fun _ _ => True) (fun _ _ _ => True) 1
         (fun i => g.point 1 ℓ1 i z₀) (g.toStopped.wt d1 ℓ1 z₀) r0 r1
     exact mul_pos hgen0_pos (hsel_pos (fun i => g.point 1 ℓ1 i z₀) (g.toStopped.wt d1 ℓ1 z₀) hwt0 hwt1)
-  exact ⟨hinv, ht0, failure_cut _ _ (Nat.zero_le 1) le_rfl ht0, hT, hq_pos⟩
+  exact ⟨hinv, ht0, hback0, failure_cut _ _ (Nat.zero_le 1) le_rfl ht0, hT, hq_pos⟩
+
+/-- Concrete `D = 2, K = 1` early-stopping witness (`n = 1, h = 2, δ = 1/4, maxDeltaH = 1/10`,
+`U(q) = q²/2`, `D_pos = {q | -2 < q 0}`): exercises nontrivial variable-depth stopping before max
+depth `D = 2`! At `z₀ = (1, -1)` (depth `d = 0 < 2`), the right extension fails (`k = 0` exits
+`D_fin`, `k = 1` has `|ΔH| = 5/32 > 1/10`), while the left extension succeeds (`k = 0` from
+`flip z₀ = (1, 1)` lands at `(1, 1)` with `ΔH = 0 ≤ 1/10` and `skipMass = 1`), giving
+`stopProb ⟨0, _⟩ O₀ = 1/2 ∈ (0, 1)` and strictly positive early-stop probability
+`gen ⟨0, _⟩ _ z₀ 0 = 1/2`. -/
+theorem leapfrog_stopped_early_stop_witness :
+    let D_pos : Set (Fin 1 → ℝ) := {q | -2 < q 0}
+    let D_fin : Set (Verlet.Phase (Fin 1)) := {z | -2 < z.1 0}
+    letI : DecidablePred (· ∈ D_pos) := fun _ => Classical.propDecidable _
+    letI : DecidablePred (· ∈ D_fin) := fun _ => Classical.propDecidable _
+    let U : (Fin 1 → ℝ) → ℝ := fun q => (q 0) ^ 2 / 2
+    let gradU : (Fin 1 → ℝ) → (Fin 1 → ℝ) := fun q => q
+    let hDpos : MeasurableSet D_pos := measurableSet_lt measurable_const (measurable_pi_apply 0)
+    let hDfin : MeasurableSet D_fin :=
+      measurableSet_lt measurable_const ((measurable_pi_apply 0).comp measurable_fst)
+    let hU : Measurable U := ((measurable_pi_apply 0).pow_const 2).div_const 2
+    let g := leapfrogGrowth 2 1 (1 / 4) (1 / 10) D_pos hDpos D_fin hDfin U hU gradU measurable_id (fun _ => 1) 2
+    let z₀ : Verlet.Phase (Fin 1) := (fun _ => 1, fun _ => -1)
+    let d0 : Fin 3 := ⟨0, by decide⟩
+    let ℓ0 : EdgeLabels 1 0 := fun e => (Fin.elim0 e)
+    let O₀ : Root 0 → Verlet.Phase (Fin 1) := g.orb 0 ℓ0 z₀
+    IsInvariantOp
+      (((volume : Measure (Verlet.Phase (Fin 1))).withDensity
+        fun z => ENNReal.ofReal (Real.exp (-leapfrogHam U (fun _ => 1) z))).restrict D_fin)
+      g.toStopped.step ∧
+    g.stopProb d0 O₀ = 1 / 2 ∧
+    0 < g.stopProb d0 O₀ ∧
+    g.stopProb d0 O₀ < 1 ∧
+    0 < g.gen d0 ℓ0 z₀ (firstRoot 0) := by
+  classical
+  intro D_pos D_fin U gradU hDpos hDfin hU g z₀ d0 ℓ0 O₀
+  have hinv := leapfrog_stopped_invariant_restrict 2 1 (1 / 4) (1 / 10) D_pos hDpos D_fin hDfin
+    (fun z => by simp [D_fin, Verlet.flip]) U hU gradU measurable_id (fun _ => 1) 2
+  let t := leapfrogTrials D_pos D_fin U gradU (fun _ => 1) 2
+  let z₁ : Verlet.Phase (Fin 1) := (fun _ => -3 / 2, fun _ => -1 / 4)
+  have hstep0 : leapfrogMicro (maskedForce D_pos gradU) (fun _ => 1) 2 0 z₀ =
+      (fun _ => -3, fun _ => -2) := by
+    ext i <;> fin_cases i <;>
+      simp [leapfrogMicro, Verlet.leapfrog, Verlet.kick, Verlet.drift, maskedForce,
+        D_pos, gradU, z₀] <;> norm_num
+  have ht0 : t 0 z₀ = none := by
+    have hmem0 : z₀ ∈ D_fin := by simp [D_fin, z₀]; norm_num
+    have hmem1 : ¬ (leapfrogMicro (maskedForce D_pos gradU) (fun _ => 1) 2 0 z₀ ∈ D_fin) := by
+      rw [hstep0]; simp [D_fin]; norm_num
+    simp [t, leapfrogTrials, trials, run, hmem0, hmem1]
+  have hstep1a : leapfrogMicro (maskedForce D_pos gradU) (fun _ => 1) 2 1 z₀ =
+      (fun _ => -1 / 2, fun _ => -5 / 4) := by
+    ext i <;> fin_cases i <;>
+      simp [leapfrogMicro, Verlet.leapfrog, Verlet.kick, Verlet.drift, maskedForce,
+        D_pos, gradU, z₀] <;> norm_num
+  have hstep1b : leapfrogMicro (maskedForce D_pos gradU) (fun _ => 1) 2 1
+      (fun _ => -1 / 2, fun _ => -5 / 4) = z₁ := by
+    have hmem : (fun _ : Fin 1 => (-1 / 2 : ℝ)) ∈ D_pos := by simp [D_pos]; norm_num
+    ext i <;> fin_cases i <;>
+      simp [leapfrogMicro, Verlet.leapfrog, Verlet.kick, Verlet.drift, maskedForce,
+        D_pos, hmem, gradU, z₁] <;> norm_num
+  have hmacro1 : leapfrogMacro (maskedForce D_pos gradU) (fun _ => 1) 2 1 z₀ = z₁ := by
+    simp [leapfrogMacro, hstep1a, hstep1b]
+  have hflip0_step : leapfrogMicro (maskedForce D_pos gradU) (fun _ => 1) 2 0 (Verlet.flip z₀) = z₀ := by
+    ext i <;> fin_cases i <;>
+      simp [leapfrogMicro, Verlet.leapfrog, Verlet.kick, Verlet.drift, maskedForce,
+        D_pos, gradU, Verlet.flip, z₀] <;> norm_num
+  have hflip0_macro : leapfrogMacro (maskedForce D_pos gradU) (fun _ => 1) 2 0 (Verlet.flip z₀) = z₀ := by
+    simp [leapfrogMacro, hflip0_step]
+  have ht_flip0 : t 0 (Verlet.flip z₀) = some (Verlet.flip z₀, 0) := by
+    have h0 : Verlet.flip z₀ ∈ D_fin := by simp [D_fin, Verlet.flip, z₀]; norm_num
+    have h1 : z₀ ∈ D_fin := by simp [D_fin, z₀]; norm_num
+    have hHf : leapfrogHam U (fun _ => 1) (Verlet.flip z₀) = 1 := by
+      simp [leapfrogHam, U, Verlet.flip, z₀]; norm_num
+    have hHz : leapfrogHam U (fun _ => 1) z₀ = 1 := by
+      simp [leapfrogHam, U, z₀]; norm_num
+    simp only [t, leapfrogTrials, trials, run, pow_zero, h0, ↓reduceIte, hflip0_step, h1,
+      Option.map_some, Option.some.injEq, Prod.mk.injEq, true_and]
+    rw [hHf, hHz]
+    norm_num
+  have hskip_flip0 : skipMass 1 (1 / 4) t 0 (Verlet.flip z₀) = 1 := by
+    simp [skipMass, ht_flip0, walnutsLevelProb, acc, errors, pAcc]
+  have hskip_flip1 : skipMass 1 (1 / 4) t 1 (Verlet.flip z₀) = 0 := by
+    have hsum := skipMass_sum_le_one (1 / 4) t 1 (Verlet.flip z₀)
+    rw [Fin.sum_univ_two] at hsum
+    have hnn := skipMass_nonneg (1 / 4) t 1 1 (Verlet.flip z₀)
+    change skipMass 1 (1 / 4) t 0 (Verlet.flip z₀) + skipMass 1 (1 / 4) t 1 (Verlet.flip z₀) ≤ 1 at hsum
+    linarith
+  have hO0_last : O₀ (lastRoot 0) = z₀ := rfl
+  have hO0_first : O₀ (firstRoot 0) = z₀ := rfl
+  have hpR : g.pRight 0 O₀ = 0 := by
+    unfold Growth.pRight
+    rw [Fin.sum_univ_two]
+    have hterm0 : (∑ ℓR : EdgeLabels 1 0,
+        let OR := g.orb 0 ℓR (g.step ⟨0, by decide⟩ (O₀ (lastRoot 0)))
+        if g.validSub 0 OR ∧ g.diamOk 1 (concatOrbit O₀ OR) then
+          g.extR 0 (O₀ (lastRoot 0)) ⟨0, by decide⟩ ℓR else 0) = 0 := by
+      refine Finset.sum_eq_zero fun ℓR _ => ?_
+      dsimp only
+      have hskip0 : skipMass 1 (1 / 4) g.t 0 (O₀ (lastRoot 0)) = 0 := by
+        rw [hO0_last]
+        change skipMass 1 (1 / 4) t 0 z₀ = 0
+        simp [skipMass, ht0]
+      split_ifs
+      · unfold Growth.extR
+        rw [hskip0, zero_mul]
+      · rfl
+    have hterm1 : (∑ ℓR : EdgeLabels 1 0,
+        let OR := g.orb 0 ℓR (g.step ⟨1, by decide⟩ (O₀ (lastRoot 0)))
+        if g.validSub 0 OR ∧ g.diamOk 1 (concatOrbit O₀ OR) then
+          g.extR 0 (O₀ (lastRoot 0)) ⟨1, by decide⟩ ℓR else 0) = 0 := by
+      refine Finset.sum_eq_zero fun ℓR _ => ?_
+      dsimp only
+      have hndiam : ¬ g.diamOk 1 (concatOrbit O₀ (g.orb 0 ℓR (g.step ⟨1, by decide⟩ (O₀ (lastRoot 0))))) := by
+        intro hd
+        have h10 := hd.1 ⟨1, by decide⟩ ⟨0, by decide⟩
+        have hc0 : concatOrbit O₀ (g.orb 0 ℓR (g.step ⟨1, by decide⟩ (O₀ (lastRoot 0)))) ⟨0, by decide⟩ = z₀ := rfl
+        have hc1 : concatOrbit O₀ (g.orb 0 ℓR (g.step ⟨1, by decide⟩ (O₀ (lastRoot 0)))) ⟨1, by decide⟩ = z₁ := hmacro1
+        dsimp only at h10
+        rw [hc0, hc1] at h10
+        have hH0 : leapfrogHam U (fun _ => 1) z₀ = 1 := by simp [leapfrogHam, U, z₀]; norm_num
+        have hH1 : leapfrogHam U (fun _ => 1) z₁ = 37 / 32 := by simp [leapfrogHam, U, z₁]; norm_num
+        rw [hH0, hH1] at h10
+        norm_num at h10
+      simp only [hndiam, and_false, ↓reduceIte]
+    exact congrArg₂ (· + ·) hterm0 hterm1 |>.trans (add_zero 0)
+  have hpL : g.pLeft 0 O₀ = 1 := by
+    unfold Growth.pLeft
+    rw [Fin.sum_univ_two]
+    have hterm0 : (∑ ℓL : EdgeLabels 1 0,
+        let zL := (g.point 0 ℓL (lastRoot 0)).symm ((g.step ⟨0, by decide⟩).symm (O₀ (firstRoot 0)))
+        let OL := g.orb 0 ℓL zL
+        if g.validSub 0 OL ∧ g.diamOk 1 (concatOrbit OL O₀) then
+          g.extL 0 (O₀ (firstRoot 0)) ⟨0, by decide⟩ ℓL else 0) = 1 := by
+      rw [Fintype.sum_eq_single ℓ0 (fun ℓ hℓ => (hℓ (funext fun e => Fin.elim0 e)).elim)]
+      dsimp only
+      have hback_pt : (g.step ⟨0, by decide⟩).symm (O₀ (firstRoot 0)) = Verlet.flip z₀ := by
+        change Verlet.flip (leapfrogMacro (maskedForce D_pos gradU) (fun _ => 1) 2 0 (Verlet.flip z₀)) =
+          Verlet.flip z₀
+        rw [hflip0_macro]
+      have hdiam : g.diamOk 1 (concatOrbit (g.orb 0 ℓ0
+          ((g.point 0 ℓ0 (lastRoot 0)).symm ((g.step ⟨0, by decide⟩).symm (O₀ (firstRoot 0))))) O₀) := by
+        have hc0 : concatOrbit (g.orb 0 ℓ0
+            ((g.point 0 ℓ0 (lastRoot 0)).symm ((g.step ⟨0, by decide⟩).symm (O₀ (firstRoot 0))))) O₀
+            ⟨0, by decide⟩ = Verlet.flip z₀ := by
+          change (g.step ⟨0, by decide⟩).symm (O₀ (firstRoot 0)) = Verlet.flip z₀
+          exact hback_pt
+        have hc1 : concatOrbit (g.orb 0 ℓ0
+            ((g.point 0 ℓ0 (lastRoot 0)).symm ((g.step ⟨0, by decide⟩).symm (O₀ (firstRoot 0))))) O₀
+            ⟨1, by decide⟩ = z₀ := rfl
+        have hHf : leapfrogHam U (fun _ => 1) (Verlet.flip z₀) = 1 := by
+          simp [leapfrogHam, U, Verlet.flip, z₀]; norm_num
+        have hHz : leapfrogHam U (fun _ => 1) z₀ = 1 := by
+          simp [leapfrogHam, U, z₀]; norm_num
+        refine ⟨fun i j => ?_, fun i hi => ?_⟩
+        · have hi' : i = ⟨0, by decide⟩ ∨ i = ⟨1, by decide⟩ := by
+            fin_cases i <;> [exact Or.inl rfl; exact Or.inr rfl]
+          have hj' : j = ⟨0, by decide⟩ ∨ j = ⟨1, by decide⟩ := by
+            fin_cases j <;> [exact Or.inl rfl; exact Or.inr rfl]
+          rcases hi' with rfl | rfl <;> rcases hj' with rfl | rfl <;> dsimp only
+          · rw [hc0, hHf]; norm_num
+          · rw [hc0, hc1, hHf, hHz]; norm_num
+          · rw [hc0, hc1, hHf, hHz]; norm_num
+          · rw [hc1, hHz]; norm_num
+        · have hi0 : i = 0 := by norm_num at hi; omega
+          subst hi0
+          dsimp only
+          have h1 : (⟨0 + 1, hi⟩ : Root 1) = ⟨1, by decide⟩ := rfl
+          have h0 : (⟨0, Nat.lt_of_succ_lt hi⟩ : Root 1) = ⟨0, by decide⟩ := rfl
+          rw [h1, h0, hc0, hc1, hHf, hHz]
+          norm_num
+      have hvalid : g.validSub 0 (g.orb 0 ℓ0
+          ((g.point 0 ℓ0 (lastRoot 0)).symm ((g.step ⟨0, by decide⟩).symm (O₀ (firstRoot 0))))) := trivial
+      simp only [hvalid, hdiam, and_self, ↓reduceIte]
+      unfold Growth.extL
+      dsimp only
+      rw [g.path_zero_depth, mul_one]
+      exact hskip_flip0
+    have hterm1 : (∑ ℓL : EdgeLabels 1 0,
+        let zL := (g.point 0 ℓL (lastRoot 0)).symm ((g.step ⟨1, by decide⟩).symm (O₀ (firstRoot 0)))
+        let OL := g.orb 0 ℓL zL
+        if g.validSub 0 OL ∧ g.diamOk 1 (concatOrbit OL O₀) then
+          g.extL 0 (O₀ (firstRoot 0)) ⟨1, by decide⟩ ℓL else 0) = 0 := by
+      refine Finset.sum_eq_zero fun ℓL _ => ?_
+      dsimp only
+      split_ifs
+      · unfold Growth.extL
+        rw [hO0_first]
+        change skipMass 1 (1 / 4) t 1 (Verlet.flip z₀) * _ = 0
+        rw [hskip_flip1, zero_mul]
+      · rfl
+    exact congrArg₂ (· + ·) hterm0 hterm1 |>.trans (add_zero 1)
+  have hstop : g.stopProb d0 O₀ = 1 / 2 := by
+    unfold Growth.stopProb Growth.contProb
+    have hne : d0.1 ≠ 2 := by decide
+    have hnt : g.noUTurn 0 O₀ := trivial
+    simp only [hne, ↓reduceIte]
+    change 1 - (if g.noUTurn 0 O₀ then (2 : ℝ)⁻¹ * g.pLeft 0 O₀ + (2 : ℝ)⁻¹ * g.pRight 0 O₀ else 0) = 1 / 2
+    simp only [hnt, ↓reduceIte, hpL, hpR]
+    norm_num
+  have hgen : 0 < g.gen d0 ℓ0 z₀ (firstRoot 0) := by
+    unfold Growth.gen
+    have hrc : g.reach 0 O₀ := trivial
+    change 0 < (2 : ℝ)⁻¹ ^ d0.1 * g.path 0 ℓ0 z₀ (firstRoot 0) *
+      (if g.reach 0 O₀ then 1 else 0) * g.stopProb d0 O₀
+    rw [g.path_zero_depth, hstop]
+    simp only [d0, hrc, pow_zero, ↓reduceIte, mul_one]
+    norm_num
+  exact ⟨hinv, hstop, by linarith, by linarith, hgen⟩
 
 end ConcreteLeapfrog
 
