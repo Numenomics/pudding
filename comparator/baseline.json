@@ -108,13 +108,13 @@
     },
     "SkippingWalnuts.json": {
       "module": "Cascade.Kernels.SkippingWalnuts",
-      "challenge_ref": "local",
+      "challenge_ref": "add99277c342aa1d97957e0f577d0a243fd6b95f",
       "theorem_count": 120,
       "theorem_names_sha256": "8f45533c82ecd6c30fbb454b3bfd180874d681e8358832f35f4dced0416e66bb"
     },
     "SkippingWalnutsGeneralMetric.json": {
       "module": "Cascade.Kernels.SkippingWalnutsGeneralMetric",
-      "challenge_ref": "local",
+      "challenge_ref": "add99277c342aa1d97957e0f577d0a243fd6b95f",
       "theorem_count": 46,
       "theorem_names_sha256": "980dc3737c315bfac141e1b563d7ce62ece36462218bcf3b89dc365841331f75"
     },
