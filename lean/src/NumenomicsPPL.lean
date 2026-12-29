@@ -16,6 +16,7 @@ import NumenomicsPPL.DependentBijector
 import NumenomicsPPL.SoaReversibility
 import NumenomicsPPL.OrderedSoftplus
 import NumenomicsPPL.NumericalKernels
+import NumenomicsPPL.WienerSurvival
 import NumenomicsPPL.Audit
 
 /-!
