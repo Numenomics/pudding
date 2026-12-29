@@ -199,9 +199,17 @@ jobs:
 
       - name: Build NumenomicsPPL Lean library
         working-directory: lean
-        run: lake build NumenomicsPPL NumenomicsPPL.Audit
+        run: |
+          set -euo pipefail
+          build_log="${RUNNER_TEMP}/lake_build_ppl_pr.log"
+          lake build NumenomicsPPL NumenomicsPPL.Audit 2>&1 | tee "${build_log}"
+          if grep -nE -e "uses 'sorry'" -e 'uses `sorry`' -e '\bsorryAx\b' "${build_log}"; then
+            echo "ERROR: Lean build output reported sorry / sorryAx usage" >&2
+            exit 1
+          fi
 
-      - name: Audit forbidden Lean tokens across NumenomicsPPL (post-build verified)
+      - name: Audit forbidden Lean tokens and verify standard-only axioms (post-build verified)
+        working-directory: lean
         env:
           EXPECTED_SCAN_SHA256: ${{ steps.trusted-gate.outputs.scan_tokens_sha256 }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -225,6 +233,30 @@ jobs:
             --dir lean/src/NumenomicsPPL \
             --file lean/src/NumenomicsPPL.lean \
             --label NumenomicsPPL-post-build
+
+          audit_file="src/NumenomicsPPL/Audit.lean"
+          out="${RUNNER_TEMP}/ppl_pr_axioms.txt"
+          echo "=== Auditing ${audit_file} ==="
+          if ! lake env lean "${audit_file}" >"${out}" 2>&1; then
+            cat "${out}"
+            exit 1
+          fi
+          cat "${out}"
+          python3 -I -B "${FRESH_GATE}/scan_tokens.py" verify-axioms \
+            "${audit_file}" "${out}" \
+            --require-decl NumenomicsPPL.soundRewrite_expr_congr \
+            --require-decl NumenomicsPPL.hmm_marginal_sound \
+            --require-decl NumenomicsPPL.logQuad_blockDiag_sound \
+            --require-decl NumenomicsPPL.logQuad_blockDiag_mv_sound \
+            --require-decl NumenomicsPPL.logQuad_nonCentered_blockDiag_sound \
+            --require-decl NumenomicsPPL.logQuad_nonCentered_blockDiag_mv_sound \
+            --require-decl NumenomicsPPL.logQuad_multiObsMasked_blockDiag_sound \
+            --require-decl NumenomicsPPL.denseGp_sound \
+            --require-decl NumenomicsPPL.denseGp_fiberwise \
+            --require-decl NumenomicsPPL.DenseGp.matheron_map \
+            --require-decl NumenomicsPPL.DenseGp.Model.log_marginal_deriv \
+            --require-decl NumenomicsPPL.residualComposition_sound \
+            --require-decl NumenomicsPPL.nonCenter_sound
 
       - name: Save slean build cache
         if: steps.resolve-slean.outputs.using_slean == 'true' && steps.cache-slean-build.outputs.cache-hit != 'true'
@@ -309,7 +341,14 @@ jobs:
 
       - name: Build NumenomicsPPL Lean library
         working-directory: lean
-        run: lake build NumenomicsPPL NumenomicsPPL.Audit
+        run: |
+          set -euo pipefail
+          build_log="${RUNNER_TEMP}/lake_build_ppl_main.log"
+          lake build NumenomicsPPL NumenomicsPPL.Audit 2>&1 | tee "${build_log}"
+          if grep -nE -e "uses 'sorry'" -e 'uses `sorry`' -e '\bsorryAx\b' "${build_log}"; then
+            echo "ERROR: Lean build output reported sorry / sorryAx usage" >&2
+            exit 1
+          fi
 
       - name: Audit forbidden Lean tokens across NumenomicsPPL
         run: |

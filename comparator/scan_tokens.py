@@ -23,6 +23,7 @@ FORBIDDEN_TOKENS: tuple[str, ...] = (
     "admit",
     "axiom",
     "native_decide",
+    "native",
     "bv_decide",
     "unsafe",
     "opaque",
@@ -32,7 +33,13 @@ FORBIDDEN_TOKENS: tuple[str, ...] = (
     "ofReduceBool",
     "trustCompiler",
     "skipKernelTC",
+    "proofAsSorry",
+    "byAsSorry",
+    "terminalTacticsAsSorry",
+    "sorryAsAxiom",
+    "guard_msgs",
     "Lean",
+    "IO",
     "run_cmd",
     "run_meta",
     "run_elab",
@@ -43,12 +50,20 @@ FORBIDDEN_TOKENS: tuple[str, ...] = (
     "macro_rules",
     "syntax",
     "declare_syntax_cat",
+    "notation",
+    "notation3",
+    "infix",
+    "infixl",
+    "infixr",
+    "prefix",
+    "postfix",
+    "binder_predicate",
     "initialize",
     "builtin_initialize",
     "by_elab",
-    "simproc",
-    "dsimproc",
-    "simproc_decl",
+    "grind_propagator",
+    "NormNumExt",
+    "PositivityExt",
     "modifyEnv",
     "interpolatedStr",
     "dbg_trace",
@@ -60,14 +75,28 @@ CHALLENGE_FORBIDDEN_TOKENS: tuple[str, ...] = tuple(
 
 # Extra structural patterns banned outright (instead of trying to lex every
 # Lean interpolated-string / logging / trace / metaprogramming construct):
-# - `#eval`
+# - `#eval`, `#guard_msgs`, `#guard`, `#check_failure`, `#exit`
+# - `+native` (e.g., `decide +native`)
 # - `<ident>!"..."` / `<ident>! "..."` (interpolated-string / bang-string macros like `s!`, `m!`, `f!`, `println!`, `panic!`, `k!`)
 # - `throwError*`, `throwNamed*`, `log{Info,Warning,Error,Named}*`
 # - `trace[...]`
 # - `addDecl*` (`addDecl`, `addDeclCore`, ...)
 # - `*_elab` (`command_elab`, `term_elab`, `tactic_elab`, `by_elab`, ...)
+# - `*simproc*` (`simproc`, `dsimproc`, `simproc_decl`, `dsimproc_decl`, `cbv_simproc_decl`, ...)
+# - `@[... init / builtin_init / norm_num / positivity ...]` and `attribute [... ...]`
+# - `debug.*`, `warn.*`, `linter.sorry` options
+_ATTR_EXEC_PATTERN = (
+    r"(?:@|\battribute\b)\s*\[[^\]]*"
+    r"(?:(?<!\w)|«)(?:(?:builtin_)?init|norm_num|positivity)(?!\w)"
+)
+
 _EXTRA_FORBIDDEN_PATTERNS: tuple[str, ...] = (
     r"#eval\b",
+    r"#guard_msgs\b",
+    r"#guard\b",
+    r"#check_failure\b",
+    r"#exit\b",
+    r"\+native\b",
     r"\b\w+!\s*\"",
     r"\bthrowError\w*\b",
     r"\b(?:throw|log)Named\w+\b",
@@ -75,140 +104,389 @@ _EXTRA_FORBIDDEN_PATTERNS: tuple[str, ...] = (
     r"\btrace\s*\[",
     r"\baddDecl\w*\b",
     r"\b\w+_elab\b",
+    r"\b\w*simproc\w*\b",
+    _ATTR_EXEC_PATTERN,
+    r"\bdebug\s*\.",
+    r"\bwarn\s*\.",
+    r"\blinter\s*\.\s*(?:«)?sorry\b",
 )
 
 
 def _compile_forbidden_re(tokens: tuple[str, ...]) -> re.Pattern[str]:
     parts = list(_EXTRA_FORBIDDEN_PATTERNS) + [r"\b(?:" + "|".join(tokens) + r")\b"]
-    return re.compile("|".join(parts))
+    return re.compile("|".join(parts), re.S)
 
 
 FORBIDDEN_RE = _compile_forbidden_re(FORBIDDEN_TOKENS)
 CHALLENGE_FORBIDDEN_RE = _compile_forbidden_re(CHALLENGE_FORBIDDEN_TOKENS)
 
 # Unconditional raw-text ban (scanned BEFORE comment/string stripping) for
-# kernel-bypass options that have no legitimate appearance anywhere in source,
-# strings, or comments.
-RAW_FORBIDDEN_RE = re.compile(r"skipKernelTC")
+# high-risk build-time code execution, error-swallowing, compiler/FFI escape,
+# kernel-bypass, and sorry-injection constructs that have zero legitimate
+# occurrences anywhere in repo sources, strings, or comments.
+RAW_FORBIDDEN_RE = re.compile(
+    r"#eval\b"
+    r"|#guard_msgs\b"
+    r"|#guard\b"
+    r"|#check_failure\b"
+    r"|#exit\b"
+    r"|\bguard_msgs\b"
+    r"|\bbinder_predicate\b"
+    r"|\bnotation3\b"
+    r"|\bimplemented_by\b"
+    r"|\bextern\b"
+    r"|\+native\b"
+    r"|\btrustCompiler\b"
+    r"|\brun_(?:cmd|meta|elab|tac)\b"
+    r"|\bbuiltin_initialize\b"
+    r"|\b\w*simproc\w*\b"
+    r"|" + _ATTR_EXEC_PATTERN + r""
+    r"|\bgrind_propagator\b"
+    r"|\bNormNumExt\b"
+    r"|\bPositivityExt\b"
+    r"|\bIO\b"
+    r"|\baddDecl\w*\b"
+    r"|\bmodifyEnv\b"
+    r"|\bunsafe\b"
+    r"|skipKernelTC"
+    r"|proofAsSorry"
+    r"|byAsSorry"
+    r"|terminalTacticsAsSorry"
+    r"|sorryAsAxiom"
+    r"|\bdebug\."
+    r"|\bwarn\s*\.",
+    re.S,
+)
+
+# Lean build diagnostics indicating `sorry` or `sorryAx` usage (covers both
+# backtick-quoted ``uses `sorry` `` in Lean >=4.37 and single-quoted `uses 'sorry'`).
+BUILD_SORRY_RE = re.compile(r"uses ['`]sorry['`]|\bsorryAx\b")
 
 AXIOM_OUTPUT_RE = re.compile(
     r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",
     re.S,
 )
 
+_HEX_DIGITS: frozenset[str] = frozenset("0123456789abcdefABCDEF")
+_CHAR_SIMPLE_ESCAPES: frozenset[str] = frozenset("\\\"'rnt")
+_SAFE_LITERAL_PREV: frozenset[str] = frozenset("([{,;")
+_SAFE_COMMENT_PREV: frozenset[str] = frozenset("()[]{},;\"'")
+
+
+def _is_lean_letter_like(ch: str) -> bool:
+    """Match Lean 4 `Init.Meta.Defs.isLetterLike` exactly."""
+    cp = ord(ch)
+    return (
+        (0x03B1 <= cp <= 0x03C9 and cp != 0x03BB)  # Lower Greek except λ
+        or (0x0391 <= cp <= 0x03A9 and cp != 0x03A0 and cp != 0x03A3)  # Upper Greek except Π, Σ
+        or (0x03CA <= cp <= 0x03FB)  # Coptic letters
+        or (0x1F00 <= cp <= 0x1FFE)  # Polytonic Greek Extended
+        or (0x2100 <= cp <= 0x214F)  # Letterlike symbols
+        or (0x1D49C <= cp <= 0x1D59F)  # Script, Double-struck, Fraktur
+        or (0x00C0 <= cp <= 0x00FF and cp != 0x00D7 and cp != 0x00F7)  # Latin-1 except ×, ÷
+        or (0x0100 <= cp <= 0x017F)  # Latin Extended-A
+    )
+
+
+def _is_lean_subscript_alnum(ch: str) -> bool:
+    """Match Lean 4 `Init.Meta.Defs.isSubScriptAlnum` exactly."""
+    cp = ord(ch)
+    return (
+        (0x2080 <= cp <= 0x2089)  # Subscript digits ₀..₉
+        or (0x2090 <= cp <= 0x209C)  # Subscript letters
+        or (0x1D62 <= cp <= 0x1D6A)  # Greek/Latin subscripts
+        or cp == 0x2C7C  # Subscript j
+    )
+
+
+def _is_ascii_alpha(ch: str) -> bool:
+    return ("a" <= ch <= "z") or ("A" <= ch <= "Z")
+
+
+def _is_ascii_alnum(ch: str) -> bool:
+    return _is_ascii_alpha(ch) or ("0" <= ch <= "9")
+
+
+def _is_lean_id_first(ch: str) -> bool:
+    """Match Lean 4 `Init.Meta.Defs.isIdFirst` (rejecting superscripts like `²`, digits, `λ`, etc.)."""
+    return _is_ascii_alpha(ch) or ch == "_" or _is_lean_letter_like(ch)
+
+
+def _is_lean_id_rest(ch: str) -> bool:
+    """Match Lean 4 `Init.Meta.Defs.isIdRest`."""
+    return (
+        _is_ascii_alnum(ch)
+        or ch in "_'!?"
+        or _is_lean_letter_like(ch)
+        or _is_lean_subscript_alnum(ch)
+    )
+
+
+def read_lean_source(path: pathlib.Path) -> str:
+    """Read a Lean source file without Python universal-newline translation of lone CR (`\\r`)."""
+    return path.read_bytes().decode("utf-8")
+
+
+class LeanLexError(ValueError):
+    """Raised when Lean source contains an unterminated or lexically ambiguous construct."""
+
+    def __init__(self, message: str, *, partial_clean: str = "") -> None:
+        super().__init__(message)
+        self.partial_clean = partial_clean
+
+
+def _match_lean_char_literal(text: str, i: int) -> int | None:
+    """Return end index (exclusive) if ``text[i:]`` starts with a valid Lean 4 char literal.
+
+    Matches `Lean.Parser.charLitFnAux` (including literal newline characters inside `'...'`).
+    """
+    n = len(text)
+    if i + 2 >= n or text[i] != "'":
+        return None
+    c1 = text[i + 1]
+    if c1 == "\\":
+        if i + 3 >= n:
+            return None
+        esc = text[i + 2]
+        if esc in _CHAR_SIMPLE_ESCAPES and text[i + 3] == "'":
+            return i + 4
+        if (
+            esc == "x"
+            and i + 5 < n
+            and text[i + 3] in _HEX_DIGITS
+            and text[i + 4] in _HEX_DIGITS
+            and text[i + 5] == "'"
+        ):
+            return i + 6
+        if (
+            esc == "u"
+            and i + 7 < n
+            and all(ch in _HEX_DIGITS for ch in text[i + 3 : i + 7])
+            and text[i + 7] == "'"
+        ):
+            return i + 8
+        return None
+    if c1 != "'" and text[i + 2] == "'":
+        return i + 3
+    return None
+
 
 def strip_lean_comments(text: str) -> str:
-    """Strip Lean line and nested block comments while respecting base lexical literals.
+    """Strip Lean line and nested block comments strictly following Lean 4.37.0 rules.
 
-    Tracks plain strings (`"..."`), raw strings (`r"..."`, `r#"..."#`, ...),
-    char literals (`'...'`), and French-quoted guillemet identifiers (`«...»`)
-    so comment openers (`--`, `/-`) inside literals cannot mask subsequent code.
-    Quote delimiters (`"`) are preserved in the output so bang-string patterns
-    like `println! "..."` remain detectable after comment stripping; interpolated
-    strings and logging/trace macros are rejected outright rather than lexed.
+    Matches `Lean/Parser/Basic.lean` rules for:
+    - rejecting isolated carriage returns (`\\r` not followed by `\\n`) and normalizing CRLF,
+    - block comments and doc comments (`/-`, `/--`, `/-!` consume the opener plus one
+      character before entering `finishCommentBlock`, so `/-/-` has depth 1 and `/--/` does
+      not close itself),
+    - character literals (including literal newline characters inside `'...'`),
+    - Lean identifier character classes (`isIdFirst` / `isIdRest`, excluding superscripts like
+      `²`, standalone digits, and `λ`),
+    - multiline guillemet identifiers (`«...»`), and raw strings (`r#*"..."#*`).
+
+    Fails closed by raising ``LeanLexError`` on isolated `\\r`, unterminated comments/literals,
+    and quote/raw-string/comment openers immediately adjacent to non-delimiter characters.
     """
+    cr_idx = text.find("\r")
+    while cr_idx != -1:
+        if cr_idx + 1 >= len(text) or text[cr_idx + 1] != "\n":
+            raise LeanLexError("isolated carriage return (CR) is forbidden")
+        cr_idx = text.find("\r", cr_idx + 2)
+    if "\r\n" in text:
+        text = text.replace("\r\n", "\n")
+
     out: list[str] = []
     i, n, depth = 0, len(text), 0
 
     while i < n:
-        if depth == 0 and text[i] == "«":
-            # Lean 4 French-quoted (guillemet) identifier: characters inside
-            # `«...»` (such as `/-`, `--`, `"`) do not open comments or strings,
-            # while identifier content itself remains visible to token scanning.
+        if depth > 0:
+            # Matches `finishCommentBlock`: inside an active block comment, nested
+            # `/-` increments depth by 1 (advancing 2 chars) and `-/` decrements by 1.
+            if text[i : i + 2] == "/-":
+                depth += 1
+                i += 2
+            elif text[i : i + 2] == "-/":
+                depth -= 1
+                i += 2
+            else:
+                i += 1
+            continue
+
+        ch = text[i]
+
+        if ch == "«":
+            # Lean 4 French-quoted (guillemet) identifier: may span newlines;
+            # characters inside `«...»` (such as `/-`, `--`, `"`) do not open
+            # comments or strings, while content remains visible to scanning.
             out.append(" ")
             i += 1
-            while i < n and text[i] not in "»\n":
+            while i < n and text[i] != "»":
                 out.append(text[i])
                 i += 1
-            if i < n and text[i] == "»":
-                out.append(" ")
-                i += 1
-        elif (
-            depth == 0
-            and text[i] == "r"
-            and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'?!»"))
-        ):
-            # Lean 4 raw string literals accept ZERO or more `#` delimiters:
-            # `r"..."`, `r#"..."#`, `r##"..."##`, etc., with no backslash escaping.
+            if i >= n:
+                raise LeanLexError(
+                    "unterminated guillemet identifier",
+                    partial_clean="".join(out),
+                )
+            out.append(" ")
+            i += 1
+            continue
+
+        if ch == "r":
             j = i + 1
             while j < n and text[j] == "#":
                 j += 1
             if j < n and text[j] == '"':
-                hashes = j - (i + 1)
-                end_delim = '"' + ("#" * hashes)
-                pos = text.find(end_delim, j + 1)
-                end = n if pos == -1 else pos + len(end_delim)
-                out.append('""')
-                i = end
-                continue
-            out.append(text[i])
-            i += 1
-        elif depth == 0 and text[i] == "'":
-            prev = text[i - 1] if i > 0 else " "
-            if not (prev.isalnum() or prev in "_'?!"):
-                if i + 2 < n and text[i + 1] == "\\":
-                    j = i + 3
-                    while j < n and text[j] not in "'\n":
-                        j += 1
-                    if j < n and text[j] == "'":
-                        out.append(" ")
-                        i = j + 1
-                        continue
-                elif i + 2 < n and text[i + 1] not in "'\n" and text[i + 2] == "'":
-                    out.append(" ")
-                    i += 3
+                prev = text[i - 1] if i > 0 else " "
+                if i == 0 or prev.isspace() or prev in _SAFE_LITERAL_PREV:
+                    hashes = j - (i + 1)
+                    end_delim = '"' + ("#" * hashes)
+                    pos = text.find(end_delim, j + 1)
+                    if pos == -1:
+                        raise LeanLexError(
+                            "unterminated raw string literal",
+                            partial_clean="".join(out),
+                        )
+                    out.append('""')
+                    i = pos + len(end_delim)
                     continue
-            out.append(text[i])
+                raise LeanLexError(
+                    f"ambiguous raw string opener after {prev!r}",
+                    partial_clean="".join(out),
+                )
+
+        if ch == "'":
+            prev = text[i - 1] if i > 0 else " "
+            char_end = _match_lean_char_literal(text, i)
+            if i == 0 or prev.isspace() or prev in _SAFE_LITERAL_PREV:
+                if char_end is not None:
+                    out.append(" ")
+                    i = char_end
+                    continue
+                out.append(ch)
+                i += 1
+                continue
+            if char_end is not None or (i + 1 < n and text[i + 1] in ('"', "\\")):
+                raise LeanLexError(
+                    f"ambiguous quote/char literal after {prev!r}",
+                    partial_clean="".join(out),
+                )
+            out.append(ch)
             i += 1
-        elif depth == 0 and text[i] == '"':
+            continue
+
+        if ch == '"':
             out.append('"')
             i += 1
+            closed = False
             while i < n:
-                if text[i] == "\\" and i + 1 < n:
+                if text[i] == "\\":
+                    if i + 1 >= n:
+                        break
                     out.append(" ")
                     i += 2
                 elif text[i] == '"':
                     out.append('"')
                     i += 1
+                    closed = True
                     break
                 else:
                     out.append(text[i])
                     i += 1
-        elif depth == 0 and text[i : i + 2] == "--":
+            if not closed:
+                raise LeanLexError(
+                    "unterminated string literal",
+                    partial_clean="".join(out),
+                )
+            continue
+
+        if text[i : i + 2] == "--":
+            prev = text[i - 1] if i > 0 else " "
+            if i > 0 and not (prev.isspace() or prev in _SAFE_COMMENT_PREV):
+                raise LeanLexError(
+                    f"ambiguous line comment opener after {prev!r}",
+                    partial_clean="".join(out),
+                )
             out.append(" ")
             while i < n and text[i] != "\n":
                 i += 1
-        elif text[i : i + 2] == "/-":
-            if depth == 0:
-                out.append(" ")
-            depth += 1
-            i += 2
-        elif depth > 0 and text[i : i + 2] == "-/":
-            depth -= 1
-            i += 2
-        else:
-            if depth == 0:
-                out.append(text[i])
-            i += 1
+            continue
+
+        if text[i : i + 2] == "/-":
+            prev = text[i - 1] if i > 0 else " "
+            if i > 0 and not (prev.isspace() or prev in _SAFE_COMMENT_PREV):
+                raise LeanLexError(
+                    f"ambiguous block comment opener after {prev!r}",
+                    partial_clean="".join(out),
+                )
+            if i + 2 >= n:
+                raise LeanLexError(
+                    "unterminated block comment",
+                    partial_clean="".join(out),
+                )
+            # Matches `Lean.Parser.whitespace` (`Basic.lean:578-585`) and doc-comment
+            # tokens (`/--`, `/-!`): always consumes `/-` plus the 1 following char
+            # before entering `finishCommentBlock 1` (so `/-/-` has depth 1 and `/--/`
+            # does not self-close).
+            out.append(" ")
+            depth = 1
+            i += 3
+            continue
+
+        if _is_lean_id_first(ch):
+            k = i + 1
+            while k < n and _is_lean_id_rest(text[k]):
+                k += 1
+            out.append(text[i:k])
+            i = k
+            continue
+
+        out.append(ch)
+        i += 1
+
+    if depth > 0:
+        raise LeanLexError(
+            "unterminated block comment",
+            partial_clean="".join(out),
+        )
+
     return "".join(out)
 
 
 def scan_text(text: str, *, allow_sorry: bool = False) -> list[str]:
     """Return all forbidden token hits in ``text``.
 
-    Combines an unconditional raw-text scan for kernel-bypass options
-    (``RAW_FORBIDDEN_RE``, which cannot be hidden by any comment or string
-    construct) with a comment-stripped token scan.
+    Combines an unconditional raw-text scan for high-risk build-time / escape
+    constructs (``RAW_FORBIDDEN_RE``, which cannot be hidden by any comment or
+    string construct) with a fail-closed comment-stripped token scan.
     """
-    clean = strip_lean_comments(text)
     pattern = CHALLENGE_FORBIDDEN_RE if allow_sorry else FORBIDDEN_RE
-    hits = pattern.findall(clean)
-    seen = set(hits)
+    hits: list[str] = []
+    seen: set[str] = set()
+
+    def _add(hit: str) -> None:
+        if hit not in seen:
+            hits.append(hit)
+            seen.add(hit)
+
+    try:
+        clean = strip_lean_comments(text)
+    except LeanLexError as exc:
+        for h in pattern.findall(exc.partial_clean):
+            _add(h)
+        _add(f"<lex-error:{exc}>")
+    else:
+        for h in pattern.findall(clean):
+            _add(h)
+
     for raw_hit in RAW_FORBIDDEN_RE.findall(text):
-        if raw_hit not in seen:
-            hits.append(raw_hit)
-            seen.add(raw_hit)
+        _add(raw_hit)
     return hits
+
+
+def check_build_output_for_sorry(output_text: str) -> list[str]:
+    """Return all lines in Lean/Lake build output that report `sorry` or `sorryAx`."""
+    return [line for line in output_text.splitlines() if BUILD_SORRY_RE.search(line)]
 
 
 def scan_files(
@@ -217,7 +495,7 @@ def scan_files(
     """Scan ``paths`` and return ``[(path, hits), ...]`` for files with hits."""
     bad: list[tuple[pathlib.Path, list[str]]] = []
     for path in paths:
-        hits = scan_text(path.read_text(encoding="utf-8"), allow_sorry=allow_sorry)
+        hits = scan_text(read_lean_source(path), allow_sorry=allow_sorry)
         if hits:
             bad.append((path, hits))
     return bad
@@ -373,7 +651,7 @@ def _cmd_scan(args: argparse.Namespace) -> int:
 def _cmd_verify_axioms(args: argparse.Namespace) -> int:
     audit_path = pathlib.Path(args.audit_file)
     output_path = pathlib.Path(args.output_file)
-    audit_src = audit_path.read_text(encoding="utf-8")
+    audit_src = read_lean_source(audit_path)
     output_text = output_path.read_text(encoding="utf-8")
     count, errors = verify_axiom_output(
         audit_src,
@@ -395,6 +673,22 @@ def _cmd_verify_axioms(args: argparse.Namespace) -> int:
         f"OK ({args.audit_file}): all {count} audited declarations{extra} "
         f"depend strictly on {sorted(ALLOWED_AXIOMS)}"
     )
+    return 0
+
+
+def _cmd_check_build_log(args: argparse.Namespace) -> int:
+    log_path = pathlib.Path(args.log_file)
+    log_text = log_path.read_text(encoding="utf-8", errors="replace")
+    bad_lines = check_build_output_for_sorry(log_text)
+    if bad_lines:
+        print(
+            f"Build log {args.log_file} reported sorry / sorryAx usage:",
+            file=sys.stderr,
+        )
+        for line in bad_lines[:20]:
+            print(f"  {line}", file=sys.stderr)
+        return 1
+    print(f"OK ({args.log_file}): zero sorry / sorryAx diagnostics in build output")
     return 0
 
 
@@ -452,6 +746,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="Declaration name that MUST appear in the audited output (repeatable)",
     )
     ax_p.set_defaults(func=_cmd_verify_axioms)
+
+    log_p = sub.add_parser(
+        "check-build-log",
+        help="Fail non-zero if captured Lean/Lake build output reports `sorry` or `sorryAx`",
+    )
+    log_p.add_argument("log_file", help="Path to the captured `lake build` output log")
+    log_p.set_defaults(func=_cmd_check_build_log)
 
     return parser
 

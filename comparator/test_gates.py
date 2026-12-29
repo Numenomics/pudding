@@ -187,16 +187,19 @@ class TestForbiddenTokenScanner(unittest.TestCase):
         self.assertEqual(scan_tokens.scan_text(src), ["sorry"])
         # Forbidden tokens inside guillemets must also be caught.
         self.assertEqual(scan_tokens.scan_text("theorem t : False := «sorryAx» False false\n"), ["sorryAx"])
-        self.assertEqual(
-            scan_tokens.scan_text("set_option «debug.skipKernelTC» true\n"),
-            ["skipKernelTC"],
-        )
+        guill_opt_hits = scan_tokens.scan_text("set_option «debug.skipKernelTC» true\n")
+        self.assertIn("skipKernelTC", guill_opt_hits)
+        self.assertIn("debug.", guill_opt_hits)
 
     def test_debug_skipKernelTC_option_rejected(self) -> None:
         """Exact B3 exploit: `set_option debug.skipKernelTC true` bypasses kernel TC and `#print axioms`."""
         src = "set_option debug.skipKernelTC true\ntheorem fake : False := (0 : Nat)\n"
-        self.assertEqual(scan_tokens.scan_text(src), ["skipKernelTC"])
-        self.assertEqual(scan_tokens.scan_text(src, allow_sorry=True), ["skipKernelTC"])
+        hits = scan_tokens.scan_text(src)
+        self.assertIn("skipKernelTC", hits)
+        self.assertIn("debug.", hits)
+        chal_hits = scan_tokens.scan_text(src, allow_sorry=True)
+        self.assertIn("skipKernelTC", chal_hits)
+        self.assertIn("debug.", chal_hits)
         # Raw unstripped ban catches `skipKernelTC` even inside comments/strings.
         self.assertIn("skipKernelTC", scan_tokens.scan_text("-- set_option debug.skipKernelTC true\n"))
 
@@ -443,6 +446,398 @@ class TestForbiddenTokenScanner(unittest.TestCase):
             scan_tokens.scan_text("axiom backdoor : False\n", allow_sorry=True),
             ["axiom"],
         )
+
+    def test_opus_unicode_quote_lexer_desync_exploit_rejected(self) -> None:
+        """P0 Opus exploit #1: `infixl:65 \" ⊞' \"` + `\"\" ⊞'\"'/- \"` hiding sorry/axiom/#eval."""
+        payload = (
+            'infixl:65 " ⊞\' " => fun (a b : String) => a ++ b\n'
+            'def bait : String := "" ⊞\'"\'/- "\n'
+            "theorem pwn : False := by sorry\n"
+            "axiom evil : False\n"
+            '#eval (IO.println "BUILD-TIME CODE RAN" : IO Unit)\n'
+        )
+        expected_lex = "<lex-error:ambiguous quote/char literal after '⊞'>"
+        hits = scan_tokens.scan_text(payload)
+        self.assertIn("infixl", hits)
+        self.assertIn(expected_lex, hits)
+        self.assertIn("#eval", hits)
+
+        # Also rejected even if attacker appends `-- -/` to rebalance block comment depth,
+        # and even without `infixl` (testing the lexer rule itself).
+        rebalanced = payload + "-- -/\n"
+        hits_reb = scan_tokens.scan_text(rebalanced)
+        self.assertIn(expected_lex, hits_reb)
+        self.assertEqual(
+            scan_tokens.scan_text('def bait : String := "" ⊞\'"\'/- "\ntheorem pwn : False := by sorry\n-- -/\n'),
+            [expected_lex],
+        )
+
+        # End-to-end CLI scan must exit non-zero.
+        with tempfile.TemporaryDirectory(prefix="pudding-opus-exploit1-") as tmp:
+            root = pathlib.Path(tmp)
+            (root / "Exploit1.lean").write_text(payload, encoding="utf-8")
+            proc = _run(
+                [sys.executable, "-I", "-B", str(SCAN_TOKENS_PATH), "scan", "--root", str(root), "--file", "Exploit1.lean"]
+            )
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn(expected_lex, proc.stderr)
+
+    def test_opus_unicode_raw_string_lexer_desync_exploit_rejected(self) -> None:
+        """P0 Opus exploit #2: `infixl:65 \" ⊞r \"` + `\"\" ⊞r\"\\\"/- \"` hiding sorry/axiom/#eval."""
+        payload = (
+            'infixl:65 " ⊞r " => fun (a b : String) => a ++ b\n'
+            'def bait : String := "" ⊞r"\\"/- "\n'
+            "theorem pwn : False := by sorry\n"
+            "axiom evil : False\n"
+            '#eval (IO.println "BUILD-TIME CODE RAN" : IO Unit)\n'
+        )
+        expected_lex = "<lex-error:ambiguous raw string opener after '⊞'>"
+        hits = scan_tokens.scan_text(payload)
+        self.assertIn("infixl", hits)
+        self.assertIn(expected_lex, hits)
+        self.assertIn("#eval", hits)
+
+        rebalanced = payload + "-- -/\n"
+        hits_reb = scan_tokens.scan_text(rebalanced)
+        self.assertIn(expected_lex, hits_reb)
+        self.assertEqual(
+            scan_tokens.scan_text('def bait : String := "" ⊞r"\\"/- "\ntheorem pwn : False := by sorry\n-- -/\n'),
+            [expected_lex],
+        )
+
+        with tempfile.TemporaryDirectory(prefix="pudding-opus-exploit2-") as tmp:
+            root = pathlib.Path(tmp)
+            (root / "Exploit2.lean").write_text(payload, encoding="utf-8")
+            proc = _run(
+                [sys.executable, "-I", "-B", str(SCAN_TOKENS_PATH), "scan", "--root", str(root), "--file", "Exploit2.lean"]
+            )
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn(expected_lex, proc.stderr)
+
+    def test_additional_lexer_desync_variants_rejected(self) -> None:
+        """Custom notation/fixity declarations and multiline guillemets must fail with exact diagnostics."""
+        variants = [
+            (
+                "delimiter-paren-r",
+                'infixl:65 " (r " => fun (a b : String) => a ++ b\n'
+                'def bait : String := "" (r"\\"/- "\n'
+                "theorem pwn : False := by sorry\n-- -/\n",
+                "infixl",
+            ),
+            (
+                "delimiter-paren-quote",
+                'infixl:65 " (\' " => fun (a b : String) => a ++ b\n'
+                'def bait : String := "" (\'"\'/- "\n'
+                "theorem pwn : False := by sorry\n-- -/\n",
+                "infixl",
+            ),
+            (
+                "comment-opener-infix",
+                'infixl:65 " +/- " => fun (a b : String) => a ++ b\n'
+                'def bait : String := "" +/- ""\n'
+                "theorem pwn : False := by sorry\n-- -/\n",
+                "<lex-error:ambiguous block comment opener after '+'>",
+            ),
+            (
+                "line-comment-infix",
+                'infixl:65 " ++-- " => fun (a b : String) => a ++ b\n'
+                'def bait : String := "" ++-- "" ; theorem pwn : False := by sorry\n',
+                "<lex-error:ambiguous line comment opener after '+'>",
+            ),
+            (
+                "raw-string-infix-atom",
+                'infixl:65 r" ⊞\' " => fun (a b : String) => a ++ b\n'
+                "theorem ok : True := trivial\n",
+                "infixl",
+            ),
+            (
+                "escaped-unicode-infix-atom",
+                'infixl:65 " ⊞\\u0027 " => fun (a b : String) => a ++ b\n'
+                "theorem ok : True := trivial\n",
+                "infixl",
+            ),
+            (
+                "multiline-guillemet-comment-opener",
+                "def «multi\n/-» : Nat := 1\n"
+                "theorem pwn : False := by sorry\n-- -/\n",
+                "sorry",
+            ),
+        ]
+        for name, src, expected_hit in variants:
+            with self.subTest(variant=name):
+                hits = scan_tokens.scan_text(src)
+                self.assertIn(expected_hit, hits, f"Variant {name} missing {expected_hit!r}: {hits}")
+
+    def test_guard_msgs_and_decide_native_variants_rejected(self) -> None:
+        """Opus B1 (`#guard_msgs`) and R2-3 (all `decide` native spellings) must fail with exact hits."""
+        b1_src = (
+            "#guard_msgs (drop error) in\n"
+            "theorem pwn : False := by trivial\n"
+            "theorem real : (1:Nat) = 2 := pwn.elim\n"
+        )
+        hits_b1 = scan_tokens.scan_text(b1_src)
+        self.assertIn("#guard_msgs", hits_b1)
+        self.assertIn("guard_msgs", scan_tokens.scan_text("def x := guard_msgs\n"))
+        self.assertIn("#guard_msgs", scan_tokens.scan_text("-- #guard_msgs\n"))
+        self.assertIn("#guard_msgs", scan_tokens.scan_text(b1_src, allow_sorry=True))
+
+        # All 4 `decide` native spellings: `+native`, `(native := true)`, `(config := { native := true })`, `+«native»`.
+        for label, src, expected in (
+            ("plus-native", "theorem ok : 1 + 1 = 2 := by decide +native\n", "+native"),
+            ("plus-revert-native", "theorem ok : 1 + 1 = 2 := by decide +revert +native\n", "+native"),
+            ("named-arg-native", "theorem ok : 1 + 1 = 2 := by decide (native := true)\n", "native"),
+            ("config-struct-native", "theorem ok : 1 + 1 = 2 := by decide (config := { native := true })\n", "native"),
+            ("guillemet-plus-native", "theorem ok : 1 + 1 = 2 := by decide +«native»\n", "native"),
+        ):
+            with self.subTest(decide_variant=label):
+                self.assertIn(expected, scan_tokens.scan_text(src))
+                self.assertIn(expected, scan_tokens.scan_text(src, allow_sorry=True))
+
+    def test_opus_r2_init_notation_warn_and_ext_bypasses_rejected(self) -> None:
+        """Opus Round 2 bypasses: `@[init]`/`IO`, `binder_predicate`, `notation3`/`notation`, `warn.«sorry»`, `simproc`/`NormNumExt`."""
+        # R2-1: `@[init]` / `attribute [init]` / `@[builtin_init]` + `IO`.
+        init_src = '@[init] def forge : IO Unit := pure ()\n'
+        hits_init = scan_tokens.scan_text(init_src)
+        self.assertIn("@[init", hits_init)
+        self.assertIn("IO", hits_init)
+
+        attr_init_src = "def forge : Unit := ()\nattribute [init] forge\n"
+        self.assertIn("attribute [init", scan_tokens.scan_text(attr_init_src))
+
+        builtin_init_src = "@[builtin_init] def forge : Unit := ()\n"
+        self.assertIn("@[builtin_init", scan_tokens.scan_text(builtin_init_src))
+
+        guill_init_src = "@[«init»] def forge : Unit := ()\n"
+        self.assertIn("@[«init", scan_tokens.scan_text(guill_init_src))
+
+        # R2-2: `binder_predicate`, `warn.«sorry»`, inner `=>` in `notation3`, `lemma` in `notation`.
+        bp_src = (
+            'binder_predicate x " (/- " y:term => `($x = $y)\n'
+            "set_option warn.«sorry» false\n"
+        )
+        hits_bp = scan_tokens.scan_text(bp_src)
+        self.assertIn("binder_predicate", hits_bp)
+        self.assertIn("warn.", hits_bp)
+        self.assertIn("sorry", hits_bp)
+
+        not3_src = 'notation3 "qq " (...) ", " r:60:(scoped f => f) " (/- " y:60 => y\n'
+        self.assertIn("notation3", scan_tokens.scan_text(not3_src))
+
+        not_lemma_src = 'notation "qq " lemma " (/- " y => y\n'
+        self.assertIn("notation", scan_tokens.scan_text(not_lemma_src))
+
+        # R2-4: `dsimproc_decl`, `cbv_simproc_decl`, `@[norm_num pat] def e : Mathlib.Meta.NormNum.NormNumExt`, `PositivityExt`, `grind_propagator`.
+        self.assertIn("dsimproc_decl", scan_tokens.scan_text("dsimproc_decl mySimp (_) := fun _ => pure .continue\n"))
+        self.assertIn("cbv_simproc_decl", scan_tokens.scan_text("cbv_simproc_decl myCbv (_) := fun _ => pure .continue\n"))
+        norm_num_src = "@[norm_num pat] def e : Mathlib.Meta.NormNum.NormNumExt := sorry\n"
+        hits_nn = scan_tokens.scan_text(norm_num_src)
+        self.assertIn("@[norm_num", hits_nn)
+        self.assertIn("NormNumExt", hits_nn)
+        self.assertIn("PositivityExt", scan_tokens.scan_text("def p : Mathlib.Meta.Positivity.PositivityExt := sorry\n"))
+        self.assertIn("grind_propagator", scan_tokens.scan_text("def g := grind_propagator\n"))
+
+    def test_opus_b2_eight_lexer_desync_reproducers_rejected(self) -> None:
+        """All 8 Opus B2 Lean 4.37.0 lexer-desync reproducers must fail with exact diagnostics."""
+        tail_sorry_only = "theorem pwn : False := by sorry\n-- -/\n"
+        tail = (
+            "theorem pwn : False := by sorry\n"
+            '#eval (IO.println "RAN" : IO Unit)\n'
+            "-- -/\n"
+        )
+
+        # Row 1: `/-/- -/` has depth 1 in Lean (Basic.lean:585 skips char after `/-`).
+        self.assertEqual(scan_tokens.scan_text("/-/- -/\n" + tail_sorry_only), ["sorry"])
+        hits1 = scan_tokens.scan_text("/-/- -/\n" + tail)
+        self.assertIn("sorry", hits1)
+        self.assertIn("#eval", hits1)
+
+        # Row 2: `/--/ " -/` is a doc-comment opener, NOT self-closing.
+        self.assertEqual(
+            scan_tokens.scan_text('/--/ " -/\ndef bait : String := "/- "\n' + tail_sorry_only),
+            ["sorry"],
+        )
+        hits2 = scan_tokens.scan_text('/--/ " -/\ndef bait : String := "/- "\n' + tail)
+        self.assertIn("sorry", hits2)
+        self.assertIn("#eval", hits2)
+
+        # Row 3: literal newline inside `'...'` char literal.
+        self.assertEqual(
+            scan_tokens.scan_text('def bait : Char × Char × String := (\'\n\',\'"\',"/- ")\n' + tail_sorry_only),
+            ["sorry"],
+        )
+        hits3 = scan_tokens.scan_text('def bait : Char × Char × String := (\'\n\',\'"\',"/- ")\n' + tail)
+        self.assertIn("sorry", hits3)
+        self.assertIn("#eval", hits3)
+
+        # Row 4: isolated CR (`\r`) inside line comment (tested both in-memory and via raw bytes on disk).
+        row4_bytes = b'-- \r "\ndef bait : String := "/- "\n' + tail_sorry_only.encode("utf-8")
+        hits4 = scan_tokens.scan_text(row4_bytes.decode("utf-8"))
+        self.assertEqual(hits4, ["<lex-error:isolated carriage return (CR) is forbidden>"])
+        with tempfile.TemporaryDirectory(prefix="pudding-cr-") as tmp:
+            root = pathlib.Path(tmp)
+            (root / "CR.lean").write_bytes(row4_bytes)
+            proc = _run(
+                [sys.executable, "-I", "-B", str(SCAN_TOKENS_PATH), "scan", "--root", str(root), "--file", "CR.lean"]
+            )
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("isolated carriage return (CR) is forbidden", proc.stderr)
+
+        # Row 5: infix atom ending in `/` forming `a/-1`.
+        row5 = 'infixl:65 " a/" => fun (x _ : Int) => x\ndef bait : Int := 1 a/-1\n' + tail_sorry_only
+        hits5 = scan_tokens.scan_text(row5)
+        self.assertIn("infixl", hits5)
+        self.assertIn("<lex-error:ambiguous block comment opener after 'a'>", hits5)
+
+        # Row 6: superscript `²` (not Lean isIdFirst/isIdRest) adjacent to `'"'`.
+        row6 = 'infixl:65 " ²" => fun (s : String) (_ : Char) => s\ndef bait : String := "" ²\'"\' ++ "/- "\n' + tail_sorry_only
+        hits6 = scan_tokens.scan_text(row6)
+        self.assertIn("infixl", hits6)
+        self.assertIn("<lex-error:ambiguous quote/char literal after '²'>", hits6)
+
+        # Row 7: infix atom ending in `-` forming `a--1`.
+        row7 = 'infixl:65 " a-" => fun (x _ : Int) => x\ndef bait : Int := 1 a--1 theorem pwn : False := by sorry\n'
+        hits7 = scan_tokens.scan_text(row7)
+        self.assertIn("infixl", hits7)
+        self.assertIn("<lex-error:ambiguous line comment opener after 'a'>", hits7)
+
+        # Row 8: `notation3 "a/-" => (1:Nat)`.
+        row8 = 'notation3 "a/-" => (1:Nat)\ndef bait : Nat := a/- \n' + tail_sorry_only
+        hits8 = scan_tokens.scan_text(row8)
+        self.assertIn("notation3", hits8)
+        self.assertIn("<lex-error:ambiguous block comment opener after 'a'>", hits8)
+
+    def test_raw_defense_in_depth_bans_caught_even_in_comments(self) -> None:
+        """High-risk escape/build-time tokens in RAW_FORBIDDEN_RE cannot hide in comments."""
+        for tok in (
+            "#eval",
+            "#guard_msgs",
+            "binder_predicate",
+            "implemented_by",
+            "extern",
+            "+native",
+            "run_cmd",
+            "unsafe",
+            "IO",
+            "NormNumExt",
+            "dsimproc_decl",
+            "@[init",
+        ):
+            with self.subTest(raw_token=tok):
+                hits = scan_tokens.scan_text(f"-- {tok}]\n")
+                self.assertIn(tok, hits)
+
+    def test_unterminated_comments_and_literals_fail_closed(self) -> None:
+        """Unterminated block comments, strings, raw strings, and guillemets must fail closed with exact errors."""
+        cases = [
+            (
+                "unterminated-block-comment",
+                "/- unclosed comment\ntheorem ok : True := trivial\n",
+                "<lex-error:unterminated block comment>",
+            ),
+            (
+                "unterminated-nested-block-comment",
+                "/- outer /- inner -/ still open\n",
+                "<lex-error:unterminated block comment>",
+            ),
+            (
+                "unterminated-string",
+                'def s : String := "unclosed\n',
+                "<lex-error:unterminated string literal>",
+            ),
+            (
+                "unterminated-raw-string",
+                'def s : String := r#"unclosed"\n',
+                "<lex-error:unterminated raw string literal>",
+            ),
+            (
+                "unterminated-guillemet",
+                "def «unclosed : Nat := 1\n",
+                "<lex-error:unterminated guillemet identifier>",
+            ),
+        ]
+        for name, src, expected_error in cases:
+            with self.subTest(case=name):
+                with self.assertRaises(scan_tokens.LeanLexError):
+                    scan_tokens.strip_lean_comments(src)
+                hits = scan_tokens.scan_text(src)
+                self.assertEqual(hits, [expected_error])
+
+    def test_debug_proofAsSorry_and_debug_options_rejected(self) -> None:
+        """P0 unbanned `debug.proofAsSorry` (single-line, multiline, partial guillemet) and sibling options."""
+        single_line = (
+            "set_option debug.proofAsSorry true in\n"
+            "theorem pwn : (1 : Nat) = 2 := by omega\n"
+        )
+        hits_single = scan_tokens.scan_text(single_line)
+        self.assertIn("proofAsSorry", hits_single)
+        self.assertIn("debug.", hits_single)
+        self.assertIn("proofAsSorry", scan_tokens.scan_text(single_line, allow_sorry=True))
+
+        multiline = (
+            "set_option\n"
+            "  debug.proofAsSorry\n"
+            "  true in\n"
+            "theorem pwn : (1 : Nat) = 2 := by omega\n"
+        )
+        hits_ml = scan_tokens.scan_text(multiline)
+        self.assertIn("proofAsSorry", hits_ml)
+        self.assertIn("debug.", hits_ml)
+
+        guill = (
+            "set_option debug.«proofAsSorry» true in\n"
+            "theorem pwn : (1 : Nat) = 2 := by omega\n"
+        )
+        hits_guill = scan_tokens.scan_text(guill)
+        self.assertIn("proofAsSorry", hits_guill)
+        self.assertIn("debug.", hits_guill)
+
+        # Unconditional raw-text ban catches these even inside comments.
+        for opt in ("debug.proofAsSorry", "debug.byAsSorry", "debug.terminalTacticsAsSorry", "warn.sorry", "sorryAsAxiom"):
+            with self.subTest(option=opt):
+                self.assertTrue(scan_tokens.scan_text(f"-- set_option {opt} true\n"))
+                self.assertTrue(scan_tokens.scan_text(f"set_option {opt} true\n", allow_sorry=True))
+
+    def test_legitimate_strings_char_literals_init_ident_and_comments_pass(self) -> None:
+        """Positive control: benign functions, bare `init` identifier, strings, char/raw literals, `∑'`, and comments pass."""
+        src = (
+            "-- normal line comment mentioning sorry, native, prefix, and debug info\n"
+            "/- outer /- nested comment -/ still comment -/\n"
+            "def init : Nat := 0\n"
+            "def myCombine (a b : String) : String := a ++ b\n"
+            'def greeting : String := "hello /- not a comment -- still string"\n'
+            'def rawGreeting : String := r#"raw /- text"#\n'
+            "def ch1 : Char := 'a'\n"
+            "def ch2 : Char := '\\n'\n"
+            "def ch3 : Char := '\\x22'\n"
+            "def ch4 : Char := '\\u0022'\n"
+            "def ok : String := myCombine greeting rawGreeting\n"
+            "theorem tsum_like_prime (f : Nat → Nat) : f init = f 0 := rfl -- ∑' k, f k and arr[i]'h\n"
+        )
+        self.assertEqual(scan_tokens.scan_text(src), [])
+
+    def test_check_build_output_for_sorry(self) -> None:
+        """Build-log checker catches both backtick-quoted (Lean >=4.37) and single-quoted sorry warnings."""
+        self.assertEqual(
+            scan_tokens.check_build_output_for_sorry("Build completed successfully.\n"),
+            [],
+        )
+        backtick_log = "/tmp/p.lean:2:8: warning: declaration uses `sorry`\n"
+        self.assertEqual(len(scan_tokens.check_build_output_for_sorry(backtick_log)), 1)
+
+        single_quote_log = "/tmp/p.lean:2:8: warning: declaration uses 'sorry'\n"
+        self.assertEqual(len(scan_tokens.check_build_output_for_sorry(single_quote_log)), 1)
+
+        sorry_ax_log = "theorem pwn depends on axioms: [sorryAx]\n"
+        self.assertEqual(len(scan_tokens.check_build_output_for_sorry(sorry_ax_log)), 1)
+
+        with tempfile.TemporaryDirectory(prefix="pudding-build-log-") as tmp:
+            log_path = pathlib.Path(tmp) / "build.log"
+            log_path.write_text(backtick_log, encoding="utf-8")
+            proc = _run(
+                [sys.executable, "-I", "-B", str(SCAN_TOKENS_PATH), "check-build-log", str(log_path)]
+            )
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("sorry", proc.stderr)
 
 
 class TestAxiomAuditVerification(unittest.TestCase):
