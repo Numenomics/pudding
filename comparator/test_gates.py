@@ -770,13 +770,25 @@ class TestComparatorPinAndManifestGates(unittest.TestCase):
     def test_repo_baseline_has_zero_local_pins_for_existing_specs(self) -> None:
         baseline = json.loads((COMPARATOR_DIR / "baseline.json").read_text(encoding="utf-8"))
         self.assertNotEqual(baseline["challenge_ref"], "local")
+        check_ref = "HEAD"
+        if os.environ.get("PR_BASE_SHA"):
+            check_ref = os.environ["PR_BASE_SHA"]
+        elif os.environ.get("GITHUB_EVENT_NAME") == "pull_request":
+            gh_base = os.environ.get("GITHUB_BASE_REF")
+            self.assertTrue(gh_base, "pull_request event must set GITHUB_BASE_REF")
+            check_ref = f"origin/{gh_base}"
+        check_sha = verify.resolve_commit(check_ref)
         local_specs = [
             name
             for name, pin in sorted(baseline["specs"].items())
             if pin.get("challenge_ref") == "local"
-            and verify.challenge_exists_at_ref("HEAD", name)
+            and verify.challenge_exists_at_ref(check_sha, name)
         ]
-        self.assertEqual(local_specs, [], f"Merged specs must not be pinned as 'local': {local_specs}")
+        self.assertEqual(
+            local_specs,
+            [],
+            f"Merged specs present at {check_sha[:12]} must not be pinned as 'local': {local_specs}",
+        )
 
     def test_trusted_gate_isolated_execution_outside_repo(self) -> None:
         """Simulates CI extracting verify.py + scan_tokens.py into RUNNER_TEMP and running with `python3 -I`."""
