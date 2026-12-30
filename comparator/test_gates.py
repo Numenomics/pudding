@@ -1958,11 +1958,14 @@ class TestComparatorPinAndManifestGates(unittest.TestCase):
             self.assertNotEqual(proc2.returncode, 0, proc2.stdout + proc2.stderr)
             self.assertIn("Cascade.Transforms.Toy.evil", proc2.stderr)
 
-            # 3. Numeric literals immediately adjacent to identifier chars (`0x1theorem`, `0b1theorem`, `1e5theorem`) fail closed.
+            # 3. Numeric literals immediately adjacent to identifier chars (including bare-dot exponents `1.e5theorem`) fail closed.
             for num_case in (
                 "def a := 0x1theorem evil : True := trivial",
                 "def a := 0b1theorem evil : True := trivial",
                 "def a := 1e5theorem evil : True := trivial",
+                "def a : Float := 1.e5theorem evil : True := trivial",
+                "def a : Float := 1.E5lemma evil : True := trivial",
+                "def a : Float := 1.e5namespace B",
             ):
                 with self.subTest(num_case=num_case):
                     toy_path.write_text(
@@ -1988,6 +1991,14 @@ class TestComparatorPinAndManifestGates(unittest.TestCase):
                     )
                     self.assertNotEqual(proc3.returncode, 0, proc3.stdout + proc3.stderr)
                     self.assertIn("numeric literal immediately adjacent to identifier character", proc3.stderr)
+
+            # Positive control: tight tuple projection `h.1.e1_foo` must remain accepted.
+            self.assertEqual(
+                verify.parse_public_lean_theorems(
+                    "namespace A\ndef x (h : Nat × Nat) := h.1.e1_foo\ntheorem ok : True := trivial\nend A\n"
+                ),
+                ["A.ok"],
+            )
 
             # 4. Guillemet declaration name containing `.` (`theorem «ZZ.t»`) fails closed so it cannot collide with `ZZ.t`.
             toy_path.write_text(

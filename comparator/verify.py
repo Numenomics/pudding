@@ -452,13 +452,21 @@ def _tokenize_lean(text: str) -> list[LeanToken]:
                         f"malformed base-prefixed numeric literal at offset {i}"
                     )
             else:
+                prev_tight_dot = bool(toks) and toks[-1][0] == "DOT" and toks[-1][3] == i
                 while k < n and ("0" <= text[k] <= "9" or text[k] == "_"):
                     k += 1
-                if k + 1 < n and text[k] == "." and "0" <= text[k + 1] <= "9":
-                    k += 1
-                    while k < n and ("0" <= text[k] <= "9" or text[k] == "_"):
+                if not prev_tight_dot and k + 1 < n and text[k] == ".":
+                    if "0" <= text[k + 1] <= "9":
                         k += 1
-                if k < n and text[k] in "eE":
+                        while k < n and ("0" <= text[k] <= "9" or text[k] == "_"):
+                            k += 1
+                    elif text[k + 1] in "eE":
+                        e_pos = k + 2
+                        if e_pos < n and text[e_pos] in "+-":
+                            e_pos += 1
+                        if e_pos < n and "0" <= text[e_pos] <= "9":
+                            k += 1
+                if not prev_tight_dot and k < n and text[k] in "eE":
                     e_pos = k + 1
                     if e_pos < n and text[e_pos] in "+-":
                         e_pos += 1
