@@ -121,6 +121,12 @@
       "theorem_count": 24,
       "theorem_names_sha256": "af7c9ca25ec3accfd5dd1b891680547f4e5b9e0e7df00d3052c4deb8df3783d2"
     },
+    "PplKroneckerGpV010.json": {
+      "module": "NumenomicsPPL.KroneckerGpV010",
+      "challenge_ref": "233aad6fe8c391c152ef90ac4ffba69fb9c92f88",
+      "theorem_count": 32,
+      "theorem_names_sha256": "74963d041d3cdd5f7e3583177e1bee343fe65cba9025b5d92ec30edd7cae070a"
+    },
     "PplLogQuad.json": {
       "module": "NumenomicsPPL.LogQuad",
       "challenge_ref": "3927f28a719ebbf877404c5fee67767a0333f2a7",
@@ -162,6 +168,18 @@
       "challenge_ref": "e4a04c2cd8b617528cf7919870dcd038c7ebdeb7",
       "theorem_count": 22,
       "theorem_names_sha256": "8439dd54e6a957e45605db1a241789e8bb3b7349cd05334353373189a5521859"
+    },
+    "PplV010OmelyanSymplectic.json": {
+      "module": "NumenomicsPPL.V010OmelyanSymplectic",
+      "challenge_ref": "233aad6fe8c391c152ef90ac4ffba69fb9c92f88",
+      "theorem_count": 32,
+      "theorem_names_sha256": "62e8c9ece4b75ea08d117dd9f8ab0b952181e1991fc87919be2ed14664d5a543"
+    },
+    "PplV010StructuralPasses.json": {
+      "module": "NumenomicsPPL.V010StructuralPasses",
+      "challenge_ref": "233aad6fe8c391c152ef90ac4ffba69fb9c92f88",
+      "theorem_count": 55,
+      "theorem_names_sha256": "6277f0d8351bf83bd16bc83803fa30a721c027a7cff5803f3028baa839b393b4"
     },
     "PplWoodburyMatVecDot.json": {
       "module": "NumenomicsPPL.WoodburyMatVecDot",
