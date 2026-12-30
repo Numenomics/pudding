@@ -14,7 +14,7 @@ general-metric SPD and palindromic `OmelyanMn2` skipping WALNUTS, 583 across
 (34), `BijectorsV010` (83), `TruncCensSoundness` (39), `DistributionsV010`
 (45), `V010StructuralPasses` (55), `KroneckerGpV010` (32), and
 `V010OmelyanSymplectic` (32) — plus 57 across flagship `Sbi` modules —
-`Calibration` (17), `Pfn.Core` (15), and `Prism.SupportBijection` (25)). Every
+`Calibration` (17), `Pfn.Core` (15), and `Prism.SupportBijection` (25)). Across the full `lean/src/` audit manifest, these 1,250 pinned theorems sit inside **4,900 audited `lean/src/` declarations** (`Cascade` 3,058, `Foundations` 690, `Sbi` 131 + 61, `NumenomicsPPL` 960; **3,650** outside comparator coverage); separately from the `lean/src/` comparator manifest, [`../lean/plan/NumenomicsPlan/Audit.lean`](../lean/plan/NumenomicsPlan/Audit.lean) audits **123 declarations** (`20` `--require-decl`, `61` `plan_validator` fixture checks in `.github/workflows/verify-ppl.yml`), for **5,023** combined audited declarations. Every
 spec pairs a separate statement-only challenge
 module (`ComparatorChallenges.<Name>` under
 [`../lean/challenges/ComparatorChallenges/`](../lean/challenges/ComparatorChallenges/))
