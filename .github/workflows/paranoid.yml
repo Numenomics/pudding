@@ -100,7 +100,7 @@ jobs:
           key: ${{ steps.export-key.outputs.key }}
 
   paranoid-comparator-shard:
-    # 11 shards -> 2 specs per shard (timed DiscoveryScreen --paranoid at ~4m45s cold on 2 vCPUs).
+    # 11 shards -> 3-4 specs per shard (timed DiscoveryScreen --paranoid at ~4m45s cold on 2 vCPUs).
     name: "Paranoid Comparator (Shard ${{ matrix.shard }}/11)"
     needs: [comparator-prepare]
     runs-on: ubuntu-latest
