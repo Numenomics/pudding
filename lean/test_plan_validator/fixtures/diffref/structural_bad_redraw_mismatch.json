@@ -1,0 +1,20 @@
+{
+  "schema": "structural-diff/v1",
+  "cases": [
+    {
+      "name": "drifted_conjugate_redraw",
+      "op": "conjugate_collapse",
+      "pair": "BetaBinomial",
+      "group_count": 3,
+      "latent_dim": 3,
+      "has_factor_modifiers": false,
+      "isolated_fiber": true,
+      "hyperparams_positive": true,
+      "obs_in_domain": true,
+      "support_bounds_ref_latent": false,
+      "expected_admitted": true,
+      "expected_collapsed_dim": 3,
+      "expected_redraw": "Gamma"
+    }
+  ]
+}

@@ -16,6 +16,8 @@ Subcommands:
 * `plan_validator check-contract <file.json>`
 * `plan_validator check-walnuts <file.json>`
 * `plan_validator check-cert <file.json>`
+* `plan_validator check-structural <file.json>`
+* `plan_validator check-sampler-gates <file.json>`
 
 All receipts use the unified RFC verdict vocabulary: `status: "ACCEPTED" | "REJECTED"`
 (never `"VERIFIED"`), explicitly partitioned into `proved_if_assumptions_hold`, `assumed`,
@@ -949,6 +951,374 @@ def parseCertBatchString (text : String) : Except String CertCheckBatch := do
   | _ => .error "cert_batch: expected JSON object or array"
 
 
+/-! ## Part 4: Strict JSON Decoders & Batch Differential Runners (`check-structural` & `check-sampler-gates`) -/
+
+def expectedStructuralSchema : String := "structural-diff/v1"
+def expectedSamplerGatesSchema : String := "sampler-gates-diff/v1"
+
+/-- One differential test case for `plan_validator check-structural`.
+Every case strictly requires all `expected_*` verdict fields (missing fields are rejected
+at parse time rather than silently passing). -/
+inductive StructuralDiffCase where
+  | conjugateCollapse (name : String) (input : ConjugateCollapseInput)
+      (expectedAdmitted : Bool) (expectedCollapsedDim : Nat)
+      (expectedRedraw : Option RedrawFamily)
+  | thinQr (name : String) (input : ThinQrInput) (expectedAdmitted : Bool)
+  | helmertCollapse (name : String) (input : HelmertCollapseInput)
+      (expectedAdmitted : Bool) (expectedReducedDim : Nat)
+  | partialCentering (name : String) (input : PartialCenteringInput)
+      (expectedAdmitted : Bool)
+  | kroneckerGp (name : String) (input : KroneckerGpInput) (expectedAdmitted : Bool)
+  deriving DecidableEq, Repr, Inhabited
+
+structure StructuralDiffBatch where
+  schema : String
+  cases : Array StructuralDiffCase
+  deriving DecidableEq, Repr, Inhabited
+
+structure DiffEvalResult where
+  idx : Nat
+  op : String
+  matched : Bool
+  detail : Lean.Json
+  mismatchMsg : Option String
+  deriving Inhabited
+
+private def redrawOptionToJson : Option RedrawFamily → Lean.Json
+  | none => .null
+  | some f => .str f.toWire
+
+private def redrawOptionToString : Option RedrawFamily → String
+  | none => "null"
+  | some f => f.toWire
+
+def evalStructuralCase (idx : Nat) : StructuralDiffCase → DiffEvalResult
+  | .conjugateCollapse name input expAdm expDim expRedraw =>
+    let actual := checkConjugateCollapse input
+    let ok :=
+      actual.admitted == expAdm &&
+      actual.collapsedDim == expDim &&
+      actual.redraw == expRedraw
+    { idx, op := "conjugate_collapse", matched := ok,
+      detail := Lean.Json.mkObj [
+        ("case", Lean.toJson idx), ("name", .str name), ("op", .str "conjugate_collapse"),
+        ("pair", .str input.pair.toWire),
+        ("expected_admitted", .bool expAdm), ("actual_admitted", .bool actual.admitted),
+        ("expected_collapsed_dim", Lean.toJson expDim), ("actual_collapsed_dim", Lean.toJson actual.collapsedDim),
+        ("expected_redraw", redrawOptionToJson expRedraw), ("actual_redraw", redrawOptionToJson actual.redraw),
+        ("matched", .bool ok)
+      ],
+      mismatchMsg := if ok then none else
+        some s!"case {idx} ({name}, conjugate_collapse): expected (admitted={expAdm}, collapsed_dim={expDim}, redraw={redrawOptionToString expRedraw}), got (admitted={actual.admitted}, collapsed_dim={actual.collapsedDim}, redraw={redrawOptionToString actual.redraw})" }
+  | .thinQr name input expAdm =>
+    let actual := checkThinQr input
+    let ok := actual == expAdm
+    { idx, op := "thin_qr", matched := ok,
+      detail := Lean.Json.mkObj [
+        ("case", Lean.toJson idx), ("name", .str name), ("op", .str "thin_qr"),
+        ("expected_admitted", .bool expAdm), ("actual_admitted", .bool actual),
+        ("matched", .bool ok)
+      ],
+      mismatchMsg := if ok then none else
+        some s!"case {idx} ({name}, thin_qr): expected admitted={expAdm}, got {actual}" }
+  | .helmertCollapse name input expAdm expRedDim =>
+    let actual := checkHelmertCollapse input
+    let ok := actual.admitted == expAdm && actual.reducedDim == expRedDim
+    { idx, op := "helmert_collapse", matched := ok,
+      detail := Lean.Json.mkObj [
+        ("case", Lean.toJson idx), ("name", .str name), ("op", .str "helmert_collapse"),
+        ("expected_admitted", .bool expAdm), ("actual_admitted", .bool actual.admitted),
+        ("expected_reduced_dim", Lean.toJson expRedDim), ("actual_reduced_dim", Lean.toJson actual.reducedDim),
+        ("matched", .bool ok)
+      ],
+      mismatchMsg := if ok then none else
+        some s!"case {idx} ({name}, helmert_collapse): expected (admitted={expAdm}, reduced_dim={expRedDim}), got (admitted={actual.admitted}, reduced_dim={actual.reducedDim})" }
+  | .partialCentering name input expAdm =>
+    let actual := checkPartialCentering input
+    let ok := actual == expAdm
+    { idx, op := "partial_centering", matched := ok,
+      detail := Lean.Json.mkObj [
+        ("case", Lean.toJson idx), ("name", .str name), ("op", .str "partial_centering"),
+        ("expected_admitted", .bool expAdm), ("actual_admitted", .bool actual),
+        ("matched", .bool ok)
+      ],
+      mismatchMsg := if ok then none else
+        some s!"case {idx} ({name}, partial_centering): expected admitted={expAdm}, got {actual}" }
+  | .kroneckerGp name input expAdm =>
+    let actual := checkKroneckerGp input
+    let ok := actual == expAdm
+    { idx, op := "kronecker_gp", matched := ok,
+      detail := Lean.Json.mkObj [
+        ("case", Lean.toJson idx), ("name", .str name), ("op", .str "kronecker_gp"),
+        ("expected_admitted", .bool expAdm), ("actual_admitted", .bool actual),
+        ("matched", .bool ok)
+      ],
+      mismatchMsg := if ok then none else
+        some s!"case {idx} ({name}, kronecker_gp): expected admitted={expAdm}, got {actual}" }
+
+private def parseCaseName (ctx : String) (idx : Nat)
+    (obj : Std.TreeMap.Raw String Lean.Json compare) : Except String String :=
+  match obj.get? "name" with
+  | none => .ok s!"case_{idx}"
+  | some nj => parseExactString s!"{ctx}.name" nj
+
+private def parseExpectedRedraw (ctx : String) (j : Lean.Json) :
+    Except String (Option RedrawFamily) :=
+  match j with
+  | .null => .ok none
+  | .str s =>
+    match RedrawFamily.ofWire? s with
+    | some f => .ok (some f)
+    | none => .error s!"{ctx}: unknown redraw family '{s}' (expected Beta, Gamma, Dirichlet, or null)"
+  | _ => .error s!"{ctx}: expected redraw family string or null, got {j.compress}"
+
+private def parseGpKernelKind (ctx : String) (j : Lean.Json) : Except String GpKernelKind := do
+  let s ← parseExactString ctx j
+  match GpKernelKind.ofWire? s with
+  | some k => .ok k
+  | none => .error s!"{ctx}: unknown GP kernel kind '{s}' (expected Rbf, Periodic, Matern12, Matern32, or Matern52)"
+
+def parseStructuralCase (idx : Nat) (j : Lean.Json) : Except String StructuralDiffCase := do
+  let ctx := s!"cases[{idx}]"
+  let obj ← match j with
+    | .obj m => .ok m
+    | _ => .error s!"{ctx}: expected JSON object"
+  let op ← parseExactString s!"{ctx}.op" (← getField ctx obj "op")
+  match op with
+  | "conjugate_collapse" =>
+    checkAllowedKeys ctx obj [
+      "op", "pair", "group_count", "latent_dim", "has_factor_modifiers",
+      "isolated_fiber", "hyperparams_positive", "obs_in_domain",
+      "support_bounds_ref_latent", "expected_admitted",
+      "expected_collapsed_dim", "expected_redraw"
+    ] ["name"]
+    let name ← parseCaseName ctx idx obj
+    let pairStr ← parseExactString s!"{ctx}.pair" (← getField ctx obj "pair")
+    let pair ← match ConjugatePair.ofWire? pairStr with
+      | some p => .ok p
+      | none => .error s!"{ctx}.pair: unknown conjugate pair '{pairStr}' (expected BetaBinomial, GammaPoisson, or DirichletMultinomial)"
+    let input : ConjugateCollapseInput := {
+      pair,
+      groupCount := ← parseExactNat s!"{ctx}.group_count" (← getField ctx obj "group_count"),
+      latentDim := ← parseExactNat s!"{ctx}.latent_dim" (← getField ctx obj "latent_dim"),
+      hasFactorModifiers := ← parseExactBool s!"{ctx}.has_factor_modifiers" (← getField ctx obj "has_factor_modifiers"),
+      isolatedFiber := ← parseExactBool s!"{ctx}.isolated_fiber" (← getField ctx obj "isolated_fiber"),
+      hyperparamsPositive := ← parseExactBool s!"{ctx}.hyperparams_positive" (← getField ctx obj "hyperparams_positive"),
+      obsInDomain := ← parseExactBool s!"{ctx}.obs_in_domain" (← getField ctx obj "obs_in_domain"),
+      supportBoundsRefLatent := ← parseExactBool s!"{ctx}.support_bounds_ref_latent" (← getField ctx obj "support_bounds_ref_latent")
+    }
+    let expAdm ← parseExactBool s!"{ctx}.expected_admitted" (← getField ctx obj "expected_admitted")
+    let expDim ← parseExactNat s!"{ctx}.expected_collapsed_dim" (← getField ctx obj "expected_collapsed_dim")
+    let expRedraw ← parseExpectedRedraw s!"{ctx}.expected_redraw" (← getField ctx obj "expected_redraw")
+    .ok (.conjugateCollapse name input expAdm expDim expRedraw)
+  | "thin_qr" =>
+    checkAllowedKeys ctx obj [
+      "op", "n_obs", "n_pred", "data_only_design", "r_nonsingular",
+      "linear_predictor_only", "scaled_stan_qr", "expected_admitted"
+    ] ["name"]
+    let name ← parseCaseName ctx idx obj
+    let input : ThinQrInput := {
+      nObs := ← parseExactNat s!"{ctx}.n_obs" (← getField ctx obj "n_obs"),
+      nPred := ← parseExactNat s!"{ctx}.n_pred" (← getField ctx obj "n_pred"),
+      dataOnlyDesign := ← parseExactBool s!"{ctx}.data_only_design" (← getField ctx obj "data_only_design"),
+      rNonsingular := ← parseExactBool s!"{ctx}.r_nonsingular" (← getField ctx obj "r_nonsingular"),
+      linearPredictorOnly := ← parseExactBool s!"{ctx}.linear_predictor_only" (← getField ctx obj "linear_predictor_only"),
+      scaledStanQr := ← parseExactBool s!"{ctx}.scaled_stan_qr" (← getField ctx obj "scaled_stan_qr")
+    }
+    let expAdm ← parseExactBool s!"{ctx}.expected_admitted" (← getField ctx obj "expected_admitted")
+    .ok (.thinQr name input expAdm)
+  | "helmert_collapse" =>
+    checkAllowedKeys ctx obj [
+      "op", "n_groups", "gaussian_intercept_prior", "gaussian_group_prior",
+      "additive_with_intercept", "isolated_from_other_factors",
+      "support_bounds_ref_group", "expected_admitted", "expected_reduced_dim"
+    ] ["name"]
+    let name ← parseCaseName ctx idx obj
+    let input : HelmertCollapseInput := {
+      nGroups := ← parseExactNat s!"{ctx}.n_groups" (← getField ctx obj "n_groups"),
+      gaussianInterceptPrior := ← parseExactBool s!"{ctx}.gaussian_intercept_prior" (← getField ctx obj "gaussian_intercept_prior"),
+      gaussianGroupPrior := ← parseExactBool s!"{ctx}.gaussian_group_prior" (← getField ctx obj "gaussian_group_prior"),
+      additiveWithIntercept := ← parseExactBool s!"{ctx}.additive_with_intercept" (← getField ctx obj "additive_with_intercept"),
+      isolatedFromOtherFactors := ← parseExactBool s!"{ctx}.isolated_from_other_factors" (← getField ctx obj "isolated_from_other_factors"),
+      supportBoundsRefGroup := ← parseExactBool s!"{ctx}.support_bounds_ref_group" (← getField ctx obj "support_bounds_ref_group")
+    }
+    let expAdm ← parseExactBool s!"{ctx}.expected_admitted" (← getField ctx obj "expected_admitted")
+    let expRedDim ← parseExactNat s!"{ctx}.expected_reduced_dim" (← getField ctx obj "expected_reduced_dim")
+    .ok (.helmertCollapse name input expAdm expRedDim)
+  | "partial_centering" =>
+    checkAllowedKeys ctx obj [
+      "op", "alpha_num", "alpha_den", "gaussian_parent",
+      "scale_positive", "support_bounds_ref_var", "expected_admitted"
+    ] ["name"]
+    let name ← parseCaseName ctx idx obj
+    let input : PartialCenteringInput := {
+      alphaNum := ← parseExactNat s!"{ctx}.alpha_num" (← getField ctx obj "alpha_num"),
+      alphaDen := ← parseExactNat s!"{ctx}.alpha_den" (← getField ctx obj "alpha_den"),
+      gaussianParent := ← parseExactBool s!"{ctx}.gaussian_parent" (← getField ctx obj "gaussian_parent"),
+      scalePositive := ← parseExactBool s!"{ctx}.scale_positive" (← getField ctx obj "scale_positive"),
+      supportBoundsRefVar := ← parseExactBool s!"{ctx}.support_bounds_ref_var" (← getField ctx obj "support_bounds_ref_var")
+    }
+    let expAdm ← parseExactBool s!"{ctx}.expected_admitted" (← getField ctx obj "expected_admitted")
+    .ok (.partialCentering name input expAdm)
+  | "kronecker_gp" =>
+    checkAllowedKeys ctx obj [
+      "op", "n1", "n2", "total_obs", "kernel1", "kernel2",
+      "hyperparams_positive", "noise_positive",
+      "period_positive1", "period_positive2", "expected_admitted"
+    ] ["name"]
+    let name ← parseCaseName ctx idx obj
+    let input : KroneckerGpInput := {
+      n1 := ← parseExactNat s!"{ctx}.n1" (← getField ctx obj "n1"),
+      n2 := ← parseExactNat s!"{ctx}.n2" (← getField ctx obj "n2"),
+      totalObs := ← parseExactNat s!"{ctx}.total_obs" (← getField ctx obj "total_obs"),
+      kernel1 := ← parseGpKernelKind s!"{ctx}.kernel1" (← getField ctx obj "kernel1"),
+      kernel2 := ← parseGpKernelKind s!"{ctx}.kernel2" (← getField ctx obj "kernel2"),
+      hyperparamsPositive := ← parseExactBool s!"{ctx}.hyperparams_positive" (← getField ctx obj "hyperparams_positive"),
+      noisePositive := ← parseExactBool s!"{ctx}.noise_positive" (← getField ctx obj "noise_positive"),
+      periodPositive1 := ← parseExactBool s!"{ctx}.period_positive1" (← getField ctx obj "period_positive1"),
+      periodPositive2 := ← parseExactBool s!"{ctx}.period_positive2" (← getField ctx obj "period_positive2")
+    }
+    let expAdm ← parseExactBool s!"{ctx}.expected_admitted" (← getField ctx obj "expected_admitted")
+    .ok (.kroneckerGp name input expAdm)
+  | other => .error s!"{ctx}.op: unknown structural differential op '{other}'"
+
+def parseStructuralBatchString (text : String) : Except String StructuralDiffBatch := do
+  let j ← Lean.Json.parse text
+  match j with
+  | .arr a =>
+    let mut out : Array StructuralDiffCase := Array.mkEmpty a.size
+    for i in [:a.size] do
+      out := out.push (← parseStructuralCase i a[i]!)
+    .ok { schema := expectedStructuralSchema, cases := out }
+  | .obj m =>
+    if m.contains "cases" then
+      checkExactKeys "structural_batch" m ["schema", "cases"]
+      let schema ← parseExactString "structural_batch.schema" (← getField "structural_batch" m "schema")
+      if schema != expectedStructuralSchema then
+        throw s!"unsupported structural-diff schema '{schema}'; expected '{expectedStructuralSchema}'"
+      let arr ← match (← getField "structural_batch" m "cases") with
+        | .arr a => .ok a
+        | _ => .error "structural_batch.cases: expected JSON array"
+      let mut out : Array StructuralDiffCase := Array.mkEmpty arr.size
+      for i in [:arr.size] do
+        out := out.push (← parseStructuralCase i arr[i]!)
+      .ok { schema, cases := out }
+    else if m.contains "op" then
+      let single ← parseStructuralCase 0 j
+      .ok { schema := expectedStructuralSchema, cases := #[single] }
+    else
+      .error "structural_batch: expected batch object with 'schema' and 'cases', or standalone case object with 'op'"
+  | _ => .error "structural_batch: expected JSON object or array"
+
+/-- One differential test case for `plan_validator check-sampler-gates`.
+Every case strictly requires its `expected_kernel` / `expected_admitted` verdict field. -/
+inductive SamplerGateDiffCase where
+  | essAsisGate (name : String) (input : EssAsisGateInput) (expectedKernel : SelectedKernel)
+  | omelyanMn2Gate (name : String) (input : OmelyanMn2GateInput) (expectedAdmitted : Bool)
+  deriving DecidableEq, Repr, Inhabited
+
+structure SamplerGateDiffBatch where
+  schema : String
+  cases : Array SamplerGateDiffCase
+  deriving DecidableEq, Repr, Inhabited
+
+def evalSamplerGateCase (idx : Nat) : SamplerGateDiffCase → DiffEvalResult
+  | .essAsisGate name input expKernel =>
+    let actual := selectEssAsisOrWalnuts input
+    let ok := actual == expKernel
+    { idx, op := "ess_asis_gate", matched := ok,
+      detail := Lean.Json.mkObj [
+        ("case", Lean.toJson idx), ("name", .str name), ("op", .str "ess_asis_gate"),
+        ("mean_f_lik_evals_x1000", Lean.toJson input.meanFLikEvalsX1000),
+        ("threshold_x1000", Lean.toJson essAsisSharpnessThresholdX1000),
+        ("expected_kernel", .str expKernel.toWire), ("actual_kernel", .str actual.toWire),
+        ("matched", .bool ok)
+      ],
+      mismatchMsg := if ok then none else
+        some s!"case {idx} ({name}, ess_asis_gate): expected kernel={expKernel.toWire}, got {actual.toWire}" }
+  | .omelyanMn2Gate name input expAdm =>
+    let actual := checkOmelyanMn2Gate input
+    let ok := actual == expAdm
+    { idx, op := "omelyan_mn2_gate", matched := ok,
+      detail := Lean.Json.mkObj [
+        ("case", Lean.toJson idx), ("name", .str name), ("op", .str "omelyan_mn2_gate"),
+        ("expected_admitted", .bool expAdm), ("actual_admitted", .bool actual),
+        ("matched", .bool ok)
+      ],
+      mismatchMsg := if ok then none else
+        some s!"case {idx} ({name}, omelyan_mn2_gate): expected admitted={expAdm}, got {actual}" }
+
+def parseSamplerGateCase (idx : Nat) (j : Lean.Json) : Except String SamplerGateDiffCase := do
+  let ctx := s!"cases[{idx}]"
+  let obj ← match j with
+    | .obj m => .ok m
+    | _ => .error s!"{ctx}: expected JSON object"
+  let op ← parseExactString s!"{ctx}.op" (← getField ctx obj "op")
+  match op with
+  | "ess_asis_gate" =>
+    checkAllowedKeys ctx obj [
+      "op", "decided_in_warmup", "eligible_gaussian_prior",
+      "mean_f_lik_evals_x1000", "asis_enabled", "expected_kernel"
+    ] ["name"]
+    let name ← parseCaseName ctx idx obj
+    let input : EssAsisGateInput := {
+      decidedInWarmup := ← parseExactBool s!"{ctx}.decided_in_warmup" (← getField ctx obj "decided_in_warmup"),
+      eligibleGaussianPrior := ← parseExactBool s!"{ctx}.eligible_gaussian_prior" (← getField ctx obj "eligible_gaussian_prior"),
+      meanFLikEvalsX1000 := ← parseExactNat s!"{ctx}.mean_f_lik_evals_x1000" (← getField ctx obj "mean_f_lik_evals_x1000"),
+      asisEnabled := ← parseExactBool s!"{ctx}.asis_enabled" (← getField ctx obj "asis_enabled")
+    }
+    let expStr ← parseExactString s!"{ctx}.expected_kernel" (← getField ctx obj "expected_kernel")
+    let expKernel ← match SelectedKernel.ofWire? expStr with
+      | some k => .ok k
+      | none => .error s!"{ctx}.expected_kernel: unknown kernel '{expStr}' (expected EssAsis or AdaptiveWalnuts)"
+    .ok (.essAsisGate name input expKernel)
+  | "omelyan_mn2_gate" =>
+    checkAllowedKeys ctx obj [
+      "op", "frozen_in_production", "symmetric_dh_guard", "max_dh_positive",
+      "num_steps", "stage_weights_sum_unity", "smooth_target", "expected_admitted"
+    ] ["name"]
+    let name ← parseCaseName ctx idx obj
+    let input : OmelyanMn2GateInput := {
+      frozenInProduction := ← parseExactBool s!"{ctx}.frozen_in_production" (← getField ctx obj "frozen_in_production"),
+      symmetricDhGuard := ← parseExactBool s!"{ctx}.symmetric_dh_guard" (← getField ctx obj "symmetric_dh_guard"),
+      maxDhPositive := ← parseExactBool s!"{ctx}.max_dh_positive" (← getField ctx obj "max_dh_positive"),
+      numSteps := ← parseExactNat s!"{ctx}.num_steps" (← getField ctx obj "num_steps"),
+      stageWeightsSumUnity := ← parseExactBool s!"{ctx}.stage_weights_sum_unity" (← getField ctx obj "stage_weights_sum_unity"),
+      smoothTarget := ← parseExactBool s!"{ctx}.smooth_target" (← getField ctx obj "smooth_target")
+    }
+    let expAdm ← parseExactBool s!"{ctx}.expected_admitted" (← getField ctx obj "expected_admitted")
+    .ok (.omelyanMn2Gate name input expAdm)
+  | other => .error s!"{ctx}.op: unknown sampler gate op '{other}'"
+
+def parseSamplerGatesBatchString (text : String) : Except String SamplerGateDiffBatch := do
+  let j ← Lean.Json.parse text
+  match j with
+  | .arr a =>
+    let mut out : Array SamplerGateDiffCase := Array.mkEmpty a.size
+    for i in [:a.size] do
+      out := out.push (← parseSamplerGateCase i a[i]!)
+    .ok { schema := expectedSamplerGatesSchema, cases := out }
+  | .obj m =>
+    if m.contains "cases" then
+      checkExactKeys "sampler_gates_batch" m ["schema", "cases"]
+      let schema ← parseExactString "sampler_gates_batch.schema" (← getField "sampler_gates_batch" m "schema")
+      if schema != expectedSamplerGatesSchema then
+        throw s!"unsupported sampler-gates-diff schema '{schema}'; expected '{expectedSamplerGatesSchema}'"
+      let arr ← match (← getField "sampler_gates_batch" m "cases") with
+        | .arr a => .ok a
+        | _ => .error "sampler_gates_batch.cases: expected JSON array"
+      let mut out : Array SamplerGateDiffCase := Array.mkEmpty arr.size
+      for i in [:arr.size] do
+        out := out.push (← parseSamplerGateCase i arr[i]!)
+      .ok { schema, cases := out }
+    else if m.contains "op" then
+      let single ← parseSamplerGateCase 0 j
+      .ok { schema := expectedSamplerGatesSchema, cases := #[single] }
+    else
+      .error "sampler_gates_batch: expected batch object with 'schema' and 'cases', or standalone case object with 'op'"
+  | _ => .error "sampler_gates_batch: expected JSON object or array"
+
+
 /-! ## Unified RFC Receipt Formatting & CLI Subcommand Runners -/
 
 private def planAssumedList : Array Lean.Json := #[
@@ -975,6 +1345,16 @@ private def diffRefAssumedList : Array Lean.Json := #[
   .str "Rust caller serialized exact integer/boolean/enum inputs from the production implementation under test"
 ]
 
+private def structuralDiffAssumedList : Array Lean.Json := #[
+  .str "Rust caller serialized exact integer/rational/boolean/enum structural rewrite inputs faithfully from the compiler pass under test",
+  .str "Compiler-declared structural preconditions (isolated_fiber, hyperparams_positive, obs_in_domain, r_nonsingular, linear_predictor_only, gaussian_parent, scale_positive, etc.) truthfully hold for the target model IR"
+]
+
+private def samplerGatesAssumedList : Array Lean.Json := #[
+  .str "Rust caller serialized exact scaled integer (mean_f_lik_evals_x1000), step count, boolean, and kernel enum inputs faithfully from the sampler configuration under test",
+  .str "Runtime sampler honors warmup-only freeze discipline and symmetric energy-error guard preconditions as declared"
+]
+
 private def planClaimedByOptimizer : Array Lean.Json := #[
   .str "schedule block (uninterpreted by check-plan; lowering invariants are checked by check-trace and check-contract, while SIMD/AVX2/codegen parity is covered by Rust differential tests)",
   .str "Eliminate pass implementation formula (LogQuad/DenseGp/Hmm/Schur tag is unchecked metadata in check-plan)",
@@ -994,6 +1374,14 @@ private def contractClaimedByOptimizer : Array Lean.Json := #[
 
 private def diffRefClaimedByOptimizer : Array Lean.Json := #[
   .str "Floating-point trajectory arithmetic outside the exact discrete/integer/structural predicates checked in DiffRef (covered by Rust numerical tests)"
+]
+
+private def structuralDiffClaimedByOptimizer : Array Lean.Json := #[
+  .str "Floating-point linear algebra (Thin-QR factorization, Helmert orthogonalization, Kronecker eigendecomposition), posterior redraw numerical accuracy, and Rust IR lowering fidelity outside the exact structural admission predicates checked in DiffRef"
+]
+
+private def samplerGatesClaimedByOptimizer : Array Lean.Json := #[
+  .str "Floating-point symplectic integration accuracy, ESS/ASIS slice-stepping trajectories, IEEE-754 rounding, and finite-sample MCMC mixing diagnostics outside the exact discrete/integer gate predicates checked in DiffRef"
 ]
 
 private def describeProvedClaims (infos : Array NodeInfo) (outputs : Array Nat) : Array Lean.Json :=
@@ -1294,6 +1682,84 @@ def runCheckCert (path : String) : IO UInt32 := do
     IO.println receipt.pretty
     return if ok then 0 else 1
 
+def runCheckStructural (path : String) : IO UInt32 := do
+  let text ← try IO.FS.readFile path catch e => do
+    IO.println (renderRejected "check-structural" "IO_ERROR" (toString e) structuralDiffAssumedList structuralDiffClaimedByOptimizer).pretty
+    return 1
+  match parseStructuralBatchString text with
+  | .error msg =>
+    IO.println (renderRejected "check-structural" "PARSE_ERROR" msg structuralDiffAssumedList structuralDiffClaimedByOptimizer).pretty
+    return 1
+  | .ok batch =>
+    let mut results : Array Lean.Json := Array.mkEmpty batch.cases.size
+    let mut errors : Array Lean.Json := #[]
+    for i in [:batch.cases.size] do
+      let res := evalStructuralCase i batch.cases[i]!
+      results := results.push res.detail
+      match res.mismatchMsg with
+      | none => pure ()
+      | some msg =>
+        errors := errors.push (Lean.Json.mkObj [
+          ("code", .str "STRUCTURAL_DIFF_MISMATCH"),
+          ("message", .str msg)
+        ])
+    let ok := errors.isEmpty
+    let receipt := Lean.Json.mkObj [
+      ("status", .str (if ok then "ACCEPTED" else "REJECTED")),
+      ("mode", .str "check-structural"),
+      ("schema", .str batch.schema),
+      ("case_count", Lean.toJson batch.cases.size),
+      ("mismatch_count", Lean.toJson errors.size),
+      ("results", .arr results),
+      ("proved_if_assumptions_hold", .arr (if ok then #[
+        .str "Every structural rewrite admission verdict matches the proved Lean 4 DiffRef decision soundness theorems: NumenomicsPlan.DiffRef.checkConjugateCollapse_admitted_iff & checkConjugateCollapse_redraw_iff, checkThinQr_admitted_iff, checkHelmertCollapse_admitted_iff & checkHelmertCollapse_dim_reduction, checkPartialCentering_admitted_iff, and checkKroneckerGp_admitted_iff"
+      ] else #[])),
+      ("assumed", .arr structuralDiffAssumedList),
+      ("claimed_by_optimizer", .arr structuralDiffClaimedByOptimizer),
+      ("errors", .arr errors)
+    ]
+    IO.println receipt.pretty
+    return if ok then 0 else 1
+
+def runCheckSamplerGates (path : String) : IO UInt32 := do
+  let text ← try IO.FS.readFile path catch e => do
+    IO.println (renderRejected "check-sampler-gates" "IO_ERROR" (toString e) samplerGatesAssumedList samplerGatesClaimedByOptimizer).pretty
+    return 1
+  match parseSamplerGatesBatchString text with
+  | .error msg =>
+    IO.println (renderRejected "check-sampler-gates" "PARSE_ERROR" msg samplerGatesAssumedList samplerGatesClaimedByOptimizer).pretty
+    return 1
+  | .ok batch =>
+    let mut results : Array Lean.Json := Array.mkEmpty batch.cases.size
+    let mut errors : Array Lean.Json := #[]
+    for i in [:batch.cases.size] do
+      let res := evalSamplerGateCase i batch.cases[i]!
+      results := results.push res.detail
+      match res.mismatchMsg with
+      | none => pure ()
+      | some msg =>
+        errors := errors.push (Lean.Json.mkObj [
+          ("code", .str "SAMPLER_GATE_DIFF_MISMATCH"),
+          ("message", .str msg)
+        ])
+    let ok := errors.isEmpty
+    let receipt := Lean.Json.mkObj [
+      ("status", .str (if ok then "ACCEPTED" else "REJECTED")),
+      ("mode", .str "check-sampler-gates"),
+      ("schema", .str batch.schema),
+      ("case_count", Lean.toJson batch.cases.size),
+      ("mismatch_count", Lean.toJson errors.size),
+      ("results", .arr results),
+      ("proved_if_assumptions_hold", .arr (if ok then #[
+        .str "Every sampler gate verdict matches the proved Lean 4 DiffRef decision soundness theorems: NumenomicsPlan.DiffRef.selectEssAsisOrWalnuts_eq_essAsis_iff & selectEssAsisOrWalnuts_fail_closed_production (exact warmup-only threshold 7500/1000 = 7.5), and NumenomicsPlan.DiffRef.checkOmelyanMn2Gate_admitted_iff & checkOmelyanMn2Gate_requires_frozen"
+      ] else #[])),
+      ("assumed", .arr samplerGatesAssumedList),
+      ("claimed_by_optimizer", .arr samplerGatesClaimedByOptimizer),
+      ("errors", .arr errors)
+    ]
+    IO.println receipt.pretty
+    return if ok then 0 else 1
+
 end NumenomicsPlan
 
 def main (args : List String) : IO UInt32 :=
@@ -1306,6 +1772,8 @@ def main (args : List String) : IO UInt32 :=
   | ["check-contract", path] => NumenomicsPlan.runCheckContract path
   | ["check-walnuts", path] => NumenomicsPlan.runCheckWalnuts path
   | ["check-cert", path] => NumenomicsPlan.runCheckCert path
+  | ["check-structural", path] => NumenomicsPlan.runCheckStructural path
+  | ["check-sampler-gates", path] => NumenomicsPlan.runCheckSamplerGates path
   | _ => do
     IO.eprintln "Usage:"
     IO.eprintln "  plan_validator check-plan <plan.json>"
@@ -1314,4 +1782,6 @@ def main (args : List String) : IO UInt32 :=
     IO.eprintln "  plan_validator check-contract <contract.json>"
     IO.eprintln "  plan_validator check-walnuts <walnuts_cases.json>"
     IO.eprintln "  plan_validator check-cert <cert_cases.json>"
+    IO.eprintln "  plan_validator check-structural <structural_cases.json>"
+    IO.eprintln "  plan_validator check-sampler-gates <sampler_gate_cases.json>"
     return 2

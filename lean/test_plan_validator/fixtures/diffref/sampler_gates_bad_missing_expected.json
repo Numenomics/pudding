@@ -1,0 +1,13 @@
+{
+  "schema": "sampler-gates-diff/v1",
+  "cases": [
+    {
+      "name": "missing_expected_kernel",
+      "op": "ess_asis_gate",
+      "decided_in_warmup": true,
+      "eligible_gaussian_prior": true,
+      "mean_f_lik_evals_x1000": 4000,
+      "asis_enabled": true
+    }
+  ]
+}

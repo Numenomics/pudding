@@ -1,0 +1,17 @@
+{
+  "schema": "structural-diff/v1",
+  "cases": [
+    {
+      "name": "drifted_helmert_dim",
+      "op": "helmert_collapse",
+      "n_groups": 6,
+      "gaussian_intercept_prior": true,
+      "gaussian_group_prior": true,
+      "additive_with_intercept": true,
+      "isolated_from_other_factors": true,
+      "support_bounds_ref_group": false,
+      "expected_admitted": true,
+      "expected_reduced_dim": 6
+    }
+  ]
+}

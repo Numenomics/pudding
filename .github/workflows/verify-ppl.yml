@@ -316,7 +316,17 @@ jobs:
             --require-decl NumenomicsPlan.Contract.checkContract_sound \
             --require-decl NumenomicsPlan.DiffRef.checkExactNormAdmission_sound \
             --require-decl NumenomicsPlan.DiffRef.walnutsDyadicSteps_exact_of_lt \
-            --require-decl NumenomicsPlan.DiffRef.keepWalnuts_spec
+            --require-decl NumenomicsPlan.DiffRef.keepWalnuts_spec \
+            --require-decl NumenomicsPlan.DiffRef.checkConjugateCollapse_admitted_iff \
+            --require-decl NumenomicsPlan.DiffRef.checkConjugateCollapse_redraw_iff \
+            --require-decl NumenomicsPlan.DiffRef.checkThinQr_admitted_iff \
+            --require-decl NumenomicsPlan.DiffRef.checkHelmertCollapse_admitted_iff \
+            --require-decl NumenomicsPlan.DiffRef.checkHelmertCollapse_dim_reduction \
+            --require-decl NumenomicsPlan.DiffRef.checkPartialCentering_admitted_iff \
+            --require-decl NumenomicsPlan.DiffRef.checkKroneckerGp_admitted_iff \
+            --require-decl NumenomicsPlan.DiffRef.selectEssAsisOrWalnuts_eq_essAsis_iff \
+            --require-decl NumenomicsPlan.DiffRef.selectEssAsisOrWalnuts_fail_closed_production \
+            --require-decl NumenomicsPlan.DiffRef.checkOmelyanMn2Gate_admitted_iff
 
       - name: Save slean build cache
         if: steps.resolve-slean.outputs.using_slean == 'true' && steps.cache-slean-build.outputs.cache-hit != 'true'
@@ -473,7 +483,17 @@ jobs:
             --require-decl NumenomicsPlan.Contract.checkContract_sound \
             --require-decl NumenomicsPlan.DiffRef.checkExactNormAdmission_sound \
             --require-decl NumenomicsPlan.DiffRef.walnutsDyadicSteps_exact_of_lt \
-            --require-decl NumenomicsPlan.DiffRef.keepWalnuts_spec
+            --require-decl NumenomicsPlan.DiffRef.keepWalnuts_spec \
+            --require-decl NumenomicsPlan.DiffRef.checkConjugateCollapse_admitted_iff \
+            --require-decl NumenomicsPlan.DiffRef.checkConjugateCollapse_redraw_iff \
+            --require-decl NumenomicsPlan.DiffRef.checkThinQr_admitted_iff \
+            --require-decl NumenomicsPlan.DiffRef.checkHelmertCollapse_admitted_iff \
+            --require-decl NumenomicsPlan.DiffRef.checkHelmertCollapse_dim_reduction \
+            --require-decl NumenomicsPlan.DiffRef.checkPartialCentering_admitted_iff \
+            --require-decl NumenomicsPlan.DiffRef.checkKroneckerGp_admitted_iff \
+            --require-decl NumenomicsPlan.DiffRef.selectEssAsisOrWalnuts_eq_essAsis_iff \
+            --require-decl NumenomicsPlan.DiffRef.selectEssAsisOrWalnuts_fail_closed_production \
+            --require-decl NumenomicsPlan.DiffRef.checkOmelyanMn2Gate_admitted_iff
 
       - name: Save Lean build cache
         if: github.ref == 'refs/heads/main' && steps.cache-lean-build.outputs.cache-hit != 'true'

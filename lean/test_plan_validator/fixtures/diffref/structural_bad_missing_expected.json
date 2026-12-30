@@ -1,0 +1,15 @@
+{
+  "schema": "structural-diff/v1",
+  "cases": [
+    {
+      "name": "missing_expected_admitted",
+      "op": "thin_qr",
+      "n_obs": 10,
+      "n_pred": 3,
+      "data_only_design": true,
+      "r_nonsingular": true,
+      "linear_predictor_only": true,
+      "scaled_stan_qr": true
+    }
+  ]
+}

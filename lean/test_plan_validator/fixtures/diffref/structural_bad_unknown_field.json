@@ -1,0 +1,16 @@
+{
+  "schema": "structural-diff/v1",
+  "cases": [
+    {
+      "name": "unknown_field_rejected",
+      "op": "partial_centering",
+      "alpha_num": 1,
+      "alpha_den": 2,
+      "gaussian_parent": true,
+      "scale_positive": true,
+      "support_bounds_ref_var": false,
+      "expected_admitted": true,
+      "sneaky_extra_key": 42
+    }
+  ]
+}
