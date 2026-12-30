@@ -152,6 +152,7 @@ import Cascade.Shells.ShellPair
 import Cascade.Shells.ShellTilt
 import Cascade.Shells.WarpForce
 import Cascade.Transforms.ConditionalGaussianRisk
+import Cascade.Transforms.ShearTransport
 
 /-!
 # Axiom audit
@@ -3693,3 +3694,72 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.Transforms.TakahashiSelectedInverse.permMat_transpose_mul
 #print axioms Cascade.Transforms.TakahashiSelectedInverse.permMat_conj_apply
 #print axioms Cascade.Transforms.TakahashiSelectedInverse.sum_perm_sign_prod_erase_eq_adjugate
+
+/-! ## Complete audit coverage: `Cascade/Transforms/ShearTransport.lean` (66) -/
+
+#print axioms Cascade.Transforms.ShearTransport.measurePreserving_of_hasFDerivAt_det_one
+#print axioms Cascade.Transforms.ShearTransport.lintegral_of_measurePreserving
+#print axioms Cascade.Transforms.ShearTransport.measurePreserving_inverse_of_leftInverse
+#print axioms Cascade.Transforms.ShearTransport.TriangularQuadLinearShear.delta_congr
+#print axioms Cascade.Transforms.ShearTransport.TriangularQuadLinearShear.delta_zero
+#print axioms Cascade.Transforms.ShearTransport.TriangularQuadLinearShear.apply_zero
+#print axioms Cascade.Transforms.ShearTransport.TriangularQuadLinearShear.apply_inverse
+#print axioms Cascade.Transforms.ShearTransport.TriangularQuadLinearShear.eq_of_apply_eq
+#print axioms Cascade.Transforms.ShearTransport.TriangularQuadLinearShear.inverse_apply
+#print axioms Cascade.Transforms.ShearTransport.TriangularQuadLinearShear.bijective
+#print axioms Cascade.Transforms.ShearTransport.TriangularQuadLinearShear.contDiff_delta
+#print axioms Cascade.Transforms.ShearTransport.TriangularQuadLinearShear.differentiable_delta
+#print axioms Cascade.Transforms.ShearTransport.TriangularQuadLinearShear.contDiff_apply
+#print axioms Cascade.Transforms.ShearTransport.TriangularQuadLinearShear.contDiff_inverse
+#print axioms Cascade.Transforms.ShearTransport.TriangularQuadLinearShear.measurable_apply
+#print axioms Cascade.Transforms.ShearTransport.TriangularQuadLinearShear.measurable_inverse
+#print axioms Cascade.Transforms.ShearTransport.TriangularQuadLinearShear.hasFDerivAt_apply
+#print axioms Cascade.Transforms.ShearTransport.TriangularQuadLinearShear.fderiv_delta_single
+#print axioms Cascade.Transforms.ShearTransport.TriangularQuadLinearShear.det_fderiv_apply
+#print axioms Cascade.Transforms.ShearTransport.TriangularQuadLinearShear.log_abs_det_fderiv_apply
+#print axioms Cascade.Transforms.ShearTransport.TriangularQuadLinearShear.measurePreserving_apply
+#print axioms Cascade.Transforms.ShearTransport.TriangularQuadLinearShear.measurePreserving_inverse
+#print axioms Cascade.Transforms.ShearTransport.TriangularQuadLinearShear.lintegral_apply
+#print axioms Cascade.Transforms.ShearTransport.QuadraticShear.bijective
+#print axioms Cascade.Transforms.ShearTransport.QuadraticShear.measurable_apply
+#print axioms Cascade.Transforms.ShearTransport.QuadraticShear.measurable_inverse
+#print axioms Cascade.Transforms.ShearTransport.QuadraticShear.log_abs_det_fderiv
+#print axioms Cascade.Transforms.ShearTransport.QuadraticShear.measurePreserving_apply
+#print axioms Cascade.Transforms.ShearTransport.QuadraticShear.measurePreserving_inverse
+#print axioms Cascade.Transforms.ShearTransport.QuadraticShear.lintegral_apply
+#print axioms Cascade.Transforms.ShearTransport.inv_comp_run_comp
+#print axioms Cascade.Transforms.ShearTransport.run_comp_inv_comp
+#print axioms Cascade.Transforms.ShearTransport.bijective_run_comp
+#print axioms Cascade.Transforms.ShearTransport.lintegral_run_comp_mp
+#print axioms Cascade.Transforms.ShearTransport.map_run_comp_mp_base
+#print axioms Cascade.Transforms.ShearTransport.totalMass_run_comp_mp_eq
+#print axioms Cascade.Transforms.ShearTransport.integral_run_comp_mp_eq
+#print axioms Cascade.Transforms.ShearTransport.bridge_run_comp_mp
+#print axioms Cascade.Transforms.ShearTransport.inv_comp_mp_comp_run
+#print axioms Cascade.Transforms.ShearTransport.mp_comp_run_inv_comp
+#print axioms Cascade.Transforms.ShearTransport.bijective_mp_comp_run
+#print axioms Cascade.Transforms.ShearTransport.lintegral_mp_comp_run
+#print axioms Cascade.Transforms.ShearTransport.map_mp_comp_run_base
+#print axioms Cascade.Transforms.ShearTransport.totalMass_mp_comp_run_eq
+#print axioms Cascade.Transforms.ShearTransport.integral_mp_comp_run_eq
+#print axioms Cascade.Transforms.ShearTransport.bridge_mp_comp_run
+#print axioms Cascade.Transforms.ShearTransport.run_comp_triShear_inverse
+#print axioms Cascade.Transforms.ShearTransport.map_run_comp_triShear_base
+#print axioms Cascade.Transforms.ShearTransport.totalMass_run_comp_triShear_eq
+#print axioms Cascade.Transforms.ShearTransport.integral_run_comp_triShear_eq
+#print axioms Cascade.Transforms.ShearTransport.bridge_in_frozen_transport_run_comp_triShear
+#print axioms Cascade.Transforms.ShearTransport.triShear_comp_run_inverse
+#print axioms Cascade.Transforms.ShearTransport.map_triShear_comp_run_base
+#print axioms Cascade.Transforms.ShearTransport.totalMass_triShear_comp_run_eq
+#print axioms Cascade.Transforms.ShearTransport.integral_triShear_comp_run_eq
+#print axioms Cascade.Transforms.ShearTransport.bridge_in_frozen_transport_triShear_comp_run
+#print axioms Cascade.Transforms.ShearTransport.run_comp_shear_inverse
+#print axioms Cascade.Transforms.ShearTransport.map_run_comp_shear_base
+#print axioms Cascade.Transforms.ShearTransport.totalMass_run_comp_shear_eq
+#print axioms Cascade.Transforms.ShearTransport.integral_run_comp_shear_eq
+#print axioms Cascade.Transforms.ShearTransport.bridge_in_frozen_transport_comp_shear
+#print axioms Cascade.Transforms.ShearTransport.shear_comp_run_inverse
+#print axioms Cascade.Transforms.ShearTransport.map_shear_comp_run_base
+#print axioms Cascade.Transforms.ShearTransport.totalMass_shear_comp_run_eq
+#print axioms Cascade.Transforms.ShearTransport.integral_shear_comp_run_eq
+#print axioms Cascade.Transforms.ShearTransport.bridge_in_frozen_transport_shear_comp_run
