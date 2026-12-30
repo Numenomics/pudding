@@ -31,8 +31,8 @@ Formalizes the real-analytic (`ℝ`), measure-theoretic (`expTiltMeasure`), and 
 ## Part 2 — Greenlight #1 Real-Crate Algebraic & AD Identities
 - Branchless `softplus` / `logAddExp`: `softplus_branchless_eq`, `logAddExp_branchless_eq`,
   `softplus_branchless_hasDerivAt`.
-- `UnOp::Log1pSq` value, VJP, and HVP over `ℝ`: `log1pSq_overflow_free_eq`,
-  `hasDerivAt_log1pSq`, `hasDerivAt_log1pSq_deriv`.
+- `UnOp::Log1pSq` value and scalar first/second derivatives over `ℝ` underlying VJP/HVP
+  formulas: `log1pSq_overflow_free_eq`, `hasDerivAt_log1pSq`, `hasDerivAt_log1pSq_deriv`.
 - `Beta` mean–precision `log Γ` cancellation and upward recurrence:
   `beta_mean_prec_logGamma_cancel_eq`, `vmath_logGamma_recurrence_eq`.
 - `LogNormal` QR sufficient-statistic reduction: `logNormalPdf`, `logNormalPdf_eq_ofReal_exp`,
@@ -60,8 +60,9 @@ Formalizes the real-analytic (`ℝ`), measure-theoretic (`expTiltMeasure`), and 
 **Modeling boundary:** All continuous identities in Parts 1–2 and the real-valued theorems in
 Part 3 are proved over exact real numbers `ℝ` (not IEEE-754 `f64` rounding/overflow/NaN). Part 3
 additionally formalizes a discrete `Option ℝ` fault-propagation model (`none` representing a
-domain fault or `NaN`) to establish why input-masking is necessary and sufficient to prevent
-unselected-lane faults and `0 * NaN = NaN` corruption.
+domain fault or `NaN`), proving conditional sufficiency of input-masking for `safeLogVal`,
+`safeDivVal`, and `safeSqrtVal`, together with a counterexample showing arithmetic output-only
+masking fails on `0 * none = none`.
 -/
 
 noncomputable section
@@ -374,7 +375,8 @@ theorem logNormalPdf_eq_ofReal_exp {μ σ y : ℝ} (hy : 0 < y) (hσ : 0 < σ) :
 /-- **Exact `LogNormal` QR Sufficient-Statistic Algebraic Identity (`logNormal_qr_suffstat_eq`):**
 Unconditional real-algebraic identity over Mathlib's `Real.log`: given `Rᵀ R = Xᵀ X` and normal
 equations `∑ i, X i j * (Real.log (y i) - (X.mulVec βHat) i) = 0` for all `j : Fin d`, the
-`N`-term `LogNormal` log-density sum equals the `O(d²)` QR sufficient-statistic form.
+`N`-term `LogNormal` log-density sum equals the QR sufficient-statistic form (which gives
+`O(d²)` per-parameter evaluation once the data-only statistics are precomputed).
 Domain positivity (`0 < y i`, `0 < σ`) linking this log-density sum to the true guarded
 `LogNormal` density is enforced in `logNormalPdf_eq_ofReal_exp` and
 `logNormal_qr_suffstat_measure_eq`. -/
@@ -457,9 +459,11 @@ theorem logNormal_qr_suffstat_expTilt_eq {Θ : Type*} [MeasurableSpace Θ] {N d 
     logNormal_qr_suffstat_eq y X R (β θ) βHat (σ θ) hQR hnorm).withDensity_eq
 
 /-- **Measure-Level Guarded `LogNormal` QR Sufficient-Statistic Soundness (`logNormal_qr_suffstat_measure_eq`):**
-On strictly positive observations (`∀ i, 0 < y i`) and strictly positive scale (`∀ θ, 0 < σ θ`),
-the unnormalized posterior measure formed by the guarded product of `logNormalPdf` densities
-equals the `O(d²)` QR sufficient-statistic `expTiltMeasure` identically. -/
+Under strictly positive observations (`∀ i, 0 < y i`), strictly positive scale (`∀ θ, 0 < σ θ`),
+the Gram identity `hQR : Rᵀ R = Xᵀ X`, and the normal equations `hnorm`, the unnormalized
+posterior measure formed by the guarded product of `logNormalPdf` densities equals the QR
+sufficient-statistic `expTiltMeasure` identically (enabling `O(d²)` per-parameter evaluation
+once the data-only statistics are precomputed). -/
 theorem logNormal_qr_suffstat_measure_eq {Θ : Type*} [MeasurableSpace Θ] {N d : ℕ}
     (base : Measure Θ)
     (y : Fin N → ℝ) (X : Matrix (Fin N) (Fin d) ℝ) (R : Matrix (Fin d) (Fin d) ℝ)
@@ -629,8 +633,9 @@ theorem strictPosMask_eventuallyEq_of_ne_zero {d : ℕ}
 
 /-- **Branch-Local Fréchet Derivative for Strict Threshold `r_i(θ) > 0` Away From Ties
 (`ranged_select_strictPos_fderiv_eq`):**
-For continuous thresholds `r i` satisfying the non-tie hypothesis `∀ i, r i θ ≠ 0`, the Fréchet
-derivative of `∑ i, if strictPosMask (r i x) then a i x else b i x` at `θ` equals the
+For continuous thresholds `r i` satisfying the non-tie hypothesis `∀ i, r i θ ≠ 0`, together
+with active-branch differentiability (`ha` on `true` lanes and `hb` on `false` lanes), the
+Fréchet derivative of `∑ i, if strictPosMask (r i x) then a i x else b i x` at `θ` equals the
 branch-selected sum of branch `fderiv`s. Tie points `r i θ = 0` are explicitly excluded. -/
 theorem ranged_select_strictPos_fderiv_eq {d N : ℕ}
     (r : Fin N → (Fin d → ℝ) → ℝ)
@@ -662,9 +667,10 @@ def mulVal : Val → Val → Val
   | some x, some y => some (x * y)
   | _, _ => none
 
-/-- Lazy `CondBranch` / lane-select semantics on `Option Bool` and `Val`:
-- `some true` selects `t` without evaluating/propagating faults in `f`,
-- `some false` selects `f` without evaluating/propagating faults in `t`,
+/-- Fault-non-propagating lane-select semantics on `Option Bool` and already-supplied `Val`
+arguments (modeling value-level fault isolation rather than operational call-by-name skipping):
+- `some true` returns `t` without propagating a fault (`none`) in `f`,
+- `some false` returns `f` without propagating a fault (`none`) in `t`,
 - `none` (`NaN` condition) propagates `none`. -/
 def selectVal : Option Bool → Val → Val → Val
   | some true, t, _ => t
@@ -831,7 +837,8 @@ theorem adjointSelectVal_avoids_zero_mul_fault (g : ℝ) :
 /-- **Counterexample (`output_only_mask_faults_on_unselected_branch`):**
 Masking only the output by multiplying the unselected branch by `0` fails on out-of-domain inputs:
 `mulVal (some 0) (safeLogVal (some (-1))) = none ≠ some 0`, modeling IEEE-754 `0.0 * NaN = NaN`
-and showing why input-masking (or `CondBranch` fallback) is necessary before domain-partial ops. -/
+and ruling out naive arithmetic `0/1` output masking without prior input-masking or
+`CondBranch` fallback before domain-partial ops. -/
 theorem output_only_mask_faults_on_unselected_branch :
     mulVal (some 0) (safeLogVal (some (-1))) = none ∧
     mulVal (some 0) (safeLogVal (some (-1))) ≠ some 0 := by
