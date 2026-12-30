@@ -1674,6 +1674,7 @@ class TestComparatorPinAndManifestGates(unittest.TestCase):
             ("public-section", "public section"),
             ("expose-public-section", "@[expose] public section"),
             ("private-section", "private section"),
+            ("mutual-block", "mutual"),
         ):
             with self.subTest(section_kind=label):
                 src = (
@@ -1685,6 +1686,14 @@ class TestComparatorPinAndManifestGates(unittest.TestCase):
                     "end A\n"
                 )
                 self.assertEqual(verify.parse_public_lean_theorems(src), ["A.logAddExp_eq"])
+
+        # Backtick name literal `` `end `` must NOT pop enclosing `namespace A`.
+        self.assertEqual(
+            verify.parse_public_lean_theorems(
+                "namespace A\ndef n := `end\ntheorem ZZ.t : 1 = 1 := rfl\nend A\n"
+            ),
+            ["A.ZZ.t"],
+        )
 
         # Spoofing attempt: `namespace A.Zz` + `noncomputable section` + `end` MUST keep `A.Zz` active
         # so `logAddExp_eq` resolves to `A.Zz.logAddExp_eq` and CANNOT spoof `A.logAddExp_eq`.
@@ -1795,6 +1804,220 @@ class TestComparatorPinAndManifestGates(unittest.TestCase):
             self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
             self.assertIn("Unrecognized `.lean` file(s) under lean/src/", proc.stderr)
             self.assertIn("lean/src/Extra/A.lean", proc.stderr)
+
+        # 4. Dotted filename (`Cascade/ZZ.Bar.lean`) rejected as invalid module path component.
+        with tempfile.TemporaryDirectory(prefix="pudding-b3-dotted-file-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+            dotted = root / "lean" / "src" / "Cascade" / "ZZ.Bar.lean"
+            dotted.write_text("theorem sneaky : True := trivial\n", encoding="utf-8")
+            proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("Invalid Lean module path component 'ZZ.Bar'", proc.stderr)
+
+        # 5. Symlink directory and symlink file under `lean/src/` rejected by verify.py (`followlinks=False`).
+        with tempfile.TemporaryDirectory(prefix="pudding-b3-symlink-dir-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+            outside = root / "outside_dir"
+            outside.mkdir()
+            (outside / "Evil.lean").write_text("theorem hidden : True := trivial\n", encoding="utf-8")
+            os.symlink(outside, root / "lean" / "src" / "Cascade" / "LinkedDir")
+            proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("Symlink directory forbidden under lean/src", proc.stderr)
+
+        with tempfile.TemporaryDirectory(prefix="pudding-b3-symlink-file-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+            outside_f = root / "outside.lean"
+            outside_f.write_text("theorem hidden : True := trivial\n", encoding="utf-8")
+            os.symlink(outside_f, root / "lean" / "src" / "Cascade" / "LinkedFile.lean")
+            proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("Symlink Lean file forbidden", proc.stderr)
+
+    def test_r2_backtick_name_lit_dotdot_numerals_and_guillemet_dot_edge_cases(self) -> None:
+        """Opus R2 edge cases: backtick name literals, `..`/`...`, numerals+ident, and `.` inside `«...»`."""
+        with tempfile.TemporaryDirectory(prefix="pudding-r2-edges-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+            toy_path = root / "lean" / "src" / "Cascade" / "Transforms" / "Toy.lean"
+
+            # 1. Backtick name literal `` `private `` must NOT mark following `theorem evil` as private.
+            toy_path.write_text(
+                "namespace Cascade.Transforms.Toy\n"
+                "theorem t1 : True := trivial\n"
+                "theorem t2 : True := trivial\n"
+                "def n := `private theorem evil : True := trivial\n"
+                "end Cascade.Transforms.Toy\n",
+                encoding="utf-8",
+            )
+            proc1 = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc1.returncode, 0, proc1.stdout + proc1.stderr)
+            self.assertIn("Cascade.Transforms.Toy.evil", proc1.stderr)
+
+            # 1b. Backtick name literal `` `end `` must NOT pop enclosing `namespace A`.
+            toy_path.write_text(
+                "namespace Cascade.Transforms.Toy\n"
+                "theorem t1 : True := trivial\n"
+                "theorem t2 : True := trivial\n"
+                "namespace A\n"
+                "def n := `end\n"
+                "theorem ZZ.t : 1 = 1 := rfl\n"
+                "end A\n"
+                "end Cascade.Transforms.Toy\n",
+                encoding="utf-8",
+            )
+            proc1b = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc1b.returncode, 0, proc1b.stdout + proc1b.stderr)
+            self.assertIn("Cascade.Transforms.Toy.A.ZZ.t", proc1b.stderr)
+
+            # 2. `..` and `...` range operators are SYM (not DOT), so `g ..theorem evil` parses `evil`.
+            toy_path.write_text(
+                "namespace Cascade.Transforms.Toy\n"
+                "theorem t1 : True := trivial\n"
+                "theorem t2 : True := trivial\n"
+                "def a := g ..theorem evil : True := trivial\n"
+                "end Cascade.Transforms.Toy\n",
+                encoding="utf-8",
+            )
+            proc2 = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc2.returncode, 0, proc2.stdout + proc2.stderr)
+            self.assertIn("Cascade.Transforms.Toy.evil", proc2.stderr)
+
+            # 3. Numeric literals immediately adjacent to identifier chars (`0x1theorem`, `0b1theorem`, `1e5theorem`) fail closed.
+            for num_case in (
+                "def a := 0x1theorem evil : True := trivial",
+                "def a := 0b1theorem evil : True := trivial",
+                "def a := 1e5theorem evil : True := trivial",
+            ):
+                with self.subTest(num_case=num_case):
+                    toy_path.write_text(
+                        "namespace Cascade.Transforms.Toy\n"
+                        "theorem t1 : True := trivial\n"
+                        "theorem t2 : True := trivial\n"
+                        f"{num_case}\n"
+                        "end Cascade.Transforms.Toy\n",
+                        encoding="utf-8",
+                    )
+                    proc3 = _run(
+                        [
+                            sys.executable,
+                            "-I",
+                            "-B",
+                            str(VERIFY_PATH),
+                            "--repo-root",
+                            str(root),
+                            "--base-ref",
+                            base_sha,
+                            "--check-manifest-only",
+                        ]
+                    )
+                    self.assertNotEqual(proc3.returncode, 0, proc3.stdout + proc3.stderr)
+                    self.assertIn("numeric literal immediately adjacent to identifier character", proc3.stderr)
+
+            # 4. Guillemet declaration name containing `.` (`theorem «ZZ.t»`) fails closed so it cannot collide with `ZZ.t`.
+            toy_path.write_text(
+                "namespace Cascade.Transforms.Toy\n"
+                "theorem t1 : True := trivial\n"
+                "theorem t2 : True := trivial\n"
+                "theorem «ZZ.t» : 1 = 1 := rfl\n"
+                "end Cascade.Transforms.Toy\n",
+                encoding="utf-8",
+            )
+            proc4 = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc4.returncode, 0, proc4.stdout + proc4.stderr)
+            self.assertIn("guillemet identifier component cannot be empty or contain '.'", proc4.stderr)
+
+            # 5. Backstop: dot-projected `.theorem` fails closed rather than being silently skipped.
+            with self.assertRaises(RuntimeError) as ctx:
+                verify.parse_public_lean_theorems("def x := y.theorem\n")
+            self.assertIn("unexpected dot-projected `theorem` keyword", str(ctx.exception))
 
     def test_b4_guillemet_fake_import_in_body_rejected(self) -> None:
         """B4: `def «\\nimport Cascade.Orphan\\n» := 1` must never spoof an import."""

@@ -283,18 +283,59 @@ _LEAN_COMMAND_OR_MOD_KEYWORDS: frozenset[str] = _LEAN_DECL_MODIFIERS | frozenset
 )
 
 # Token tuple: (kind, value, start_offset, end_offset)
-# kind in {"ID", "GUILL", "DOT", "NUM", "STR", "CHAR", "SYM"}
+# kind in {"ID", "GUILL", "NAME_LIT", "DOT", "NUM", "STR", "CHAR", "SYM"}
 LeanToken = tuple[str, str, int, int]
 
 
+def _is_plain_lean_ident_segment(part: str) -> bool:
+    """Return True iff ``part`` is a valid plain Lean module/path identifier (no `.` or guillemets)."""
+    return (
+        bool(part)
+        and _SCAN_TOKENS._is_lean_id_first(part[0])
+        and all(_SCAN_TOKENS._is_lean_id_rest(ch) for ch in part[1:])
+    )
+
+
+def _consume_lean_name_at(text: str, pos: int) -> int | None:
+    """Consume a Lean dotted name (plain or `«...»` segments joined by `.`) starting at ``pos``."""
+    n = len(text)
+
+    def _consume_seg(p: int) -> int | None:
+        if p >= n:
+            return None
+        if text[p] == "«":
+            close = text.find("»", p + 1)
+            if close == -1:
+                raise _SCAN_TOKENS.LeanLexError("unterminated guillemet identifier")
+            return close + 1
+        if _SCAN_TOKENS._is_lean_id_first(text[p]):
+            k = p + 1
+            while k < n and _SCAN_TOKENS._is_lean_id_rest(text[k]):
+                k += 1
+            return k
+        return None
+
+    end = _consume_seg(pos)
+    if end is None:
+        return None
+    while end < n and text[end] == ".":
+        nxt = _consume_seg(end + 1)
+        if nxt is None:
+            break
+        end = nxt
+    return end
+
+
 def _tokenize_lean(text: str) -> list[LeanToken]:
-    """Fail-closed Lean 4.37 token-stream lexer (strips comments/strings, keeps `«...»` intact).
+    """Fail-closed Lean 4.37 token-stream lexer (strips comments/strings, keeps `«...»` & backtick name literals intact).
 
     Uses Lean 4's exact identifier character classes (`_is_lean_id_first` / `_is_lean_id_rest`),
     enforces the same fail-closed lexical rules as `scan_tokens.py` (rejecting lone `\\r`,
     unterminated comments/strings/raw-strings/guillemets, and operator-adjacent openers),
-    and preserves `«...»` guillemets as single `GUILL` tokens so their contents can never
-    spoof keywords such as `import`, `theorem`, `section`, or `#print`.
+    lexes backtick name literals (`` `foo ``, ``` ``Foo.bar ```), `..`/`...` ranges, and full
+    hex/binary/octal/decimal/scientific numeric literals (failing closed if a numeral is
+    immediately adjacent to an identifier character), and preserves `«...»` guillemets as
+    single `GUILL` tokens.
     """
     cr_idx = text.find("\r")
     while cr_idx != -1:
@@ -325,6 +366,17 @@ def _tokenize_lean(text: str) -> list[LeanToken]:
             if i > 0 and not (prev.isspace() or prev in _SCAN_TOKENS._SAFE_COMMENT_PREV):
                 raise _SCAN_TOKENS.LeanLexError(f"ambiguous block comment opener after {prev!r}")
             i = _SCAN_TOKENS._skip_lean_block_comment(text, i)
+            continue
+
+        if ch == "`":
+            bt_end = i + 2 if text[i : i + 2] == "``" else i + 1
+            name_end = _consume_lean_name_at(text, bt_end)
+            if name_end is not None:
+                toks.append(("NAME_LIT", text[i:name_end], i, name_end))
+                i = name_end
+                continue
+            toks.append(("SYM", ch, i, i + 1))
+            i += 1
             continue
 
         if ch == "«":
@@ -381,11 +433,55 @@ def _tokenize_lean(text: str) -> list[LeanToken]:
             continue
 
         if "0" <= ch <= "9":
-            k = i + 1
-            while k < n and ("0" <= text[k] <= "9" or text[k] == "_"):
-                k += 1
+            k = i
+            if ch == "0" and i + 1 < n and text[i + 1] in "xXbBoO":
+                base = text[i + 1].lower()
+                digits = (
+                    "0123456789abcdefABCDEF"
+                    if base == "x"
+                    else ("01" if base == "b" else "01234567")
+                )
+                k = i + 2
+                has_digit = False
+                while k < n and (text[k] in digits or text[k] == "_"):
+                    if text[k] in digits:
+                        has_digit = True
+                    k += 1
+                if not has_digit:
+                    raise _SCAN_TOKENS.LeanLexError(
+                        f"malformed base-prefixed numeric literal at offset {i}"
+                    )
+            else:
+                while k < n and ("0" <= text[k] <= "9" or text[k] == "_"):
+                    k += 1
+                if k + 1 < n and text[k] == "." and "0" <= text[k + 1] <= "9":
+                    k += 1
+                    while k < n and ("0" <= text[k] <= "9" or text[k] == "_"):
+                        k += 1
+                if k < n and text[k] in "eE":
+                    e_pos = k + 1
+                    if e_pos < n and text[e_pos] in "+-":
+                        e_pos += 1
+                    if e_pos < n and "0" <= text[e_pos] <= "9":
+                        k = e_pos
+                        while k < n and ("0" <= text[k] <= "9" or text[k] == "_"):
+                            k += 1
+            if k < n and _SCAN_TOKENS._is_lean_id_first(text[k]):
+                raise _SCAN_TOKENS.LeanLexError(
+                    f"numeric literal immediately adjacent to identifier character {text[k]!r} at offset {k}"
+                )
             toks.append(("NUM", text[i:k], i, k))
             i = k
+            continue
+
+        if text[i : i + 3] == "...":
+            toks.append(("SYM", "...", i, i + 3))
+            i += 3
+            continue
+
+        if text[i : i + 2] == "..":
+            toks.append(("SYM", "..", i, i + 2))
+            i += 2
             continue
 
         if ch == ".":
@@ -399,11 +495,21 @@ def _tokenize_lean(text: str) -> list[LeanToken]:
     return toks
 
 
+def _validate_name_component(tok: LeanToken) -> str:
+    kind, val, s, _ = tok
+    if kind == "GUILL":
+        if not val or "." in val or any(ch.isspace() for ch in val):
+            raise RuntimeError(
+                f"guillemet identifier component cannot be empty or contain '.' or whitespace: «{val}» (offset {s})"
+            )
+    return val
+
+
 def _read_dotted_name(toks: list[LeanToken], idx: int) -> tuple[list[str] | None, int]:
     """Read a Lean dotted identifier `A.B.«c»` starting at ``idx`` (requiring tight `.` adjacency)."""
     if idx >= len(toks) or toks[idx][0] not in ("ID", "GUILL") or not toks[idx][1]:
         return None, idx
-    parts = [toks[idx][1]]
+    parts = [_validate_name_component(toks[idx])]
     cur = idx
     while (
         cur + 2 < len(toks)
@@ -413,7 +519,7 @@ def _read_dotted_name(toks: list[LeanToken], idx: int) -> tuple[list[str] | None
         and toks[cur + 2][0] in ("ID", "GUILL")
         and toks[cur + 2][1]
     ):
-        parts.append(toks[cur + 2][1])
+        parts.append(_validate_name_component(toks[cur + 2]))
         cur += 2
     return parts, cur + 1
 
@@ -515,6 +621,8 @@ def parse_public_lean_theorems(text: str, *, source_label: str = "<lean>") -> li
     `theorem`/`lemma`/`namespace`/`end` or unbalanced delimiters.
     """
     toks = _tokenize_lean(text)
+    total_thm_tokens = sum(1 for tk, tv, _, _ in toks if tk == "ID" and tv in ("theorem", "lemma"))
+    consumed_thm_tokens = 0
     stack: list[tuple[str, list[str]]] = []
     decls: list[str] = []
     pending_mods: list[str] = []
@@ -538,6 +646,10 @@ def parse_public_lean_theorems(text: str, *, source_label: str = "<lean>") -> li
             bdepth = 1
             i += 2
             while i < n and bdepth > 0:
+                if toks[i][0] == "ID" and toks[i][1] in ("theorem", "lemma"):
+                    raise RuntimeError(
+                        f"{source_label}: unexpected `{toks[i][1]}` keyword inside `@[...]` attribute list at offset {toks[i][2]}"
+                    )
                 if toks[i][0] == "SYM":
                     if toks[i][1] == "[":
                         bdepth += 1
@@ -564,12 +676,17 @@ def parse_public_lean_theorems(text: str, *, source_label: str = "<lean>") -> li
 
         is_dot_proj = i > 0 and toks[i - 1][0] == "DOT" and toks[i - 1][3] == s
         if depth > 0:
-            if kind == "ID" and not is_dot_proj and val in ("theorem", "lemma"):
+            if kind == "ID" and val in ("theorem", "lemma"):
                 raise RuntimeError(
                     f"{source_label}: unexpected `{val}` keyword inside nested delimiters (depth={depth}) at offset {s}"
                 )
             i += 1
             continue
+
+        if kind == "ID" and val in ("theorem", "lemma") and is_dot_proj:
+            raise RuntimeError(
+                f"{source_label}: unexpected dot-projected `{val}` keyword at offset {s}"
+            )
 
         if kind == "ID" and not is_dot_proj:
             if val in _LEAN_DECL_MODIFIERS:
@@ -662,6 +779,7 @@ def parse_public_lean_theorems(text: str, *, source_label: str = "<lean>") -> li
                     raise RuntimeError(
                         f"{source_label}: failed to parse `{val}` declaration name at offset {s}"
                     )
+                consumed_thm_tokens += 1
                 is_priv = "private" in pending_mods
                 pending_mods = []
                 if not is_priv:
@@ -683,11 +801,16 @@ def parse_public_lean_theorems(text: str, *, source_label: str = "<lean>") -> li
 
     if depth != 0:
         raise RuntimeError(f"{source_label}: unbalanced delimiters at EOF (depth={depth})")
+    if consumed_thm_tokens != total_thm_tokens:
+        raise RuntimeError(
+            f"{source_label}: unconsumed `theorem`/`lemma` keyword token(s) "
+            f"(consumed={consumed_thm_tokens}, total={total_thm_tokens})"
+        )
     return decls
 
 
 def _collect_local_lean_modules(lean_src: pathlib.Path) -> dict[str, tuple[pathlib.Path, list[str]]]:
-    """Map every local Lean module under ``lean_src`` to ``(path, direct_imports)`` (rejecting symlinks)."""
+    """Map every local Lean module under ``lean_src`` to ``(path, direct_imports)`` (rejecting symlinks & invalid names)."""
     mods: dict[str, tuple[pathlib.Path, list[str]]] = {}
     for dirpath, dirnames, filenames in os.walk(lean_src, followlinks=False):
         cur_dir = pathlib.Path(dirpath)
@@ -703,7 +826,17 @@ def _collect_local_lean_modules(lean_src: pathlib.Path) -> dict[str, tuple[pathl
             p = cur_dir / fname
             if p.is_symlink():
                 raise RuntimeError(f"Symlink Lean file forbidden: {p.relative_to(ROOT)}")
-            mod = ".".join(p.relative_to(lean_src).with_suffix("").parts)
+            rel_parts = p.relative_to(lean_src).with_suffix("").parts
+            for part in rel_parts:
+                if not _is_plain_lean_ident_segment(part):
+                    raise RuntimeError(
+                        f"Invalid Lean module path component {part!r} in {p.relative_to(ROOT)}"
+                    )
+            mod = ".".join(rel_parts)
+            if mod in mods:
+                raise RuntimeError(
+                    f"Duplicate Lean module key {mod!r}: {mods[mod][0].relative_to(ROOT)} and {p.relative_to(ROOT)}"
+                )
             imps = parse_lean_imports(_SCAN_TOKENS.read_lean_source(p), strict=True)
             mods[mod] = (p, imps)
     return mods
