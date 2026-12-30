@@ -22,6 +22,7 @@ import NumenomicsPPL.HoistedGramHsgp
 import NumenomicsPPL.WoodburyMatVecDot
 import NumenomicsPPL.TridiagonalSsm
 import NumenomicsPPL.HmmTimeVarying
+import NumenomicsPPL.LoweringAlgebraV09
 import NumenomicsPPL.Audit
 
 /-!

@@ -22,6 +22,7 @@ import NumenomicsPPL.HoistedGramHsgp
 import NumenomicsPPL.WoodburyMatVecDot
 import NumenomicsPPL.TridiagonalSsm
 import NumenomicsPPL.HmmTimeVarying
+import NumenomicsPPL.LoweringAlgebraV09
 
 /-!
 # NumenomicsPPL axiom audit
@@ -626,3 +627,48 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.hmm_timeVarying_marginal_fiberwise
 #print axioms NumenomicsPPL.hmm_timeVarying_forward_mul_ffbsCondProb
 #print axioms NumenomicsPPL.hmm_timeVarying_ffbs_factorization
+
+-- LoweringAlgebraV09 (v0.9.0 Greenlights #1 & #2: Lowering Algebra & Ranged select() Soundness)
+#print axioms NumenomicsPPL.condBranch_to_assertPosFinite_eq
+#print axioms NumenomicsPPL.condBranch_to_assertPosFinite_measure_eq
+#print axioms NumenomicsPPL.exp_bijector_discharges_pos_guards
+#print axioms NumenomicsPPL.unsafe_guard_drop_corrupts_measure
+#print axioms NumenomicsPPL.stageData_hoist_fderiv_eq
+#print axioms NumenomicsPPL.stageData_hoist_expTilt_mul
+#print axioms NumenomicsPPL.plate_batch_sum_eq
+#print axioms NumenomicsPPL.plate_batch_measure_eq
+#print axioms NumenomicsPPL.exp_real_range_and_extremes
+#print axioms NumenomicsPPL.softplus_branchless_eq
+#print axioms NumenomicsPPL.logAddExp_branchless_eq
+#print axioms NumenomicsPPL.softplus_branchless_hasDerivAt
+#print axioms NumenomicsPPL.log1pSq_overflow_free_eq
+#print axioms NumenomicsPPL.hasDerivAt_log1pSq
+#print axioms NumenomicsPPL.hasDerivAt_log1pSq_deriv
+#print axioms NumenomicsPPL.beta_mean_prec_logGamma_cancel_eq
+#print axioms NumenomicsPPL.vmath_logGamma_recurrence_eq
+#print axioms NumenomicsPPL.logNormalPdf_eq_ofReal_exp
+#print axioms NumenomicsPPL.logNormal_qr_suffstat_eq
+#print axioms NumenomicsPPL.logNormal_qr_suffstat_expTilt_eq
+#print axioms NumenomicsPPL.logNormal_qr_suffstat_measure_eq
+#print axioms NumenomicsPPL.strictPosMask_zero
+#print axioms NumenomicsPPL.strictPosMask_eq_true_iff
+#print axioms NumenomicsPPL.strictPosMask_eq_false_iff
+#print axioms NumenomicsPPL.ranged_select_sum_partition
+#print axioms NumenomicsPPL.ranged_select_indicator_blend
+#print axioms NumenomicsPPL.ranged_select_sum_indicator_blend
+#print axioms NumenomicsPPL.ranged_select_measure_eq
+#print axioms NumenomicsPPL.ranged_select_partition_measure_eq
+#print axioms NumenomicsPPL.ranged_select_fderiv_eq
+#print axioms NumenomicsPPL.ranged_select_stageData_fderiv_eq
+#print axioms NumenomicsPPL.strictPosMask_eventuallyEq_of_ne_zero
+#print axioms NumenomicsPPL.ranged_select_strictPos_fderiv_eq
+#print axioms NumenomicsPPL.blendVal_eq_selectVal_of_nonfaulting
+#print axioms NumenomicsPPL.input_mask_safeLogVal_sound
+#print axioms NumenomicsPPL.input_mask_safeDivVal_sound
+#print axioms NumenomicsPPL.input_mask_safeSqrtVal_sound
+#print axioms NumenomicsPPL.input_mask_safeLogVal_blend_sound
+#print axioms NumenomicsPPL.input_mask_safeDivVal_blend_sound
+#print axioms NumenomicsPPL.input_mask_safeSqrtVal_blend_sound
+#print axioms NumenomicsPPL.adjointSelectVal_sound
+#print axioms NumenomicsPPL.adjointSelectVal_avoids_zero_mul_fault
+#print axioms NumenomicsPPL.output_only_mask_faults_on_unselected_branch
