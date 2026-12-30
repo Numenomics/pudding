@@ -232,11 +232,14 @@ lemma measurable_hmmJointWeightTimeVarying {Θ : Type*} [MeasurableSpace Θ]
   exact Finset.measurable_prod _ fun t _ =>
     (hA t (z t.castSucc) (z t.succ)).mul (he t.succ (z t.succ))
 
-/-- Exact posterior Markov kernel on `Θ × (Fin (n + 1) → Fin S)` reconstructing the discrete
-state sequence `z` given `θ` from its exact posterior probabilities `w(θ, z) / Z(θ)` (proven
-equal to the sequential time-inhomogeneous FFBS backward-sampling law in
-`hmm_timeVarying_ffbs_factorization` when `Z(θ) ≠ 0` and all `π`, `A`, `e` weights are finite;
-on the `ν`-null set `Z(θ) = 0`, the kernel falls back to `Measure.dirac (θ, default)`). -/
+/-- Exact posterior kernel on `Θ × (Fin (n + 1) → Fin S)` reconstructing the discrete
+state sequence `z` given `θ` via `discretePosteriorProb`: equals the normalized posterior
+`w(θ, z) / Z(θ)` whenever the marginal weight satisfies `Z(θ) ≠ 0` and `Z(θ) ≠ ⊤` (with
+deterministic fallback `Measure.dirac (θ, default)` on the `ν`-null set `Z(θ) = 0`), and is a
+Markov kernel whenever `∀ θ, Z(θ) ≠ ⊤` (since `Z(θ) = ⊤` yields zero mass under `ENNReal`
+division). By `hmm_timeVarying_ffbs_factorization`, these point masses agree with the sequential
+time-inhomogeneous FFBS backward-sampling law when `Z(θ) ≠ 0` and all `π`, `A`, `e` weights are
+finite. -/
 def hmmTimeVaryingPosteriorKernel {Θ : Type*} [MeasurableSpace Θ]
     (n S : ℕ) [NeZero S]
     (π : Θ → Fin S → ℝ≥0∞) (A : Θ → Fin n → Fin S → Fin S → ℝ≥0∞)
@@ -303,8 +306,12 @@ theorem hmm_timeVarying_marginal_fiberwise {Θ : Type*} [MeasurableSpace Θ]
 
 /-! ## Time-Inhomogeneous Forward-Filtering Backward-Sampling (FFBS) Corollary -/
 
-/-- Single-step time-inhomogeneous FFBS backward transition probability
-`P(z_n = s_prev | z_{n+1} = s_next, y_{0..n}) = α_n(s_prev) A_n(s_prev, s_next) / ∑ s', α_n(s') A_n(s', s_next)`. -/
+/-- Single-step time-inhomogeneous FFBS backward transition ratio
+`α_n(s_prev) A_n(s_prev, s_next) / ∑ s', α_n(s') A_n(s', s_next)`.
+This defines a normalized conditional probability `P(z_n = s_prev | z_{n+1} = s_next, y_{0..n})`
+for reachable states with nonzero finite denominator `∑ s', α_n(s') A_n(s', s_next) ∉ {0, ⊤}`
+(under `ENNReal` division, an unreachable denominator `0` yields `0 / 0 = 0`, which is handled
+explicitly in `hmm_timeVarying_forward_mul_ffbsCondProb`). -/
 def hmmFfbsStepProbTimeVarying {n S : ℕ}
     (π : Fin S → ℝ≥0∞) (A : Fin (n + 1) → Fin S → Fin S → ℝ≥0∞)
     (e : Fin (n + 2) → Fin S → ℝ≥0∞)

@@ -389,8 +389,9 @@ theorem woodbury_matVecDot_marginalLogZ_eq {N P : ℕ}
     Matrix.mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul]
   ring
 
-/-- Exact joint density factorization `p(β) p(r | β) = p_M(r) · p_{P_prec⁻¹}(β - G r)` in
-log space and `ENNReal` space. -/
+/-- Exact `ENNReal` joint density factorization
+`p(β) p(r | β) = p_M(r) · p_{P_prec⁻¹}(β - G r)` (derived internally from the corresponding
+log-space identity). -/
 theorem woodbury_matVecDot_pdf_factorization {N P : ℕ}
     (X : Matrix (Fin N) (Fin P) ℝ) (d : Fin P → ℝ) (σ : ℝ) (r : Fin N → ℝ) (β : Fin P → ℝ)
     (hd : ∀ j, 0 < d j) (hσ : 0 < σ) :

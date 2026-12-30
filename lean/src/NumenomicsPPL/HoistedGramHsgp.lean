@@ -38,8 +38,9 @@ models (`Numenomics/numenomics#352`, `16 ≤ M ≤ N`) with static design matrix
    real `s` (including `s_j = 0`, completely singularity-free as `s_j → 0`). Whenever `s_j > 0`,
    `Q_white = diag(s) Q diag(s)`, `log det Q_white = log det Q + 2 ∑ log s_j`,
    `b_whiteᵀ Q_white⁻¹ b_white = bᵀ Q⁻¹ b`, the prior normalization `-∑ log s_j` cancels
-   identically to give the exact same marginal log-normalizer, and pushing `N(m_z, Q_white⁻¹)`
-   forward along `diag(s)` recovers `N(m_β, Q⁻¹)`.
+   identically to give the exact same marginal log-normalizer, and the transformed conditional
+   Gaussian mean and covariance under `β = diag(s) *ᵥ z` match centered coordinates identically
+   (`diag(s) *ᵥ m_z = m_β` and `diag(s) * Q_white⁻¹ * diag(s) = Q⁻¹`).
 4. **Measure-level `FiberwiseSoundRewrite` (extending `SoundRewrite`)**:
    Provides `logQuadMv_posDef_sound` (general single-block `PosDef` `LogQuadMv M` elimination
    without requiring a pre-supplied Cholesky factor) and instantiates it to
@@ -374,8 +375,8 @@ theorem hsgp_hoisted_residual_sq_eq {N M : ℕ}
     ring
   rw [hsq, hquad, hrr, hΦr]
 
-/-- Exact hoisted `N`-observation Gaussian log-likelihood identity for `σ > 0` and scalar
-intercept `α`, depending ONLY on `(N, G, g, s_Φ, s_yy, s_y, α, σ)`. -/
+/-- Exact hoisted `N`-observation Gaussian log-likelihood algebraic identity for scalar
+intercept `α`, depending ONLY on `(N, G, g, s_Φ, s_yy, s_y, α, σ, β)`. -/
 theorem hsgp_hoisted_loglik_eq {N M : ℕ}
     (Φ : Matrix (Fin N) (Fin M) ℝ) (y : Fin N → ℝ) (α σ : ℝ) (β : Fin M → ℝ) :
     ∑ i : Fin N,
@@ -558,7 +559,8 @@ theorem hsgpPrec_posDef {N M : ℕ} (Φ : Matrix (Fin N) (Fin M) ℝ)
 /-! ## Part A.3: Non-Centered Equivalence (`β_j = s_j z_j`) -/
 
 /-- Non-centered precision matrix `Q_z = I_M + σ⁻² diag(s) G diag(s)` for `z ~ N(0, I_M)` with
-`β = diag(s) *ᵥ z`. Well-defined and strictly `PosDef` for ALL real `s` (even `s_j = 0`). -/
+`β = diag(s) *ᵥ z`. When `G = hsgpGram Φ = Φᵀ * Φ` (hence `G.PosSemidef`) and `σ > 0`, `Q_z` is
+strictly `PosDef` for ALL real `s` (even `s_j = 0`; see `hsgpNonCenteredPrec_posDef`). -/
 def hsgpNonCenteredPrec {M : ℕ} (G : Matrix (Fin M) (Fin M) ℝ) (s : Fin M → ℝ) (σ : ℝ) :
     Matrix (Fin M) (Fin M) ℝ :=
   1 + (σ ^ 2)⁻¹ • (Matrix.diagonal s * G * Matrix.diagonal s)
@@ -831,9 +833,12 @@ private lemma measurable_hsgpPrec_entry {Θ : Type*} [MeasurableSpace Θ] {M : �
 from the full `N`-observation + `M`-prior HSGP model with dynamic intercept `α θ`, dynamic prior
 scales `s θ`, and dynamic noise scale `σ θ`.
 
-The reduced measure on `Θ` evaluates ONLY the `O(M²)` hoisted marginal log-density built from the
-static constants `(N, G, g, s_Φ, s_yy, s_y)`, and the explicit Markov kernel reconstructs `β | θ`
-from the exact conditional Gaussian `N(Q(θ)⁻¹ b(θ), Q(θ)⁻¹)`. -/
+The reduced measure on `Θ` is expressed via `marginalLogZPosDef` (using Lean's abstract matrix
+inverse/determinant) applied to the `M × M` hoisted sufficient-statistic `LogQuadMv M` built
+solely from the static constants `(N, G, g, s_Φ, s_yy, s_y)` and `(α θ, s θ, σ θ)` — matching the
+algebraic structure that an imperative `O(M³)` Cholesky implementation realizes without `O(N)`
+loops — while the explicit Markov kernel reconstructs `β | θ` from the exact conditional Gaussian
+`N(Q(θ)⁻¹ b(θ), Q(θ)⁻¹)`. -/
 theorem hsgp_hoisted_collapse_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ)
     {N M : ℕ} (Φ : Matrix (Fin N) (Fin M) ℝ) (y : Fin N → ℝ)
     (α : Θ → ℝ) (s : Θ → Fin M → ℝ) (σ : Θ → ℝ)

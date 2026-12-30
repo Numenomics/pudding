@@ -32,7 +32,8 @@ on `x : Fin (n + 1) → ℝ` (`Numenomics/numenomics#352`):
 - Arbitrary pointwise Gaussian observation precision weights `w_t ≥ 0` and explicit Boolean
   observation mask `obsMask : Fin (n + 1) → Bool` (matching `#352`'s
   `DynamicBlockObsWitness::missing_mask`, where masked timestamps contribute `0` precision and
-  never evaluate `y_t`, covering models such as `BrownianMotionUnknownScalesMissingMiddle`).
+  the log-density / quadratic form is independent of missing `y_t` entries, covering models such
+  as `BrownianMotionUnknownScalesMissingMiddle`).
 
 1. **Exact symmetric tridiagonal precision matrix `Q`**:
    Explicit closed-form diagonal and subdiagonal entries, `Qᵀ = Q`, `Q i j = 0` whenever
@@ -54,12 +55,14 @@ on `x : Fin (n + 1) → ℝ` (`Numenomics/numenomics#352`):
    Specializes `TakahashiSelectedInverse` to lower-bidiagonal `L` to obtain the exact `O(1)`-per-step
    backward recursions for `(Q⁻¹)_{t+1, t}` and `(Q⁻¹)_{t, t}`, proves
    `tr(Z * Q') = ∑_k Z_{kk} Q'_{kk} + 2 ∑_t Z_{t+1, t} Q'_{t+1, t}` for symmetric tridiagonal `Q'`,
-   and proves `tridiag_logMarginal_hasDerivAt` matching `DynamicBlock.logMarginal` using ONLY
-   the diagonal and subdiagonal entries of `Q⁻¹`.
+   and proves `tridiag_logMarginal_hasDerivAt` matching `DynamicBlock.logMarginal`, where for
+   symmetric tridiagonal `Q'` the trace term `tr(Q⁻¹ * Q')` depends ONLY on the diagonal and
+   adjacent subdiagonal entries of `Q⁻¹` (alongside the mode solve `m = Q⁻¹ b`).
 5. **Measure-level `FiberwiseSoundRewrite` (extending `SoundRewrite`)**:
    Eliminates the latent state chain `x : Fin (n + 1) → ℝ` from `Θ × (Fin (n + 1) → ℝ)` to `Θ`
-   with exact reduced marginal log-density (explicitly written via the `O(T)` bidiagonal Cholesky
-   log-determinant `∑ log L_{kk}`) and exact conditional Gaussian reconstruction kernel.
+   with exact reduced marginal log-density (combining Lean's abstract `Q⁻¹ *ᵥ b` solve with the
+   bidiagonal Cholesky log-determinant `∑ log L_{kk}` realized in `O(T)` by an imperative
+   Thomas/bidiagonal solver) and exact conditional Gaussian reconstruction kernel.
 -/
 
 noncomputable section
@@ -153,8 +156,8 @@ theorem ssmObsWeight_nonneg {n : ℕ} (obsMask : Fin (n + 1) → Bool) (a σ : F
 /-- Exact missing-mask invariance (`Numenomics/numenomics#352`, `DynamicBlockObsWitness::missing_mask`):
 on every masked timestamp `obsMask k = false`, `ssmObsWeight` and `ssmObsLinear` are `0`, and
 any two response vectors `y, y'` agreeing on observed indices (`∀ k, obsMask k = true → y k = y' k`)
-yield identical `ssmObsLinear`, `ssmObsConst`, and `ssmLogQuad` (masked entries `y k` are never
-evaluated). -/
+yield identical `ssmObsLinear`, `ssmObsConst`, and `ssmLogQuad` (showing exact mathematical value
+independence from missing `y k` entries). -/
 theorem ssm_masked_indep_of_missing_y {n : ℕ}
     (obsMask : Fin (n + 1) → Bool) (μ₀ : ℝ) (φ u : Fin n → ℝ)
     (τ a d y y' σ : Fin (n + 1) → ℝ)
@@ -562,13 +565,15 @@ theorem ssm_weighted_logDensity_eq_logQuad {n : ℕ}
   push_cast
   ring
 
-/-- Exact masked-observation Gaussian SSM log-density identity: the sum of the initial prior
+/-- Exact masked-observation Gaussian SSM log-density identity: for positive observation scales
+`σ k > 0` on observed timestamps (`obsMask k = true`), the sum of the initial prior
 `x_0 ~ N(μ_0, τ_0²)`, Markov transitions `x_{t+1} | x_t ~ N(φ_t x_t + u_t, τ_{t+1}²)`, and
 masked affine Gaussian observations `y_k ~ N(a_k x_k + d_k, σ_k²)` on `{k | obsMask k = true}`
 equals `(ssmLogQuad μ₀ φ u τ (ssmObsWeight obsMask a σ) (ssmObsLinear obsMask a d y σ) (ssmObsConst obsMask d y σ)).eval x`. -/
 theorem ssm_masked_logDensity_eq_logQuad {n : ℕ}
     (μ₀ : ℝ) (φ u : Fin n → ℝ) (τ : Fin (n + 1) → ℝ)
     (obsMask : Fin (n + 1) → Bool) (a d y σ : Fin (n + 1) → ℝ)
+    (hσ_obs : ∀ k : Fin (n + 1), obsMask k = true → 0 < σ k)
     (x : Fin (n + 1) → ℝ) :
     (-(x 0 - μ₀) ^ 2 / (2 * (τ 0) ^ 2) - Real.log (τ 0) - (1 / 2 : ℝ) * Real.log (2 * Real.pi)) +
       (∑ t : Fin n,
@@ -587,7 +592,9 @@ theorem ssm_masked_logDensity_eq_logQuad {n : ℕ}
   rw [← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun k _ => ?_
   by_cases hm : obsMask k = true
-  · simp only [hm, ↓reduceIte]
+  · have hσk : σ k ≠ 0 := (hσ_obs k hm).ne'
+    simp only [hm, ↓reduceIte]
+    field_simp [hσk]
     ring
   · simp only [hm, Bool.false_eq_true, ↓reduceIte]
     ring
@@ -1259,8 +1266,11 @@ private lemma measurable_ssmPriorConst {Θ : Type*} [MeasurableSpace Θ] {n : �
     Finset.measurable_sum _ fun k _ => Real.measurable_log.comp ((measurable_pi_apply k).comp hτ)
   exact ((measurable_const.mul (h0.add hsum_u)).sub hlogτ).sub measurable_const
 
-/-- Exact `O(T)` bidiagonal-Cholesky formula for the SSM marginal log-normalizer:
-`(1/2) bᵀ Q⁻¹ b + ((n+1)/2) log(2π) - ∑_k log L_{k, k} + c_prior + c_obs`. -/
+/-- Bidiagonal-Cholesky formula for the SSM marginal log-normalizer:
+`(1/2) bᵀ Q⁻¹ b + ((n+1)/2) log(2π) - ∑_k log L_{k, k} + c_prior + c_obs`.
+In Lean, the quadratic term uses abstract `q.P⁻¹.mulVec q.b` while the log-determinant uses the
+explicit bidiagonal Cholesky diagonal `ssmChol φ τ w k k`, expressing the algebraic identity that
+an imperative `O(T)` Thomas / bidiagonal Cholesky implementation realizes. -/
 def ssmMarginalLogZ {n : ℕ} (μ₀ : ℝ) (φ u : Fin n → ℝ) (τ w η : Fin (n + 1) → ℝ)
     (c_obs : ℝ) : ℝ :=
   let q := ssmLogQuad μ₀ φ u τ w η c_obs
@@ -1290,9 +1300,11 @@ latent state chain `x : Fin (n + 1) → ℝ` of a tridiagonal Gaussian SSM with 
 pointwise observation precision weights `w θ k ≥ 0` (covering arbitrary missing-observation
 masks, including missing middle blocks and completely unobserved chains `w = 0`).
 
-The reduced measure on `Θ` uses the exact `O(T)` bidiagonal Cholesky marginal log-density
-`ssmMarginalLogZ`, and the explicit Markov kernel `Kernel.id ×ₖ posDefGaussKernel Q b`
-reconstructs `x | θ` from its exact conditional Gaussian posterior `N(Q(θ)⁻¹ b(θ), Q(θ)⁻¹)`. -/
+The reduced measure on `Θ` uses the bidiagonal-Cholesky marginal log-density formula
+`ssmMarginalLogZ` (combining abstract `Q⁻¹ *ᵥ b` with the explicit bidiagonal diagonal sum
+`∑ log L_{kk}` realized in `O(T)` by an imperative solver), and the explicit Markov kernel
+`Kernel.id ×ₖ posDefGaussKernel Q b` reconstructs `x | θ` from its exact conditional Gaussian
+posterior `N(Q(θ)⁻¹ b(θ), Q(θ)⁻¹)`. -/
 theorem ssm_collapse_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ) {n : ℕ}
     (μ₀ : Θ → ℝ) (φ u : Θ → Fin n → ℝ) (τ w η : Θ → Fin (n + 1) → ℝ) (c_obs : Θ → ℝ)
     (hμ₀ : Measurable μ₀) (hφ : Measurable φ) (hu : Measurable u)
@@ -1355,14 +1367,17 @@ theorem ssm_collapse_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ)
   exact fiberwiseSoundRewrite_congr hbase hμ_eq.symm hν_eq.symm
 
 /-- Measure-level `FiberwiseSoundRewrite` specialized directly to a masked-observation Gaussian
-SSM (`obsMask : Fin (n + 1) → Bool`), eliminating `x : Fin (n + 1) → ℝ` while preserving
-exact marginal density, exact total evidence, and exact conditional Gaussian reconstruction. -/
+SSM (`obsMask : Fin (n + 1) → Bool`) with positive transition scales `τ θ k > 0` and positive
+observation scales `σ θ k > 0` on observed timestamps (`obsMask k = true`), eliminating
+`x : Fin (n + 1) → ℝ` while preserving exact marginal density, exact total evidence, and exact
+conditional Gaussian reconstruction. -/
 theorem ssm_masked_collapse_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Measure Θ) {n : ℕ}
     (obsMask : Fin (n + 1) → Bool) (y : Fin (n + 1) → ℝ)
     (μ₀ : Θ → ℝ) (φ u : Θ → Fin n → ℝ) (τ a d σ : Θ → Fin (n + 1) → ℝ)
     (hμ₀ : Measurable μ₀) (hφ : Measurable φ) (hu : Measurable u)
     (hτ : Measurable τ) (ha : Measurable a) (hd : Measurable d) (hσ : Measurable σ)
-    (hτ_pos : ∀ θ k, 0 < τ θ k) :
+    (hτ_pos : ∀ θ k, 0 < τ θ k)
+    (hσ_pos : ∀ θ k, obsMask k = true → 0 < σ θ k) :
     let w := fun θ => ssmObsWeight obsMask (a θ) (σ θ)
     let η := fun θ => ssmObsLinear obsMask (a θ) (d θ) y (σ θ)
     let c_obs := fun θ => ssmObsConst obsMask (d θ) y (σ θ)
@@ -1445,7 +1460,8 @@ theorem ssm_masked_collapse_sound {Θ : Type*} [MeasurableSpace Θ] (μΘ : Meas
               c_obs p.1)))) := by
     refine congrArg (Measure.withDensity _) (funext fun p =>
       congrArg (fun r => ENNReal.ofReal (Real.exp r)) ?_)
-    rw [ssm_masked_logDensity_eq_logQuad, ssm_weighted_logDensity_eq_logQuad]
+    rw [ssm_masked_logDensity_eq_logQuad _ _ _ _ _ _ _ _ _ (hσ_pos p.1),
+      ssm_weighted_logDensity_eq_logQuad]
   exact fiberwiseSoundRewrite_congr hbase hμ_eq.symm rfl
 
 /-- Exact total-evidence, `ENNReal.log`-evidence, and pushforward-marginal preservation for
@@ -1455,7 +1471,8 @@ theorem ssm_masked_collapse_evidence {Θ : Type*} [MeasurableSpace Θ] (μΘ : M
     (μ₀ : Θ → ℝ) (φ u : Θ → Fin n → ℝ) (τ a d σ : Θ → Fin (n + 1) → ℝ)
     (hμ₀ : Measurable μ₀) (hφ : Measurable φ) (hu : Measurable u)
     (hτ : Measurable τ) (ha : Measurable a) (hd : Measurable d) (hσ : Measurable σ)
-    (hτ_pos : ∀ θ k, 0 < τ θ k) :
+    (hτ_pos : ∀ θ k, 0 < τ θ k)
+    (hσ_pos : ∀ θ k, obsMask k = true → 0 < σ θ k) :
     let w := fun θ => ssmObsWeight obsMask (a θ) (σ θ)
     let η := fun θ => ssmObsLinear obsMask (a θ) (d θ) y (σ θ)
     let c_obs := fun θ => ssmObsConst obsMask (d θ) y (σ θ)
@@ -1478,7 +1495,7 @@ theorem ssm_masked_collapse_evidence {Θ : Type*} [MeasurableSpace Θ] (μΘ : M
       μ.map Prod.fst = ν := by
   intro w η c_obs μ ν
   have hr := ssm_masked_collapse_sound μΘ obsMask y μ₀ φ u τ a d σ
-    hμ₀ hφ hu hτ ha hd hσ hτ_pos
+    hμ₀ hφ hu hτ ha hd hσ hτ_pos hσ_pos
   exact ⟨hr.preserves_univ, soundRewrite_logEvidence_ennreal_eq hr.toSoundRewrite, hr.marginal_eq⟩
 
 end NumenomicsPPL
