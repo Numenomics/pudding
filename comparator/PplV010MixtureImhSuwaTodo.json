@@ -1,0 +1,35 @@
+{
+  "challenge_module": "ComparatorChallenges.PplV010MixtureImhSuwaTodo",
+  "solution_module": "NumenomicsPPL.V010MixtureImhSuwaTodo",
+  "theorem_names": [
+    "NumenomicsPPL.frozenMixtureDensity_nonneg",
+    "NumenomicsPPL.frozenMixtureDensity_pos",
+    "NumenomicsPPL.frozenMixtureDensity_defensive_lower",
+    "NumenomicsPPL.imhAccept_nonneg",
+    "NumenomicsPPL.imhAccept_le_one",
+    "NumenomicsPPL.frozenMixture_imh_detailed_balance",
+    "NumenomicsPPL.componentDensity_imh_breaks_detailed_balance",
+    "NumenomicsPPL.frozenMixture_imh_accept_floor",
+    "NumenomicsPPL.frozenMixture_imh_transition_density_minorization",
+    "NumenomicsPPL.frozenMixture_imh_doeblin_minorization",
+    "NumenomicsPPL.doeblin_minorization_l1_contraction",
+    "NumenomicsPPL.doeblin_minorization_l1_geometric",
+    "NumenomicsPPL.suwaTodoFlow_nonneg",
+    "NumenomicsPPL.suwaTodoKernel_nonneg",
+    "NumenomicsPPL.suwaTodoFlow_row_sum",
+    "NumenomicsPPL.suwaTodoKernel_row_sum",
+    "NumenomicsPPL.suwaTodoFlow_col_sum",
+    "NumenomicsPPL.suwaTodoKernel_global_balance",
+    "NumenomicsPPL.suwaTodoFlow_diag",
+    "NumenomicsPPL.suwaTodoKernel_rejection_free",
+    "NumenomicsPPL.suwaTodo_total_self_flow_optimal",
+    "NumenomicsPPL.suwaTodo_three_state_nonreversible_witness"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

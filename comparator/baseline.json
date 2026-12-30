@@ -85,11 +85,23 @@
       "theorem_count": 39,
       "theorem_names_sha256": "b7a4b8b68069207eec16fb70dd7f686d588b27e7dad004ba6a783b945fae6004"
     },
+    "PplBijectorsV010.json": {
+      "module": "NumenomicsPPL.BijectorsV010",
+      "challenge_ref": "e4a04c2cd8b617528cf7919870dcd038c7ebdeb7",
+      "theorem_count": 83,
+      "theorem_names_sha256": "91582123469a04da85972dc26364e1fb83dc5f6f8de970dc800ea4455562ec11"
+    },
     "PplDenseGp.json": {
       "module": "NumenomicsPPL.DenseGp",
       "challenge_ref": "5e7adbfa0af7be87e4e69f1d60a5d542902c0c69",
       "theorem_count": 8,
       "theorem_names_sha256": "82d5fd9e048a4d32cd21c72abac8258127dba660fbf5801ae67b01efc38d33ab"
+    },
+    "PplDistributionsV010.json": {
+      "module": "NumenomicsPPL.DistributionsV010",
+      "challenge_ref": "e4a04c2cd8b617528cf7919870dcd038c7ebdeb7",
+      "theorem_count": 45,
+      "theorem_names_sha256": "44cb6d75be293a2b582a7a58ccd43e298e505d08b2a022839da8bef3eece4f70"
     },
     "PplHmmMarginal.json": {
       "module": "NumenomicsPPL.HmmMarginal",
@@ -126,6 +138,30 @@
       "challenge_ref": "78f247b7beb690513d7e676e2d596b9e54d38fbb",
       "theorem_count": 33,
       "theorem_names_sha256": "c63d450b7777ec10c6863b6f3b4c07bced5192f621e0503933c6b38916d49d92"
+    },
+    "PplTruncCensSoundness.json": {
+      "module": "NumenomicsPPL.TruncCensSoundness",
+      "challenge_ref": "e4a04c2cd8b617528cf7919870dcd038c7ebdeb7",
+      "theorem_count": 39,
+      "theorem_names_sha256": "9f2bc6893796e755a47cdb8cb67ad532b4c92974158da21ad500a0a08cdad537"
+    },
+    "PplV010EllipticalAsis.json": {
+      "module": "NumenomicsPPL.V010EllipticalAsis",
+      "challenge_ref": "e4a04c2cd8b617528cf7919870dcd038c7ebdeb7",
+      "theorem_count": 34,
+      "theorem_names_sha256": "2c2eae720cf2e58a6e9b2f1b92170da7256a61dc72278633bec227d44dfd49e1"
+    },
+    "PplV010MamsGuard.json": {
+      "module": "NumenomicsPPL.V010MamsGuard",
+      "challenge_ref": "e4a04c2cd8b617528cf7919870dcd038c7ebdeb7",
+      "theorem_count": 26,
+      "theorem_names_sha256": "200f8d289881791b446bb984dc52ce77c09a54ee7f2a5a8584a6881225323e2e"
+    },
+    "PplV010MixtureImhSuwaTodo.json": {
+      "module": "NumenomicsPPL.V010MixtureImhSuwaTodo",
+      "challenge_ref": "e4a04c2cd8b617528cf7919870dcd038c7ebdeb7",
+      "theorem_count": 22,
+      "theorem_names_sha256": "8439dd54e6a957e45605db1a241789e8bb3b7349cd05334353373189a5521859"
     },
     "PplWoodburyMatVecDot.json": {
       "module": "NumenomicsPPL.WoodburyMatVecDot",

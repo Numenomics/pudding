@@ -1,0 +1,39 @@
+{
+  "challenge_module": "ComparatorChallenges.PplV010MamsGuard",
+  "solution_module": "NumenomicsPPL.V010MamsGuard",
+  "theorem_names": [
+    "NumenomicsPPL.tangentialProj_orthogonal",
+    "NumenomicsPPL.vecDot_abs_le_one_of_unit",
+    "NumenomicsPPL.mamsDenom_pos",
+    "NumenomicsPPL.mamsSphericalKick_unit_norm",
+    "NumenomicsPPL.mamsSphericalKick_hasDerivAt_zero",
+    "NumenomicsPPL.mamsDenom_rev_mul",
+    "NumenomicsPPL.mamsKickLogJac_rev",
+    "NumenomicsPPL.mamsSphericalKick_reversible",
+    "NumenomicsPPL.mamsFlip_involutive",
+    "NumenomicsPPL.mamsDKDStep_unit_norm",
+    "NumenomicsPPL.mamsDKDStep_reversible",
+    "NumenomicsPPL.mamsKDKStep_unit_norm",
+    "NumenomicsPPL.mamsKDKStep_reversible",
+    "NumenomicsPPL.mamsKDKStepLogJac_rev",
+    "NumenomicsPPL.mamsKDKStepDeltaH_rev",
+    "NumenomicsPPL.mamsKDKRollout_unit_norm",
+    "NumenomicsPPL.mamsKDKRollout_reversible",
+    "NumenomicsPPL.mamsKDKRolloutLogJac_rev",
+    "NumenomicsPPL.mamsKDKRolloutDeltaH_rev",
+    "NumenomicsPPL.mamsKDKRollout_mh_detailed_balance",
+    "NumenomicsPPL.symGuardAccept_bounds",
+    "NumenomicsPPL.symGuardAccept_balance_ratio",
+    "NumenomicsPPL.symGuardAccept_mh_detailed_balance",
+    "NumenomicsPPL.symGuardAccept_mams_detailed_balance",
+    "NumenomicsPPL.asymGuardAccept_breaks_balance_ratio",
+    "NumenomicsPPL.asymGuardAccept_breaks_detailed_balance"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}
