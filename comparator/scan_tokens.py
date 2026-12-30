@@ -180,8 +180,8 @@ RAW_FORBIDDEN_RE = re.compile(
 BUILD_SORRY_RE = re.compile(r"uses ['`]sorry['`]|\bsorryAx\b")
 
 AXIOM_OUTPUT_RE = re.compile(
-    r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",
-    re.S,
+    r"^'([^\n]+?)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",
+    re.M | re.S,
 )
 
 _HEX_DIGITS: frozenset[str] = frozenset("0123456789abcdefABCDEF")
