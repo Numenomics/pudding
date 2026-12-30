@@ -40,7 +40,7 @@ Formalizes the mathematical soundness invariants for `v0.10.0` Pillar 2 Part C:
   shrinkage.
 * `essShrink_shift_equivariance`, `essShrinkSeq`, `essShrinkSeq_shift_equivariance` — exact
   reverse-angle bracket-coupling equivariance under shifting by `-θStar` whenever rejected
-  proposals do not lie strictly between `0` and `θStar`.
+  proposals lie strictly outside the closed interval `[min 0 θStar, max 0 θStar]`.
 * `discreteEllipseSliceKernel`, `discreteEllipseSliceKernel_row_sum`,
   `discreteEllipseSliceKernel_detailed_balance`, `discreteEllipseSliceKernel_invariant` —
   exact detailed balance and slice-measure invariance on any `N`-point discrete elliptical grid.
@@ -477,9 +477,11 @@ def precGaussJointMeasure {d : ℕ} (μ : Fin d → ℝ) (P : Matrix (Fin d) (Fi
       (c * Real.exp (-(1 / 2 : ℝ) *
         ((p.1 - μ) ⬝ᵥ (P *ᵥ (p.1 - μ)) + p.2 ⬝ᵥ (P *ᵥ p.2)))))
 
-/-- **Precision-Parameterized Joint Gaussian Measure Invariance (GMRFs):**
-For any symmetric precision matrix `P = Pᵀ`, center `μ`, prefactor `c`, and angle `θ`,
-`shiftedEllipseRot μ θ` preserves `precGaussJointMeasure μ P c`. -/
+/-- **Precision-Parameterized Quadratic-Exponential Measure Invariance (GMRFs):**
+For any symmetric matrix `P = Pᵀ`, center `μ`, real scalar `c`, and angle `θ`,
+`shiftedEllipseRot μ θ` preserves `precGaussJointMeasure μ P c`. (Interpreting this measure
+as a normalized joint Gaussian probability measure additionally requires positive definiteness
+of `P` and the matching normalization constant `c`.) -/
 theorem shiftedEllipseRot_preserves_precGaussJoint {d : ℕ} (μ : Fin d → ℝ)
     (P : Matrix (Fin d) (Fin d) ℝ) (hPsym : Pᵀ = P) (c θ : ℝ) :
     (precGaussJointMeasure μ P c).map (shiftedEllipseRot μ θ) =
@@ -548,7 +550,7 @@ theorem essShrink_width_lt {a b φ : ℝ} (ha : a < φ) (hb : φ < b) :
   split_ifs <;> linarith
 
 /-- **Exact Reverse-Angle Bracket-Coupling Equivariance (Single Step):**
-Whenever a rejected angle `φ` does not lie between `0` and the accepted angle `θStar`
+Whenever a rejected angle `φ` lies strictly outside the closed interval `[min 0 θStar, max 0 θStar]`
 (`φ < min 0 θStar ∨ max 0 θStar < φ`), shrinking the reverse bracket `[a - θStar, b - θStar]`
 at `φ - θStar` yields the exact `-θStar`-shifted forward shrunken bracket. -/
 theorem essShrink_shift_equivariance (a b θStar φ : ℝ)

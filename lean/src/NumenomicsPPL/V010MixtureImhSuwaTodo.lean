@@ -26,8 +26,9 @@ Formalizes the mathematical soundness invariants for `v0.10.0` Pillar 2 Part A:
   `ENNReal.ofReal δ * (μ.withDensity (fun y => ENNReal.ofReal (π y)))`.
 * `doeblin_minorization_l1_contraction`, `doeblin_minorization_l1_geometric` — on any finite
   state space `Fin n`, any row-sum-1 matrix `P` satisfying `δ * π j ≤ P i j` (`∑ j, π j = 1`)
-  contracts L1 distance between unit-sum vectors by at most `(1 - δ)` per step, yielding
-  geometric decay `(1 - δ)^k` toward any stationary `π` whenever `δ ≤ 1`.
+  satisfies the L1 bound `l1Dist (stepDist μ P) (stepDist ν P) ≤ (1 - δ) * l1Dist μ ν` per step,
+  yielding `l1Dist (iterDist P k μ) π ≤ (1 - δ)^k * l1Dist μ π` for any stationary `π` and
+  `δ ≤ 1` (giving strict geometric decay when `0 < δ ≤ 1`).
 
 ## Section 2 — Exact Non-Reversible Suwa–Todo Geometric Allocation (`Fin n`)
 * `intervalOverlap`, `cumWeight`, `suwaTodoFlow`, `suwaTodoKernel` — exact Suwa–Todo (2010,
@@ -197,9 +198,11 @@ def imhStepMass {α : Type*} [MeasurableSpace α]
   (∫⁻ y in A, ENNReal.ofReal (q y * imhAccept π q x y) ∂μ) + rej x * Measure.dirac x A
 
 /-- **Measure-Level Doeblin Minorization for Defensive Frozen Mixture IMH:**
-If the frozen mixture dominates `δ * π` everywhere (`0 ≤ δ`, `∀ y, δ * π y ≤ q y`), then for
-every state `x` with `π x > 0` and every measurable set `A`, the one-step IMH transition mass
-dominates `ENNReal.ofReal δ * (μ.withDensity (fun y => ENNReal.ofReal (π y))) A`. -/
+Under `0 ≤ δ`, `0 < π x`, global nonnegativity `∀ y, 0 ≤ π y`, global strict positivity
+`∀ y, 0 < q y`, and `∀ y, δ * π y ≤ q y` for the frozen mixture `q`, the one-step IMH set
+function `imhStepMass` (with arbitrary nonnegative rejection mass `rej x`, without asserting
+Markov normalization) dominates `ENNReal.ofReal δ * (μ.withDensity (fun y => ENNReal.ofReal (π y))) A`
+for every measurable set `A`. -/
 theorem frozenMixture_imh_doeblin_minorization {α : Type*} [MeasurableSpace α] {M : ℕ}
     (μ : Measure α) (π : α → ℝ) (w : Fin M → ℝ) (qComp : Fin M → α → ℝ)
     (rej : α → ℝ≥0∞) (δ : ℝ) (x : α) (A : Set α) (hA : MeasurableSet A)
@@ -277,10 +280,10 @@ theorem doeblin_minorization_l1_contraction {n : ℕ}
     _ = (1 - δ) * ∑ i : Fin n, |μ i - ν i| := by
           rw [← Finset.sum_mul, mul_comm]
 
-/-- **Geometric Convergence Rate `(1 - δ)^k` under Doeblin Minorization:**
+/-- **Iterated L1 Bound `(1 - δ)^k` under Doeblin Minorization:**
 If `π` is stationary for `P` (`stepDist π P = π`), `δ ≤ 1`, `∑ j, P i j = 1`, `∑ j, π j = 1`,
 `∑ i, μ i = 1`, and `δ * π j ≤ P i j`, then `l1Dist (iterDist P k μ) π ≤ (1 - δ)^k * l1Dist μ π`
-for all `k : ℕ`. -/
+for all `k : ℕ` (which yields strict geometric decay when `0 < δ ≤ 1`). -/
 theorem doeblin_minorization_l1_geometric {n : ℕ}
     (P : Fin n → Fin n → ℝ) (π μ : Fin n → ℝ) (δ : ℝ)
     (hδ1 : δ ≤ 1)
@@ -445,7 +448,8 @@ state `0` wraps to `[S, S + w 0)`, while states `j ≠ 0` sit at `[S_j, S_{j+1})
 def suwaTargetLo {n : ℕ} (w : Fin n → ℝ) (j : Fin n) : ℝ :=
   if j.1 = 0 then ∑ m : Fin n, w m else cumWeight w j.1
 
-/-- Unrolled target interval upper endpoint in `[w 0, S + w 0)` for Suwa–Todo cyclic allocation. -/
+/-- Unrolled target interval upper endpoint in `(w 0, S + w 0]` for Suwa–Todo cyclic allocation
+(reaching `S + w 0` at `j = 0`). -/
 def suwaTargetHi {n : ℕ} (w : Fin n → ℝ) (j : Fin n) : ℝ :=
   if j.1 = 0 then (∑ m : Fin n, w m) + w j else cumWeight w (j.1 + 1)
 

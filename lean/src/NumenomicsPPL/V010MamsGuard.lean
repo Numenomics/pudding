@@ -290,7 +290,9 @@ theorem mamsSphericalKick_reversible {d : ℕ} (e : Fin d → ℝ) (δ : ℝ) (u
 def mamsUnitForce {d : ℕ} (f : Fin d → ℝ) : Fin d → ℝ :=
   fun i => (Real.sqrt (vecNormSq f))⁻¹ * f i
 
-/-- Microcanonical kick rapidity `δ = ε * ‖f‖₂ / (d - 1)`. -/
+/-- Microcanonical kick rapidity `δ = ε * ‖f‖₂ / (d - 1)`.
+The physical microcanonical sampler domain is `d ≥ 2`; at `d = 1`, Lean's totalized division
+by `0` sets `mamsStepDelta = 0` (the algebraic identities below remain valid). -/
 def mamsStepDelta (d : ℕ) (f : Fin d → ℝ) (ε : ℝ) : ℝ :=
   ε * Real.sqrt (vecNormSq f) / ((d : ℝ) - 1)
 
