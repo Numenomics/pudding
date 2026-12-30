@@ -1,0 +1,30 @@
+{
+  "schema": "inference-plan/v3",
+  "nodes": [
+    {
+      "op": "Target",
+      "name": "garch",
+      "dim": 2
+    },
+    {
+      "op": "Eliminate",
+      "measure": 0,
+      "kept_dim": 1,
+      "pass": "LogQuad",
+      "var_supports": [
+        "Real",
+        "Real"
+      ],
+      "support_deps": [
+        [
+          1
+        ],
+        []
+      ]
+    }
+  ],
+  "outputs": [
+    1
+  ],
+  "schedule": {}
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "walnuts-diff/v1",
+  "cases": [
+    {
+      "op": "deterministic_step",
+      "k": 2,
+      "k_max": 4,
+      "fwd_err": 3,
+      "tol": 5,
+      "rev_errors": [],
+      "expected": "Accepted"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "inference-plan/v3",
+  "nodes": [
+    {
+      "op": "Target",
+      "name": "dense_gp_6d",
+      "dim": 6
+    },
+    {
+      "op": "Eliminate",
+      "measure": 0,
+      "kept_dim": 2,
+      "pass": "DenseGp",
+      "var_supports": [
+        "Real",
+        "Real",
+        "Real",
+        "Real",
+        "Real",
+        "Real"
+      ],
+      "support_deps": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "op": "FitTransport",
+      "measure": 1,
+      "family": "AffineWhitening",
+      "frozen": true
+    },
+    {
+      "op": "Pullback",
+      "measure": 1,
+      "transport": 2,
+      "log_det": true
+    },
+    {
+      "op": "Sample",
+      "measure": 3,
+      "n_chains": 4,
+      "kernel": "AdaptiveWalnuts"
+    },
+    {
+      "op": "BridgeLogZ",
+      "measure": 3,
+      "draws": 4
+    }
+  ],
+  "outputs": [
+    5
+  ],
+  "schedule": {}
+}

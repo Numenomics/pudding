@@ -1,0 +1,32 @@
+{
+  "before": {
+    "schema": "inference-plan/v3",
+    "nodes": [
+      {
+        "op": "Target",
+        "name": "a",
+        "dim": 2,
+        "norm": "ExactNorm"
+      }
+    ],
+    "outputs": [
+      0
+    ],
+    "schedule": {}
+  },
+  "after": {
+    "schema": "inference-plan/v3",
+    "nodes": [
+      {
+        "op": "Target",
+        "name": "a",
+        "dim": 2,
+        "norm": "UpToConstant"
+      }
+    ],
+    "outputs": [
+      0
+    ],
+    "schedule": {}
+  }
+}

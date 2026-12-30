@@ -6,6 +6,17 @@ on:
     paths:
       - "lean/src/NumenomicsPPL/**"
       - "lean/src/NumenomicsPPL.lean"
+      - "lean/plan/NumenomicsPlan/**"
+      - "lean/plan/NumenomicsPlan.lean"
+      - "lean/cli/**"
+      - "lean/test_plan_validator/**"
+      - "lean/src/Cascade/Specs/PilotSpec.lean"
+      - "lean/src/Cascade/Transforms/BasinEvidence.lean"
+      - "lean/src/Cascade/Transforms/ChildFunnels.lean"
+      - "lean/src/Cascade/Transforms/DependentBasinEvidence.lean"
+      - "lean/src/Cascade/Transforms/GroupWhitening.lean"
+      - "lean/src/Cascade/Transforms/Pullback.lean"
+      - "lean/src/Cascade/Transforms/Shear.lean"
       - "lean/src/Cascade/Transforms/TakahashiSelectedInverse.lean"
       - "lean/src/Cascade/Transforms/DynamicBlock.lean"
       - "lean/src/Cascade/Transforms/WoodburyExpressionCollapse.lean"
@@ -21,6 +32,17 @@ on:
     paths:
       - "lean/src/NumenomicsPPL/**"
       - "lean/src/NumenomicsPPL.lean"
+      - "lean/plan/NumenomicsPlan/**"
+      - "lean/plan/NumenomicsPlan.lean"
+      - "lean/cli/**"
+      - "lean/test_plan_validator/**"
+      - "lean/src/Cascade/Specs/PilotSpec.lean"
+      - "lean/src/Cascade/Transforms/BasinEvidence.lean"
+      - "lean/src/Cascade/Transforms/ChildFunnels.lean"
+      - "lean/src/Cascade/Transforms/DependentBasinEvidence.lean"
+      - "lean/src/Cascade/Transforms/GroupWhitening.lean"
+      - "lean/src/Cascade/Transforms/Pullback.lean"
+      - "lean/src/Cascade/Transforms/Shear.lean"
       - "lean/src/Cascade/Transforms/TakahashiSelectedInverse.lean"
       - "lean/src/Cascade/Transforms/DynamicBlock.lean"
       - "lean/src/Cascade/Transforms/WoodburyExpressionCollapse.lean"
@@ -77,7 +99,7 @@ jobs:
           echo "gate_dir=${GATE_DIR}" >> "${GITHUB_OUTPUT}"
           echo "scan_tokens_sha256=${scan_sha256}" >> "${GITHUB_OUTPUT}"
 
-      - name: Audit forbidden Lean tokens across NumenomicsPPL (pre-build)
+      - name: Audit forbidden Lean tokens across NumenomicsPPL and NumenomicsPlan (pre-build)
         env:
           GATE_DIR: ${{ steps.trusted-gate.outputs.gate_dir }}
         run: |
@@ -86,7 +108,9 @@ jobs:
             --root "${GITHUB_WORKSPACE}" \
             --dir lean/src/NumenomicsPPL \
             --file lean/src/NumenomicsPPL.lean \
-            --label NumenomicsPPL-pre-build
+            --dir lean/plan/NumenomicsPlan \
+            --file lean/plan/NumenomicsPlan.lean \
+            --label NumenomicsPPL-Plan-pre-build
 
       - name: Restore elan cache
         id: cache-elan
@@ -207,16 +231,19 @@ jobs:
             lean-build-ppl-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-
             lean-build-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-
 
-      - name: Build NumenomicsPPL Lean library
+      - name: Build NumenomicsPPL, NumenomicsPlan, and plan_validator
         working-directory: lean
         run: |
           set -euo pipefail
           build_log="${RUNNER_TEMP}/lake_build_ppl_pr.log"
-          lake build NumenomicsPPL NumenomicsPPL.Audit 2>&1 | tee "${build_log}"
+          lake build NumenomicsPPL NumenomicsPPL.Audit NumenomicsPlan NumenomicsPlan.Audit plan_validator 2>&1 | tee "${build_log}"
           if grep -nE -e "uses 'sorry'" -e 'uses `sorry`' -e '\bsorryAx\b' "${build_log}"; then
             echo "ERROR: Lean build output reported sorry / sorryAx usage" >&2
             exit 1
           fi
+
+      - name: Run plan_validator offline CI fixture suite
+        run: bash lean/test_plan_validator/run_tests.sh
 
       - name: Audit forbidden Lean tokens and verify standard-only axioms (post-build verified)
         working-directory: lean
@@ -242,7 +269,9 @@ jobs:
             --root "${GITHUB_WORKSPACE}" \
             --dir lean/src/NumenomicsPPL \
             --file lean/src/NumenomicsPPL.lean \
-            --label NumenomicsPPL-post-build
+            --dir lean/plan/NumenomicsPlan \
+            --file lean/plan/NumenomicsPlan.lean \
+            --label NumenomicsPPL-Plan-post-build
 
           audit_file="src/NumenomicsPPL/Audit.lean"
           out="${RUNNER_TEMP}/ppl_pr_axioms.txt"
@@ -268,6 +297,27 @@ jobs:
             --require-decl NumenomicsPPL.residualComposition_sound \
             --require-decl NumenomicsPPL.nonCenter_sound
 
+          plan_audit_file="plan/NumenomicsPlan/Audit.lean"
+          plan_out="${RUNNER_TEMP}/plan_pr_axioms.txt"
+          echo "=== Auditing ${plan_audit_file} ==="
+          if ! lake env lean "${plan_audit_file}" >"${plan_out}" 2>&1; then
+            cat "${plan_out}"
+            exit 1
+          fi
+          cat "${plan_out}"
+          python3 -I -B "${FRESH_GATE}/scan_tokens.py" verify-axioms \
+            "${plan_audit_file}" "${plan_out}" \
+            --require-decl NumenomicsPlan.checkPlan_sound \
+            --require-decl NumenomicsPlan.checkRewrite_sound \
+            --require-decl NumenomicsPlan.RewriteWitness.checkTrace_sound \
+            --require-decl NumenomicsPlan.RewriteWitness.checkTrace_lowering_matches_final \
+            --require-decl NumenomicsPlan.RewriteWitness.checkArenaStep_disjoint_sound \
+            --require-decl NumenomicsPlan.RewriteWitness.checkArenaStep_writeWrite_disjoint_sound \
+            --require-decl NumenomicsPlan.Contract.checkContract_sound \
+            --require-decl NumenomicsPlan.DiffRef.checkExactNormAdmission_sound \
+            --require-decl NumenomicsPlan.DiffRef.walnutsDyadicSteps_exact_of_lt \
+            --require-decl NumenomicsPlan.DiffRef.keepWalnuts_spec
+
       - name: Save slean build cache
         if: steps.resolve-slean.outputs.using_slean == 'true' && steps.cache-slean-build.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -285,14 +335,16 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Audit forbidden Lean tokens across NumenomicsPPL (pre-build)
+      - name: Audit forbidden Lean tokens across NumenomicsPPL and NumenomicsPlan (pre-build)
         run: |
           set -euo pipefail
           python3 -I -B "${GITHUB_WORKSPACE}/comparator/scan_tokens.py" scan \
             --root "${GITHUB_WORKSPACE}" \
             --dir lean/src/NumenomicsPPL \
             --file lean/src/NumenomicsPPL.lean \
-            --label NumenomicsPPL-pre-build
+            --dir lean/plan/NumenomicsPlan \
+            --file lean/plan/NumenomicsPlan.lean \
+            --label NumenomicsPPL-Plan-pre-build
 
       - name: Restore elan cache
         id: cache-elan
@@ -349,27 +401,32 @@ jobs:
             lean-build-ppl-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-
             lean-build-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-
 
-      - name: Build NumenomicsPPL Lean library
+      - name: Build NumenomicsPPL, NumenomicsPlan, and plan_validator
         working-directory: lean
         run: |
           set -euo pipefail
           build_log="${RUNNER_TEMP}/lake_build_ppl_main.log"
-          lake build NumenomicsPPL NumenomicsPPL.Audit 2>&1 | tee "${build_log}"
+          lake build NumenomicsPPL NumenomicsPPL.Audit NumenomicsPlan NumenomicsPlan.Audit plan_validator 2>&1 | tee "${build_log}"
           if grep -nE -e "uses 'sorry'" -e 'uses `sorry`' -e '\bsorryAx\b' "${build_log}"; then
             echo "ERROR: Lean build output reported sorry / sorryAx usage" >&2
             exit 1
           fi
 
-      - name: Audit forbidden Lean tokens across NumenomicsPPL
+      - name: Run plan_validator offline CI fixture suite
+        run: bash lean/test_plan_validator/run_tests.sh
+
+      - name: Audit forbidden Lean tokens across NumenomicsPPL and NumenomicsPlan
         run: |
           set -euo pipefail
           python3 -I -B "${GITHUB_WORKSPACE}/comparator/scan_tokens.py" scan \
             --root "${GITHUB_WORKSPACE}" \
             --dir lean/src/NumenomicsPPL \
             --file lean/src/NumenomicsPPL.lean \
-            --label NumenomicsPPL
+            --dir lean/plan/NumenomicsPlan \
+            --file lean/plan/NumenomicsPlan.lean \
+            --label NumenomicsPPL-Plan
 
-      - name: Run NumenomicsPPL axiom audit and verify standard-only axioms
+      - name: Run NumenomicsPPL and NumenomicsPlan axiom audit and verify standard-only axioms
         working-directory: lean
         run: |
           set -euo pipefail
@@ -396,6 +453,27 @@ jobs:
             --require-decl NumenomicsPPL.DenseGp.Model.log_marginal_deriv \
             --require-decl NumenomicsPPL.residualComposition_sound \
             --require-decl NumenomicsPPL.nonCenter_sound
+
+          plan_audit_file="plan/NumenomicsPlan/Audit.lean"
+          plan_out="${RUNNER_TEMP}/plan_axioms.txt"
+          echo "=== Auditing ${plan_audit_file} ==="
+          if ! lake env lean "${plan_audit_file}" >"${plan_out}" 2>&1; then
+            cat "${plan_out}"
+            exit 1
+          fi
+          cat "${plan_out}"
+          python3 -I -B "${GITHUB_WORKSPACE}/comparator/scan_tokens.py" verify-axioms \
+            "${plan_audit_file}" "${plan_out}" \
+            --require-decl NumenomicsPlan.checkPlan_sound \
+            --require-decl NumenomicsPlan.checkRewrite_sound \
+            --require-decl NumenomicsPlan.RewriteWitness.checkTrace_sound \
+            --require-decl NumenomicsPlan.RewriteWitness.checkTrace_lowering_matches_final \
+            --require-decl NumenomicsPlan.RewriteWitness.checkArenaStep_disjoint_sound \
+            --require-decl NumenomicsPlan.RewriteWitness.checkArenaStep_writeWrite_disjoint_sound \
+            --require-decl NumenomicsPlan.Contract.checkContract_sound \
+            --require-decl NumenomicsPlan.DiffRef.checkExactNormAdmission_sound \
+            --require-decl NumenomicsPlan.DiffRef.walnutsDyadicSteps_exact_of_lt \
+            --require-decl NumenomicsPlan.DiffRef.keepWalnuts_spec
 
       - name: Save Lean build cache
         if: github.ref == 'refs/heads/main' && steps.cache-lean-build.outputs.cache-hit != 'true'

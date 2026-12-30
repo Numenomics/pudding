@@ -1,0 +1,13 @@
+{
+  "name": "standalone_admissible_missing_expected",
+  "var_supports": [
+    "Unconstrained"
+  ],
+  "factors": [
+    {
+      "kind": "PriorDist",
+      "target": 0,
+      "family": "Normal"
+    }
+  ]
+}

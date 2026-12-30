@@ -1,0 +1,18 @@
+{
+  "schema": "contract-program/v3",
+  "arena_size": 256,
+  "stmts": [
+    {
+      "stmt": "AllocSlice",
+      "name": "q_buf",
+      "offset": 0,
+      "len": 64
+    },
+    {
+      "stmt": "AllocSlice",
+      "name": "g_buf",
+      "offset": 32,
+      "len": 64
+    }
+  ]
+}

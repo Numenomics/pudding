@@ -1,0 +1,212 @@
+{
+  "schema": "inference-rewrite-trace/v3",
+  "initial": {
+    "schema": "inference-plan/v3",
+    "nodes": [
+      {
+        "op": "Target",
+        "name": "std_normal_2d",
+        "dim": 2,
+        "norm": "ExactNorm"
+      },
+      {
+        "op": "FitTransport",
+        "measure": 0,
+        "family": "GroupWhitening",
+        "frozen": true
+      },
+      {
+        "op": "Pullback",
+        "measure": 0,
+        "transport": 1,
+        "log_det": true
+      },
+      {
+        "op": "FitTransport",
+        "measure": 2,
+        "family": "AffineWhitening",
+        "frozen": true
+      },
+      {
+        "op": "Pullback",
+        "measure": 2,
+        "transport": 3,
+        "log_det": true
+      },
+      {
+        "op": "FitTransport",
+        "measure": 4,
+        "family": "QuadraticShear",
+        "frozen": true
+      },
+      {
+        "op": "Pullback",
+        "measure": 4,
+        "transport": 5,
+        "log_det": true
+      },
+      {
+        "op": "Sample",
+        "measure": 6,
+        "n_chains": 4,
+        "kernel": "Hmc"
+      },
+      {
+        "op": "BridgeLogZ",
+        "measure": 6,
+        "draws": 7,
+        "norm": "ExactNorm"
+      },
+      {
+        "op": "BasinEvidence",
+        "measure": 6,
+        "draws": 7,
+        "mode": "One",
+        "fit_scheme": "PilotFrozen"
+      },
+      {
+        "op": "BasinEvidence",
+        "measure": 6,
+        "draws": 7,
+        "mode": "IndepChains",
+        "fit_scheme": "PilotFrozen"
+      }
+    ],
+    "outputs": [
+      8,
+      9,
+      10
+    ],
+    "schedule": {}
+  },
+  "steps": [
+    {
+      "rule": "ArenaReuse",
+      "buffers": [
+        {
+          "name": "a",
+          "offset": 0,
+          "len": 8
+        }
+      ],
+      "reads": [],
+      "writes": [
+        "a"
+      ]
+    },
+    {
+      "rule": "ArenaReuse",
+      "buffers": [
+        {
+          "name": "b",
+          "offset": 0,
+          "len": 8
+        }
+      ],
+      "reads": [],
+      "writes": [
+        "b"
+      ]
+    },
+    {
+      "rule": "ArenaReuse",
+      "buffers": [
+        {
+          "name": "a",
+          "offset": 0,
+          "len": 8
+        },
+        {
+          "name": "c",
+          "offset": 8,
+          "len": 8
+        }
+      ],
+      "reads": [
+        "a"
+      ],
+      "writes": [
+        "c"
+      ]
+    }
+  ],
+  "final": {
+    "schema": "inference-plan/v3",
+    "nodes": [
+      {
+        "op": "Target",
+        "name": "std_normal_2d",
+        "dim": 2,
+        "norm": "ExactNorm"
+      },
+      {
+        "op": "FitTransport",
+        "measure": 0,
+        "family": "GroupWhitening",
+        "frozen": true
+      },
+      {
+        "op": "Pullback",
+        "measure": 0,
+        "transport": 1,
+        "log_det": true
+      },
+      {
+        "op": "FitTransport",
+        "measure": 2,
+        "family": "AffineWhitening",
+        "frozen": true
+      },
+      {
+        "op": "Pullback",
+        "measure": 2,
+        "transport": 3,
+        "log_det": true
+      },
+      {
+        "op": "FitTransport",
+        "measure": 4,
+        "family": "QuadraticShear",
+        "frozen": true
+      },
+      {
+        "op": "Pullback",
+        "measure": 4,
+        "transport": 5,
+        "log_det": true
+      },
+      {
+        "op": "Sample",
+        "measure": 6,
+        "n_chains": 4,
+        "kernel": "Hmc"
+      },
+      {
+        "op": "BridgeLogZ",
+        "measure": 6,
+        "draws": 7,
+        "norm": "ExactNorm"
+      },
+      {
+        "op": "BasinEvidence",
+        "measure": 6,
+        "draws": 7,
+        "mode": "One",
+        "fit_scheme": "PilotFrozen"
+      },
+      {
+        "op": "BasinEvidence",
+        "measure": 6,
+        "draws": 7,
+        "mode": "IndepChains",
+        "fit_scheme": "PilotFrozen"
+      }
+    ],
+    "outputs": [
+      8,
+      9,
+      10
+    ],
+    "schedule": {}
+  }
+}

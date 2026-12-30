@@ -1,0 +1,10 @@
+{
+  "schema": "walnuts-diff/v1",
+  "cases": [
+    {
+      "op": "cap_halvings",
+      "max_halvings": 11,
+      "expected": 11
+    }
+  ]
+}

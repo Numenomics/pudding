@@ -1,0 +1,26 @@
+{
+  "schema": "inference-plan/v3",
+  "nodes": [
+    {
+      "op": "Target",
+      "name": "t",
+      "dim": 4
+    },
+    {
+      "op": "FitTransport",
+      "measure": 0,
+      "family": "GroupWhitening",
+      "frozen": false
+    },
+    {
+      "op": "Pullback",
+      "measure": 0,
+      "transport": 1,
+      "log_det": true
+    }
+  ],
+  "outputs": [
+    2
+  ],
+  "schedule": {}
+}

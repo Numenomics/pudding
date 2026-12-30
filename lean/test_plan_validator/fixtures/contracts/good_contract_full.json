@@ -1,0 +1,88 @@
+{
+  "schema": "contract-program/v3",
+  "arena_size": 256,
+  "stmts": [
+    {
+      "stmt": "DeclareTarget",
+      "out": "t0",
+      "name": "curved_funnel_64",
+      "dim": 64,
+      "norm": "ExactNorm"
+    },
+    {
+      "stmt": "FitTransport",
+      "out": "tr_gw",
+      "measure": "t0",
+      "family": "GroupWhitening"
+    },
+    {
+      "stmt": "FreezeTransport",
+      "transport": "tr_gw"
+    },
+    {
+      "stmt": "RunPullback",
+      "out": "m_gw",
+      "measure": "t0",
+      "transport": "tr_gw",
+      "log_det": true
+    },
+    {
+      "stmt": "AllocSlice",
+      "name": "q_buf",
+      "offset": 0,
+      "len": 64
+    },
+    {
+      "stmt": "AllocSlice",
+      "name": "g_buf",
+      "offset": 64,
+      "len": 64
+    },
+    {
+      "stmt": "KernelWrite",
+      "reads": [],
+      "writes": [
+        "q_buf"
+      ]
+    },
+    {
+      "stmt": "KernelWrite",
+      "reads": [
+        "q_buf"
+      ],
+      "writes": [
+        "g_buf"
+      ]
+    },
+    {
+      "stmt": "RunSample",
+      "out": "d0",
+      "measure": "m_gw",
+      "n_chains": 8,
+      "kernel": "Hmc",
+      "elide_interior_lp": true,
+      "state_dependent_guard": false
+    },
+    {
+      "stmt": "RunBridgeLogZ",
+      "measure": "m_gw",
+      "draws": "d0",
+      "norm": "ExactNorm"
+    },
+    {
+      "stmt": "RunBasinEvidence",
+      "measure": "m_gw",
+      "draws": "d0",
+      "mode": "One",
+      "fit_scheme": "PilotFrozen"
+    },
+    {
+      "stmt": "FreeSlice",
+      "name": "g_buf"
+    },
+    {
+      "stmt": "FreeSlice",
+      "name": "q_buf"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "exact-norm-cert/v1",
+  "cases": [
+    {
+      "name": "missing_expected_flag",
+      "var_supports": [
+        "Unconstrained"
+      ],
+      "factors": [
+        {
+          "kind": "PriorDist",
+          "target": 0,
+          "family": "Normal"
+        }
+      ]
+    }
+  ]
+}

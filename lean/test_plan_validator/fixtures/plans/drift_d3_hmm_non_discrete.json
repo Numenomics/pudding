@@ -1,0 +1,28 @@
+{
+  "schema": "inference-plan/v3",
+  "nodes": [
+    {
+      "op": "Target",
+      "name": "hmm",
+      "dim": 2
+    },
+    {
+      "op": "Eliminate",
+      "measure": 0,
+      "kept_dim": 1,
+      "pass": "Hmm",
+      "var_supports": [
+        "Real",
+        "Real"
+      ],
+      "support_deps": [
+        [],
+        []
+      ]
+    }
+  ],
+  "outputs": [
+    1
+  ],
+  "schedule": {}
+}
