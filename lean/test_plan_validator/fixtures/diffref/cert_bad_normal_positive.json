@@ -1,0 +1,13 @@
+{
+  "name": "normal_on_positive_unmarked",
+  "var_supports": [
+    "Positive"
+  ],
+  "factors": [
+    {
+      "kind": "PriorDist",
+      "target": 0,
+      "family": "Normal"
+    }
+  ]
+}

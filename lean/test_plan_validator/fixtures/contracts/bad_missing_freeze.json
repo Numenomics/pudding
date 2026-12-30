@@ -1,0 +1,25 @@
+{
+  "schema": "contract-program/v3",
+  "arena_size": 256,
+  "stmts": [
+    {
+      "stmt": "DeclareTarget",
+      "out": "t0",
+      "name": "funnel",
+      "dim": 16
+    },
+    {
+      "stmt": "FitTransport",
+      "out": "tr",
+      "measure": "t0",
+      "family": "GroupWhitening"
+    },
+    {
+      "stmt": "RunPullback",
+      "out": "m1",
+      "measure": "t0",
+      "transport": "tr",
+      "log_det": true
+    }
+  ]
+}

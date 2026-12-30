@@ -1,0 +1,45 @@
+{
+  "schema": "inference-plan/v3",
+  "nodes": [
+    {
+      "op": "Target",
+      "name": "gp",
+      "dim": 4
+    },
+    {
+      "op": "Eliminate",
+      "measure": 0,
+      "kept_dim": 2,
+      "pass": "DenseGp",
+      "var_supports": [
+        "Real",
+        "Real",
+        "Real",
+        "Real"
+      ],
+      "support_deps": [
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "op": "Sample",
+      "measure": 1,
+      "n_chains": 4,
+      "kernel": "Hmc"
+    },
+    {
+      "op": "BasinEvidence",
+      "measure": 1,
+      "draws": 2,
+      "mode": "One",
+      "fit_scheme": "PilotFrozen"
+    }
+  ],
+  "outputs": [
+    3
+  ],
+  "schedule": {}
+}

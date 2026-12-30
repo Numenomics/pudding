@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+LEAN_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+BIN="$LEAN_DIR/.lake/build/bin/plan_validator"
+FIX="$SCRIPT_DIR/fixtures"
+
+if [ ! -x "$BIN" ]; then
+  echo "ERROR: $BIN not found; build first with: cd lean && lake build plan_validator" >&2
+  exit 1
+fi
+
+python3 - "$BIN" "$FIX" <<'PY'
+from concurrent.futures import ThreadPoolExecutor
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+bin_path = sys.argv[1]
+fix = Path(sys.argv[2])
+
+t0 = time.monotonic()
+tests = [
+    # (label, args, expect_rc, expect_code_or_none)
+    # 1. check-plan accepted
+    ("plan: nested before", ["check-plan", str(fix / "plans/good_nested_before.json")], 0, None),
+    ("plan: nested after", ["check-plan", str(fix / "plans/good_nested_after.json")], 0, None),
+    ("plan: elim before", ["check-plan", str(fix / "plans/good_elim_before.json")], 0, None),
+    ("plan: elim after", ["check-plan", str(fix / "plans/good_elim_after.json")], 0, None),
+    ("plan: hmm before", ["check-plan", str(fix / "plans/good_hmm_before.json")], 0, None),
+    ("plan: hmm after", ["check-plan", str(fix / "plans/good_hmm_after.json")], 0, None),
+    ("plan: relative logZ (UpToConstant)", ["check-plan", str(fix / "plans/good_relative_logz.json")], 0, None),
+    # 1b. check-plan negative drift
+    ("plan reject: Drift A1 missing log_det", ["check-plan", str(fix / "plans/drift_a_missing_log_det.json")], 1, "DRIFT_A_MISSING_LOG_DET"),
+    ("plan reject: Drift A2 unfrozen", ["check-plan", str(fix / "plans/drift_a_unfrozen.json")], 1, "DRIFT_A_UNFROZEN_TRANSPORT"),
+    ("plan reject: Drift B BulkEss", ["check-plan", str(fix / "plans/drift_b_bulk_ess.json")], 1, "DRIFT_B_OUTSIDE_PROVED_COVERAGE"),
+    ("plan reject: GuardedIndepChains research-only", ["check-plan", str(fix / "plans/research_only_guarded.json")], 1, "RESEARCH_ONLY_BASIN_MODE"),
+    ("plan reject: Drift C law mismatch", ["check-plan", str(fix / "plans/drift_c_law_mismatch.json")], 1, "DRIFT_C_LAW_MISMATCH"),
+    ("plan reject: NormTag UpToConstant -> ExactNorm BridgeLogZ", ["check-plan", str(fix / "plans/norm_not_exact.json")], 1, "NORM_PROVENANCE_NOT_EXACT"),
+    ("plan reject: Drift D1 dependent support", ["check-plan", str(fix / "plans/drift_d1_dependent_support.json")], 1, "DRIFT_D_DEPENDENT_SUPPORT"),
+    ("plan reject: Drift D2 basin after eliminate", ["check-plan", str(fix / "plans/drift_d2_basin_after_eliminate.json")], 1, "DRIFT_D_BASIN_AFTER_ELIMINATE"),
+    ("plan reject: Drift D3 bounded elim", ["check-plan", str(fix / "plans/drift_d3_bounded_elim.json")], 1, "DRIFT_D_BOUNDED_ELIM_SUPPORT"),
+    ("plan reject: Drift D3 hmm non-discrete", ["check-plan", str(fix / "plans/drift_d3_hmm_non_discrete.json")], 1, "DRIFT_D_HMM_NON_DISCRETE_SUPPORT"),
+    ("plan reject: Drift E same-chain half-split", ["check-plan", str(fix / "plans/drift_e_same_chain_half_split.json")], 1, "DRIFT_E_SAME_CHAIN_HALF_SPLIT"),
+    ("plan reject: strict deny_unknown_fields", ["check-plan", str(fix / "plans/bad_unknown_field.json")], 1, "PARSE_ERROR"),
+    # 2. check-rewrite
+    ("rewrite: nested pair (single file)", ["check-rewrite", str(fix / "rewrites/good_nested_pair.json")], 0, None),
+    ("rewrite: nested (two files)", ["check-rewrite", str(fix / "plans/good_nested_before.json"), str(fix / "plans/good_nested_after.json")], 0, None),
+    ("rewrite: DenseGp elim", ["check-rewrite", str(fix / "plans/good_elim_before.json"), str(fix / "plans/good_elim_after.json")], 0, None),
+    ("rewrite: HMM elim", ["check-rewrite", str(fix / "plans/good_hmm_before.json"), str(fix / "plans/good_hmm_after.json")], 0, None),
+    ("rewrite reject: target swap", ["check-rewrite", str(fix / "rewrites/bad_target_swap.json")], 1, "REWRITE_ESTIMAND_MISMATCH"),
+    ("rewrite reject: mode downgrade", ["check-rewrite", str(fix / "rewrites/bad_mode_downgrade.json")], 1, "REWRITE_ESTIMAND_MISMATCH"),
+    ("rewrite reject: norm flip", ["check-rewrite", str(fix / "rewrites/bad_norm_flip.json")], 1, "REWRITE_ESTIMAND_MISMATCH"),
+    # 3. check-trace
+    ("trace: full 10-step trace", ["check-trace", str(fix / "traces/good_full_trace.json")], 0, None),
+    ("trace reject: batch_width OOB", ["check-trace", str(fix / "traces/bad_batch_width_oob.json")], 1, "TRACE_BATCH_WIDTH_OUT_OF_RANGE"),
+    ("trace reject: rewrite after lowering", ["check-trace", str(fix / "traces/bad_rewrite_after_lowering.json")], 1, "TRACE_REWRITE_AFTER_LOWERING"),
+    ("trace reject: elide lp on AdaptiveWalnuts", ["check-trace", str(fix / "traces/bad_elide_walnuts.json")], 1, "TRACE_ELIDE_LP_REQUIRES_HMC"),
+    ("trace reject: state-dependent guard", ["check-trace", str(fix / "traces/bad_state_dep_guard.json")], 1, "TRACE_STATE_DEPENDENT_GUARD"),
+    ("trace reject: unproved pos guard", ["check-trace", str(fix / "traces/bad_unproved_pos_guard.json")], 1, "TRACE_UNPROVED_DOMAIN_GUARD"),
+    ("trace reject: arena write conflict", ["check-trace", str(fix / "traces/bad_arena_conflict.json")], 1, "TRACE_ARENA_WRITE_CONFLICT"),
+    ("trace reject: moved buffer drift", ["check-trace", str(fix / "traces/bad_moved_buffer.json")], 1, "TRACE_ARENA_MOVED_BUFFER"),
+    ("trace reject: clobbered read", ["check-trace", str(fix / "traces/bad_clobbered_read.json")], 1, "TRACE_ARENA_CLOBBERED_READ"),
+    # 4. check-contract
+    ("contract: full arena/freeze pipeline", ["check-contract", str(fix / "contracts/good_contract_full.json")], 0, None),
+    ("contract reject: overlapping live alloc", ["check-contract", str(fix / "contracts/bad_overlapping_alloc.json")], 1, "CONTRACT_OVERLAPPING_LIVE_ALLOC"),
+    ("contract reject: missing freeze", ["check-contract", str(fix / "contracts/bad_missing_freeze.json")], 1, "DRIFT_A_UNFROZEN_TRANSPORT"),
+    ("contract reject: uninitialized read", ["check-contract", str(fix / "contracts/bad_uninit_read.json")], 1, "CONTRACT_UNINITIALIZED_READ"),
+    ("contract reject: norm not exact", ["check-contract", str(fix / "contracts/bad_norm_not_exact.json")], 1, "NORM_PROVENANCE_NOT_EXACT"),
+    # 5. check-walnuts
+    ("walnuts: 30-case differential batch", ["check-walnuts", str(fix / "diffref/walnuts_good_batch.json")], 0, None),
+    ("walnuts reject: drifted cap_halvings", ["check-walnuts", str(fix / "diffref/walnuts_bad_mismatch.json")], 1, "WALNUTS_DIFF_MISMATCH"),
+    # 6. check-cert
+    ("cert: 8-case exact-norm admission batch", ["check-cert", str(fix / "diffref/cert_good_batch.json")], 0, None),
+    ("cert reject: Normal on Positive", ["check-cert", str(fix / "diffref/cert_bad_normal_positive.json")], 1, "CERT_ADMISSION_MISMATCH"),
+]
+
+def run_one(case):
+    label, args, expect_rc, expect_code = case
+    proc = subprocess.run([bin_path, *args], capture_output=True, text=True)
+    if proc.returncode != expect_rc:
+        return f"FAIL [{label}]: expected exit {expect_rc}, got {proc.returncode}\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}\n"
+    try:
+        receipt = json.loads(proc.stdout)
+    except Exception as exc:
+        return f"FAIL [{label}]: invalid JSON stdout ({exc}):\n{proc.stdout}\n"
+
+    status = receipt.get("status")
+    expected_status = "ACCEPTED" if expect_rc == 0 else "REJECTED"
+    if status != expected_status or status == "VERIFIED":
+        return f"FAIL [{label}]: expected status={expected_status!r}, got {status!r}\n"
+
+    for key in ("proved_if_assumptions_hold", "assumed", "claimed_by_optimizer", "errors"):
+        if key not in receipt or not isinstance(receipt[key], list):
+            return f"FAIL [{label}]: receipt missing required list key {key!r}\n"
+
+    if expect_code is not None:
+        codes = [e.get("code") for e in receipt["errors"]]
+        if expect_code not in codes:
+            return f"FAIL [{label}]: expected error code {expect_code!r}, got {codes!r}\n"
+    return None
+
+with ThreadPoolExecutor(max_workers=8) as pool:
+    failures = [err for err in pool.map(run_one, tests) if err is not None]
+
+if failures:
+    for err in failures:
+        sys.stderr.write(err)
+    sys.exit(1)
+
+elapsed = time.monotonic() - t0
+print(f"PASS: all {len(tests)} plan_validator fixture checks passed in {elapsed:.3f}s")
+PY

@@ -1,0 +1,15 @@
+{
+  "schema": "inference-plan/v3",
+  "nodes": [
+    {
+      "op": "Target",
+      "name": "t",
+      "dim": 2,
+      "extra_bogus": 1
+    }
+  ],
+  "outputs": [
+    0
+  ],
+  "schedule": {}
+}

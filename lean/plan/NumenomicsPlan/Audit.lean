@@ -1,0 +1,120 @@
+import NumenomicsPlan.Core
+import NumenomicsPlan.ContractCore
+import NumenomicsPlan.DiffRef
+import NumenomicsPlan.InferencePlan
+import NumenomicsPlan.RewriteWitness
+
+/-!
+# `NumenomicsPlan.Audit` — Full Axiom Audit
+
+Verifies that EVERY public theorem across `NumenomicsPlan` (`Core`, `ContractCore`, `DiffRef`,
+`InferencePlan`, `RewriteWitness`) depends ONLY on standard Lean 4 / Mathlib axioms
+(`propext`, `Classical.choice`, `Quot.sound`) — zero custom or non-standard axioms.
+-/
+
+-- 1. NumenomicsPlan.Core
+#print axioms NumenomicsPlan.slicesDisjoint_imp
+#print axioms NumenomicsPlan.slicesDisjoint_iff
+#print axioms NumenomicsPlan.arena_disjoint_write_sound
+#print axioms NumenomicsPlan.arena_disjoint_writes_comm
+
+-- 2. NumenomicsPlan.ContractCore
+#print axioms NumenomicsPlan.Contract.kernelWrite_disjoint_sound
+#print axioms NumenomicsPlan.Contract.checkContract_sound
+#print axioms NumenomicsPlan.Contract.contract_full_pipeline_accepted
+#print axioms NumenomicsPlan.Contract.contract_catches_missing_freeze
+#print axioms NumenomicsPlan.Contract.contract_catches_overlapping_alloc
+#print axioms NumenomicsPlan.Contract.contract_catches_uninit_read
+#print axioms NumenomicsPlan.Contract.contract_catches_elide_lp_walnuts
+#print axioms NumenomicsPlan.Contract.contract_catches_use_after_free
+#print axioms NumenomicsPlan.Contract.contract_catches_norm_not_exact
+#print axioms NumenomicsPlan.Contract.contract_catches_research_only_guarded
+
+-- 3. NumenomicsPlan.DiffRef
+#print axioms NumenomicsPlan.DiffRef.walnutsCapHalvings_le_ten
+#print axioms NumenomicsPlan.DiffRef.walnutsCapHalvings_le_self
+#print axioms NumenomicsPlan.DiffRef.walnutsCapHalvings_idempotent
+#print axioms NumenomicsPlan.DiffRef.walnutsDyadicSteps_bounds
+#print axioms NumenomicsPlan.DiffRef.walnutsDyadicSteps_capped_bounds
+#print axioms NumenomicsPlan.DiffRef.foldInsideStep_stay_inside
+#print axioms NumenomicsPlan.DiffRef.foldInsideStep_belowLow_resets
+#print axioms NumenomicsPlan.DiffRef.foldPeaksStep_increment_iff
+#print axioms NumenomicsPlan.DiffRef.foldPeaksStep_no_increment_iff
+#print axioms NumenomicsPlan.DiffRef.keepWalnuts_spec
+#print axioms NumenomicsPlan.DiffRef.walnutsEnergyGuard_iff
+#print axioms NumenomicsPlan.DiffRef.walnutsEnergyGuard_symm
+#print axioms NumenomicsPlan.DiffRef.walnutsDeterministicStep_accepted_iff
+#print axioms NumenomicsPlan.DiffRef.checkExactNormAdmission_sound
+#print axioms NumenomicsPlan.DiffRef.cert_admitted_hierarchical_ok
+#print axioms NumenomicsPlan.DiffRef.cert_explicit_trunc_ok
+#print axioms NumenomicsPlan.DiffRef.cert_raw_potential_rejected
+#print axioms NumenomicsPlan.DiffRef.cert_duplicate_prior_rejected
+#print axioms NumenomicsPlan.DiffRef.cert_normal_on_positive_rejected
+#print axioms NumenomicsPlan.DiffRef.cert_unnorm_trunc_rejected
+#print axioms NumenomicsPlan.DiffRef.cert_cyclic_dag_rejected
+
+-- 4. NumenomicsPlan.InferencePlan
+#print axioms NumenomicsPlan.groupWhitening_map_run_base
+#print axioms NumenomicsPlan.affineWhitening_map
+#print axioms NumenomicsPlan.affineWhitening_map_base
+#print axioms NumenomicsPlan.quadraticShear_map
+#print axioms NumenomicsPlan.RealizedTransport.absDetReal_pos
+#print axioms NumenomicsPlan.RealizedTransport.measurable_fwd
+#print axioms NumenomicsPlan.RealizedTransport.measurable_absDetReal
+#print axioms NumenomicsPlan.RealizedTransport.measurable_pullbackDensity
+#print axioms NumenomicsPlan.RealizedTransport.map_pullbackMeasureOf
+#print axioms NumenomicsPlan.RealizedTransport.inv_fwd
+#print axioms NumenomicsPlan.RealizedTransport.measurable_inv
+#print axioms NumenomicsPlan.RealizedTransport.pullbackMeasureOf_congr
+#print axioms NumenomicsPlan.RealizedTransport.pullbackMeasureOf_totalMass
+#print axioms NumenomicsPlan.nested_pullback_totalMass
+#print axioms NumenomicsPlan.realizedTransport_integral_eq
+#print axioms NumenomicsPlan.bridge_in_frozen_transport_coords
+#print axioms NumenomicsPlan.RealizedElimination.passAdmission_of_check
+#print axioms NumenomicsPlan.RealizedElimination.totalMass_eq
+#print axioms NumenomicsPlan.hmm_elimination_totalMass_eq
+#print axioms NumenomicsPlan.SpaceMeasure.pushWith_eq
+#print axioms NumenomicsPlan.checkPlan_sound
+#print axioms NumenomicsPlan.checkPlan_bridgeLogZ_sound
+#print axioms NumenomicsPlan.checkPlan_basinEvidence_sound
+#print axioms NumenomicsPlan.checkPlan_basinEvidence_wrong_drop
+#print axioms NumenomicsPlan.checkRewrite_sound
+#print axioms NumenomicsPlan.canonicalNested_rewrite_accepted
+#print axioms NumenomicsPlan.relativeLogZ_upToConstant_accepted
+#print axioms NumenomicsPlan.normNotExact_rejected
+#print axioms NumenomicsPlan.driftA_missingLogDet_rejected
+#print axioms NumenomicsPlan.driftA_unfrozen_rejected
+#print axioms NumenomicsPlan.driftB_bulkEss_rejected
+#print axioms NumenomicsPlan.researchOnly_guardedIndepChains_rejected
+#print axioms NumenomicsPlan.driftC_lawMismatch_rejected
+#print axioms NumenomicsPlan.driftD1_dependentSupport_rejected
+#print axioms NumenomicsPlan.driftD2_basinAfterEliminate_rejected
+#print axioms NumenomicsPlan.driftD3_boundedElim_rejected
+#print axioms NumenomicsPlan.driftD3_hmmNonDiscrete_rejected
+#print axioms NumenomicsPlan.driftE_sameChainHalfSplit_rejected
+#print axioms NumenomicsPlan.discreteKeptHmc_rejected
+#print axioms NumenomicsPlan.discreteKeptAffine_rejected
+#print axioms NumenomicsPlan.emptyOutputs_rejected
+#print axioms NumenomicsPlan.targetDimConflict_rejected
+#print axioms NumenomicsPlan.targetNormConflict_rejected
+#print axioms NumenomicsPlan.badRewrite_targetSwap_rejected
+#print axioms NumenomicsPlan.badRewrite_modeDowngrade_rejected
+#print axioms NumenomicsPlan.badRewrite_normFlip_rejected
+
+-- 5. NumenomicsPlan.RewriteWitness
+#print axioms NumenomicsPlan.RewriteWitness.checkTrace_sound
+#print axioms NumenomicsPlan.RewriteWitness.checkTrace_lowering_matches_final
+#print axioms NumenomicsPlan.RewriteWitness.checkTrace_estimands_sound
+#print axioms NumenomicsPlan.RewriteWitness.checkArenaStep_disjoint_sound
+#print axioms NumenomicsPlan.RewriteWitness.canonicalTrace_accepted
+#print axioms NumenomicsPlan.RewriteWitness.trace_elideLp_walnuts_rejected
+#print axioms NumenomicsPlan.RewriteWitness.trace_stateDependentGuard_rejected
+#print axioms NumenomicsPlan.RewriteWitness.trace_unprovedPosGuard_rejected
+#print axioms NumenomicsPlan.RewriteWitness.trace_hoistThetaDependent_rejected
+#print axioms NumenomicsPlan.RewriteWitness.trace_arenaConflict_rejected
+#print axioms NumenomicsPlan.RewriteWitness.trace_movedBuffer_rejected
+#print axioms NumenomicsPlan.RewriteWitness.trace_arenaTwoStepClobber_rejected
+#print axioms NumenomicsPlan.RewriteWitness.trace_batchWidthOob_rejected
+#print axioms NumenomicsPlan.RewriteWitness.trace_rewriteAfterLowering_rejected
+#print axioms NumenomicsPlan.RewriteWitness.trace_noopShear_rejected
+#print axioms NumenomicsPlan.RewriteWitness.trace_finalMismatch_rejected

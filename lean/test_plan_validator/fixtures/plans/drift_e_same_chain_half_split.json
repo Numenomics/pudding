@@ -1,0 +1,27 @@
+{
+  "schema": "inference-plan/v3",
+  "nodes": [
+    {
+      "op": "Target",
+      "name": "t",
+      "dim": 4
+    },
+    {
+      "op": "Sample",
+      "measure": 0,
+      "n_chains": 4,
+      "kernel": "Hmc"
+    },
+    {
+      "op": "BasinEvidence",
+      "measure": 0,
+      "draws": 1,
+      "mode": "One",
+      "fit_scheme": "SameChainHalfSplit"
+    }
+  ],
+  "outputs": [
+    2
+  ],
+  "schedule": {}
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "contract-program/v3",
+  "arena_size": 64,
+  "stmts": [
+    {
+      "stmt": "DeclareTarget",
+      "out": "t0",
+      "name": "stan_propto",
+      "dim": 8,
+      "norm": "UpToConstant"
+    },
+    {
+      "stmt": "RunSample",
+      "out": "d0",
+      "measure": "t0",
+      "n_chains": 4,
+      "kernel": "Hmc",
+      "elide_interior_lp": false,
+      "state_dependent_guard": false
+    },
+    {
+      "stmt": "RunBridgeLogZ",
+      "measure": "t0",
+      "draws": "d0",
+      "norm": "ExactNorm"
+    }
+  ]
+}

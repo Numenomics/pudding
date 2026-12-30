@@ -1,0 +1,25 @@
+{
+  "schema": "inference-plan/v3",
+  "nodes": [
+    {
+      "op": "Target",
+      "name": "hmm_5d",
+      "dim": 5
+    },
+    {
+      "op": "Sample",
+      "measure": 0,
+      "n_chains": 4,
+      "kernel": "AdaptiveWalnuts"
+    },
+    {
+      "op": "BridgeLogZ",
+      "measure": 0,
+      "draws": 1
+    }
+  ],
+  "outputs": [
+    2
+  ],
+  "schedule": {}
+}

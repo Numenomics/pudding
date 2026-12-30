@@ -1,0 +1,162 @@
+{
+  "schema": "exact-norm-cert/v1",
+  "cases": [
+    {
+      "name": "admitted_hierarchical",
+      "var_supports": [
+        "Positive",
+        "Unconstrained",
+        "Unit"
+      ],
+      "factors": [
+        {
+          "kind": "PriorDist",
+          "target": 0,
+          "family": "HalfNormal",
+          "modifier": "None",
+          "parents": []
+        },
+        {
+          "kind": "PriorDist",
+          "target": 1,
+          "family": "Normal",
+          "modifier": "None",
+          "parents": [
+            0
+          ]
+        },
+        {
+          "kind": "PriorDist",
+          "target": 2,
+          "family": "Beta",
+          "modifier": "None",
+          "parents": []
+        }
+      ],
+      "expected_admitted": true
+    },
+    {
+      "name": "raw_potential_rejected",
+      "var_supports": [
+        "Unconstrained"
+      ],
+      "factors": [
+        {
+          "kind": "PriorDist",
+          "target": 0,
+          "family": "Normal"
+        },
+        {
+          "kind": "RawPotential"
+        }
+      ],
+      "expected_admitted": false
+    },
+    {
+      "name": "duplicate_prior_rejected",
+      "var_supports": [
+        "Unconstrained"
+      ],
+      "factors": [
+        {
+          "kind": "PriorDist",
+          "target": 0,
+          "family": "Normal"
+        },
+        {
+          "kind": "PriorDist",
+          "target": 0,
+          "family": "Normal"
+        }
+      ],
+      "expected_admitted": false
+    },
+    {
+      "name": "missing_prior_rejected",
+      "var_supports": [
+        "Unconstrained",
+        "Positive"
+      ],
+      "factors": [
+        {
+          "kind": "PriorDist",
+          "target": 0,
+          "family": "Normal"
+        }
+      ],
+      "expected_admitted": false
+    },
+    {
+      "name": "normal_on_positive_rejected",
+      "var_supports": [
+        "Positive"
+      ],
+      "factors": [
+        {
+          "kind": "PriorDist",
+          "target": 0,
+          "family": "Normal"
+        }
+      ],
+      "expected_admitted": false
+    },
+    {
+      "name": "explicit_norm_trunc_accepted",
+      "var_supports": [
+        "Positive"
+      ],
+      "factors": [
+        {
+          "kind": "PriorDist",
+          "target": 0,
+          "family": "Normal",
+          "modifier": "Trunc",
+          "trunc_norm_explicit": true
+        }
+      ],
+      "expected_admitted": true
+    },
+    {
+      "name": "unnormalized_trunc_rejected",
+      "var_supports": [
+        "Positive"
+      ],
+      "factors": [
+        {
+          "kind": "PriorDist",
+          "target": 0,
+          "family": "Normal",
+          "modifier": "Trunc",
+          "trunc_norm_explicit": false
+        }
+      ],
+      "expected_admitted": false
+    },
+    {
+      "name": "cyclic_dag_rejected",
+      "var_supports": [
+        "Unconstrained",
+        "Unconstrained"
+      ],
+      "factors": [
+        {
+          "kind": "PriorDist",
+          "target": 0,
+          "family": "Normal",
+          "parents": [
+            1
+          ]
+        },
+        {
+          "kind": "PriorDist",
+          "target": 1,
+          "family": "Normal",
+          "parents": [
+            0
+          ]
+        }
+      ],
+      "expected_admitted": false
+    }
+  ]
+}

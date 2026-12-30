@@ -1,0 +1,52 @@
+{
+  "before": {
+    "schema": "inference-plan/v3",
+    "nodes": [
+      {
+        "op": "Target",
+        "name": "a",
+        "dim": 2
+      },
+      {
+        "op": "Sample",
+        "measure": 0,
+        "n_chains": 4,
+        "kernel": "Hmc"
+      },
+      {
+        "op": "BridgeLogZ",
+        "measure": 0,
+        "draws": 1
+      }
+    ],
+    "outputs": [
+      2
+    ],
+    "schedule": {}
+  },
+  "after": {
+    "schema": "inference-plan/v3",
+    "nodes": [
+      {
+        "op": "Target",
+        "name": "b",
+        "dim": 2
+      },
+      {
+        "op": "Sample",
+        "measure": 0,
+        "n_chains": 4,
+        "kernel": "Hmc"
+      },
+      {
+        "op": "BridgeLogZ",
+        "measure": 0,
+        "draws": 1
+      }
+    ],
+    "outputs": [
+      2
+    ],
+    "schedule": {}
+  }
+}

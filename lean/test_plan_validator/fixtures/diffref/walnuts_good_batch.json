@@ -1,0 +1,235 @@
+{
+  "schema": "walnuts-diff/v1",
+  "cases": [
+    {
+      "op": "cap_halvings",
+      "max_halvings": 0,
+      "expected": 0
+    },
+    {
+      "op": "cap_halvings",
+      "max_halvings": 4,
+      "expected": 4
+    },
+    {
+      "op": "cap_halvings",
+      "max_halvings": 10,
+      "expected": 10
+    },
+    {
+      "op": "cap_halvings",
+      "max_halvings": 11,
+      "expected": 10
+    },
+    {
+      "op": "cap_halvings",
+      "max_halvings": 255,
+      "expected": 10
+    },
+    {
+      "op": "dyadic_steps",
+      "k": 0,
+      "expected": 1
+    },
+    {
+      "op": "dyadic_steps",
+      "k": 4,
+      "expected": 16
+    },
+    {
+      "op": "dyadic_steps",
+      "k": 10,
+      "expected": 1024
+    },
+    {
+      "op": "dyadic_steps",
+      "k": 31,
+      "expected": 2147483648
+    },
+    {
+      "op": "dyadic_steps",
+      "k": 32,
+      "expected": 1
+    },
+    {
+      "op": "fold_step",
+      "peaks": 3,
+      "inside": false,
+      "below_low": false,
+      "above_high": false,
+      "expected_inside": false,
+      "expected_peaks": 3
+    },
+    {
+      "op": "fold_step",
+      "peaks": 3,
+      "inside": false,
+      "below_low": false,
+      "above_high": true,
+      "expected_inside": true,
+      "expected_peaks": 4
+    },
+    {
+      "op": "fold_step",
+      "peaks": 3,
+      "inside": false,
+      "below_low": true,
+      "above_high": false,
+      "expected_inside": false,
+      "expected_peaks": 3
+    },
+    {
+      "op": "fold_step",
+      "peaks": 3,
+      "inside": false,
+      "below_low": true,
+      "above_high": true,
+      "expected_inside": false,
+      "expected_peaks": 3
+    },
+    {
+      "op": "fold_step",
+      "peaks": 3,
+      "inside": true,
+      "below_low": false,
+      "above_high": false,
+      "expected_inside": true,
+      "expected_peaks": 3
+    },
+    {
+      "op": "fold_step",
+      "peaks": 3,
+      "inside": true,
+      "below_low": false,
+      "above_high": true,
+      "expected_inside": true,
+      "expected_peaks": 3
+    },
+    {
+      "op": "fold_step",
+      "peaks": 3,
+      "inside": true,
+      "below_low": true,
+      "above_high": false,
+      "expected_inside": false,
+      "expected_peaks": 3
+    },
+    {
+      "op": "fold_step",
+      "peaks": 3,
+      "inside": true,
+      "below_low": true,
+      "above_high": true,
+      "expected_inside": false,
+      "expected_peaks": 3
+    },
+    {
+      "op": "keep_walnuts",
+      "enable": false,
+      "always_in_prod": true,
+      "late_warmup_divergences": 5,
+      "n_warmup": 0,
+      "expected": false
+    },
+    {
+      "op": "keep_walnuts",
+      "enable": true,
+      "always_in_prod": false,
+      "late_warmup_divergences": 0,
+      "n_warmup": 500,
+      "expected": false
+    },
+    {
+      "op": "keep_walnuts",
+      "enable": true,
+      "always_in_prod": true,
+      "late_warmup_divergences": 0,
+      "n_warmup": 500,
+      "expected": true
+    },
+    {
+      "op": "keep_walnuts",
+      "enable": true,
+      "always_in_prod": false,
+      "late_warmup_divergences": 1,
+      "n_warmup": 500,
+      "expected": true
+    },
+    {
+      "op": "keep_walnuts",
+      "enable": true,
+      "always_in_prod": false,
+      "late_warmup_divergences": 0,
+      "n_warmup": 0,
+      "expected": true
+    },
+    {
+      "op": "energy_guard",
+      "h_start": 10,
+      "h_end": 15,
+      "max_dh": 5,
+      "expected": true
+    },
+    {
+      "op": "energy_guard",
+      "h_start": 15,
+      "h_end": 10,
+      "max_dh": 5,
+      "expected": true
+    },
+    {
+      "op": "energy_guard",
+      "h_start": -3,
+      "h_end": 4,
+      "max_dh": 6,
+      "expected": false
+    },
+    {
+      "op": "deterministic_step",
+      "k": 0,
+      "k_max": 4,
+      "fwd_err": 10,
+      "tol": 5,
+      "rev_errors": [],
+      "expected": "ContinueFiner"
+    },
+    {
+      "op": "deterministic_step",
+      "k": 2,
+      "k_max": 4,
+      "fwd_err": 3,
+      "tol": 5,
+      "rev_errors": [
+        null,
+        4
+      ],
+      "expected": "ReversibilityRejected"
+    },
+    {
+      "op": "deterministic_step",
+      "k": 2,
+      "k_max": 4,
+      "fwd_err": 3,
+      "tol": 5,
+      "rev_errors": [
+        null,
+        8
+      ],
+      "expected": "Accepted"
+    },
+    {
+      "op": "deterministic_step",
+      "k": 4,
+      "k_max": 4,
+      "fwd_err": 99,
+      "tol": 5,
+      "rev_errors": [
+        9,
+        7,
+        6,
+        null
+      ],
+      "expected": "Accepted"
+    }
+  ]
+}

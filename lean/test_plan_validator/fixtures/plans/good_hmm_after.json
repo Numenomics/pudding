@@ -1,0 +1,45 @@
+{
+  "schema": "inference-plan/v3",
+  "nodes": [
+    {
+      "op": "Target",
+      "name": "hmm_5d",
+      "dim": 5
+    },
+    {
+      "op": "Eliminate",
+      "measure": 0,
+      "kept_dim": 2,
+      "pass": "Hmm",
+      "var_supports": [
+        "Real",
+        "Real",
+        "Discrete",
+        "Discrete",
+        "Discrete"
+      ],
+      "support_deps": [
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "op": "Sample",
+      "measure": 1,
+      "n_chains": 4,
+      "kernel": "AdaptiveWalnuts"
+    },
+    {
+      "op": "BridgeLogZ",
+      "measure": 1,
+      "draws": 2
+    }
+  ],
+  "outputs": [
+    3
+  ],
+  "schedule": {}
+}
