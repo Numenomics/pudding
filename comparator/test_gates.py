@@ -2140,6 +2140,166 @@ class TestComparatorPinAndManifestGates(unittest.TestCase):
                 proc_ok = _run_overlap()
                 self.assertEqual(proc_ok.returncode, 0, proc_ok.stdout + proc_ok.stderr)
 
+    def test_multi_library_comparator_specs_use_matching_library_audit(self) -> None:
+        """Comparator specs for NumenomicsPPL and Sbi validate against their own *Audit.lean files."""
+        with tempfile.TemporaryDirectory(prefix="pudding-gate-test-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+
+            # Add NumenomicsPPL and Sbi library trees with their own *Audit.lean files.
+            ppl_dir = root / "lean" / "src" / "NumenomicsPPL"
+            ppl_dir.mkdir(parents=True)
+            (root / "lean" / "src" / "NumenomicsPPL.lean").write_text(
+                "import NumenomicsPPL.Demo\nimport NumenomicsPPL.Audit\n",
+                encoding="utf-8",
+            )
+            (ppl_dir / "Demo.lean").write_text(
+                "namespace NumenomicsPPL\ntheorem ppl_ok : True := trivial\nend NumenomicsPPL\n",
+                encoding="utf-8",
+            )
+            (ppl_dir / "Audit.lean").write_text(
+                "import NumenomicsPPL.Demo\n#print axioms NumenomicsPPL.ppl_ok\n",
+                encoding="utf-8",
+            )
+
+            sbi_dir = root / "lean" / "src" / "Sbi"
+            (sbi_dir / "Prism").mkdir(parents=True)
+            (sbi_dir / "Pfn").mkdir(parents=True)
+            (root / "lean" / "src" / "Sbi.lean").write_text(
+                "import Sbi.Pfn.Demo\nimport Sbi.Prism.Demo\nimport Sbi.PfnAudit\nimport Sbi.Prism.Audit\n",
+                encoding="utf-8",
+            )
+            (sbi_dir / "Pfn" / "Demo.lean").write_text(
+                "namespace Sbi.Pfn\ntheorem pfn_ok : True := trivial\nend Sbi.Pfn\n",
+                encoding="utf-8",
+            )
+            (sbi_dir / "Prism" / "Demo.lean").write_text(
+                "namespace Sbi.Prism\ntheorem prism_ok : True := trivial\nend Sbi.Prism\n",
+                encoding="utf-8",
+            )
+            (sbi_dir / "PfnAudit.lean").write_text(
+                "import Sbi.Pfn.Demo\n#print axioms Sbi.Pfn.pfn_ok\n",
+                encoding="utf-8",
+            )
+            (sbi_dir / "Prism" / "Audit.lean").write_text(
+                "import Sbi.Prism.Demo\n#print axioms Sbi.Prism.prism_ok\n",
+                encoding="utf-8",
+            )
+
+            # Add brand-new comparator specs for NumenomicsPPL and Sbi.
+            baseline_path = root / "comparator" / "baseline.json"
+            baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+            for stem, sol, thm in [
+                ("PplDemo", "NumenomicsPPL.Demo", "NumenomicsPPL.ppl_ok"),
+                ("SbiPfnDemo", "Sbi.Pfn.Demo", "Sbi.Pfn.pfn_ok"),
+            ]:
+                (root / "lean" / "challenges" / "ComparatorChallenges" / f"{stem}.lean").write_text(
+                    f"theorem {thm.split('.')[-1]} : True := by sorry\n",
+                    encoding="utf-8",
+                )
+                (root / "comparator" / f"{stem}.json").write_text(
+                    json.dumps(
+                        {
+                            "challenge_module": f"ComparatorChallenges.{stem}",
+                            "solution_module": sol,
+                            "theorem_names": [thm],
+                            "definition_names": [],
+                            "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+                            "enable_nanoda": False,
+                        },
+                        indent=2,
+                    )
+                    + "\n",
+                    encoding="utf-8",
+                )
+                baseline["specs"][f"{stem}.json"] = {
+                    "module": sol,
+                    "challenge_ref": "local",
+                    "theorem_count": 1,
+                    "theorem_names_sha256": _sha256_names([thm]),
+                }
+            baseline_path.write_text(json.dumps(baseline, indent=2) + "\n", encoding="utf-8")
+
+            # 1. Both NumenomicsPPL and Sbi specs pass manifest validation.
+            proc_ok = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertEqual(proc_ok.returncode, 0, proc_ok.stdout + proc_ok.stderr)
+
+            # 2. Cross-library audit spoofing is rejected: listing a NumenomicsPPL theorem
+            #    only in Cascade/Audit.lean (and not NumenomicsPPL/Audit.lean) must fail.
+            (ppl_dir / "Demo.lean").write_text(
+                "namespace NumenomicsPPL\ntheorem ppl_ok : True := trivial\ntheorem ppl_other : True := trivial\nend NumenomicsPPL\n",
+                encoding="utf-8",
+            )
+            (ppl_dir / "Audit.lean").write_text(
+                "import NumenomicsPPL.Demo\n#print axioms NumenomicsPPL.ppl_other\n",
+                encoding="utf-8",
+            )
+            cascade_audit = root / "lean" / "src" / "Cascade" / "Audit.lean"
+            orig_cascade_audit = cascade_audit.read_text(encoding="utf-8")
+            cascade_audit.write_text(
+                orig_cascade_audit + "#print axioms NumenomicsPPL.ppl_ok\n",
+                encoding="utf-8",
+            )
+            proc_spoof = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc_spoof.returncode, 0, proc_spoof.stdout + proc_spoof.stderr)
+            self.assertIn(
+                "theorems missing from lean/src/NumenomicsPPL/Audit.lean",
+                proc_spoof.stderr,
+            )
+            self.assertIn("NumenomicsPPL.ppl_ok", proc_spoof.stderr)
+
+            # 3. Unknown library solution_module is rejected.
+            cascade_audit.write_text(orig_cascade_audit, encoding="utf-8")
+            (ppl_dir / "Audit.lean").write_text(
+                "import NumenomicsPPL.Demo\n#print axioms NumenomicsPPL.ppl_ok\n#print axioms NumenomicsPPL.ppl_other\n",
+                encoding="utf-8",
+            )
+            bad_spec = root / "comparator" / "PplDemo.json"
+            spec_obj = json.loads(bad_spec.read_text(encoding="utf-8"))
+            spec_obj["solution_module"] = "UnknownLib.Demo"
+            bad_spec.write_text(json.dumps(spec_obj, indent=2) + "\n", encoding="utf-8")
+            baseline["specs"]["PplDemo.json"]["module"] = "UnknownLib.Demo"
+            baseline_path.write_text(json.dumps(baseline, indent=2) + "\n", encoding="utf-8")
+            proc_unknown = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc_unknown.returncode, 0, proc_unknown.stdout + proc_unknown.stderr)
+            self.assertIn("unknown library 'UnknownLib'", proc_unknown.stderr)
+
 
 class TestLiveLeanComparatorMutants(unittest.TestCase):
     """End-to-end negative-control mutants executed against real Lean + `lake comparator` inside `bwrap`.

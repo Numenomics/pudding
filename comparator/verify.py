@@ -572,6 +572,23 @@ def load_audited_theorems(audit_path: pathlib.Path | None = None) -> set[str]:
     return audited
 
 
+def load_audited_theorems_by_library() -> dict[str, set[str]]:
+    """Load audited `#print axioms` declarations keyed by top-level library in `AUDIT_REPLAY_TARGETS`."""
+    lean_src = LEAN_DIR / "src"
+    by_lib: dict[str, set[str]] = {}
+    for lib_name, (_, audit_rel_paths) in AUDIT_REPLAY_TARGETS.items():
+        lib_dir = lean_src / lib_name
+        if not lib_dir.is_dir():
+            if lib_name == "Cascade":
+                raise RuntimeError(f"Missing required Lean library directory: {lib_dir}")
+            continue
+        union: set[str] = set()
+        for rel in audit_rel_paths:
+            union.update(load_audited_theorems(ROOT / rel))
+        by_lib[lib_name] = union
+    return by_lib
+
+
 def parse_lean_imports(text: str, *, strict: bool = True) -> list[str]:
     """Extract header-only Lean 4.37 imports (optional `module`/`prelude`, then import statements).
 
@@ -1117,7 +1134,7 @@ def validate_specs(
     trusted_baseline: dict[str, Any],
     local_baseline: dict[str, Any],
     base_sha: str,
-    audited: set[str],
+    audited: set[str] | dict[str, set[str]],
     *,
     explicit_base_ref: bool = False,
     forbid_local_pins: bool = False,
@@ -1221,9 +1238,33 @@ def validate_specs(
         if len(thms) != len(set(thms)):
             errors.append(f"{name}: duplicate entries in theorem_names")
 
-        missing_audit = [t for t in thms if t not in audited]
+        sol_lib = sol.split(".", 1)[0]
+        if isinstance(audited, dict):
+            if sol_lib not in AUDIT_REPLAY_TARGETS:
+                errors.append(
+                    f"{name}: solution_module {sol!r} belongs to unknown library {sol_lib!r} "
+                    f"(expected one of {sorted(AUDIT_REPLAY_TARGETS)})"
+                )
+                continue
+            if sol_lib not in audited:
+                errors.append(
+                    f"{name}: missing audit declarations for library {sol_lib!r} "
+                    f"({AUDIT_REPLAY_TARGETS[sol_lib][1]})"
+                )
+                continue
+            lib_audited = audited[sol_lib]
+            audit_label = (
+                "Cascade/Audit.lean"
+                if sol_lib == "Cascade"
+                else ", ".join(AUDIT_REPLAY_TARGETS[sol_lib][1])
+            )
+        else:
+            lib_audited = audited
+            audit_label = "Cascade/Audit.lean"
+
+        missing_audit = [t for t in thms if t not in lib_audited]
         if missing_audit:
-            errors.append(f"{name}: theorems missing from Cascade/Audit.lean: {missing_audit}")
+            errors.append(f"{name}: theorems missing from {audit_label}: {missing_audit}")
 
         if name in baseline_specs:
             pin = baseline_specs[name]
@@ -2203,7 +2244,7 @@ def main() -> int:
         return 0
 
     specs = load_local_specs()
-    audited = load_audited_theorems()
+    audited = load_audited_theorems_by_library()
     trusted_baseline, local_baseline, base_sha = load_trusted_baseline(args.base_ref)
     validate_specs(
         specs,
