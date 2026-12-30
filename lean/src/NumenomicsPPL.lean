@@ -29,6 +29,9 @@ import NumenomicsPPL.V010EllipticalAsis
 import NumenomicsPPL.BijectorsV010
 import NumenomicsPPL.TruncCensSoundness
 import NumenomicsPPL.DistributionsV010
+import NumenomicsPPL.V010StructuralPasses
+import NumenomicsPPL.KroneckerGpV010
+import NumenomicsPPL.V010OmelyanSymplectic
 import NumenomicsPPL.Audit
 
 /-!
