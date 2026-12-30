@@ -2340,6 +2340,37 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.Transforms.BasinEvidence.chainBet_one_le
 #print axioms Cascade.Transforms.BasinEvidence.upperBet_one_valid
 #print axioms Cascade.Transforms.BasinEvidence.upperTest_one_reject
+#print axioms Cascade.Transforms.BasinEvidence.upperBet_one_duplicated_valid
+#print axioms Cascade.Transforms.BasinEvidence.upperBet_two_duplicated_fails
+#print axioms Cascade.Transforms.BasinEvidence.givenFit_eValue
+#print axioms Cascade.Transforms.BasinEvidence.pilotFrozen_from_prod_evalue
+#print axioms Cascade.Transforms.BasinEvidence.splitChainCrossFit_from_prod_evalue
+#print axioms Cascade.Transforms.BasinEvidence.crossfit_reference_bias_counterexample
+#print axioms Cascade.Transforms.BasinEvidence.frozen_reference_valid
+#print axioms Cascade.Transforms.BasinEvidence.EValue.prod_indep
+#print axioms Cascade.Transforms.BasinEvidence.upperBet_indep_chains_product_evalue
+#print axioms Cascade.Transforms.BasinEvidence.upperTest_indep_chains_product_evalue
+#print axioms Cascade.Transforms.BasinEvidence.prod_upperTest_indep_chains_evalue
+#print axioms Cascade.Transforms.BasinEvidence.upperBetIndepChains_measurable
+#print axioms Cascade.Transforms.BasinEvidence.upperBetIndepChains_nonneg
+#print axioms Cascade.Transforms.BasinEvidence.upperBetIndepChains_mono
+#print axioms Cascade.Transforms.BasinEvidence.chainsIndep_of_raw_iIndepFun
+#print axioms Cascade.Transforms.BasinEvidence.indepChains_upperBet_bias_budget
+#print axioms Cascade.Transforms.BasinEvidence.chain_product_upperBet_valid
+#print axioms Cascade.Transforms.BasinEvidence.indepChains_upperBet_biased_evalue
+#print axioms Cascade.Transforms.BasinEvidence.unmix_one_valid
+#print axioms Cascade.Transforms.BasinEvidence.indepChains_unmixed_fails
+#print axioms Cascade.Transforms.BasinEvidence.EValue.reject_ennreal
+#print axioms Cascade.Transforms.BasinEvidence.wrong_drop_of_evalues
+#print axioms Cascade.Transforms.BasinEvidence.wrong_drop_of_evalues_ennreal
+#print axioms Cascade.Transforms.BasinEvidence.lowerTest_eValue
+#print axioms Cascade.Transforms.BasinEvidence.dependent_upperBet_reject_ennreal
+#print axioms Cascade.Transforms.BasinEvidence.dependent_wrong_drop_measure_le
+#print axioms Cascade.Transforms.BasinEvidence.dependent_wrong_drop_measure_ennreal_le
+#print axioms Cascade.Transforms.BasinEvidence.dependent_multi_chain_wrong_drop_measure_le
+#print axioms Cascade.Transforms.BasinEvidence.dependent_multi_chain_wrong_drop_measure_ennreal_le
+#print axioms Cascade.Transforms.BasinEvidence.dependent_prod_chains_wrong_drop_measure_le
+#print axioms Cascade.Transforms.BasinEvidence.pilotFrozen_indepChains_wrong_drop_measure_le
 
 /-! ## Statistical Fisher metric promotion, generalized-eigenvalue spectral damping & capped warmup guard (`FisherDamping`) -/
 
