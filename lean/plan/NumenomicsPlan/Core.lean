@@ -234,12 +234,13 @@ inductive NodeInfo where
   | transport (measureIdx : Nat) (family : Family) (frozen : Bool) (dim : Nat)
   | draws (lawIdx : Nat) (rootIdx : Nat) (rootName : String) (rootDim : Nat)
       (localDim : Nat) (nChains : Nat) (kernel : SamplerKernel)
-      (eliminated : Bool) (isBase : Bool)
+      (eliminated : Bool) (isBase : Bool) (rootNorm : NormTag)
   | bridgeLogZ (measureIdx : Nat) (drawsIdx : Nat)
-      (rootIdx : Nat) (rootName : String) (rootDim : Nat) (norm : NormTag)
+      (rootIdx : Nat) (rootName : String) (rootDim : Nat)
+      (nChains : Nat) (rootNorm : NormTag) (reqNorm : NormTag)
   | basinEvidence (measureIdx : Nat) (drawsIdx : Nat)
       (rootIdx : Nat) (rootName : String) (rootDim : Nat)
-      (nChains : Nat) (mode : BasinMode) (fitScheme : FitScheme)
+      (nChains : Nat) (mode : BasinMode) (fitScheme : FitScheme) (rootNorm : NormTag)
   deriving DecidableEq, Repr, Inhabited
 
 /-- Summary extracted from any measure-producing `NodeInfo` (`Target`, `Eliminate`, or `Pullback`). -/
@@ -266,17 +267,19 @@ def NodeInfo.asMeasureAt? (idx : Nat) : NodeInfo → Option MeasureMeta
 
 /-- Canonical estimand/output signature used by `checkRewrite`.
 * `baseMeasure` / `baseDraws`: ONLY base-space (`isBase = true`) measure/draw outputs are
-  accepted in `checkRewrite`, guaranteeing exact base-space law equality via `TargetsAgree`.
-* `bridgeLogZ`: normalizes to `(rootName, rootDim, norm)` — certifies exact `mass(rootTarget)`
-  invariance across `Eliminate` and arbitrarily nested `Pullback` rewrites, while preventing
-  silent `ExactNorm ↔ UpToConstant` provenance flips.
-* `basinEvidence`: preserves `(rootName, rootDim, nChains, mode, fitScheme)`. -/
+  accepted in `checkRewrite`, preserving `rootNorm` (and `nChains` for draws) so root
+  normalization flips and silent chain drops are rejected.
+* `bridgeLogZ`: preserves `(rootName, rootDim, nChains, rootNorm, reqNorm)` — certifies
+  exact `mass(rootTarget)` invariance across `Eliminate` and nested `Pullback` rewrites
+  while rejecting silent `n_chains` drops and `ExactNorm ↔ UpToConstant` root/request flips.
+* `basinEvidence`: preserves `(rootName, rootDim, nChains, mode, fitScheme, rootNorm)`. -/
 inductive NormalizedOutput where
-  | baseMeasure (rootName : String) (rootDim : Nat)
-  | baseDraws (rootName : String) (rootDim : Nat) (nChains : Nat)
-  | bridgeLogZ (rootName : String) (rootDim : Nat) (norm : NormTag)
+  | baseMeasure (rootName : String) (rootDim : Nat) (rootNorm : NormTag)
+  | baseDraws (rootName : String) (rootDim : Nat) (nChains : Nat) (rootNorm : NormTag)
+  | bridgeLogZ (rootName : String) (rootDim : Nat) (nChains : Nat)
+      (rootNorm : NormTag) (reqNorm : NormTag)
   | basinEvidence (rootName : String) (rootDim : Nat) (nChains : Nat)
-      (mode : BasinMode) (fitScheme : FitScheme)
+      (mode : BasinMode) (fitScheme : FitScheme) (rootNorm : NormTag)
   deriving DecidableEq, Repr, Inhabited
 
 /-- Structured checker errors with exact node indices and drift classifications. -/
@@ -498,20 +501,20 @@ def checkNode (infos : Array NodeInfo) (idx : Nat) (node : PlanNode) : Except Ch
         | none => .error (.expectedMeasure idx measureIdx)
         | some mmeta =>
           .ok (.draws measureIdx mmeta.rootIdx mmeta.rootName mmeta.rootDim mmeta.localDim
-            nChains kernel mmeta.eliminated mmeta.isBase)
+            nChains kernel mmeta.eliminated mmeta.isBase mmeta.norm)
   | .pushForward drawsIdx transportIdx =>
     match infos[drawsIdx]? with
     | none => .error (.refOutOfRange idx drawsIdx)
-    | some (.draws lawIdx _ _ _ _ nChains kernel _ _) =>
+    | some (.draws lawIdx _ _ _ _ nChains kernel _ _ _) =>
       match infos[lawIdx]? with
-      | some (.pullbackMeasure pbParent pbTransport _ pbRootIdx pbRootName pbRootDim pbLocalDim pbElim _) =>
+      | some (.pullbackMeasure pbParent pbTransport _ pbRootIdx pbRootName pbRootDim pbLocalDim pbElim pbNorm) =>
         if pbTransport != transportIdx then
           .error (.pushForwardTransportMismatch idx pbTransport transportIdx)
         else
           let parentIsBase := match infos[pbParent]? with
             | some (.baseMeasure _ _ _) => true
             | _ => false
-          .ok (.draws pbParent pbRootIdx pbRootName pbRootDim pbLocalDim nChains kernel pbElim parentIsBase)
+          .ok (.draws pbParent pbRootIdx pbRootName pbRootDim pbLocalDim nChains kernel pbElim parentIsBase pbNorm)
       | _ => .error (.pushForwardRequiresPullback idx drawsIdx lawIdx)
     | some _ => .error (.expectedDraws idx drawsIdx)
   | .bridgeLogZ measureIdx drawsIdx reqNorm =>
@@ -523,13 +526,14 @@ def checkNode (infos : Array NodeInfo) (idx : Nat) (node : PlanNode) : Except Ch
       | some mmeta =>
         match infos[drawsIdx]? with
         | none => .error (.refOutOfRange idx drawsIdx)
-        | some (.draws lawIdx _ _ _ _ _ _ _ _) =>
+        | some (.draws lawIdx _ _ _ _ nChains _ _ _ _) =>
           if lawIdx != measureIdx then
             .error (.lawMismatch idx measureIdx lawIdx)
           else if reqNorm == .exactNorm && mmeta.norm != .exactNorm then
             .error (.normNotExact idx measureIdx)
           else
-            .ok (.bridgeLogZ measureIdx drawsIdx mmeta.rootIdx mmeta.rootName mmeta.rootDim reqNorm)
+            .ok (.bridgeLogZ measureIdx drawsIdx mmeta.rootIdx mmeta.rootName mmeta.rootDim
+              nChains mmeta.norm reqNorm)
         | some _ => .error (.expectedDraws idx drawsIdx)
   | .basinEvidence measureIdx drawsIdx mode fitScheme =>
     match infos[measureIdx]? with
@@ -540,7 +544,7 @@ def checkNode (infos : Array NodeInfo) (idx : Nat) (node : PlanNode) : Except Ch
       | some mmeta =>
         match infos[drawsIdx]? with
         | none => .error (.refOutOfRange idx drawsIdx)
-        | some (.draws lawIdx _ _ _ _ nChains _ _ _) =>
+        | some (.draws lawIdx _ _ _ _ nChains _ _ _ _) =>
           if lawIdx != measureIdx then
             .error (.lawMismatch idx measureIdx lawIdx)
           else if mmeta.eliminated then
@@ -553,7 +557,7 @@ def checkNode (infos : Array NodeInfo) (idx : Nat) (node : PlanNode) : Except Ch
             .error (.invalidFitScheme idx fitScheme)
           else
             .ok (.basinEvidence measureIdx drawsIdx mmeta.rootIdx mmeta.rootName mmeta.rootDim
-              nChains mode fitScheme)
+              nChains mode fitScheme mmeta.norm)
         | some _ => .error (.expectedDraws idx drawsIdx)
 
 /-- Check nodes `0 .. k-1` recursively (structured for clean induction in `NumenomicsPlan.InferencePlan`). -/
@@ -733,16 +737,16 @@ def checkPlan (plan : InferencePlan) : Except CheckErr (Array NodeInfo) := do
 
 /-- Normalize one checked node summary to its rewrite-invariant output signature. -/
 def NodeInfo.normalize : NodeInfo → Option NormalizedOutput
-  | .baseMeasure name dim _ => some (.baseMeasure name dim)
+  | .baseMeasure name dim rootNorm => some (.baseMeasure name dim rootNorm)
   | .elimMeasure _ _ _ _ _ _ _ => none
   | .pullbackMeasure _ _ _ _ _ _ _ _ _ => none
   | .transport _ _ _ _ => none
-  | .draws _ _ rootName rootDim _ nChains _ _ isBase =>
-      if isBase then some (.baseDraws rootName rootDim nChains) else none
-  | .bridgeLogZ _ _ _ rootName rootDim norm =>
-      some (.bridgeLogZ rootName rootDim norm)
-  | .basinEvidence _ _ _ rootName rootDim nChains mode fitScheme =>
-      some (.basinEvidence rootName rootDim nChains mode fitScheme)
+  | .draws _ _ rootName rootDim _ nChains _ _ isBase rootNorm =>
+      if isBase then some (.baseDraws rootName rootDim nChains rootNorm) else none
+  | .bridgeLogZ _ _ _ rootName rootDim nChains rootNorm reqNorm =>
+      some (.bridgeLogZ rootName rootDim nChains rootNorm reqNorm)
+  | .basinEvidence _ _ _ rootName rootDim nChains mode fitScheme rootNorm =>
+      some (.basinEvidence rootName rootDim nChains mode fitScheme rootNorm)
 
 /-- Normalize outputs `0 .. k-1` recursively. -/
 def normalizeOutputsPrefix (infos : Array NodeInfo) (outputs : Array Nat) :
@@ -1163,7 +1167,7 @@ def reachCountFrozenBridge (plan : InferencePlan) (infos : Array NodeInfo) : Nat
   let reach := reachableNodes plan
   countReachableIdx infos.size reach fun i =>
     match infos[i]? with
-    | some (.bridgeLogZ measureIdx _ _ _ _ _) =>
+    | some (.bridgeLogZ measureIdx _ _ _ _ _ _ _) =>
       match infos[measureIdx]? with
       | some (.pullbackMeasure _ _ _ _ _ _ _ _ _) => true
       | _ => false
@@ -1367,7 +1371,7 @@ def checkTraceStep (stepIdx : Nat) (st : TraceState) (step : TraceStep) :
       .error (.unreachableLoweringNode stepIdx drawsNode)
     else
       match curInfos[drawsNode]? with
-      | some (.draws _ _ _ _ _ _ _ _ _) =>
+      | some (.draws _ _ _ _ _ _ _ _ _ _) =>
         if consumers.isEmpty ||
            !(consumers.toList.all fun s => !s.isEmpty) ||
            !namesDistinct consumers.toList then

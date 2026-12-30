@@ -54,6 +54,8 @@ tests = [
     ("rewrite reject: target swap", ["check-rewrite", str(fix / "rewrites/bad_target_swap.json")], 1, "REWRITE_ESTIMAND_MISMATCH"),
     ("rewrite reject: mode downgrade", ["check-rewrite", str(fix / "rewrites/bad_mode_downgrade.json")], 1, "REWRITE_ESTIMAND_MISMATCH"),
     ("rewrite reject: norm flip", ["check-rewrite", str(fix / "rewrites/bad_norm_flip.json")], 1, "REWRITE_ESTIMAND_MISMATCH"),
+    ("rewrite reject: base output norm flip", ["check-rewrite", str(fix / "rewrites/bad_base_norm_flip.json")], 1, "REWRITE_ESTIMAND_MISMATCH"),
+    ("rewrite reject: relative BridgeLogZ chain-count drop", ["check-rewrite", str(fix / "rewrites/bad_bridge_chains_drop.json")], 1, "REWRITE_ESTIMAND_MISMATCH"),
     # 3. check-trace
     ("trace: full 10-step trace", ["check-trace", str(fix / "traces/good_full_trace.json")], 0, None),
     ("trace reject: batch_width OOB", ["check-trace", str(fix / "traces/bad_batch_width_oob.json")], 1, "TRACE_BATCH_WIDTH_OUT_OF_RANGE"),
@@ -71,11 +73,15 @@ tests = [
     ("contract reject: uninitialized read", ["check-contract", str(fix / "contracts/bad_uninit_read.json")], 1, "CONTRACT_UNINITIALIZED_READ"),
     ("contract reject: norm not exact", ["check-contract", str(fix / "contracts/bad_norm_not_exact.json")], 1, "NORM_PROVENANCE_NOT_EXACT"),
     # 5. check-walnuts
-    ("walnuts: 30-case differential batch", ["check-walnuts", str(fix / "diffref/walnuts_good_batch.json")], 0, None),
+    ("walnuts: 29-case differential batch (k < 32)", ["check-walnuts", str(fix / "diffref/walnuts_good_batch.json")], 0, None),
     ("walnuts reject: drifted cap_halvings", ["check-walnuts", str(fix / "diffref/walnuts_bad_mismatch.json")], 1, "WALNUTS_DIFF_MISMATCH"),
+    ("walnuts reject: missing expected field", ["check-walnuts", str(fix / "diffref/walnuts_bad_missing_expected.json")], 1, "PARSE_ERROR"),
+    ("walnuts reject: rev_errors length != k", ["check-walnuts", str(fix / "diffref/walnuts_bad_rev_len_mismatch.json")], 1, "PARSE_ERROR"),
+    ("walnuts reject: shift overflow k >= 32", ["check-walnuts", str(fix / "diffref/walnuts_bad_shift_overflow.json")], 1, "PARSE_ERROR"),
     # 6. check-cert
     ("cert: 8-case exact-norm admission batch", ["check-cert", str(fix / "diffref/cert_good_batch.json")], 0, None),
     ("cert reject: Normal on Positive", ["check-cert", str(fix / "diffref/cert_bad_normal_positive.json")], 1, "CERT_ADMISSION_MISMATCH"),
+    ("cert reject: batch missing expected_admitted", ["check-cert", str(fix / "diffref/cert_bad_missing_expected.json")], 1, "PARSE_ERROR"),
 ]
 
 def run_one(case):

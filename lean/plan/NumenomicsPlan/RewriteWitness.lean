@@ -13,8 +13,10 @@ cost-modeling in the Lean TCB and zero Byzantine tamper-proofing overhead:
    targets an actual `Hmc` `Sample` node in `trace.final` itself with `1 ≤ batch_width ≤ n_chains`.
 3. **`checkTrace_estimands_sound`:** Composes `checkTrace_sound` directly with
    `NumenomicsPlan.checkRewrite_sound`.
-4. **`checkArenaStep_disjoint_sound`:** Every `ArenaReuse` step passing `checkArenaStep`
-   satisfies `arena_disjoint_write_sound` (zero write-read or write-write aliasing).
+4. **`checkArenaStep_disjoint_sound` & `checkArenaStep_writeWrite_disjoint_sound`:**
+   Every `ArenaReuse` step passing `checkArenaStep` satisfies both write/read preservation
+   (`arena_disjoint_write_sound`) and pairwise write/write disjointness + commutativity
+   (`arena_disjoint_writes_comm`).
 5. **Kernel-verified accidental-drift rejections** including `TRACE_BATCH_WIDTH_OUT_OF_RANGE`,
    `TRACE_REWRITE_AFTER_LOWERING`, `TRACE_ARENA_MOVED_BUFFER`, `TRACE_ARENA_CLOBBERED_READ`,
    `TRACE_ARENA_WRITE_CONFLICT`, `TRACE_ELIDE_LP_REQUIRES_HMC`, `TRACE_STATE_DEPENDENT_GUARD`,
@@ -287,14 +289,14 @@ private lemma checkTraceStep_preserves_norm {stepIdx : Nat}
       | some info =>
         simp only [hget] at hstep
         cases info with
-        | draws _ _ _ _ _ _ _ _ _ =>
+        | draws _ _ _ _ _ _ _ _ _ _ =>
           simp only at hstep
           split at hstep
           · cases hstep
           · cases hstep
             exact ⟨hcurCheck, fun _ => ⟨rfl, rfl, rfl⟩, fun _ h => h⟩
         | baseMeasure _ _ _ | elimMeasure _ _ _ _ _ _ _ | pullbackMeasure _ _ _ _ _ _ _ _ _
-        | transport _ _ _ _ | bridgeLogZ _ _ _ _ _ _ | basinEvidence _ _ _ _ _ _ _ _ => simp at hstep
+        | transport _ _ _ _ | bridgeLogZ _ _ _ _ _ _ _ _ | basinEvidence _ _ _ _ _ _ _ _ _ => simp at hstep
 
 private lemma checkTraceStepsPrefix_preserves_norm (steps : Array TraceStep)
     (init : TraceState) (hinit : checkPlan init.plan = .ok init.infos) :
@@ -565,7 +567,7 @@ theorem checkTrace_estimands_sound {envI envF : PlanEnv} {trace : RewriteTrace}
         OutputEstimandsMatch envI oI envF oF (norms[k]'hk) :=
   checkRewrite_sound (checkTrace_sound htrace) hrealI hrealF hagree
 
-/-- Soundness of verified `ArenaReuse` steps (`checkArenaStep_disjoint_sound`). -/
+/-- Write/read disjointness soundness of verified `ArenaReuse` steps (`checkArenaStep_disjoint_sound`). -/
 theorem checkArenaStep_disjoint_sound {buffers : Array ArenaBuffer} {reads writes : Array String}
     (hchk : checkArenaStep buffers reads writes = true)
     {rName wName : String} {rBuf wBuf : ArenaBuffer}
@@ -612,6 +614,90 @@ theorem checkArenaStep_disjoint_sound {buffers : Array ArenaBuffer} {reads write
       have hdisj : slicesDisjoint wBuf rBuf = true :=
         List.all_eq_true.mp (List.all_eq_true.mp hchk.2 wBuf hwIn) rBuf hrIn
       exact ⟨hdisj, fun mem vals => arena_disjoint_write_sound mem wBuf rBuf vals hdisj⟩
+
+private lemma allPairwiseDisjoint_getElem {bs : List ArenaBuffer}
+    (h : allPairwiseDisjoint bs = true) {i j : Nat}
+    (hi : i < bs.length) (hj : j < bs.length) (hlt : i < j) :
+    slicesDisjoint (bs[i]'hi) (bs[j]'hj) = true := by
+  induction bs generalizing i j with
+  | nil => cases hi
+  | cons b tl ih =>
+    simp only [allPairwiseDisjoint, Bool.and_eq_true] at h
+    cases i with
+    | zero =>
+      cases j with
+      | zero => omega
+      | succ j' =>
+        have hj' : j' < tl.length := Nat.lt_of_succ_lt_succ hj
+        exact List.all_eq_true.mp h.1 (tl[j']'hj') (List.getElem_mem hj')
+    | succ i' =>
+      cases j with
+      | zero => omega
+      | succ j' =>
+        exact ih h.2 (Nat.lt_of_succ_lt_succ hi) (Nat.lt_of_succ_lt_succ hj) (Nat.lt_of_succ_lt_succ hlt)
+
+private lemma mapM_length_and_getElem {α β : Type} {f : α → Option β} :
+    ∀ {l : List α} {bs : List β}, l.mapM f = some bs →
+      bs.length = l.length ∧
+      ∀ (i : Nat) (hi : i < l.length) (hb : i < bs.length), f (l[i]'hi) = some (bs[i]'hb)
+  | [], bs, h => by
+    simp only [List.mapM_nil, pure, Option.some.injEq] at h
+    subst h
+    exact ⟨rfl, fun _ hi => (Nat.not_lt_zero _ hi).elim⟩
+  | x :: xs, bs, h => by
+    simp only [List.mapM_cons, bind, Option.bind] at h
+    cases hx : f x with
+    | none => simp [hx] at h
+    | some bx =>
+      simp only [hx] at h
+      cases hxs : xs.mapM f with
+      | none => simp [hxs] at h
+      | some bxs =>
+        simp only [hxs, pure, Option.some.injEq] at h
+        subst h
+        obtain ⟨hlen, hget⟩ := mapM_length_and_getElem hxs
+        refine ⟨by simp [hlen], fun i hi hb => ?_⟩
+        cases i with
+        | zero => simpa using hx
+        | succ i' => exact hget i' (Nat.lt_of_succ_lt_succ hi) (Nat.lt_of_succ_lt_succ hb)
+
+/-- Write/write disjointness and commutativity soundness of verified `ArenaReuse` steps:
+distinct write positions `i < j` resolve to strictly disjoint slices whose writes commute
+under `writeSlice` (`arena_disjoint_writes_comm`). -/
+theorem checkArenaStep_writeWrite_disjoint_sound {buffers : Array ArenaBuffer}
+    {reads writes : Array String}
+    (hchk : checkArenaStep buffers reads writes = true)
+    {i j : Nat} (hi : i < writes.size) (hj : j < writes.size) (hlt : i < j)
+    {w₁ w₂ : ArenaBuffer}
+    (hf₁ : findBuffer? buffers.toList (writes[i]'hi) = some w₁)
+    (hf₂ : findBuffer? buffers.toList (writes[j]'hj) = some w₂) :
+    slicesDisjoint w₁ w₂ = true ∧
+    ∀ {α : Type} (mem : Nat → α) (v₁ : Fin w₁.len → α) (v₂ : Fin w₂.len → α),
+      writeSlice (writeSlice mem w₁ v₁) w₂ v₂ = writeSlice (writeSlice mem w₂ v₂) w₁ v₁ := by
+  unfold checkArenaStep at hchk
+  cases hrM : reads.toList.mapM (findBuffer? buffers.toList) with
+  | none => simp [hrM] at hchk
+  | some rBufs =>
+    cases hwM : writes.toList.mapM (findBuffer? buffers.toList) with
+    | none => simp [hrM, hwM] at hchk
+    | some wBufs =>
+      simp only [hrM, hwM, Bool.and_eq_true] at hchk
+      have hpw : allPairwiseDisjoint wBufs = true := hchk.1.2
+      obtain ⟨hlen, hget⟩ := mapM_length_and_getElem hwM
+      have hiL : i < writes.toList.length := by simpa using hi
+      have hjL : j < writes.toList.length := by simpa using hj
+      have hiB : i < wBufs.length := hlen.symm ▸ hiL
+      have hjB : j < wBufs.length := hlen.symm ▸ hjL
+      have h1 := hget i hiL hiB
+      have h2 := hget j hjL hjB
+      rw [Array.getElem_toList] at h1 h2
+      rw [hf₁] at h1; rw [hf₂] at h2
+      have hw1 : wBufs[i]'hiB = w₁ := (Option.some.inj h1).symm
+      have hw2 : wBufs[j]'hjB = w₂ := (Option.some.inj h2).symm
+      have hdisj : slicesDisjoint w₁ w₂ = true := by
+        rw [← hw1, ← hw2]
+        exact allPairwiseDisjoint_getElem hpw hiB hjB hlt
+      exact ⟨hdisj, fun mem v₁ v₂ => arena_disjoint_writes_comm mem w₁ w₂ v₁ v₂ hdisj⟩
 
 /-! ## Concrete Multi-Step Trace & Accidental-Drift Rejection Witnesses -/
 

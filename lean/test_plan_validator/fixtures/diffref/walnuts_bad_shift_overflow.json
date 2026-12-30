@@ -1,0 +1,10 @@
+{
+  "schema": "walnuts-diff/v1",
+  "cases": [
+    {
+      "op": "dyadic_steps",
+      "k": 32,
+      "expected": 1
+    }
+  ]
+}

@@ -47,11 +47,6 @@
       "expected": 2147483648
     },
     {
-      "op": "dyadic_steps",
-      "k": 32,
-      "expected": 1
-    },
-    {
       "op": "fold_step",
       "peaks": 3,
       "inside": false,

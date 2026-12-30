@@ -35,6 +35,7 @@ Verifies that EVERY public theorem across `NumenomicsPlan` (`Core`, `ContractCor
 #print axioms NumenomicsPlan.DiffRef.walnutsCapHalvings_le_self
 #print axioms NumenomicsPlan.DiffRef.walnutsCapHalvings_idempotent
 #print axioms NumenomicsPlan.DiffRef.walnutsDyadicSteps_bounds
+#print axioms NumenomicsPlan.DiffRef.walnutsDyadicSteps_exact_of_lt
 #print axioms NumenomicsPlan.DiffRef.walnutsDyadicSteps_capped_bounds
 #print axioms NumenomicsPlan.DiffRef.foldInsideStep_stay_inside
 #print axioms NumenomicsPlan.DiffRef.foldInsideStep_belowLow_resets
@@ -46,11 +47,11 @@ Verifies that EVERY public theorem across `NumenomicsPlan` (`Core`, `ContractCor
 #print axioms NumenomicsPlan.DiffRef.walnutsDeterministicStep_accepted_iff
 #print axioms NumenomicsPlan.DiffRef.checkExactNormAdmission_sound
 #print axioms NumenomicsPlan.DiffRef.cert_admitted_hierarchical_ok
-#print axioms NumenomicsPlan.DiffRef.cert_explicit_trunc_ok
+#print axioms NumenomicsPlan.DiffRef.cert_trunc_modifier_rejected
+#print axioms NumenomicsPlan.DiffRef.cert_args_out_of_domain_rejected
 #print axioms NumenomicsPlan.DiffRef.cert_raw_potential_rejected
 #print axioms NumenomicsPlan.DiffRef.cert_duplicate_prior_rejected
 #print axioms NumenomicsPlan.DiffRef.cert_normal_on_positive_rejected
-#print axioms NumenomicsPlan.DiffRef.cert_unnorm_trunc_rejected
 #print axioms NumenomicsPlan.DiffRef.cert_cyclic_dag_rejected
 
 -- 4. NumenomicsPlan.InferencePlan
@@ -100,12 +101,15 @@ Verifies that EVERY public theorem across `NumenomicsPlan` (`Core`, `ContractCor
 #print axioms NumenomicsPlan.badRewrite_targetSwap_rejected
 #print axioms NumenomicsPlan.badRewrite_modeDowngrade_rejected
 #print axioms NumenomicsPlan.badRewrite_normFlip_rejected
+#print axioms NumenomicsPlan.badRewrite_baseNormFlip_rejected
+#print axioms NumenomicsPlan.badRewrite_bridgeChainsDrop_rejected
 
 -- 5. NumenomicsPlan.RewriteWitness
 #print axioms NumenomicsPlan.RewriteWitness.checkTrace_sound
 #print axioms NumenomicsPlan.RewriteWitness.checkTrace_lowering_matches_final
 #print axioms NumenomicsPlan.RewriteWitness.checkTrace_estimands_sound
 #print axioms NumenomicsPlan.RewriteWitness.checkArenaStep_disjoint_sound
+#print axioms NumenomicsPlan.RewriteWitness.checkArenaStep_writeWrite_disjoint_sound
 #print axioms NumenomicsPlan.RewriteWitness.canonicalTrace_accepted
 #print axioms NumenomicsPlan.RewriteWitness.trace_elideLp_walnuts_rejected
 #print axioms NumenomicsPlan.RewriteWitness.trace_stateDependentGuard_rejected

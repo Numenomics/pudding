@@ -435,34 +435,39 @@ def InferencePlan.toSemanticJson (p : InferencePlan) : Lean.Json :=
   ]
 
 def NormalizedOutput.toJson : NormalizedOutput → Lean.Json
-  | .baseMeasure rootName rootDim =>
+  | .baseMeasure rootName rootDim rootNorm =>
       Lean.Json.mkObj [
         ("kind", .str "BaseMeasure"),
         ("root_target", .str rootName),
-        ("root_dim", Lean.toJson rootDim)
+        ("root_dim", Lean.toJson rootDim),
+        ("root_norm", .str rootNorm.toWire)
       ]
-  | .baseDraws rootName rootDim nChains =>
+  | .baseDraws rootName rootDim nChains rootNorm =>
       Lean.Json.mkObj [
         ("kind", .str "BaseDraws"),
         ("root_target", .str rootName),
         ("root_dim", Lean.toJson rootDim),
-        ("n_chains", Lean.toJson nChains)
+        ("n_chains", Lean.toJson nChains),
+        ("root_norm", .str rootNorm.toWire)
       ]
-  | .bridgeLogZ rootName rootDim norm =>
+  | .bridgeLogZ rootName rootDim nChains rootNorm reqNorm =>
       Lean.Json.mkObj [
         ("kind", .str "BridgeLogZ"),
         ("root_target", .str rootName),
         ("root_dim", Lean.toJson rootDim),
-        ("norm", .str norm.toWire)
+        ("n_chains", Lean.toJson nChains),
+        ("root_norm", .str rootNorm.toWire),
+        ("norm", .str reqNorm.toWire)
       ]
-  | .basinEvidence rootName rootDim nChains mode fitScheme =>
+  | .basinEvidence rootName rootDim nChains mode fitScheme rootNorm =>
       Lean.Json.mkObj [
         ("kind", .str "BasinEvidence"),
         ("root_target", .str rootName),
         ("root_dim", Lean.toJson rootDim),
         ("n_chains", Lean.toJson nChains),
         ("mode", .str mode.toWire),
-        ("fit_scheme", .str fitScheme.toWire)
+        ("fit_scheme", .str fitScheme.toWire),
+        ("root_norm", .str rootNorm.toWire)
       ]
 
 
@@ -633,17 +638,19 @@ def parseContractString (text : String) : Except String ContractProgram := do
 def expectedWalnutsSchema : String := "walnuts-diff/v1"
 def expectedCertSchema : String := "exact-norm-cert/v1"
 
-/-- One differential test case for `plan_validator check-walnuts`. -/
+/-- One differential test case for `plan_validator check-walnuts`.
+Every differential case requires an explicit `expected` value (missing `expected` is
+rejected at parse time rather than silently passing). -/
 inductive WalnutsDiffCase where
-  | capHalvings (maxHalvings : Nat) (expected : Option Nat)
-  | dyadicSteps (k : Nat) (expected : Option Nat)
+  | capHalvings (maxHalvings : Nat) (expected : Nat)
+  | dyadicSteps (k : Nat) (expected : Nat)
   | foldStep (peaks : Nat) (inside belowLow aboveHigh : Bool)
-      (expectedInside : Option Bool) (expectedPeaks : Option Nat)
+      (expectedInside : Bool) (expectedPeaks : Nat)
   | keepWalnuts (enable alwaysInProd : Bool) (lateWarmupDivergences nWarmup : Nat)
-      (expected : Option Bool)
-  | energyGuard (hStart hEnd : Int) (maxDh : Nat) (expected : Option Bool)
+      (expected : Bool)
+  | energyGuard (hStart hEnd : Int) (maxDh : Nat) (expected : Bool)
   | deterministicStep (k kMax fwdErr tol : Nat) (revErrors : List (Option Nat))
-      (expected : Option WalnutsStepVerdict)
+      (expected : WalnutsStepVerdict)
   deriving DecidableEq, Repr, Inhabited
 
 structure WalnutsDiffBatch where
@@ -661,71 +668,66 @@ structure WalnutsCaseResult where
   deriving Inhabited
 
 def evalWalnutsCase (idx : Nat) : WalnutsDiffCase → WalnutsCaseResult
-  | .capHalvings m exp? =>
+  | .capHalvings m exp =>
     let actual := walnutsCapHalvings m
-    let ok := match exp? with | none => true | some e => actual == e
+    let ok := actual == exp
     { idx, op := "cap_halvings", matched := ok,
       detail := Lean.Json.mkObj [
         ("case", Lean.toJson idx), ("op", .str "cap_halvings"),
-        ("max_halvings", Lean.toJson m), ("actual", Lean.toJson actual), ("matched", .bool ok)
+        ("max_halvings", Lean.toJson m), ("expected", Lean.toJson exp),
+        ("actual", Lean.toJson actual), ("matched", .bool ok)
       ],
-      mismatchMsg := if ok then none else some s!"case {idx} (cap_halvings m={m}): expected {exp?.getD 0}, got {actual}" }
-  | .dyadicSteps k exp? =>
+      mismatchMsg := if ok then none else some s!"case {idx} (cap_halvings m={m}): expected {exp}, got {actual}" }
+  | .dyadicSteps k exp =>
     let actual := walnutsDyadicSteps k
-    let ok := match exp? with | none => true | some e => actual == e
+    let ok := actual == exp
     { idx, op := "dyadic_steps", matched := ok,
       detail := Lean.Json.mkObj [
         ("case", Lean.toJson idx), ("op", .str "dyadic_steps"),
-        ("k", Lean.toJson k), ("actual", Lean.toJson actual), ("matched", .bool ok)
+        ("k", Lean.toJson k), ("expected", Lean.toJson exp),
+        ("actual", Lean.toJson actual), ("matched", .bool ok)
       ],
-      mismatchMsg := if ok then none else some s!"case {idx} (dyadic_steps k={k}): expected {exp?.getD 0}, got {actual}" }
-  | .foldStep peaks inside belowLow aboveHigh expIn? expPk? =>
+      mismatchMsg := if ok then none else some s!"case {idx} (dyadic_steps k={k}): expected {exp}, got {actual}" }
+  | .foldStep peaks inside belowLow aboveHigh expIn expPk =>
     let actIn := foldInsideStep inside belowLow aboveHigh
     let actPk := foldPeaksStep peaks inside belowLow aboveHigh
-    let okIn := match expIn? with | none => true | some e => actIn == e
-    let okPk := match expPk? with | none => true | some e => actPk == e
-    let ok := okIn && okPk
+    let ok := actIn == expIn && actPk == expPk
     { idx, op := "fold_step", matched := ok,
       detail := Lean.Json.mkObj [
         ("case", Lean.toJson idx), ("op", .str "fold_step"),
+        ("expected_inside", .bool expIn), ("expected_peaks", Lean.toJson expPk),
         ("actual_inside", .bool actIn), ("actual_peaks", Lean.toJson actPk), ("matched", .bool ok)
       ],
       mismatchMsg := if ok then none else
-        some s!"case {idx} (fold_step): got (inside={actIn}, peaks={actPk}), expected (inside={repr expIn?}, peaks={repr expPk?})" }
-  | .keepWalnuts en aip ldiv nw exp? =>
+        some s!"case {idx} (fold_step): got (inside={actIn}, peaks={actPk}), expected (inside={expIn}, peaks={expPk})" }
+  | .keepWalnuts en aip ldiv nw exp =>
     let actual := keepWalnuts en aip ldiv nw
-    let ok := match exp? with | none => true | some e => actual == e
+    let ok := actual == exp
     { idx, op := "keep_walnuts", matched := ok,
       detail := Lean.Json.mkObj [
         ("case", Lean.toJson idx), ("op", .str "keep_walnuts"),
-        ("actual", .bool actual), ("matched", .bool ok)
+        ("expected", .bool exp), ("actual", .bool actual), ("matched", .bool ok)
       ],
-      mismatchMsg := if ok then none else some s!"case {idx} (keep_walnuts): expected {exp?.getD false}, got {actual}" }
-  | .energyGuard hs he mdh exp? =>
+      mismatchMsg := if ok then none else some s!"case {idx} (keep_walnuts): expected {exp}, got {actual}" }
+  | .energyGuard hs he mdh exp =>
     let actual := walnutsEnergyGuard hs he mdh
-    let ok := match exp? with | none => true | some e => actual == e
+    let ok := actual == exp
     { idx, op := "energy_guard", matched := ok,
       detail := Lean.Json.mkObj [
         ("case", Lean.toJson idx), ("op", .str "energy_guard"),
-        ("actual", .bool actual), ("matched", .bool ok)
+        ("expected", .bool exp), ("actual", .bool actual), ("matched", .bool ok)
       ],
-      mismatchMsg := if ok then none else some s!"case {idx} (energy_guard): expected {exp?.getD false}, got {actual}" }
-  | .deterministicStep k kMax fwdErr tol revErrs exp? =>
+      mismatchMsg := if ok then none else some s!"case {idx} (energy_guard): expected {exp}, got {actual}" }
+  | .deterministicStep k kMax fwdErr tol revErrs exp =>
     let actual := walnutsDeterministicStep k kMax fwdErr tol revErrs
-    let ok := match exp? with | none => true | some e => actual == e
+    let ok := actual == exp
     { idx, op := "deterministic_step", matched := ok,
       detail := Lean.Json.mkObj [
         ("case", Lean.toJson idx), ("op", .str "deterministic_step"),
-        ("actual", .str actual.toWire), ("matched", .bool ok)
+        ("expected", .str exp.toWire), ("actual", .str actual.toWire), ("matched", .bool ok)
       ],
       mismatchMsg := if ok then none else
-        some s!"case {idx} (deterministic_step): expected {(exp?.map WalnutsStepVerdict.toWire).getD ""}, got {actual.toWire}" }
-
-private def parseOptNat (ctx : String) (obj : Std.TreeMap.Raw String Lean.Json compare) (key : String) :
-    Except String (Option Nat) :=
-  match obj.get? key with
-  | none => .ok none
-  | some j => some <$> parseExactNat s!"{ctx}.{key}" j
+        some s!"case {idx} (deterministic_step): expected {exp.toWire}, got {actual.toWire}" }
 
 private def parseOptBool (ctx : String) (obj : Std.TreeMap.Raw String Lean.Json compare) (key : String) :
     Except String (Option Bool) :=
@@ -752,57 +754,58 @@ def parseWalnutsCase (idx : Nat) (j : Lean.Json) : Except String WalnutsDiffCase
   let op ← parseExactString s!"{ctx}.op" (← getField ctx obj "op")
   match op with
   | "cap_halvings" =>
-    checkAllowedKeys ctx obj ["op", "max_halvings"] ["expected"]
+    checkExactKeys ctx obj ["op", "max_halvings", "expected"]
     .ok (.capHalvings
       (← parseExactNat s!"{ctx}.max_halvings" (← getField ctx obj "max_halvings"))
-      (← parseOptNat ctx obj "expected"))
+      (← parseExactNat s!"{ctx}.expected" (← getField ctx obj "expected")))
   | "dyadic_steps" =>
-    checkAllowedKeys ctx obj ["op", "k"] ["expected"]
-    .ok (.dyadicSteps
-      (← parseExactNat s!"{ctx}.k" (← getField ctx obj "k"))
-      (← parseOptNat ctx obj "expected"))
+    checkExactKeys ctx obj ["op", "k", "expected"]
+    let k ← parseExactNat s!"{ctx}.k" (← getField ctx obj "k")
+    if k >= 32 then
+      throw s!"{ctx}.k: shift amount k={k} out of valid Rust u32 shift domain (requires k < 32)"
+    .ok (.dyadicSteps k
+      (← parseExactNat s!"{ctx}.expected" (← getField ctx obj "expected")))
   | "fold_step" =>
-    checkAllowedKeys ctx obj ["op", "peaks", "inside", "below_low", "above_high"]
-      ["expected_inside", "expected_peaks"]
+    checkExactKeys ctx obj ["op", "peaks", "inside", "below_low", "above_high", "expected_inside", "expected_peaks"]
     .ok (.foldStep
       (← parseExactNat s!"{ctx}.peaks" (← getField ctx obj "peaks"))
       (← parseExactBool s!"{ctx}.inside" (← getField ctx obj "inside"))
       (← parseExactBool s!"{ctx}.below_low" (← getField ctx obj "below_low"))
       (← parseExactBool s!"{ctx}.above_high" (← getField ctx obj "above_high"))
-      (← parseOptBool ctx obj "expected_inside")
-      (← parseOptNat ctx obj "expected_peaks"))
+      (← parseExactBool s!"{ctx}.expected_inside" (← getField ctx obj "expected_inside"))
+      (← parseExactNat s!"{ctx}.expected_peaks" (← getField ctx obj "expected_peaks")))
   | "keep_walnuts" =>
-    checkAllowedKeys ctx obj ["op", "enable", "always_in_prod", "late_warmup_divergences", "n_warmup"]
-      ["expected"]
+    checkExactKeys ctx obj ["op", "enable", "always_in_prod", "late_warmup_divergences", "n_warmup", "expected"]
     .ok (.keepWalnuts
       (← parseExactBool s!"{ctx}.enable" (← getField ctx obj "enable"))
       (← parseExactBool s!"{ctx}.always_in_prod" (← getField ctx obj "always_in_prod"))
       (← parseExactNat s!"{ctx}.late_warmup_divergences" (← getField ctx obj "late_warmup_divergences"))
       (← parseExactNat s!"{ctx}.n_warmup" (← getField ctx obj "n_warmup"))
-      (← parseOptBool ctx obj "expected"))
+      (← parseExactBool s!"{ctx}.expected" (← getField ctx obj "expected")))
   | "energy_guard" =>
-    checkAllowedKeys ctx obj ["op", "h_start", "h_end", "max_dh"] ["expected"]
+    checkExactKeys ctx obj ["op", "h_start", "h_end", "max_dh", "expected"]
     .ok (.energyGuard
       (← parseExactInt s!"{ctx}.h_start" (← getField ctx obj "h_start"))
       (← parseExactInt s!"{ctx}.h_end" (← getField ctx obj "h_end"))
       (← parseExactNat s!"{ctx}.max_dh" (← getField ctx obj "max_dh"))
-      (← parseOptBool ctx obj "expected"))
+      (← parseExactBool s!"{ctx}.expected" (← getField ctx obj "expected")))
   | "deterministic_step" =>
-    checkAllowedKeys ctx obj ["op", "k", "k_max", "fwd_err", "tol", "rev_errors"] ["expected"]
-    let exp? ← match obj.get? "expected" with
-      | none => .ok none
-      | some ej => do
-        let s ← parseExactString s!"{ctx}.expected" ej
-        match WalnutsStepVerdict.ofWire? s with
-        | some v => .ok (some v)
-        | none => .error s!"{ctx}.expected: unknown verdict '{s}'"
-    .ok (.deterministicStep
-      (← parseExactNat s!"{ctx}.k" (← getField ctx obj "k"))
-      (← parseExactNat s!"{ctx}.k_max" (← getField ctx obj "k_max"))
+    checkExactKeys ctx obj ["op", "k", "k_max", "fwd_err", "tol", "rev_errors", "expected"]
+    let k ← parseExactNat s!"{ctx}.k" (← getField ctx obj "k")
+    let kMax ← parseExactNat s!"{ctx}.k_max" (← getField ctx obj "k_max")
+    if k > kMax then
+      throw s!"{ctx}.k: dyadic level k={k} exceeds k_max={kMax}"
+    let revErrs ← parseOptNatList s!"{ctx}.rev_errors" (← getField ctx obj "rev_errors")
+    if revErrs.length != k then
+      throw s!"{ctx}.rev_errors: expected length {k} (one reverse trial per coarser level 0..k-1 matching nuts.rs), got {revErrs.length}"
+    let expStr ← parseExactString s!"{ctx}.expected" (← getField ctx obj "expected")
+    let exp ← match WalnutsStepVerdict.ofWire? expStr with
+      | some v => .ok v
+      | none => .error s!"{ctx}.expected: unknown verdict '{expStr}'"
+    .ok (.deterministicStep k kMax
       (← parseExactNat s!"{ctx}.fwd_err" (← getField ctx obj "fwd_err"))
       (← parseExactNat s!"{ctx}.tol" (← getField ctx obj "tol"))
-      (← parseOptNatList s!"{ctx}.rev_errors" (← getField ctx obj "rev_errors"))
-      exp?)
+      revErrs exp)
   | other => .error s!"{ctx}.op: unknown walnuts differential op '{other}'"
 
 def parseWalnutsBatchString (text : String) : Except String WalnutsDiffBatch := do
@@ -871,7 +874,7 @@ private def parseCertFactor (ctx : String) (j : Lean.Json) : Except String CertF
     .ok .rawPotential
   | "PriorDist" =>
     checkAllowedKeys ctx obj ["kind", "target", "family"]
-      ["modifier", "trunc_norm_explicit", "parents"]
+      ["modifier", "args_in_domain", "parents"]
     let target ← parseExactNat s!"{ctx}.target" (← getField ctx obj "target")
     let famStr ← parseExactString s!"{ctx}.family" (← getField ctx obj "family")
     let fam ← match CertDistFamily.ofWire? famStr with
@@ -884,13 +887,13 @@ private def parseCertFactor (ctx : String) (j : Lean.Json) : Except String CertF
         match CertModifier.ofWire? ms with
         | some m => .ok m
         | none => .error s!"{ctx}.modifier: unknown modifier '{ms}'"
-    let truncExp ← match obj.get? "trunc_norm_explicit" with
-      | none => .ok false
-      | some tj => parseExactBool s!"{ctx}.trunc_norm_explicit" tj
+    let argsInDomain ← match obj.get? "args_in_domain" with
+      | none => .ok true
+      | some aj => parseExactBool s!"{ctx}.args_in_domain" aj
     let parents ← match obj.get? "parents" with
       | none => .ok #[]
       | some pj => parseNatArray s!"{ctx}.parents" pj
-    .ok (.priorDist target fam mod truncExp parents)
+    .ok (.priorDist target fam mod argsInDomain parents)
   | other => .error s!"{ctx}.kind: unknown factor kind '{other}'"
 
 private def parseCertFactors (ctx : String) (j : Lean.Json) : Except String (Array CertFactor) := do
@@ -902,18 +905,25 @@ private def parseCertFactors (ctx : String) (j : Lean.Json) : Except String (Arr
     out := out.push (← parseCertFactor s!"{ctx}[{i}]" arr[i]!)
   .ok out
 
-def parseCertCase (idx : Nat) (j : Lean.Json) : Except String CertCheckCase := do
+def parseCertCase (idx : Nat) (requireExpected : Bool) (j : Lean.Json) : Except String CertCheckCase := do
   let ctx := s!"cases[{idx}]"
   let obj ← match j with
     | .obj m => .ok m
     | _ => .error s!"{ctx}: expected JSON object"
-  checkAllowedKeys ctx obj ["var_supports", "factors"] ["name", "expected_admitted"]
+  if requireExpected then
+    checkAllowedKeys ctx obj ["var_supports", "factors", "expected_admitted"] ["name"]
+  else
+    checkAllowedKeys ctx obj ["var_supports", "factors"] ["name", "expected_admitted"]
   let name ← match obj.get? "name" with
     | none => .ok s!"case_{idx}"
     | some nj => parseExactString s!"{ctx}.name" nj
   let varSupports ← parseCertSupports s!"{ctx}.var_supports" (← getField ctx obj "var_supports")
   let factors ← parseCertFactors s!"{ctx}.factors" (← getField ctx obj "factors")
-  let expectedAdmitted ← parseOptBool ctx obj "expected_admitted"
+  let expectedAdmitted ←
+    if requireExpected then
+      some <$> parseExactBool s!"{ctx}.expected_admitted" (← getField ctx obj "expected_admitted")
+    else
+      parseOptBool ctx obj "expected_admitted"
   .ok { name, input := { varSupports, factors }, expectedAdmitted }
 
 def parseCertBatchString (text : String) : Except String CertCheckBatch := do
@@ -922,7 +932,7 @@ def parseCertBatchString (text : String) : Except String CertCheckBatch := do
   | .arr a =>
     let mut out : Array CertCheckCase := Array.mkEmpty a.size
     for i in [:a.size] do
-      out := out.push (← parseCertCase i a[i]!)
+      out := out.push (← parseCertCase i true a[i]!)
     .ok { schema := expectedCertSchema, cases := out }
   | .obj m =>
     if m.contains "cases" then
@@ -935,10 +945,10 @@ def parseCertBatchString (text : String) : Except String CertCheckBatch := do
         | _ => .error "cert_batch.cases: expected JSON array"
       let mut out : Array CertCheckCase := Array.mkEmpty arr.size
       for i in [:arr.size] do
-        out := out.push (← parseCertCase i arr[i]!)
+        out := out.push (← parseCertCase i true arr[i]!)
       .ok { schema, cases := out }
     else
-      let single ← parseCertCase 0 j
+      let single ← parseCertCase 0 false j
       .ok { schema := expectedCertSchema, cases := #[single] }
   | _ => .error "cert_batch: expected JSON object or array"
 
@@ -947,14 +957,15 @@ def parseCertBatchString (text : String) : Except String CertCheckBatch := do
 
 private def planAssumedList : Array Lean.Json := #[
   .str "Rust emitted the plan snapshot faithfully (matching frozen, log_det, norm, var_supports, support_deps, kernel, mode, fit_scheme)",
+  .str "RealizesNode sample-law premise: each Sample node targets the normalized probability law of the corresponding unnormalized Cascade.targetMeasure / pullback / eliminated density (finite positive total mass 0 < Z < ∞; Cascade/Specs/PilotSpec.lean defines targetMeasure as an unnormalized measure)",
+  .str "RealizesNode pushforward & bridge-estimand premises: PushForward applies the exact forward map T of its frozen transport, and BridgeLogZ implements an estimator of (env.meas m).totalMass whenever law(draws) = measure",
   .str "Runtime transport parameters satisfy proved family preconditions (GroupWhitening edges / invertible AffineWhitening S with det S ≠ 0 / valid QuadraticShear)",
   .str "Eliminate pass denotes a valid fiberwise SoundRewrite for this target, var_supports truthfully marks Bounded/Discrete coordinates, and support_deps over-approximates cross-variable support references",
-  .str "Target density has finite positive total mass (0 < mass(target) < ∞); IEEE-754 finiteness and PilotFrozen runtime discipline hold",
-  .str "BasinEvidence runtime ratios satisfy MarginalSample (One) or BiasedIndepChainsSample with stated burn-in budget η ≥ 0 (IndepChains) given discarded PilotFrozen pilot chains"
+  .str "IEEE-754 finiteness, PilotFrozen runtime discipline, and BasinEvidence ratio hypotheses (MarginalSample for One; BiasedIndepChainsSample with stated burn-in budget η ≥ 0 for IndepChains) hold"
 ]
 
 private def rewriteAssumedList : Array Lean.Json :=
-  planAssumedList.push (.str "TargetsAgree: matching Target(name, dim, norm) nodes in before and after denote the exact same base density")
+  planAssumedList.push (.str "TargetsAgree: matching Target(name, dim, norm) nodes with identical (name, dim, norm) in before and after denote the exact same base unnormalized density measure")
 
 private def traceAssumedList : Array Lean.Json :=
   rewriteAssumedList.push (.str "Lowering trace flags (HoistInvariant.invariant_kind, HoistPosGuard flags, HoistGuard.state_dependent, and ArenaReuse slice offsets) truthfully reflect the lowered IR and runtime ScratchArena")
@@ -992,28 +1003,28 @@ private def diffRefClaimedByOptimizer : Array Lean.Json := #[
 private def describeProvedClaims (infos : Array NodeInfo) (outputs : Array Nat) : Array Lean.Json :=
   (outputs.toList.filterMap fun o =>
     match (infos[o]? : Option NodeInfo) with
-    | some (.bridgeLogZ _ _ _ rootName rootDim norm) =>
-        let kind := match norm with
+    | some (.bridgeLogZ _ _ _ rootName rootDim nChains rootNorm reqNorm) =>
+        let kind := match reqNorm with
           | .exactNorm => "AbsoluteEvidence (ExactNorm)"
           | .upToConstant => "RelativeLogZ (UpToConstant)"
-        some (.str s!"output[{o}] BridgeLogZ ({kind}) targets exact mass({rootName}, dim={rootDim}) across Eliminate + nested Pullback via NumenomicsPlan.checkPlan_bridgeLogZ_sound")
-    | some (.basinEvidence _ _ _ rootName rootDim nChains mode fitScheme) =>
+        some (.str s!"output[{o}] BridgeLogZ ({kind}, n_chains={nChains}, root_norm={rootNorm.toWire}): structural law-match, NormTag compatibility (ExactNorm demands ExactNorm root), and total-mass invariance mass(measure) = mass({rootName}, dim={rootDim}) across Eliminate + nested Pullback given Realizes (NumenomicsPlan.checkPlan_bridgeLogZ_sound)")
+    | some (.basinEvidence _ _ _ rootName rootDim nChains mode fitScheme rootNorm) =>
         match mode with
         | .one =>
-            some (.str s!"output[{o}] BasinEvidence(mode=One, fit_scheme={fitScheme.toWire}, n_chains={nChains}) on mass({rootName}, dim={rootDim}): averaged multi-tilt upperTest is an EValue on μ_pilot × μ_prod given MarginalSample (NumenomicsPlan.checkPlan_basinEvidence_sound)")
+            some (.str s!"output[{o}] BasinEvidence(mode=One, fit_scheme={fitScheme.toWire}, n_chains={nChains}, root_norm={rootNorm.toWire}) on mass({rootName}, dim={rootDim}): structural checks pass and averaged multi-tilt upperTest is an EValue on μ_pilot × μ_prod given Realizes + MarginalSample (NumenomicsPlan.checkPlan_basinEvidence_sound)")
         | .indepChains =>
-            some (.str s!"output[{o}] BasinEvidence(mode=IndepChains, fit_scheme={fitScheme.toWire}, n_chains={nChains}) on mass({rootName}, dim={rootDim}): averaged multi-tilt upperTestIndepChainsBiased is an EValue on μ_pilot × μ_prod given BiasedIndepChainsSample with burn-in budget η ≥ 0 (NumenomicsPlan.checkPlan_basinEvidence_sound)")
+            some (.str s!"output[{o}] BasinEvidence(mode=IndepChains, fit_scheme={fitScheme.toWire}, n_chains={nChains}, root_norm={rootNorm.toWire}) on mass({rootName}, dim={rootDim}): structural checks pass and averaged multi-tilt upperTestIndepChainsBiased is an EValue on μ_pilot × μ_prod given Realizes + BiasedIndepChainsSample with burn-in budget η ≥ 0 (NumenomicsPlan.checkPlan_basinEvidence_sound)")
         | .guardedIndepChains | .bulkEss => none
-    | some (.draws _ _ rootName rootDim localDim nChains kernel _ isBase) =>
+    | some (.draws _ _ rootName rootDim localDim nChains kernel _ isBase rootNorm) =>
         let space := if isBase then "base" else "transformed/reduced"
-        some (.str s!"output[{o}] Draws ({nChains} chains, kernel={kernel.toWire}) have exact {space}-space law (dim={localDim}) for {rootName} (root_dim={rootDim})")
+        some (.str s!"output[{o}] Draws ({nChains} chains, kernel={kernel.toWire}, root_norm={rootNorm.toWire}): structurally well-typed {space}-space draws (dim={localDim}) preserving total-mass correspondence with {rootName} (root_dim={rootDim}) given Realizes (NumenomicsPlan.checkPlan_sound)")
     | some (.baseMeasure name dim norm) =>
-        some (.str s!"output[{o}] Measure denotes base target {name} (dim={dim}, norm={norm.toWire})")
+        some (.str s!"output[{o}] Target({name}, dim={dim}, norm={norm.toWire}): structurally valid base unnormalized density measure given Realizes")
     | some (.elimMeasure _ pass _ rootName rootDim localDim norm) =>
         let reqSup := if pass.isDiscrete then "Discrete" else "Real"
-        some (.str s!"output[{o}] Eliminate(tag={pass.toWire}, {rootDim}→{localDim}, norm={norm.toWire}) preserves exact mass({rootName}) with Lean-checked {reqSup} eliminated supports and support-dependency admission")
+        some (.str s!"output[{o}] Eliminate(tag={pass.toWire}, {rootDim}→{localDim}, norm={norm.toWire}): preserves total mass({rootName}) with Lean-checked {reqSup} eliminated supports and support-dependency admission given Realizes")
     | some (.pullbackMeasure _ _ fam _ rootName rootDim localDim _ norm) =>
-        some (.str s!"output[{o}] Pullback({fam.toWire}, dim={localDim}, norm={norm.toWire}) preserves exact mass({rootName}, root_dim={rootDim})")
+        some (.str s!"output[{o}] Pullback({fam.toWire}, dim={localDim}, norm={norm.toWire}): preserves total mass({rootName}, root_dim={rootDim}) under frozen diffeomorphism with log_det=true given Realizes")
     | _ => none).toArray
 
 private def renderRejected (mode : String) (code : String) (msg : String)
@@ -1048,8 +1059,8 @@ private def renderRewriteAccepted (before after : InferencePlan)
     ("mode", .str "check-rewrite"),
     ("schema", .str after.schema),
     ("proved_if_assumptions_hold", .arr #[
-      .str "Both plans pass NumenomicsPlan.checkPlan and agree on every normalized output via NumenomicsPlan.checkRewrite_sound (exact mass(target) and NormTag for BridgeLogZ; exact base-space law for BaseMeasure/BaseDraws; matching target, n_chains, mode, and fit_scheme for BasinEvidence)",
-      .str "Non-base Measure/Draws outputs, silent n_chains drops, NormTag provenance flips, and mode downgrades are rejected"
+      .str "Both plans pass NumenomicsPlan.checkPlan and agree on every normalized output via NumenomicsPlan.checkRewrite_sound given Realizes + TargetsAgree (matching root Target(name, dim, norm), n_chains, NormTag, BasinMode, and FitScheme)",
+      .str "Non-base Measure/Draws outputs, silent n_chains changes (including on BridgeLogZ, Draws, and BasinEvidence), root or BridgeLogZ NormTag flips, and mode downgrades are rejected"
     ]),
     ("assumed", .arr rewriteAssumedList),
     ("claimed_by_optimizer", .arr planClaimedByOptimizer),
@@ -1069,7 +1080,7 @@ private def renderTraceAccepted (trace : RewriteTrace) (norms : Array Normalized
     ("proved_if_assumptions_hold", .arr #[
       .str "checkTrace certifies checkRewrite initial final = .ok norms (NumenomicsPlan.RewriteWitness.checkTrace_sound -> checkRewrite_sound)",
       .str "Strict rewrite-before-lowering phase order enforced: every ElideInteriorLogProb and PlateBatch step targets an Hmc Sample node in trace.final with 1 <= batch_width <= n_chains (NumenomicsPlan.RewriteWitness.checkTrace_lowering_matches_final)",
-      .str "All ArenaReuse steps satisfy single-step pairwise slice disjointness (NumenomicsPlan.RewriteWitness.checkArenaStep_disjoint_sound -> arena_disjoint_write_sound) plus multi-step moved-buffer and clobbered-read drift checks"
+      .str "All ArenaReuse steps satisfy single-step write/read preservation (checkArenaStep_disjoint_sound -> arena_disjoint_write_sound) and pairwise write/write disjointness + commutativity (checkArenaStep_writeWrite_disjoint_sound -> arena_disjoint_writes_comm), plus multi-step moved-buffer and clobbered-read drift checks"
     ]),
     ("assumed", .arr traceAssumedList),
     ("claimed_by_optimizer", .arr traceClaimedByOptimizer),

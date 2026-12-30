@@ -14,6 +14,7 @@
           "target": 0,
           "family": "HalfNormal",
           "modifier": "None",
+          "args_in_domain": true,
           "parents": []
         },
         {
@@ -21,6 +22,7 @@
           "target": 1,
           "family": "Normal",
           "modifier": "None",
+          "args_in_domain": true,
           "parents": [
             0
           ]
@@ -30,6 +32,7 @@
           "target": 2,
           "family": "Beta",
           "modifier": "None",
+          "args_in_domain": true,
           "parents": []
         }
       ],
@@ -101,7 +104,7 @@
       "expected_admitted": false
     },
     {
-      "name": "explicit_norm_trunc_accepted",
+      "name": "trunc_modifier_rejected_current_passcerts",
       "var_supports": [
         "Positive"
       ],
@@ -110,24 +113,22 @@
           "kind": "PriorDist",
           "target": 0,
           "family": "Normal",
-          "modifier": "Trunc",
-          "trunc_norm_explicit": true
+          "modifier": "Trunc"
         }
       ],
-      "expected_admitted": true
+      "expected_admitted": false
     },
     {
-      "name": "unnormalized_trunc_rejected",
+      "name": "args_out_of_domain_rejected",
       "var_supports": [
-        "Positive"
+        "Unconstrained"
       ],
       "factors": [
         {
           "kind": "PriorDist",
           "target": 0,
           "family": "Normal",
-          "modifier": "Trunc",
-          "trunc_norm_explicit": false
+          "args_in_domain": false
         }
       ],
       "expected_admitted": false

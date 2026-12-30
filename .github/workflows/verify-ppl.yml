@@ -10,6 +10,13 @@ on:
       - "lean/plan/NumenomicsPlan.lean"
       - "lean/cli/**"
       - "lean/test_plan_validator/**"
+      - "lean/src/Cascade/Specs/PilotSpec.lean"
+      - "lean/src/Cascade/Transforms/BasinEvidence.lean"
+      - "lean/src/Cascade/Transforms/ChildFunnels.lean"
+      - "lean/src/Cascade/Transforms/DependentBasinEvidence.lean"
+      - "lean/src/Cascade/Transforms/GroupWhitening.lean"
+      - "lean/src/Cascade/Transforms/Pullback.lean"
+      - "lean/src/Cascade/Transforms/Shear.lean"
       - "lean/src/Cascade/Transforms/TakahashiSelectedInverse.lean"
       - "lean/src/Cascade/Transforms/DynamicBlock.lean"
       - "lean/src/Cascade/Transforms/WoodburyExpressionCollapse.lean"
@@ -29,6 +36,13 @@ on:
       - "lean/plan/NumenomicsPlan.lean"
       - "lean/cli/**"
       - "lean/test_plan_validator/**"
+      - "lean/src/Cascade/Specs/PilotSpec.lean"
+      - "lean/src/Cascade/Transforms/BasinEvidence.lean"
+      - "lean/src/Cascade/Transforms/ChildFunnels.lean"
+      - "lean/src/Cascade/Transforms/DependentBasinEvidence.lean"
+      - "lean/src/Cascade/Transforms/GroupWhitening.lean"
+      - "lean/src/Cascade/Transforms/Pullback.lean"
+      - "lean/src/Cascade/Transforms/Shear.lean"
       - "lean/src/Cascade/Transforms/TakahashiSelectedInverse.lean"
       - "lean/src/Cascade/Transforms/DynamicBlock.lean"
       - "lean/src/Cascade/Transforms/WoodburyExpressionCollapse.lean"
@@ -298,8 +312,10 @@ jobs:
             --require-decl NumenomicsPlan.RewriteWitness.checkTrace_sound \
             --require-decl NumenomicsPlan.RewriteWitness.checkTrace_lowering_matches_final \
             --require-decl NumenomicsPlan.RewriteWitness.checkArenaStep_disjoint_sound \
+            --require-decl NumenomicsPlan.RewriteWitness.checkArenaStep_writeWrite_disjoint_sound \
             --require-decl NumenomicsPlan.Contract.checkContract_sound \
             --require-decl NumenomicsPlan.DiffRef.checkExactNormAdmission_sound \
+            --require-decl NumenomicsPlan.DiffRef.walnutsDyadicSteps_exact_of_lt \
             --require-decl NumenomicsPlan.DiffRef.keepWalnuts_spec
 
       - name: Save slean build cache
@@ -453,8 +469,10 @@ jobs:
             --require-decl NumenomicsPlan.RewriteWitness.checkTrace_sound \
             --require-decl NumenomicsPlan.RewriteWitness.checkTrace_lowering_matches_final \
             --require-decl NumenomicsPlan.RewriteWitness.checkArenaStep_disjoint_sound \
+            --require-decl NumenomicsPlan.RewriteWitness.checkArenaStep_writeWrite_disjoint_sound \
             --require-decl NumenomicsPlan.Contract.checkContract_sound \
             --require-decl NumenomicsPlan.DiffRef.checkExactNormAdmission_sound \
+            --require-decl NumenomicsPlan.DiffRef.walnutsDyadicSteps_exact_of_lt \
             --require-decl NumenomicsPlan.DiffRef.keepWalnuts_spec
 
       - name: Save Lean build cache

@@ -534,7 +534,11 @@ def BasinExperiment.sliceP (ex : BasinExperiment) (p : ex.Ω_pilot) (k : ex.κ) 
   nonneg i y := (ex.P k).nonneg i (p, y)
   meas i := ((ex.P k).meas i).comp (measurable_const.prodMk measurable_id)
 
-/-- Concrete mathematical interpretation environment for `inference-plan/v3` nodes. -/
+/-- Concrete mathematical interpretation environment for `inference-plan/v3` nodes.
+Note on `Cascade.targetMeasure` (`Cascade/Specs/PilotSpec.lean`): `targetMeasure ℓ` is the
+**unnormalized** density measure `volume.withDensity (fun θ => ENNReal.ofReal (Real.exp (ℓ θ)))`.
+Consequently `env.meas` and `env.drawsLaw` track unnormalized target measures whose normalized
+probability law (when `0 < totalMass < ∞`) is `(totalMass)⁻¹ • μ`. -/
 structure PlanEnv where
   targetLogDensity : (i : Nat) → Σ d : ℕ, (Fin d → ℝ) → ℝ
   meas : Nat → SpaceMeasure
@@ -543,7 +547,15 @@ structure PlanEnv where
   bridgeEstimand : Nat → ℝ≥0∞
   basinExp : Nat → BasinExperiment
 
-/-- Conditional node realization (`RealizesNode`) for all 8 ops in `inference-plan/v3`. -/
+/-- Conditional node realization (`RealizesNode`) for all 8 ops in `inference-plan/v3`.
+Explicit realization premises assumed about the runtime (reported under `assumed` in
+`plan_validator` receipts):
+* `sample`: `env.drawsLaw i = env.meas measureIdx` (the sampler targets the normalized law
+  corresponding to the unnormalized density measure `env.meas measureIdx`, assuming finite
+  positive total mass `0 < totalMass < ∞`).
+* `pushForward`: applies the exact forward diffeomorphism `tr.fwd` of the matching frozen transport.
+* `bridgeLogZ`: whenever `env.drawsLaw drawsIdx = env.meas measureIdx`, the bridge estimator
+  targets `(env.meas measureIdx).totalMass`. -/
 def RealizesNode (env : PlanEnv) (i : Nat) : PlanNode → Prop
   | .target _ dim _ =>
       ∃ (ℓ : (Fin dim → ℝ) → ℝ),
@@ -635,22 +647,22 @@ def InfoSound (env : PlanEnv) (nodes : Array PlanNode) (i : Nat) : NodeInfo → 
       (env.meas measureIdx).1 = dim ∧
       (frozen = true →
         ∃ tr : RealizedTransport dim fam, env.transport i = some ⟨dim, fam, tr⟩)
-  | .draws lawIdx rootIdx rootName rootDim _ nChains _ _ isBase =>
+  | .draws lawIdx rootIdx rootName rootDim _ nChains _ _ isBase rootNorm =>
       lawIdx < i ∧ rootIdx < i ∧ 0 < nChains ∧
-      (∃ rootNorm, nodes[rootIdx]? = some (.target rootName rootDim rootNorm)) ∧
+      nodes[rootIdx]? = some (.target rootName rootDim rootNorm) ∧
       env.drawsLaw i = env.meas lawIdx ∧
       (env.drawsLaw i).totalMass = (env.meas rootIdx).totalMass ∧
       (isBase = true → lawIdx = rootIdx)
-  | .bridgeLogZ measureIdx drawsIdx rootIdx rootName rootDim reqNorm =>
-      measureIdx < i ∧ drawsIdx < i ∧ rootIdx < i ∧
-      (∃ rootNorm, nodes[rootIdx]? = some (.target rootName rootDim rootNorm) ∧
-        (reqNorm = .exactNorm → rootNorm = .exactNorm)) ∧
+  | .bridgeLogZ measureIdx drawsIdx rootIdx rootName rootDim nChains rootNorm reqNorm =>
+      measureIdx < i ∧ drawsIdx < i ∧ rootIdx < i ∧ 0 < nChains ∧
+      nodes[rootIdx]? = some (.target rootName rootDim rootNorm) ∧
+      (reqNorm = .exactNorm → rootNorm = .exactNorm) ∧
       env.drawsLaw drawsIdx = env.meas measureIdx ∧
       (env.meas measureIdx).totalMass = (env.meas rootIdx).totalMass ∧
       env.bridgeEstimand i = (env.meas rootIdx).totalMass
-  | .basinEvidence measureIdx drawsIdx rootIdx rootName rootDim nChains mode fitScheme =>
+  | .basinEvidence measureIdx drawsIdx rootIdx rootName rootDim nChains mode fitScheme rootNorm =>
       measureIdx < i ∧ drawsIdx < i ∧ rootIdx < i ∧ 0 < nChains ∧
-      (∃ rootNorm, nodes[rootIdx]? = some (.target rootName rootDim rootNorm)) ∧
+      nodes[rootIdx]? = some (.target rootName rootDim rootNorm) ∧
       env.drawsLaw drawsIdx = env.meas measureIdx ∧
       (env.meas measureIdx).totalMass = (env.meas rootIdx).totalMass ∧
       (mode = .one ∨ mode = .indepChains) ∧
@@ -737,8 +749,8 @@ private lemma infoSound_measure {env : PlanEnv} {nodes : Array PlanNode}
       hmass, (fun h => by cases h), fun n d nt' ht => ?_⟩
     rw [hnodeP] at ht
     cases ht
-  | transport _ _ _ _ | draws _ _ _ _ _ _ _ _ _
-  | bridgeLogZ _ _ _ _ _ _ | basinEvidence _ _ _ _ _ _ _ _ =>
+  | transport _ _ _ _ | draws _ _ _ _ _ _ _ _ _ _
+  | bridgeLogZ _ _ _ _ _ _ _ _ | basinEvidence _ _ _ _ _ _ _ _ _ =>
     simp [NodeInfo.asMeasureAt?] at hm
 
 private lemma upperTest_slice (ex : BasinExperiment) (p : ex.Ω_pilot) :
@@ -944,7 +956,7 @@ private lemma checkNode_sound {env : PlanEnv} {nodes : Array PlanNode}
             · rw [hpbMeas, ← hmassParent, hmeasParent]
               exact tr.pullbackMeasureOf_totalMass p_parent hp_meas
           | baseMeasure _ _ _ | elimMeasure _ _ _ _ _ _ _ | pullbackMeasure _ _ _ _ _ _ _ _ _
-          | draws _ _ _ _ _ _ _ _ _ | bridgeLogZ _ _ _ _ _ _ | basinEvidence _ _ _ _ _ _ _ _ =>
+          | draws _ _ _ _ _ _ _ _ _ _ | bridgeLogZ _ _ _ _ _ _ _ _ | basinEvidence _ _ _ _ _ _ _ _ _ =>
             simp at hchk
   | sample measureIdx nChains kernel =>
     simp only [checkNode] at hchk
@@ -963,7 +975,7 @@ private lemma checkNode_sound {env : PlanEnv} {nodes : Array PlanNode}
         have hmSound := hprev measureIdx hltM
         rw [array_getElem_of_getElem?_some hgetM (hsize ▸ hltM)] at hmSound
         obtain ⟨hrootLe, hnodeR, _, hmassParent, hbase, _⟩ := infoSound_measure hmeta hmSound
-        exact ⟨hltM, Nat.lt_of_le_of_lt hrootLe hltM, hpos, ⟨mmeta.norm, hnodeR⟩,
+        exact ⟨hltM, Nat.lt_of_le_of_lt hrootLe hltM, hpos, hnodeR,
           hreal, by rw [hreal, hmassParent], hbase⟩
   | pushForward drawsIdx transportIdx =>
     simp only [checkNode] at hchk
@@ -975,7 +987,7 @@ private lemma checkNode_sound {env : PlanEnv} {nodes : Array PlanNode}
       have hdSound := hprev drawsIdx hltD
       rw [array_getElem_of_getElem?_some hgetD (hsize ▸ hltD)] at hdSound
       cases dInfo with
-      | draws lawIdx _ _ _ _ nChains _ _ _ =>
+      | draws lawIdx _ _ _ _ nChains _ _ _ _ =>
         cases hgetL : infos[lawIdx]? with
         | none => simp [hgetL] at hchk
         | some lInfo =>
@@ -1014,16 +1026,16 @@ private lemma checkNode_sound {env : PlanEnv} {nodes : Array PlanNode}
                   obtain ⟨_, hnodeP, _, _, _⟩ := hpSound
                   exact hparentBase nameP dimP normP hnodeP
                 | elimMeasure _ _ _ _ _ _ _ | pullbackMeasure _ _ _ _ _ _ _ _ _
-                | transport _ _ _ _ | draws _ _ _ _ _ _ _ _ _
-                | bridgeLogZ _ _ _ _ _ _ | basinEvidence _ _ _ _ _ _ _ _ =>
+                | transport _ _ _ _ | draws _ _ _ _ _ _ _ _ _ _
+                | bridgeLogZ _ _ _ _ _ _ _ _ | basinEvidence _ _ _ _ _ _ _ _ _ =>
                   simp at hbm
             exact ⟨Nat.lt_trans hltParent hltLawK, Nat.lt_trans hltRoot hltLawK, hnPos,
-              ⟨pbNorm, hnodeR⟩, hpfLaw, by rw [hpfLaw, hmassParent], hbaseCond⟩
-          | baseMeasure _ _ _ | elimMeasure _ _ _ _ _ _ _ | transport _ _ _ _ | draws _ _ _ _ _ _ _ _ _
-          | bridgeLogZ _ _ _ _ _ _ | basinEvidence _ _ _ _ _ _ _ _ =>
+              hnodeR, hpfLaw, by rw [hpfLaw, hmassParent], hbaseCond⟩
+          | baseMeasure _ _ _ | elimMeasure _ _ _ _ _ _ _ | transport _ _ _ _ | draws _ _ _ _ _ _ _ _ _ _
+          | bridgeLogZ _ _ _ _ _ _ _ _ | basinEvidence _ _ _ _ _ _ _ _ _ =>
             simp at hchk
       | baseMeasure _ _ _ | elimMeasure _ _ _ _ _ _ _ | pullbackMeasure _ _ _ _ _ _ _ _ _
-      | transport _ _ _ _ | bridgeLogZ _ _ _ _ _ _ | basinEvidence _ _ _ _ _ _ _ _ =>
+      | transport _ _ _ _ | bridgeLogZ _ _ _ _ _ _ _ _ | basinEvidence _ _ _ _ _ _ _ _ _ =>
         simp at hchk
   | bridgeLogZ measureIdx drawsIdx reqNorm =>
     simp only [checkNode] at hchk
@@ -1040,7 +1052,7 @@ private lemma checkNode_sound {env : PlanEnv} {nodes : Array PlanNode}
         | some dInfo =>
           simp only [hgetD] at hchk
           cases dInfo with
-          | draws lawIdx _ _ _ _ _ _ _ _ =>
+          | draws lawIdx _ _ _ _ nChains _ _ _ _ =>
             simp only at hchk
             split_ifs at hchk with hne hnorm
             cases hchk
@@ -1058,11 +1070,11 @@ private lemma checkNode_sound {env : PlanEnv} {nodes : Array PlanNode}
             obtain ⟨hrootLe, hnodeR, _, hmassEq, _, _⟩ := infoSound_measure hmeta hmSound
             have hdSound := hprev drawsIdx hltD
             rw [array_getElem_of_getElem?_some hgetD (hsize ▸ hltD)] at hdSound
-            obtain ⟨_, _, _, _, hdrawsEq, _, _⟩ := hdSound
-            exact ⟨hltM, hltD, Nat.lt_of_le_of_lt hrootLe hltM, ⟨mmeta.norm, hnodeR, hnormImp⟩,
+            obtain ⟨_, _, hnPos, _, hdrawsEq, _, _⟩ := hdSound
+            exact ⟨hltM, hltD, Nat.lt_of_le_of_lt hrootLe hltM, hnPos, hnodeR, hnormImp,
               hdrawsEq, hmassEq, (hreal hdrawsEq).trans hmassEq⟩
           | baseMeasure _ _ _ | elimMeasure _ _ _ _ _ _ _ | pullbackMeasure _ _ _ _ _ _ _ _ _
-          | transport _ _ _ _ | bridgeLogZ _ _ _ _ _ _ | basinEvidence _ _ _ _ _ _ _ _ =>
+          | transport _ _ _ _ | bridgeLogZ _ _ _ _ _ _ _ _ | basinEvidence _ _ _ _ _ _ _ _ _ =>
             simp at hchk
   | basinEvidence measureIdx drawsIdx mode fitScheme =>
     simp only [checkNode] at hchk
@@ -1079,7 +1091,7 @@ private lemma checkNode_sound {env : PlanEnv} {nodes : Array PlanNode}
         | some dInfo =>
           simp only [hgetD] at hchk
           cases dInfo with
-          | draws lawIdx _ _ _ _ nChains _ _ _ =>
+          | draws lawIdx _ _ _ _ nChains _ _ _ _ =>
             simp only at hchk
             split_ifs at hchk with hne helim hbulk hguard hfit
             cases hchk
@@ -1114,10 +1126,10 @@ private lemma checkNode_sound {env : PlanEnv} {nodes : Array PlanNode}
               unfold Cascade.Transforms.BasinEvidence.upperTestIndepChainsBiased
                 Cascade.Transforms.BasinEvidence.upperTestIndepChains
               simp
-            exact ⟨hltM, hltD, Nat.lt_of_le_of_lt hrootLe hltM, hnPos, ⟨mmeta.norm, hnodeR⟩,
+            exact ⟨hltM, hltD, Nat.lt_of_le_of_lt hrootLe hltM, hnPos, hnodeR,
               hdrawsEq, hmassEq, hmodeOk, hfitEq, by rw [hZeq, hmassEq], hEv, hMono, hIndepZero⟩
           | baseMeasure _ _ _ | elimMeasure _ _ _ _ _ _ _ | pullbackMeasure _ _ _ _ _ _ _ _ _
-          | transport _ _ _ _ | bridgeLogZ _ _ _ _ _ _ | basinEvidence _ _ _ _ _ _ _ _ =>
+          | transport _ _ _ _ | bridgeLogZ _ _ _ _ _ _ _ _ | basinEvidence _ _ _ _ _ _ _ _ _ =>
             simp at hchk
 
 private lemma checkNodesPrefix_sound {env : PlanEnv} {plan : InferencePlan}
@@ -1192,21 +1204,23 @@ theorem checkPlan_sound {env : PlanEnv} {plan : InferencePlan} {infos : Array No
           exact ⟨checkNodesPrefix_size hpref, checkNodesPrefix_sound hreal (Nat.le_refl _) hpref⟩
 
 /-- Corollary for `BridgeLogZ`: targets exact `mass(rootTarget)` across `Eliminate` and
-nested `Pullback` layers, AND guarantees `reqNorm = .exactNorm → rootNorm = .exactNorm`. -/
+nested `Pullback` layers, guarantees `0 < nChains`, and guarantees
+`reqNorm = .exactNorm → rootNorm = .exactNorm`. -/
 theorem checkPlan_bridgeLogZ_sound {env : PlanEnv} {plan : InferencePlan}
     {infos : Array NodeInfo}
     (hcheck : checkPlan plan = .ok infos) (hreal : Realizes env plan)
-    {i mIdx dIdx rootIdx rootDim : Nat} {rootName : String} {reqNorm : NormTag}
+    {i mIdx dIdx rootIdx rootDim nChains : Nat} {rootName : String} {rootNorm reqNorm : NormTag}
     (hi : i < infos.size)
-    (hinfo : infos[i]'hi = .bridgeLogZ mIdx dIdx rootIdx rootName rootDim reqNorm) :
-    (∃ rootNorm, plan.nodes[rootIdx]? = some (.target rootName rootDim rootNorm) ∧
-      (reqNorm = .exactNorm → rootNorm = .exactNorm)) ∧
+    (hinfo : infos[i]'hi = .bridgeLogZ mIdx dIdx rootIdx rootName rootDim nChains rootNorm reqNorm) :
+    0 < nChains ∧
+    plan.nodes[rootIdx]? = some (.target rootName rootDim rootNorm) ∧
+    (reqNorm = .exactNorm → rootNorm = .exactNorm) ∧
     env.drawsLaw dIdx = env.meas mIdx ∧
     env.bridgeEstimand i = (env.meas rootIdx).totalMass := by
   have hs := (checkPlan_sound hcheck hreal).2 i hi
   rw [hinfo] at hs
-  obtain ⟨_, _, _, hnodeR, hlaw, _, hest⟩ := hs
-  exact ⟨hnodeR, hlaw, hest⟩
+  obtain ⟨_, _, _, hnPos, hnodeR, hnormImp, hlaw, _, hest⟩ := hs
+  exact ⟨hnPos, hnodeR, hnormImp, hlaw, hest⟩
 
 /-- Corollary for production `BasinEvidence`: discharges `fitScheme = .pilotFrozen`,
 `mode ∈ {.one, .indepChains}`, exact root-target mass `Z`, averaged multi-tilt `EValue` at
@@ -1215,9 +1229,9 @@ theorem checkPlan_basinEvidence_sound {env : PlanEnv} {plan : InferencePlan}
     {infos : Array NodeInfo}
     (hcheck : checkPlan plan = .ok infos) (hreal : Realizes env plan)
     {i mIdx dIdx rootIdx rootDim nChains : Nat} {rootName : String}
-    {mode : BasinMode} {fitScheme : FitScheme}
+    {mode : BasinMode} {fitScheme : FitScheme} {rootNorm : NormTag}
     (hi : i < infos.size)
-    (hinfo : infos[i]'hi = .basinEvidence mIdx dIdx rootIdx rootName rootDim nChains mode fitScheme) :
+    (hinfo : infos[i]'hi = .basinEvidence mIdx dIdx rootIdx rootName rootDim nChains mode fitScheme rootNorm) :
     let ex := env.basinExp i
     0 < nChains ∧
     (mode = .one ∨ mode = .indepChains) ∧
@@ -1241,9 +1255,9 @@ theorem checkPlan_basinEvidence_wrong_drop {env : PlanEnv} {plan : InferencePlan
     {infos : Array NodeInfo}
     (hcheck : checkPlan plan = .ok infos) (hreal : Realizes env plan)
     {i mIdx dIdx rootIdx rootDim nChains : Nat} {rootName : String}
-    {mode : BasinMode} {fitScheme : FitScheme}
+    {mode : BasinMode} {fitScheme : FitScheme} {rootNorm : NormTag}
     (hi : i < infos.size)
-    (hinfo : infos[i]'hi = .basinEvidence mIdx dIdx rootIdx rootName rootDim nChains mode fitScheme)
+    (hinfo : infos[i]'hi = .basinEvidence mIdx dIdx rootIdx rootName rootDim nChains mode fitScheme rootNorm)
     {ι T : Type*} [Fintype ι] [Fintype T] [Nonempty T]
     (R : ι → Cascade.Transforms.BasinEvidence.Ratios ((env.basinExp i).Ω_pilot × (env.basinExp i).Ω_prod))
     (href : ∀ p l, (Cascade.Transforms.BasinEvidence.Ratios.slicePilot (R l) p).Reference
@@ -1293,13 +1307,13 @@ theorem checkPlan_basinEvidence_wrong_drop {env : PlanEnv} {plan : InferencePlan
 
 /-! ## Section 4: Generic Rewrite Equivalence (`checkRewrite_sound`) -/
 
-/-- Two environments agree on root targets when matching `Target(name, dim, _)` nodes denote
-the exact same base target measure. -/
+/-- Two environments agree on root targets when matching `Target(name, dim, nt)` nodes
+(with the exact same name, dimension, and `NormTag`) denote the exact same base target measure. -/
 def TargetsAgree (envB : PlanEnv) (before : InferencePlan)
     (envA : PlanEnv) (after : InferencePlan) : Prop :=
-  ∀ (i j : Nat) (name : String) (dim : Nat) (nB nA : NormTag),
-    before.nodes[i]? = some (.target name dim nB) →
-    after.nodes[j]? = some (.target name dim nA) →
+  ∀ (i j : Nat) (name : String) (dim : Nat) (nt : NormTag),
+    before.nodes[i]? = some (.target name dim nt) →
+    after.nodes[j]? = some (.target name dim nt) →
     envB.meas i = envA.meas j
 
 private lemma normalizeOutputsPrefix_spec {infos : Array NodeInfo} {outputs : Array Nat}
@@ -1356,13 +1370,13 @@ private lemma normalizeOutputsPrefix_spec {infos : Array NodeInfo} {outputs : Ar
 
 def OutputEstimandsMatch (envB : PlanEnv) (oB : Nat) (envA : PlanEnv) (oA : Nat) :
     NormalizedOutput → Prop
-  | .baseMeasure _ _ =>
+  | .baseMeasure _ _ _ =>
       envB.meas oB = envA.meas oA
-  | .baseDraws _ _ nChains =>
+  | .baseDraws _ _ nChains _ =>
       0 < nChains ∧ envB.drawsLaw oB = envA.drawsLaw oA
-  | .bridgeLogZ _ _ _ =>
-      envB.bridgeEstimand oB = envA.bridgeEstimand oA
-  | .basinEvidence _ _ nChains mode fitScheme =>
+  | .bridgeLogZ _ _ nChains _ _ =>
+      0 < nChains ∧ envB.bridgeEstimand oB = envA.bridgeEstimand oA
+  | .basinEvidence _ _ nChains mode fitScheme _ =>
       0 < nChains ∧
       (mode = .one ∨ mode = .indepChains) ∧
       fitScheme = .pilotFrozen ∧
@@ -1390,65 +1404,65 @@ private lemma outputEstimandsMatch_of_normalize {envB envA : PlanEnv}
     cases infoA with
     | baseMeasure nameA dimA normA =>
       simp [NodeInfo.normalize] at hNA
-      obtain ⟨rfl, rfl⟩ := hNA
+      obtain ⟨rfl, rfl, rfl⟩ := hNA
       obtain ⟨_, hnodeB, _, _, _⟩ := hSB
       obtain ⟨_, hnodeA, _, _, _⟩ := hSA
-      exact hagree oB oA nameA dimA normB normA hnodeB hnodeA
+      exact hagree oB oA nameA dimA normA hnodeB hnodeA
     | elimMeasure _ _ _ _ _ _ _ | pullbackMeasure _ _ _ _ _ _ _ _ _ | transport _ _ _ _
-    | draws _ _ _ _ _ _ _ _ _ | bridgeLogZ _ _ _ _ _ _ | basinEvidence _ _ _ _ _ _ _ _ =>
+    | draws _ _ _ _ _ _ _ _ _ _ | bridgeLogZ _ _ _ _ _ _ _ _ | basinEvidence _ _ _ _ _ _ _ _ _ =>
       simp [NodeInfo.normalize] at hNA
   | elimMeasure _ _ _ _ _ _ _ => simp [NodeInfo.normalize] at hNB
   | pullbackMeasure _ _ _ _ _ _ _ _ _ => simp [NodeInfo.normalize] at hNB
   | transport _ _ _ _ => simp [NodeInfo.normalize] at hNB
-  | draws lawB rootB nameB rdimB _ nChainsB _ _ isBaseB =>
+  | draws lawB rootB nameB rdimB _ nChainsB _ _ isBaseB rootNormB =>
     cases isBaseB with
     | false => simp [NodeInfo.normalize] at hNB
     | true =>
       simp [NodeInfo.normalize] at hNB
       subst hNB
       cases infoA with
-      | draws lawA rootA nameA rdimA _ nChainsA _ _ isBaseA =>
+      | draws lawA rootA nameA rdimA _ nChainsA _ _ isBaseA rootNormA =>
         cases isBaseA with
         | false => simp [NodeInfo.normalize] at hNA
         | true =>
           simp [NodeInfo.normalize] at hNA
-          obtain ⟨rfl, rfl, rfl⟩ := hNA
-          obtain ⟨_, _, hnPosB, ⟨nB, hnodeB⟩, hlawB, _, hbaseB⟩ := hSB
-          obtain ⟨_, _, _, ⟨nA, hnodeA⟩, hlawA, _, hbaseA⟩ := hSA
-          have hm := hagree rootB rootA nameA rdimA nB nA hnodeB hnodeA
+          obtain ⟨rfl, rfl, rfl, rfl⟩ := hNA
+          obtain ⟨_, _, hnPosB, hnodeB, hlawB, _, hbaseB⟩ := hSB
+          obtain ⟨_, _, _, hnodeA, hlawA, _, hbaseA⟩ := hSA
+          have hm := hagree rootB rootA nameA rdimA rootNormA hnodeB hnodeA
           exact ⟨hnPosB, by rw [hlawB, hlawA, hbaseB rfl, hbaseA rfl, hm]⟩
       | baseMeasure _ _ _ | elimMeasure _ _ _ _ _ _ _ | pullbackMeasure _ _ _ _ _ _ _ _ _
-      | transport _ _ _ _ | bridgeLogZ _ _ _ _ _ _ | basinEvidence _ _ _ _ _ _ _ _ =>
+      | transport _ _ _ _ | bridgeLogZ _ _ _ _ _ _ _ _ | basinEvidence _ _ _ _ _ _ _ _ _ =>
         simp [NodeInfo.normalize] at hNA
-  | bridgeLogZ _ _ rootB nameB rdimB reqNormB =>
+  | bridgeLogZ _ _ rootB nameB rdimB nChainsB rootNormB reqNormB =>
     simp [NodeInfo.normalize] at hNB
     subst hNB
     cases infoA with
-    | bridgeLogZ _ _ rootA nameA rdimA reqNormA =>
-      simp [NodeInfo.normalize] at hNA
-      obtain ⟨rfl, rfl, rfl⟩ := hNA
-      obtain ⟨_, _, _, ⟨nB, hnodeB, _⟩, _, _, hestB⟩ := hSB
-      obtain ⟨_, _, _, ⟨nA, hnodeA, _⟩, _, _, hestA⟩ := hSA
-      have hm := hagree rootB rootA nameA rdimA nB nA hnodeB hnodeA
-      dsimp only [OutputEstimandsMatch]
-      rw [hestB, hestA, hm]
-    | baseMeasure _ _ _ | elimMeasure _ _ _ _ _ _ _ | pullbackMeasure _ _ _ _ _ _ _ _ _
-    | transport _ _ _ _ | draws _ _ _ _ _ _ _ _ _ | basinEvidence _ _ _ _ _ _ _ _ =>
-      simp [NodeInfo.normalize] at hNA
-  | basinEvidence _ _ rootB nameB rdimB nChainsB modeB fitB =>
-    simp [NodeInfo.normalize] at hNB
-    subst hNB
-    cases infoA with
-    | basinEvidence _ _ rootA nameA rdimA nChainsA modeA fitA =>
+    | bridgeLogZ _ _ rootA nameA rdimA nChainsA rootNormA reqNormA =>
       simp [NodeInfo.normalize] at hNA
       obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := hNA
-      obtain ⟨_, _, _, hnPosB, ⟨nB, hnodeB⟩, _, _, hmodeB, hfitB, hZB, hEvB, _, _⟩ := hSB
-      obtain ⟨_, _, _, _, ⟨nA, hnodeA⟩, _, _, _, _, hZA, hEvA, _, _⟩ := hSA
-      have hm := hagree rootB rootA nameA rdimA nB nA hnodeB hnodeA
+      obtain ⟨_, _, _, hnPosB, hnodeB, _, _, _, hestB⟩ := hSB
+      obtain ⟨_, _, _, _, hnodeA, _, _, _, hestA⟩ := hSA
+      have hm := hagree rootB rootA nameA rdimA rootNormA hnodeB hnodeA
+      dsimp only [OutputEstimandsMatch]
+      exact ⟨hnPosB, by rw [hestB, hestA, hm]⟩
+    | baseMeasure _ _ _ | elimMeasure _ _ _ _ _ _ _ | pullbackMeasure _ _ _ _ _ _ _ _ _
+    | transport _ _ _ _ | draws _ _ _ _ _ _ _ _ _ _ | basinEvidence _ _ _ _ _ _ _ _ _ =>
+      simp [NodeInfo.normalize] at hNA
+  | basinEvidence _ _ rootB nameB rdimB nChainsB modeB fitB rootNormB =>
+    simp [NodeInfo.normalize] at hNB
+    subst hNB
+    cases infoA with
+    | basinEvidence _ _ rootA nameA rdimA nChainsA modeA fitA rootNormA =>
+      simp [NodeInfo.normalize] at hNA
+      obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ := hNA
+      obtain ⟨_, _, _, hnPosB, hnodeB, _, _, hmodeB, hfitB, hZB, hEvB, _, _⟩ := hSB
+      obtain ⟨_, _, _, _, hnodeA, _, _, _, _, hZA, hEvA, _, _⟩ := hSA
+      have hm := hagree rootB rootA nameA rdimA rootNormA hnodeB hnodeA
       dsimp only [OutputEstimandsMatch]
       exact ⟨hnPosB, hmodeB, hfitB, by rw [hZB, hZA, hm], hEvB, hEvA⟩
     | baseMeasure _ _ _ | elimMeasure _ _ _ _ _ _ _ | pullbackMeasure _ _ _ _ _ _ _ _ _
-    | transport _ _ _ _ | draws _ _ _ _ _ _ _ _ _ | bridgeLogZ _ _ _ _ _ _ =>
+    | transport _ _ _ _ | draws _ _ _ _ _ _ _ _ _ _ | bridgeLogZ _ _ _ _ _ _ _ _ =>
       simp [NodeInfo.normalize] at hNA
 
 /-- **Generic Rewrite Soundness Theorem (`checkRewrite_sound`):**
@@ -1684,6 +1698,18 @@ theorem badRewrite_normFlip_rejected :
     (checkRewrite
       { schema := expectedSchema, nodes := #[.target "a" 2 .exactNorm, .sample 0 4 .hmc, .bridgeLogZ 0 1 .exactNorm], outputs := #[2] }
       { schema := expectedSchema, nodes := #[.target "a" 2 .exactNorm, .sample 0 4 .hmc, .bridgeLogZ 0 1 .upToConstant], outputs := #[2] }).isOk = false := by
+  decide
+
+theorem badRewrite_baseNormFlip_rejected :
+    (checkRewrite
+      { schema := expectedSchema, nodes := #[.target "a" 2 .exactNorm], outputs := #[0] }
+      { schema := expectedSchema, nodes := #[.target "a" 2 .upToConstant], outputs := #[0] }).isOk = false := by
+  decide
+
+theorem badRewrite_bridgeChainsDrop_rejected :
+    (checkRewrite
+      { schema := expectedSchema, nodes := #[.target "a" 2 .upToConstant, .sample 0 4 .hmc, .bridgeLogZ 0 1 .upToConstant], outputs := #[2] }
+      { schema := expectedSchema, nodes := #[.target "a" 2 .upToConstant, .sample 0 1 .hmc, .bridgeLogZ 0 1 .upToConstant], outputs := #[2] }).isOk = false := by
   decide
 
 end NumenomicsPlan
