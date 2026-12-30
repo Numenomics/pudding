@@ -29,6 +29,9 @@ import NumenomicsPPL.V010EllipticalAsis
 import NumenomicsPPL.BijectorsV010
 import NumenomicsPPL.TruncCensSoundness
 import NumenomicsPPL.DistributionsV010
+import NumenomicsPPL.V010StructuralPasses
+import NumenomicsPPL.KroneckerGpV010
+import NumenomicsPPL.V010OmelyanSymplectic
 
 /-!
 # NumenomicsPPL axiom audit
@@ -939,3 +942,128 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.untruncatedHurdlePmf_tsum
 #print axioms NumenomicsPPL.untruncatedHurdlePmf_tsum_lt_one
 #print axioms NumenomicsPPL.untruncatedHurdlePmf_tsum_ne_one
+
+-- V010StructuralPasses (v0.10.0 Track 23B: Non-Gaussian Conjugacy, Thin-QR, Helmert Intercept-Mean, Partial Centering)
+#print axioms NumenomicsPPL.betaBinomPmf_nonneg
+#print axioms NumenomicsPPL.betaBinom_bayes_factorization
+#print axioms NumenomicsPPL.betaBinom_bayes_factorization_all
+#print axioms NumenomicsPPL.betaBinom_integral_eq
+#print axioms NumenomicsPPL.betaBinom_lintegral_eq
+#print axioms NumenomicsPPL.betaBinom_plate_factorization
+#print axioms NumenomicsPPL.betaBinom_plate_lintegral_eq
+#print axioms NumenomicsPPL.betaMarkovKernel_apply
+#print axioms NumenomicsPPL.isMarkovKernel_betaMarkovKernel
+#print axioms NumenomicsPPL.isMarkovKernel_betaBlockKernel
+#print axioms NumenomicsPPL.betaBlockKernel_apply
+#print axioms NumenomicsPPL.betaBinom_plate_fiberwise_sound
+#print axioms NumenomicsPPL.negBinMarginal_nonneg
+#print axioms NumenomicsPPL.negBinProdMarginal_nonneg
+#print axioms NumenomicsPPL.poissonProdPmf_eq
+#print axioms NumenomicsPPL.gammaPoisson_bayes_factorization
+#print axioms NumenomicsPPL.gammaPoisson_prod_bayes_factorization
+#print axioms NumenomicsPPL.gammaPoisson_integral_eq
+#print axioms NumenomicsPPL.gammaPoisson_prod_integral_eq
+#print axioms NumenomicsPPL.gammaKernel_apply
+#print axioms NumenomicsPPL.isMarkovKernel_gammaKernel
+#print axioms NumenomicsPPL.gammaPoisson_prod_fiberwise_sound
+#print axioms NumenomicsPPL.gammaPoisson_fiberwise_sound
+#print axioms NumenomicsPPL.dirichletNorm_pos
+#print axioms NumenomicsPPL.dirichletNorm_ratio_eq
+#print axioms NumenomicsPPL.dirichletMultinom_unnorm_factorization
+#print axioms NumenomicsPPL.dirichletMultinom_bayes_factorization
+#print axioms NumenomicsPPL.dirichletMultinom_logDensity_factorization
+#print axioms NumenomicsPPL.thinQR_linearPredictor_eq
+#print axioms NumenomicsPPL.stanScaledQR_eq
+#print axioms NumenomicsPPL.upperTriangular_det_eq_prod
+#print axioms NumenomicsPPL.upperTriangular_inv_log_abs_det
+#print axioms NumenomicsPPL.thinQR_changeOfVariables_map
+#print axioms NumenomicsPPL.thinQR_soundRewrite
+#print axioms NumenomicsPPL.helmertAug_transpose_mul_self
+#print axioms NumenomicsPPL.helmertAug_mul_transpose
+#print axioms NumenomicsPPL.helmertAug_abs_det
+#print axioms NumenomicsPPL.helmertAug_mulVec_cons
+#print axioms NumenomicsPPL.helmert_intercept_sum_sq_split
+#print axioms NumenomicsPPL.orthogonal_preserves_isoGaussian
+#print axioms NumenomicsPPL.helmert_isoGaussian_factorization
+#print axioms NumenomicsPPL.helmert_interceptMean_marginal
+#print axioms NumenomicsPPL.helmert_interceptMean_collapse_fiberwise
+#print axioms NumenomicsPPL.partialCenter_left_inv
+#print axioms NumenomicsPPL.partialCenter_right_inv
+#print axioms NumenomicsPPL.hasDerivAt_partialCenterFwd
+#print axioms NumenomicsPPL.partialCenter_log_abs_jac
+#print axioms NumenomicsPPL.partialCenter_pushforward_normal
+#print axioms NumenomicsPPL.partialCenter_zero_eq
+#print axioms NumenomicsPPL.partialCenter_one_eq
+#print axioms NumenomicsPPL.measurable_partialCenterPlateMap
+#print axioms NumenomicsPPL.partialCenter_pushforward_normal_plate
+#print axioms NumenomicsPPL.partialCenter_plate_sound
+#print axioms NumenomicsPPL.measurable_partialCenterMap
+#print axioms NumenomicsPPL.partialCenter_hierarchical_sound
+
+-- KroneckerGpV010 (v0.10.0 Track 23B: Kronecker 2D GP & Periodic / Matérn-1/2, 3/2, 5/2 PSD)
+#print axioms NumenomicsPPL.kron_mul_kron
+#print axioms NumenomicsPPL.kron_transpose
+#print axioms NumenomicsPPL.kron_orthogonal
+#print axioms NumenomicsPPL.kron_orthogonal_mul_transpose
+#print axioms NumenomicsPPL.kron_orthogonal_abs_det
+#print axioms NumenomicsPPL.kron_diag_add_noise
+#print axioms NumenomicsPPL.kron_add_noise_posDef
+#print axioms NumenomicsPPL.kron_add_noise_inv
+#print axioms NumenomicsPPL.kron_add_noise_det
+#print axioms NumenomicsPPL.kron_add_noise_logDet
+#print axioms NumenomicsPPL.kron_add_noise_quadForm
+#print axioms NumenomicsPPL.kron_mulVec_eq_matrix_sandwich
+#print axioms NumenomicsPPL.periodicKernel_posSemidef
+#print axioms NumenomicsPPL.periodicPrior_posDef
+#print axioms NumenomicsPPL.gaussianScaleMix0
+#print axioms NumenomicsPPL.gaussianScaleMix1
+#print axioms NumenomicsPPL.gaussianScaleMix2
+#print axioms NumenomicsPPL.matern12Kernel_posSemidef
+#print axioms NumenomicsPPL.matern12Prior_posDef
+#print axioms NumenomicsPPL.ouKernel1D_eq_matern12
+#print axioms NumenomicsPPL.ouKernel1D_posSemidef
+#print axioms NumenomicsPPL.ouPrior1D_posDef
+#print axioms NumenomicsPPL.matern32Kernel_posSemidef
+#print axioms NumenomicsPPL.matern32Prior_posDef
+#print axioms NumenomicsPPL.matern32Kernel1D_eq_matern32
+#print axioms NumenomicsPPL.matern32Kernel1D_posSemidef
+#print axioms NumenomicsPPL.matern32Prior1D_posDef
+#print axioms NumenomicsPPL.matern52Kernel_posSemidef
+#print axioms NumenomicsPPL.matern52Prior_posDef
+#print axioms NumenomicsPPL.matern52Kernel1D_eq_matern52
+#print axioms NumenomicsPPL.matern52Kernel1D_posSemidef
+#print axioms NumenomicsPPL.matern52Prior1D_posDef
+
+-- V010OmelyanSymplectic (v0.10.0 Track 23B: Omelyan-MN2 Symplectic Invariance & Warmup Sharpness Gate)
+#print axioms NumenomicsPPL.omelyanMn2_stage_weights
+#print axioms NumenomicsPPL.kickStep_add
+#print axioms NumenomicsPPL.kickStep_neg_cancel
+#print axioms NumenomicsPPL.kickStep_momFlip_conj
+#print axioms NumenomicsPPL.driftStep_add
+#print axioms NumenomicsPPL.driftStep_neg_cancel
+#print axioms NumenomicsPPL.driftStep_momFlip_conj
+#print axioms NumenomicsPPL.omelyanMn2Step_reversible
+#print axioms NumenomicsPPL.omelyanMn2Rollout_reversible
+#print axioms NumenomicsPPL.omelyanMn2Rollout_lambdaC_reversible
+#print axioms NumenomicsPPL.momFlip_measurePreserving
+#print axioms NumenomicsPPL.kickStep_measurePreserving
+#print axioms NumenomicsPPL.driftStep_measurePreserving
+#print axioms NumenomicsPPL.omelyanMn2Step_measurePreserving
+#print axioms NumenomicsPPL.omelyanMn2Rollout_measurePreserving
+#print axioms NumenomicsPPL.kickTangent_symplectic
+#print axioms NumenomicsPPL.driftTangent_symplectic
+#print axioms NumenomicsPPL.kickStep_hasFDerivAt
+#print axioms NumenomicsPPL.driftStep_hasFDerivAt
+#print axioms NumenomicsPPL.omelyanMn2Step_hasFDerivAt_symplectic
+#print axioms NumenomicsPPL.omelyanMn2Rollout_hasFDerivAt_symplectic
+#print axioms NumenomicsPPL.hamiltonian_momFlip
+#print axioms NumenomicsPPL.omelyanDeltaH_rev
+#print axioms NumenomicsPPL.omelyanMn2Rollout_mh_detailed_balance
+#print axioms NumenomicsPPL.omelyanMn2Rollout_symGuard_detailed_balance
+#print axioms NumenomicsPPL.omelyanMn2Rollout_symGuard_integral_balance
+#print axioms NumenomicsPPL.warmupSelectedKernel_isMarkov
+#print axioms NumenomicsPPL.warmupSelectedKernel_invariant
+#print axioms NumenomicsPPL.warmupSelectedKernel_iter_invariant
+#print axioms NumenomicsPPL.warmupSelectedKernel_soundRewrite
+#print axioms NumenomicsPPL.essAsisSharpnessGate_invariant
+#print axioms NumenomicsPPL.stateDependentKernelSwitch_breaks_invariance
