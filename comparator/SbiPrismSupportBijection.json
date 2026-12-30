@@ -1,0 +1,38 @@
+{
+  "challenge_module": "ComparatorChallenges.SbiPrismSupportBijection",
+  "solution_module": "Sbi.Prism.SupportBijection",
+  "theorem_names": [
+    "Prism.Support.Chart.strictMono",
+    "Prism.Support.Chart.bijective",
+    "Prism.Support.Chart.inverse_derivative",
+    "Prism.Support.Chart.normalized",
+    "Prism.Support.box_interior",
+    "Prism.Support.box_right",
+    "Prism.Support.box_derivative",
+    "Prism.Support.sigmoid_complement",
+    "Prism.Support.box_positive",
+    "Prism.Support.box_chart",
+    "Prism.Support.box_logJac",
+    "Prism.Support.stable_softplus",
+    "Prism.Support.shift_chart",
+    "Prism.Support.shift_logJac",
+    "Prism.Support.upper_chart",
+    "Prism.Support.upper_logJac",
+    "Prism.Support.clamp_counterexample",
+    "Prism.Support.affine_chart",
+    "Prism.Support.affine_logJac",
+    "Prism.Support.unnormalized_truncation_bias",
+    "Prism.Support.raw_evidence",
+    "Prism.Support.common_factor_cancels",
+    "Prism.Support.unequal_factor_counterexample",
+    "Prism.Support.gaussian_witness",
+    "Prism.Support.chart_witness"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

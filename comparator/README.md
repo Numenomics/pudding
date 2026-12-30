@@ -1,12 +1,16 @@
-# Comparator checks for Cascade and the referee
+# Comparator checks for Cascade, NumenomicsPPL, Sbi, and the referee
 
-The 24 JSON files list 610 proved theorem names (104 original Cascade and
+The 31 JSON files list 755 proved theorem names (104 original Cascade and
 Referee v2 theorems, 196 Cascade v0.6/v0.6.3 theorems, 27 Cascade v0.7.0
 theorems, 42 on basin evidence, 24 on coordinate symmetries, 2 on windows
 that the draws chose, 23 on children with a scale each, 12 on
 straight-line programs in batches, 14 on hidden Markov chains, 120 on
-skipping randomized WALNUTS and variable-depth stopped doubling trees, plus
-46 on general-metric SPD and palindromic `OmelyanMn2` skipping WALNUTS). Every
+skipping randomized WALNUTS and variable-depth stopped doubling trees, 46 on
+general-metric SPD and palindromic `OmelyanMn2` skipping WALNUTS, 88 across
+flagship `NumenomicsPPL` passes — `LogQuad` (25), `DenseGp` (8),
+`AlgRewrite` (39), and `HmmMarginal` (16) — plus 57 across flagship `Sbi`
+modules — `Calibration` (17), `Pfn.Core` (15), and
+`Prism.SupportBijection` (25)). Every
 spec pairs a separate statement-only challenge
 module (`ComparatorChallenges.<Name>` under
 [`../lean/challenges/ComparatorChallenges/`](../lean/challenges/ComparatorChallenges/))
@@ -27,32 +31,37 @@ with its proved `solution_module` under `lean/src/`:
 
 In Lean `v4.37.0`:
 
-- **3 of 24** challenge files (`DiscoveryScreen`, `IntraLogSumExpAndTreeV06`,
-  `RefereeRisk`) use `module` + `public import` + `@[expose] public section`.
-- **4 of 24** (`MultiChartTailBridge`, `MultiDriverCgtt`, `SplitHarmonicWindow`,
-  `WalnutsNutsBridge`) use legacy `import` because `Cascade.Specs.*` are not yet
-  Lean `module` files (`cannot import non-module ... from module`).
-- **17 of 24** (`AdaptiveWalnutsV06`, `AntitheticDefensiveV06`, `BasinEvidence`,
+- **4 of 31** challenge files (`DiscoveryScreen`, `IntraLogSumExpAndTreeV06`,
+  `RefereeRisk`, `SbiPrismSupportBijection`) use `module` + `public import` +
+  `@[expose] public section`.
+- **5 of 31** (`MultiChartTailBridge`, `MultiDriverCgtt`, `SbiCalibration`,
+  `SplitHarmonicWindow`, `WalnutsNutsBridge`) use legacy `import` because
+  `Cascade.Specs.*` are not yet Lean `module` files (`cannot import non-module
+  ... from module`).
+- **22 of 31** (`AdaptiveWalnutsV06`, `AntitheticDefensiveV06`, `BasinEvidence`,
   `CascadeV070`, `ChildFunnels`, `CoordinateSymmetry`,
   `FactorizedLiftAndFrozenIsV06`, `HiddenMarkov`, `MultiParentFunnelAndBasinV06`,
-  `PrincipledFixesV063`, `SchurCollapseV06`, `SelectedWindow`,
+  `PplAlgRewrite`, `PplDenseGp`, `PplHmmMarginal`, `PplLogQuad`,
+  `PrincipledFixesV063`, `SbiPfnCore`, `SchurCollapseV06`, `SelectedWindow`,
   `SharpTruncatedTvV06`, `SkippingWalnuts`, `SkippingWalnutsGeneralMetric`,
   `StraightLine`, `StructuralPassAndContractV06`) use
   legacy `import`, either because Lean `v4.37.0` computes a different
   `ReducibilityHints.regular` height under `module` vs non-`module` (e.g.,
   `peel`: `22` vs `23`, `signVec`: `5` vs `23`, which `Lake/Check/Compare.lean`'s
   strict `ConstantInfo` equality rejects even when `type` and `value` are
-  bit-for-bit identical) or because they import non-`module` `Cascade.*` /
-  Mathlib modules.
-- **Direct `lake comparator` note for `MultiDriverCgtt.json`**: `23/24` specs
-  target direct comparison against `ComparatorChallenges.*`. `MultiDriverCgtt.json`
-  passes pinned base-ref verification (`verify.py`), while direct comparison against
-  `ComparatorChallenges.MultiDriverCgtt` fails solely on `vecDotCLM` because
-  `src/Cascade/Transforms/MultiDriverCgtt.lean` calls `private lemma
-  vecDot_add_right` inside `vecDotCLM`'s `map_add'` field (which Lean mangles
-  to `_private.Cascade.Transforms.MultiDriverCgtt.0.vecDot_add_right`). Making
-  that lemma public or inlining its proof in a reviewed commit that bumps
-  `baseline.json` resolves it cleanly.
+  bit-for-bit identical) or because they import non-`module` `Cascade.*`,
+  `NumenomicsPPL.*`, `Sbi.*`, or Mathlib modules.
+- **Direct `lake comparator` note for `MultiDriverCgtt.json`, `PplDenseGp.json`,
+  and `PplHmmMarginal.json`**: `28/31` specs pass direct comparison against
+  `ComparatorChallenges.*`. These three specs pass pinned base-ref verification
+  (`verify.py`), while direct comparison against `ComparatorChallenges.*` fails
+  solely because a `def`'s `Prop` field calls a `private lemma` (which Lean
+  mangles with the module name): `vecDotCLM` → `vecDot_add_right` in
+  `MultiDriverCgtt.lean`, `reconstruct` → `conditional_meas` in
+  `NumenomicsPPL/DenseGp.lean`, and `discretePosteriorKernel` →
+  `measurable_discretePosteriorProb` in `NumenomicsPPL/HmmMarginal.lean`.
+  Making those helper lemmas public or inlining their proofs in a reviewed
+  commit that bumps `baseline.json` resolves direct comparison cleanly.
 
 The three [open challenges](#open-statements_only-community-challenges) are
 proposals without compiled statements, shipped JSON files or accepted proofs.
@@ -184,6 +193,13 @@ from `"solution_module"`) and is pinned in [`baseline.json`](baseline.json).
 | [`HiddenMarkov.json`](HiddenMarkov.json) | `Cascade.Transforms.HiddenMarkov` ([source](../lean/src/Cascade/Transforms/HiddenMarkov.lean)) | 14 | Likelihood of a hidden Markov chain: the recursion on logarithms, with weights that may be `-∞`, equals the rescaled recursion on probabilities; the backward sweep gives the posterior of states and transitions, which is the gradient in the log weights; range checks under which no product of a step underflows or overflows |
 | [`SkippingWalnuts.json`](SkippingWalnuts.json) | `Cascade.Kernels.SkippingWalnuts` ([source](../lean/src/Cascade/Kernels/SkippingWalnuts.lean)) | 120 | Non-finite trial skipping 1-step PMF, coarse-only log-ratio, and macro-step detailed balance; partial-domain dyadic micro-step trials and measurability; nonnegative-weight doubling and abstract `Stopped` terminal-tree detailed balance and restricted-support invariance; variable-depth stopped doubling tree growth law (`Growth`) with exact depth-telescoping `gen_total`, root invariance, measurability, and `log_path` ratio; concrete `ℝ^n × ℝ^n` total-leapfrog restricted-support phase-space and marginal invariance plus asymmetric-finiteness and early-stopping witnesses |
 | [`SkippingWalnutsGeneralMetric.json`](SkippingWalnutsGeneralMetric.json) | `Cascade.Kernels.SkippingWalnutsGeneralMetric` ([source](../lean/src/Cascade/Kernels/SkippingWalnutsGeneralMetric.lean)) | 46 | General SPD inverse-mass drift shears and 5-stage palindromic `OmelyanMn2` micro-stepping reversibility, volume preservation, and midpoint symmetry; general-metric `Law`, U-turn guard, and `log_path` ratio; discharged multivariate correlated Gaussian momentum partition function and `IsProbabilityMeasure` for every `invMass.PosDef`; restricted-support phase-space and correlated-Gaussian marginal invariance plus a non-diagonal `2 × 2` `OmelyanMn2` witness |
+| [`PplLogQuad.json`](PplLogQuad.json) | `NumenomicsPPL.LogQuad` ([source](../lean/src/NumenomicsPPL/LogQuad.lean)) | 25 | Sufficient-statistic Gaussian collapse, heteroscedastic centered scatter and West online recurrence equivalence, conditional Gaussian observation/prior anchoring, exact 1D Bochner/Lebesgue `LogQuad` marginalization, and `FiberwiseSoundRewrite` soundness for 1D and `BlockDiag` finite-plate Gaussian elimination |
+| [`PplDenseGp.json`](PplDenseGp.json) | `NumenomicsPPL.DenseGp` ([source](../lean/src/NumenomicsPPL/DenseGp.lean)) | 8 | Dense Gaussian process `Model` prior/noise SPD, joint-evidence-conditional factorization, exact log-marginal and tangent derivative, Matheron posterior reconstruction kernel, and `FiberwiseSoundRewrite` soundness (`denseGp_sound`, `denseGp_fiberwise`) |
+| [`PplAlgRewrite.json`](PplAlgRewrite.json) | `NumenomicsPPL.AlgRewrite` ([source](../lean/src/NumenomicsPPL/AlgRewrite.lean)) | 39 | Proof-carrying equational rewrite certificates (`AlgStep`, `AlgCert`, `AlgShiftCert`) lifting a.e. log-density rewrites to `SoundRewrite` and `SoundRewritePipeline` evidence preservation; distributive heteroscedastic group-quadratic SICM hoisting; hoisted Gram sufficient statistics and Jacobian-corrected `σ`-cancellation reparameterization; concrete non-vacuity witnesses |
+| [`PplHmmMarginal.json`](PplHmmMarginal.json) | `NumenomicsPPL.HmmMarginal` ([source](../lean/src/NumenomicsPPL/HmmMarginal.lean)) | 16 | Exact HMM forward DP equivalence, finite discrete marginalization `FiberwiseSoundRewrite` and posterior reconstruction kernel, sequential FFBS backward-sampling factorization, and single-sweep forward-backward (`α_pred · β`) deletion/LOO-CV marginal identities |
+| [`SbiCalibration.json`](SbiCalibration.json) | `Sbi.Calibration` ([source](../lean/src/Sbi/Calibration.lean)) | 17 | Split conformal calibration order-statistic equivalence, rank bounds, and exchangeable finite-sample coverage; CAP defensive importance sampling weight bounds, unbiased evidence estimation, and second-moment bound; exact square-root allocation law and integer step optimality |
+| [`SbiPfnCore.json`](SbiPfnCore.json) | `Sbi.Pfn.Core` ([source](../lean/src/Sbi/Pfn/Core.lean)) | 15 | Prior-fitted network conditional log-score optimality, set-prediction equivariance, epistemic projectivity and covariance sum, bar-distribution density/CDF/quantile law, partition log-regret, CRPS linear/Lomax wings, positive-affine predictive invariance, dyadic anchor simplex/ticket/rank, integer TV, omitted-family TV, and balanced coupling marginal preservation |
+| [`SbiPrismSupportBijection.json`](SbiPrismSupportBijection.json) | `Sbi.Prism.SupportBijection` ([source](../lean/src/Sbi/Prism/SupportBijection.lean)) | 25 | Smooth support coordinate `Chart` monotonicity, bijectivity, inverse derivative, and normalized density pushforward; logistic-box, exp-shift, upper-shift, and affine charts with log-Jacobians and stable softplus; clamping non-injectivity, unnormalized truncation bias, raw evidence bias, common-factor cancellation, and Gaussian/chart witnesses |
 
 The [Cascade audit](../lean/src/Cascade/Audit.lean) also covers the seven theorems in
 [Walnuts](../lean/src/Cascade/Kernels/Walnuts.lean), which the bridge imports. There is no separate

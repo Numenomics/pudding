@@ -1,0 +1,28 @@
+{
+  "challenge_module": "ComparatorChallenges.SbiPfnCore",
+  "solution_module": "Sbi.Pfn.Core",
+  "theorem_names": [
+    "Cascade.PriorFittedNetwork.conditional_log_score",
+    "Cascade.PriorFittedNetwork.set_predict_equivariant",
+    "Cascade.PriorFittedNetwork.epistemic_projective",
+    "Cascade.PriorFittedNetwork.epistemic_covariance_sum",
+    "Cascade.PriorFittedNetwork.partition_log_regret",
+    "Cascade.PriorFittedNetwork.crps_linear_piece",
+    "Cascade.PriorFittedNetwork.crps_lomax_wing",
+    "Cascade.PriorFittedNetwork.positive_affine_predictive",
+    "Cascade.PriorFittedNetwork.dyadic_anchor_simplex",
+    "Cascade.PriorFittedNetwork.unique_ticket",
+    "Cascade.PriorFittedNetwork.dyadic_order_rank",
+    "Cascade.PriorFittedNetwork.integer_tv_iff",
+    "Cascade.PriorFittedNetwork.omitted_family_tv",
+    "Cascade.PriorFittedNetwork.balanced_coupling_preserves_marginals",
+    "Cascade.PriorFittedNetwork.bar_law"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

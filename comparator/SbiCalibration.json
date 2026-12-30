@@ -1,0 +1,30 @@
+{
+  "challenge_module": "ComparatorChallenges.SbiCalibration",
+  "solution_module": "Sbi.Calibration",
+  "theorem_names": [
+    "Cascade.SbiCalibration.conformal_sorted_rank",
+    "Cascade.SbiCalibration.conformal_contains_iff",
+    "Cascade.SbiCalibration.conformal_rank_bounds",
+    "Cascade.SbiCalibration.conformal_count",
+    "Cascade.SbiCalibration.conformal_coverage",
+    "Cascade.SbiCalibration.cap_log_prob_block",
+    "Cascade.SbiCalibration.cap_weight_bounded",
+    "Cascade.SbiCalibration.cap_weight_bounded_likelihood",
+    "Cascade.SbiCalibration.cap_weight_unbiased",
+    "Cascade.SbiCalibration.cap_evidence_unbiased",
+    "Cascade.SbiCalibration.cap_second_moment",
+    "Cascade.SbiCalibration.sqrt_alloc_simplify",
+    "Cascade.SbiCalibration.sqrt_alloc_exact",
+    "Cascade.SbiCalibration.sqrt_alloc_fresh",
+    "Cascade.SbiCalibration.sqrt_alloc_rust_suboptimal",
+    "Cascade.SbiCalibration.sqrt_alloc_rust_k",
+    "Cascade.SbiCalibration.sqrt_alloc_integer_step"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

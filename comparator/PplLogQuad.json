@@ -1,0 +1,38 @@
+{
+  "challenge_module": "ComparatorChallenges.PplLogQuad",
+  "solution_module": "NumenomicsPPL.LogQuad",
+  "theorem_names": [
+    "NumenomicsPPL.sufficient_stats_normal_sum",
+    "NumenomicsPPL.logQuad_add",
+    "NumenomicsPPL.logQuad_complete_square",
+    "NumenomicsPPL.sufficient_stats_normal_weighted",
+    "NumenomicsPPL.weighted_scatter_shift",
+    "NumenomicsPPL.weighted_mean_moment",
+    "NumenomicsPPL.sufficient_stats_normal_weighted_centered",
+    "NumenomicsPPL.sufficient_stats_normal_weighted_empty",
+    "NumenomicsPPL.west_weighted_scatter_step",
+    "NumenomicsPPL.west_weighted_stats_exact",
+    "NumenomicsPPL.west_weighted_stats_perm",
+    "NumenomicsPPL.conditional_mean_obs_anchored",
+    "NumenomicsPPL.conditional_mean_obs_anchored_eq_precision",
+    "NumenomicsPPL.conditional_var_obs_anchored",
+    "NumenomicsPPL.conditional_var_obs_anchored_eq_precision",
+    "NumenomicsPPL.measurable_invPrec",
+    "NumenomicsPPL.exp_logQuad_eval_eq_marginal_mul_gaussianPDFReal",
+    "NumenomicsPPL.ofReal_exp_logQuad_eval_eq",
+    "NumenomicsPPL.logQuad_integral_eq",
+    "NumenomicsPPL.logQuad_lintegral_eq",
+    "NumenomicsPPL.gaussBlockKernel_apply",
+    "NumenomicsPPL.logQuad_eliminate_sound",
+    "NumenomicsPPL.logQuad_eliminate_fiberwise",
+    "NumenomicsPPL.logQuad_blockDiag_sound",
+    "NumenomicsPPL.logQuad_blockDiag_fiberwise"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}
