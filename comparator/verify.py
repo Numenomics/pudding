@@ -1417,11 +1417,17 @@ def select_shard(
 
 # Empirical CI replay durations (seconds on ubuntu-latest) used to balance shards.
 SPEC_RUNTIME_WEIGHTS: dict[str, int] = {
+    "PplDenseGp.json": 117,
+    "SbiPrismSupportBijection.json": 112,
+    "PplLogQuad.json": 104,
+    "SbiPfnCore.json": 88,
     "SkippingWalnutsGeneralMetric.json": 87,
     "SkippingWalnuts.json": 86,
     "CoordinateSymmetry.json": 77,
     "FactorizedLiftAndFrozenIsV06.json": 77,
     "ChildFunnels.json": 74,
+    "PplAlgRewrite.json": 74,
+    "SbiCalibration.json": 68,
     "BasinEvidence.json": 67,
     "MultiChartTailBridge.json": 55,
     "HiddenMarkov.json": 51,
@@ -1429,6 +1435,7 @@ SPEC_RUNTIME_WEIGHTS: dict[str, int] = {
     "WalnutsNutsBridge.json": 46,
     "PrincipledFixesV063.json": 40,
     "AdaptiveWalnutsV06.json": 35,
+    "PplHmmMarginal.json": 34,
     "StraightLine.json": 34,
     "SplitHarmonicWindow.json": 33,
     "MultiDriverCgtt.json": 30,

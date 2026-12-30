@@ -81,7 +81,7 @@
     },
     "PplAlgRewrite.json": {
       "module": "NumenomicsPPL.AlgRewrite",
-      "challenge_ref": "local",
+      "challenge_ref": "3927f28a719ebbf877404c5fee67767a0333f2a7",
       "theorem_count": 39,
       "theorem_names_sha256": "b7a4b8b68069207eec16fb70dd7f686d588b27e7dad004ba6a783b945fae6004"
     },
@@ -99,7 +99,7 @@
     },
     "PplLogQuad.json": {
       "module": "NumenomicsPPL.LogQuad",
-      "challenge_ref": "local",
+      "challenge_ref": "3927f28a719ebbf877404c5fee67767a0333f2a7",
       "theorem_count": 25,
       "theorem_names_sha256": "ab02a83eeb75e6d287f5a68572fca96575895db136da738e49750bd1ea7357a8"
     },
@@ -116,19 +116,19 @@
     },
     "SbiCalibration.json": {
       "module": "Sbi.Calibration",
-      "challenge_ref": "local",
+      "challenge_ref": "3927f28a719ebbf877404c5fee67767a0333f2a7",
       "theorem_count": 17,
       "theorem_names_sha256": "359f335a8f4903ce450d1fb7da21f3258940ee103c3a2b65ae37053604c55ef2"
     },
     "SbiPfnCore.json": {
       "module": "Sbi.Pfn.Core",
-      "challenge_ref": "local",
+      "challenge_ref": "3927f28a719ebbf877404c5fee67767a0333f2a7",
       "theorem_count": 15,
       "theorem_names_sha256": "cb0a82d3342311515b7f2a5e4ef972cffc5f05be459473461867eb60cdfde989"
     },
     "SbiPrismSupportBijection.json": {
       "module": "Sbi.Prism.SupportBijection",
-      "challenge_ref": "local",
+      "challenge_ref": "3927f28a719ebbf877404c5fee67767a0333f2a7",
       "theorem_count": 25,
       "theorem_names_sha256": "a200da2b042c87e152e3bb0d05de681d408d9fbb672c05d0d39abf18206f0936"
     },
