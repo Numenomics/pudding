@@ -23,6 +23,9 @@ import NumenomicsPPL.WoodburyMatVecDot
 import NumenomicsPPL.TridiagonalSsm
 import NumenomicsPPL.HmmTimeVarying
 import NumenomicsPPL.LoweringAlgebraV09
+import NumenomicsPPL.V010MixtureImhSuwaTodo
+import NumenomicsPPL.V010MamsGuard
+import NumenomicsPPL.V010EllipticalAsis
 
 /-!
 # NumenomicsPPL axiom audit
@@ -672,3 +675,91 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.adjointSelectVal_sound
 #print axioms NumenomicsPPL.adjointSelectVal_avoids_zero_mul_fault
 #print axioms NumenomicsPPL.output_only_mask_faults_on_unselected_branch
+
+-- V010MixtureImhSuwaTodo (v0.10.0 Pillar 2 Part A: Frozen Mixture IMH & Suwa–Todo Pool)
+#print axioms NumenomicsPPL.frozenMixtureDensity_nonneg
+#print axioms NumenomicsPPL.frozenMixtureDensity_pos
+#print axioms NumenomicsPPL.frozenMixtureDensity_defensive_lower
+#print axioms NumenomicsPPL.imhAccept_nonneg
+#print axioms NumenomicsPPL.imhAccept_le_one
+#print axioms NumenomicsPPL.frozenMixture_imh_detailed_balance
+#print axioms NumenomicsPPL.componentDensity_imh_breaks_detailed_balance
+#print axioms NumenomicsPPL.frozenMixture_imh_accept_floor
+#print axioms NumenomicsPPL.frozenMixture_imh_transition_density_minorization
+#print axioms NumenomicsPPL.frozenMixture_imh_doeblin_minorization
+#print axioms NumenomicsPPL.doeblin_minorization_l1_contraction
+#print axioms NumenomicsPPL.doeblin_minorization_l1_geometric
+#print axioms NumenomicsPPL.suwaTodoFlow_nonneg
+#print axioms NumenomicsPPL.suwaTodoKernel_nonneg
+#print axioms NumenomicsPPL.suwaTodoFlow_row_sum
+#print axioms NumenomicsPPL.suwaTodoKernel_row_sum
+#print axioms NumenomicsPPL.suwaTodoFlow_col_sum
+#print axioms NumenomicsPPL.suwaTodoKernel_global_balance
+#print axioms NumenomicsPPL.suwaTodoFlow_diag
+#print axioms NumenomicsPPL.suwaTodoKernel_rejection_free
+#print axioms NumenomicsPPL.suwaTodo_total_self_flow_optimal
+#print axioms NumenomicsPPL.suwaTodo_three_state_nonreversible_witness
+
+-- V010MamsGuard (v0.10.0 Pillar 2 Part B: Adjusted MAMS Integrator & Symmetric Divergence Guard)
+#print axioms NumenomicsPPL.tangentialProj_orthogonal
+#print axioms NumenomicsPPL.vecDot_abs_le_one_of_unit
+#print axioms NumenomicsPPL.mamsDenom_pos
+#print axioms NumenomicsPPL.mamsSphericalKick_unit_norm
+#print axioms NumenomicsPPL.mamsSphericalKick_hasDerivAt_zero
+#print axioms NumenomicsPPL.mamsDenom_rev_mul
+#print axioms NumenomicsPPL.mamsKickLogJac_rev
+#print axioms NumenomicsPPL.mamsSphericalKick_reversible
+#print axioms NumenomicsPPL.mamsFlip_involutive
+#print axioms NumenomicsPPL.mamsDKDStep_unit_norm
+#print axioms NumenomicsPPL.mamsDKDStep_reversible
+#print axioms NumenomicsPPL.mamsKDKStep_unit_norm
+#print axioms NumenomicsPPL.mamsKDKStep_reversible
+#print axioms NumenomicsPPL.mamsKDKStepLogJac_rev
+#print axioms NumenomicsPPL.mamsKDKStepDeltaH_rev
+#print axioms NumenomicsPPL.mamsKDKRollout_unit_norm
+#print axioms NumenomicsPPL.mamsKDKRollout_reversible
+#print axioms NumenomicsPPL.mamsKDKRolloutLogJac_rev
+#print axioms NumenomicsPPL.mamsKDKRolloutDeltaH_rev
+#print axioms NumenomicsPPL.mamsKDKRollout_mh_detailed_balance
+#print axioms NumenomicsPPL.symGuardAccept_bounds
+#print axioms NumenomicsPPL.symGuardAccept_balance_ratio
+#print axioms NumenomicsPPL.symGuardAccept_mh_detailed_balance
+#print axioms NumenomicsPPL.symGuardAccept_mams_detailed_balance
+#print axioms NumenomicsPPL.asymGuardAccept_breaks_balance_ratio
+#print axioms NumenomicsPPL.asymGuardAccept_breaks_detailed_balance
+
+-- V010EllipticalAsis (v0.10.0 Pillar 2 Part C: Shifted Elliptical Slice & ASIS Interweaving)
+#print axioms NumenomicsPPL.ellipseRot_zero
+#print axioms NumenomicsPPL.ellipseRot_add
+#print axioms NumenomicsPPL.ellipseRot_neg_inv
+#print axioms NumenomicsPPL.shiftedEllipseRot_zero
+#print axioms NumenomicsPPL.shiftedEllipseRot_add
+#print axioms NumenomicsPPL.shiftedEllipseRot_neg_inv
+#print axioms NumenomicsPPL.ellipseRot_norm_sq_eq
+#print axioms NumenomicsPPL.ellipseRotMat_mul
+#print axioms NumenomicsPPL.ellipseRotMat_orthogonal
+#print axioms NumenomicsPPL.ellipseRotMat_det
+#print axioms NumenomicsPPL.ellipseRotLin_det
+#print axioms NumenomicsPPL.ellipseRot_measurePreserving
+#print axioms NumenomicsPPL.shiftedEllipseRot_measurePreserving
+#print axioms NumenomicsPPL.ellipseRot_preserves_stdGaussProd
+#print axioms NumenomicsPPL.shiftedEllipseRot_preserves_gaussJoint
+#print axioms NumenomicsPPL.shiftedEllipseRot_quadForm_eq
+#print axioms NumenomicsPPL.shiftedEllipseRot_preserves_precGaussJoint
+#print axioms NumenomicsPPL.essShrink_preserves_zero
+#print axioms NumenomicsPPL.essShrink_subset
+#print axioms NumenomicsPPL.essShrink_width_lt
+#print axioms NumenomicsPPL.essShrink_shift_equivariance
+#print axioms NumenomicsPPL.essShrinkSeq_shift_equivariance
+#print axioms NumenomicsPPL.discreteEllipseSliceKernel_row_sum
+#print axioms NumenomicsPPL.discreteEllipseSliceKernel_detailed_balance
+#print axioms NumenomicsPPL.discreteEllipseSliceKernel_invariant
+#print axioms NumenomicsPPL.isMarkovKernel_pushforwardKernel
+#print axioms NumenomicsPPL.isMarkovKernel_asisInterweaveKernel
+#print axioms NumenomicsPPL.pushforwardKernel_apply
+#print axioms NumenomicsPPL.pushforwardKernel_invariant
+#print axioms NumenomicsPPL.asisInterweaveKernel_invariant
+#print axioms NumenomicsPPL.asisInterweaveKernel_rev_invariant
+#print axioms NumenomicsPPL.asisInterweaveKernel_soundRewrite
+#print axioms NumenomicsPPL.asisInterweaveKernel_iter_invariant
+#print axioms NumenomicsPPL.affineNonCenter_asis_invariant
