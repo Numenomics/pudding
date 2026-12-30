@@ -1,0 +1,29 @@
+{
+  "challenge_module": "ComparatorChallenges.PplHmmMarginal",
+  "solution_module": "NumenomicsPPL.HmmMarginal",
+  "theorem_names": [
+    "NumenomicsPPL.hmmJointWeight_snoc",
+    "NumenomicsPPL.hmm_forward_vec_eq_sum",
+    "NumenomicsPPL.hmm_forward_eq_sum",
+    "NumenomicsPPL.discretePosteriorKernel_fiberwise",
+    "NumenomicsPPL.discrete_marginal_sound",
+    "NumenomicsPPL.measurable_hmmJointWeight",
+    "NumenomicsPPL.hmm_marginal_sound",
+    "NumenomicsPPL.hmm_marginal_fiberwise",
+    "NumenomicsPPL.hmm_forward_mul_ffbsCondProb",
+    "NumenomicsPPL.hmm_ffbs_factorization",
+    "NumenomicsPPL.hmmJointWeight_eq_delete_mul",
+    "NumenomicsPPL.hmm_deletion_loo_identity",
+    "NumenomicsPPL.hmm_deletion_state_marginal",
+    "NumenomicsPPL.hmm_forward_backward_split",
+    "NumenomicsPPL.hmm_forward_backward_state_marginal",
+    "NumenomicsPPL.hmm_forward_backward_deletion_marginal"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

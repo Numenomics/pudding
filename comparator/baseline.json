@@ -79,6 +79,30 @@
       "theorem_count": 21,
       "theorem_names_sha256": "a91f484f9aa7a2480a92f9225ae54b03c39aedab60d8089a7a498c32e1ef60ef"
     },
+    "PplAlgRewrite.json": {
+      "module": "NumenomicsPPL.AlgRewrite",
+      "challenge_ref": "local",
+      "theorem_count": 39,
+      "theorem_names_sha256": "b7a4b8b68069207eec16fb70dd7f686d588b27e7dad004ba6a783b945fae6004"
+    },
+    "PplDenseGp.json": {
+      "module": "NumenomicsPPL.DenseGp",
+      "challenge_ref": "5e7adbfa0af7be87e4e69f1d60a5d542902c0c69",
+      "theorem_count": 8,
+      "theorem_names_sha256": "82d5fd9e048a4d32cd21c72abac8258127dba660fbf5801ae67b01efc38d33ab"
+    },
+    "PplHmmMarginal.json": {
+      "module": "NumenomicsPPL.HmmMarginal",
+      "challenge_ref": "5e7adbfa0af7be87e4e69f1d60a5d542902c0c69",
+      "theorem_count": 16,
+      "theorem_names_sha256": "99b5d0cac759a8f6fa967002cbc761506e489cea71295c4bedea5b7f2b0dd058"
+    },
+    "PplLogQuad.json": {
+      "module": "NumenomicsPPL.LogQuad",
+      "challenge_ref": "local",
+      "theorem_count": 25,
+      "theorem_names_sha256": "ab02a83eeb75e6d287f5a68572fca96575895db136da738e49750bd1ea7357a8"
+    },
     "PrincipledFixesV063.json": {
       "module": "Cascade.Transforms.PrincipledFixesV063",
       "challenge_ref": "e79621dc30e04a24b1338d8988fc2d64d86740b0",
@@ -89,6 +113,24 @@
       "module": "Cascade.Certificates.RefereeRisk",
       "theorem_count": 11,
       "theorem_names_sha256": "9660ecedf9dfc9fd989b55235655d5364933338bdcd960c907dff36e1c6759d1"
+    },
+    "SbiCalibration.json": {
+      "module": "Sbi.Calibration",
+      "challenge_ref": "local",
+      "theorem_count": 17,
+      "theorem_names_sha256": "359f335a8f4903ce450d1fb7da21f3258940ee103c3a2b65ae37053604c55ef2"
+    },
+    "SbiPfnCore.json": {
+      "module": "Sbi.Pfn.Core",
+      "challenge_ref": "local",
+      "theorem_count": 15,
+      "theorem_names_sha256": "cb0a82d3342311515b7f2a5e4ef972cffc5f05be459473461867eb60cdfde989"
+    },
+    "SbiPrismSupportBijection.json": {
+      "module": "Sbi.Prism.SupportBijection",
+      "challenge_ref": "local",
+      "theorem_count": 25,
+      "theorem_names_sha256": "a200da2b042c87e152e3bb0d05de681d408d9fbb672c05d0d39abf18206f0936"
     },
     "SchurCollapseV06.json": {
       "module": "Cascade.Transforms.SchurCollapseV06",

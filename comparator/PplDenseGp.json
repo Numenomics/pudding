@@ -1,0 +1,21 @@
+{
+  "challenge_module": "ComparatorChallenges.PplDenseGp",
+  "solution_module": "NumenomicsPPL.DenseGp",
+  "theorem_names": [
+    "NumenomicsPPL.DenseGp.Model.prior_spd",
+    "NumenomicsPPL.DenseGp.Model.noise_spd",
+    "NumenomicsPPL.DenseGp.Model.joint_eq",
+    "NumenomicsPPL.DenseGp.Model.log_marginal",
+    "NumenomicsPPL.DenseGp.Model.log_marginal_deriv",
+    "NumenomicsPPL.DenseGp.Model.reconstruct_apply",
+    "NumenomicsPPL.denseGp_sound",
+    "NumenomicsPPL.denseGp_fiberwise"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}
