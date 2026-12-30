@@ -26,6 +26,9 @@ import NumenomicsPPL.LoweringAlgebraV09
 import NumenomicsPPL.V010MixtureImhSuwaTodo
 import NumenomicsPPL.V010MamsGuard
 import NumenomicsPPL.V010EllipticalAsis
+import NumenomicsPPL.BijectorsV010
+import NumenomicsPPL.TruncCensSoundness
+import NumenomicsPPL.DistributionsV010
 import NumenomicsPPL.Audit
 
 /-!
