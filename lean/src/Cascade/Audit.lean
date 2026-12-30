@@ -1623,6 +1623,13 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.Transforms.GroupWhitening.lintegral_run
 #print axioms Cascade.Transforms.GroupWhitening.map_run
 #print axioms Cascade.Transforms.GroupWhitening.map_run_commit_or_rollback
+#print axioms Cascade.Transforms.GroupWhitening.map_run_base
+#print axioms Cascade.Transforms.GroupWhitening.lintegral_run_density
+#print axioms Cascade.Transforms.GroupWhitening.totalMass_run_eq
+#print axioms Cascade.Transforms.GroupWhitening.map_run_normalized
+#print axioms Cascade.Transforms.GroupWhitening.integral_run_eq
+#print axioms Cascade.Transforms.GroupWhitening.bridge_in_frozen_transport_coords
+#print axioms Cascade.Transforms.GroupWhitening.bridge_weight_in_frozen_transport_coords
 
 #print axioms Cascade.Transforms.SparseGaussian.run_edges
 #print axioms Cascade.Transforms.SparseGaussian.run_edges_eq
