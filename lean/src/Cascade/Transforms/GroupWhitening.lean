@@ -1,4 +1,6 @@
 import Cascade.Transforms.ChildFunnels
+import Cascade.Transforms.BasinEvidence
+import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLog
 import Mathlib.MeasureTheory.Integral.Marginal
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Measure.WithDensity
@@ -500,5 +502,202 @@ theorem map_run_commit_or_rollback (ok : Bool) (oldEs newEs : List (Edge ι))
     Measure.map (run es) (volume.withDensity fun x =>
       p (run es x) * ENNReal.ofReal (Real.exp (logDet es x))) = volume.withDensity p := by
   cases ok <;> exact map_run _ p hp
+
+/-! ## 3. Frozen-transport pullback invariance and bridge evidence -/
+
+/-- Exact pushforward and normalizing-constant preservation for any frozen `GroupWhitening`
+transport `es` (including misfitted frozen transports): pushing forward the Jacobian-weighted
+pulled-back measure `p (run es z) * exp (logDet es z) dz` through `run es` recovers the base
+target measure `volume.withDensity p`, and both measures have the exact same total mass. -/
+theorem map_run_base (es : List (Edge ι)) (p : (ι → ℝ) → ℝ≥0∞) (hp : Measurable p) :
+    Measure.map (run es) (volume.withDensity fun z =>
+      p (run es z) * ENNReal.ofReal (Real.exp (logDet es z))) = volume.withDensity p ∧
+    (volume.withDensity fun z =>
+      p (run es z) * ENNReal.ofReal (Real.exp (logDet es z))) Set.univ =
+      (volume.withDensity p) Set.univ := by
+  refine ⟨map_run es p hp, ?_⟩
+  have hm := congrArg (fun μ : Measure (ι → ℝ) => μ Set.univ) (map_run es p hp)
+  simpa only [Measure.map_apply (measurable_run es) MeasurableSet.univ, Set.preimage_univ] using hm
+
+/-- Lebesgue-integral density preservation under any frozen `GroupWhitening` transport `es`:
+`∫⁻ z, p (run es z) * exp (logDet es z) = ∫⁻ u, p u`. -/
+theorem lintegral_run_density (es : List (Edge ι)) (p : (ι → ℝ) → ℝ≥0∞) (hp : Measurable p) :
+    ∫⁻ z, p (run es z) * ENNReal.ofReal (Real.exp (logDet es z)) = ∫⁻ u, p u :=
+  lintegral_run es p hp
+
+/-- Normalizing-constant and log-evidence invariance under any frozen `GroupWhitening`
+transport `es`: the total mass `Z`, `ENNReal.log Z`, and `Real.log Z.toReal` are identical
+in base `u`-coordinates and frozen transport `z`-coordinates. -/
+theorem totalMass_run_eq (es : List (Edge ι)) (p : (ι → ℝ) → ℝ≥0∞) (hp : Measurable p) :
+    let pulled := volume.withDensity fun z =>
+      p (run es z) * ENNReal.ofReal (Real.exp (logDet es z))
+    let target := volume.withDensity p
+    pulled Set.univ = target Set.univ ∧
+    pulled Set.univ = ∫⁻ u, p u ∧
+    ENNReal.log (pulled Set.univ) = ENNReal.log (target Set.univ) ∧
+    Real.log (pulled Set.univ).toReal = Real.log (target Set.univ).toReal := by
+  intro pulled target
+  have hmass : pulled Set.univ = target Set.univ := (map_run_base es p hp).2
+  have htarget : target Set.univ = ∫⁻ u, p u := by
+    simp [target, withDensity_apply _ MeasurableSet.univ]
+  exact ⟨hmass, hmass.trans htarget, congrArg ENNReal.log hmass,
+    congrArg (fun Z => Real.log Z.toReal) hmass⟩
+
+/-- Exact pushforward of the normalized target posterior under any frozen `GroupWhitening`
+transport `es`: dividing the pulled-back density by `Z = ∫⁻ u, p u` (with `0 < Z < ∞`)
+defines a probability measure in frozen `z`-coordinates whose pushforward through `run es`
+equals the exact normalized base posterior `volume.withDensity (fun u => p u / Z)`. -/
+theorem map_run_normalized (es : List (Edge ι)) (p : (ι → ℝ) → ℝ≥0∞) (hp : Measurable p)
+    {Z : ℝ≥0∞} (hZ : Z = ∫⁻ u, p u) (hZ0 : Z ≠ 0) (hZtop : Z ≠ ∞) :
+    let π_z := volume.withDensity fun z =>
+      (p (run es z) * ENNReal.ofReal (Real.exp (logDet es z))) / Z
+    let π_u := volume.withDensity fun u => p u / Z
+    Measure.map (run es) π_z = π_u ∧
+      IsProbabilityMeasure π_z ∧
+      IsProbabilityMeasure π_u := by
+  intro π_z π_u
+  have hdens :
+      (fun z => (p (run es z) * ENNReal.ofReal (Real.exp (logDet es z))) / Z) =
+      (fun z => (p (run es z) / Z) * ENNReal.ofReal (Real.exp (logDet es z))) := by
+    funext z
+    simp only [div_eq_mul_inv]
+    ring
+  have hbase := map_run_base es (fun u => p u / Z) (hp.div_const Z)
+  have hmap : Measure.map (run es) π_z = π_u := by
+    simpa only [π_z, π_u, hdens] using hbase.1
+  have hmass_u : π_u Set.univ = 1 := by
+    rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
+    simp_rw [div_eq_mul_inv]
+    rw [lintegral_mul_const _ hp, ← hZ, ENNReal.mul_inv_cancel hZ0 hZtop]
+  have hmass_z : π_z Set.univ = 1 := by
+    have hz : π_z Set.univ = π_u Set.univ := by
+      simpa only [π_z, π_u, hdens] using hbase.2
+    exact hz.trans hmass_u
+  exact ⟨hmap, ⟨hmass_z⟩, ⟨hmass_u⟩⟩
+
+/-- Bochner-integral total-mass and log-evidence preservation under any frozen
+`GroupWhitening` transport `es`: for any measurable nonnegative integrable target density
+`p : (ι → ℝ) → ℝ`, the Jacobian-weighted pullback `p (run es z) * exp (logDet es z)` is
+integrable with the exact same total mass `Z` and `Real.log Z`. -/
+theorem integral_run_eq (es : List (Edge ι)) {p : (ι → ℝ) → ℝ}
+    (hp_meas : Measurable p) (hp_nonneg : ∀ u, 0 ≤ p u) (hp_int : Integrable p volume) :
+    let p_z := fun z => p (run es z) * Real.exp (logDet es z)
+    Integrable p_z volume ∧
+    (∫ z, p_z z ∂volume) = ∫ u, p u ∂volume ∧
+    Real.log (∫ z, p_z z ∂volume) = Real.log (∫ u, p u ∂volume) := by
+  intro p_z
+  have hmeas_pz : Measurable p_z :=
+    (hp_meas.comp (measurable_run es)).mul (measurable_logDet es).exp
+  have hnonneg_pz : ∀ z, 0 ≤ p_z z := fun z =>
+    mul_nonneg (hp_nonneg _) (Real.exp_pos _).le
+  have hlint :
+      (∫⁻ z, ENNReal.ofReal (p_z z) ∂volume) = ∫⁻ u, ENNReal.ofReal (p u) ∂volume := by
+    have hrun := lintegral_run es (fun u => ENNReal.ofReal (p u))
+      (ENNReal.measurable_ofReal.comp hp_meas)
+    rw [← hrun]
+    refine lintegral_congr fun z => ?_
+    exact ENNReal.ofReal_mul (hp_nonneg _)
+  have hfin_orig : (∫⁻ u, ENNReal.ofReal (p u) ∂volume) < ∞ := by
+    have hlt := hp_int.hasFiniteIntegral
+    simpa [HasFiniteIntegral, Real.eNorm_eq_ofReal (hp_nonneg _)] using hlt
+  have hint_pz : Integrable p_z volume := by
+    refine ⟨hmeas_pz.aestronglyMeasurable, ?_⟩
+    rw [HasFiniteIntegral]
+    have heq : (∫⁻ z, ‖p_z z‖ₑ ∂volume) = ∫⁻ z, ENNReal.ofReal (p_z z) ∂volume :=
+      lintegral_congr fun z => Real.eNorm_eq_ofReal (hnonneg_pz z)
+    rw [heq, hlint]
+    exact hfin_orig
+  have hint_eq : (∫ z, p_z z ∂volume) = ∫ u, p u ∂volume := by
+    rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ hnonneg_pz) hint_pz.aestronglyMeasurable,
+      integral_eq_lintegral_of_nonneg_ae (ae_of_all _ hp_nonneg) hp_int.aestronglyMeasurable,
+      hlint]
+  exact ⟨hint_pz, hint_eq, congrArg Real.log hint_eq⟩
+
+/-- **Bridge identity in frozen transport coordinates (`BasinEvidence` connection):**
+For any frozen `GroupWhitening` transport `es`, measurable nonnegative integrable target
+density `p` with positive total mass `Z = ∫ u, p u`, positive reference density `q_z` on
+frozen `z`-coordinates, and bridge scale `c > 0`, evaluating Meng–Wong's bridge identity
+(`BasinEvidence.log_mass_eq_bridge`) directly in frozen `z`-coordinates against the
+Jacobian-weighted pullback `p_z (z) = p (run es z) * exp (logDet es z)` yields the exact
+target normalizing constant `Z` and `Real.log Z`. -/
+theorem bridge_in_frozen_transport_coords (es : List (Edge ι))
+    {p q_z : (ι → ℝ) → ℝ} {c : ℝ}
+    (hp_meas : Measurable p) (hp_nonneg : ∀ u, 0 ≤ p u)
+    (hp_int : Integrable p volume)
+    (hZ : 0 < ∫ u, p u ∂volume)
+    (hq_z : ∀ z, 0 < q_z z) (hc : 0 < c)
+    (hB : 0 < ∫ z, BasinEvidence.basinTerm
+        (fun w => p (run es w) * Real.exp (logDet es w)) q_z c z *
+        ((p (run es z) * Real.exp (logDet es z)) / (∫ u, p u ∂volume)) ∂volume) :
+    let p_z := fun z => p (run es z) * Real.exp (logDet es z)
+    let Z := ∫ u, p u ∂volume
+    (∫ z, p_z z ∂volume) = Z ∧
+    Real.log Z = Real.log c +
+      Real.log (∫ z, BasinEvidence.referenceTerm p_z q_z c z * q_z z ∂volume) -
+      Real.log (∫ z, BasinEvidence.basinTerm p_z q_z c z * (p_z z / Z) ∂volume) := by
+  intro p_z Z
+  have hmass := (integral_run_eq es hp_meas hp_nonneg hp_int).2.1
+  have hpz_nonneg : ∀ z, 0 ≤ p_z z := fun z => mul_nonneg (hp_nonneg _) (Real.exp_pos _).le
+  exact ⟨hmass, BasinEvidence.log_mass_eq_bridge volume hpz_nonneg hq_z hc hZ hB⟩
+
+/-- **General bridge-weight identity in frozen transport coordinates:**
+For any frozen `GroupWhitening` transport `es`, measurable target density `p : (ι → ℝ) → ℝ≥0∞`
+with finite positive normalizing constant `Z = ∫⁻ u, p u`, normalized measurable reference
+density `q_z` in transport `z`-coordinates (`∫⁻ z, q_z z = 1`), and arbitrary measurable bridge
+weight `h : (ι → ℝ) → ℝ≥0∞`:
+1. `Q_z = volume.withDensity q_z` and the normalized pullback
+   `π_z = volume.withDensity (fun z => p_z z / Z)` are probability measures, and
+   `Measure.map (run es) π_z` is the exact normalized target posterior in base coordinates.
+2. The bridge expectations satisfy `∫⁻ z, h z * p_z z ∂Q_z = Z * ∫⁻ z, h z * q_z z ∂π_z`.
+3. Whenever the denominator expectation `den = ∫⁻ z, h z * q_z z ∂π_z` is positive and finite,
+   the bridge ratio recovers the exact target normalizing constant `Z = ∫⁻ u, p u` and
+   `Real.log num.toReal - Real.log den.toReal = Real.log Z.toReal`. -/
+theorem bridge_weight_in_frozen_transport_coords (es : List (Edge ι))
+    {p q_z h : (ι → ℝ) → ℝ≥0∞}
+    (hp : Measurable p) (hq : Measurable q_z) (hh : Measurable h)
+    (hq_norm : ∫⁻ z, q_z z = 1)
+    (hZ0 : (∫⁻ u, p u) ≠ 0) (hZtop : (∫⁻ u, p u) ≠ ∞) :
+    let Z := ∫⁻ u, p u
+    let p_z := fun z => p (run es z) * ENNReal.ofReal (Real.exp (logDet es z))
+    let Q_z := volume.withDensity q_z
+    let π_z := volume.withDensity fun z => p_z z / Z
+    let num := ∫⁻ z, h z * p_z z ∂Q_z
+    let den := ∫⁻ z, h z * q_z z ∂π_z
+    IsProbabilityMeasure Q_z ∧
+    IsProbabilityMeasure π_z ∧
+    Measure.map (run es) π_z = (volume.withDensity fun u => p u / Z) ∧
+    num = Z * den ∧
+    (den ≠ 0 → den ≠ ∞ →
+      num / den = Z ∧
+      Real.log num.toReal - Real.log den.toReal = Real.log Z.toReal) := by
+  intro Z p_z Q_z π_z num den
+  have hQ_prob : IsProbabilityMeasure Q_z := by
+    refine ⟨?_⟩
+    rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
+    exact hq_norm
+  obtain ⟨hmap, hπ_prob, _⟩ := map_run_normalized es p hp rfl hZ0 hZtop
+  have hpz_meas : Measurable p_z :=
+    (hp.comp (measurable_run es)).mul (measurable_logDet es).exp.ennreal_ofReal
+  have hbridge : num = Z * den := by
+    have hnum : num = ∫⁻ z, q_z z * (h z * p_z z) :=
+      lintegral_withDensity_eq_lintegral_mul _ hq (hh.mul hpz_meas)
+    have hden : den = ∫⁻ z, (p_z z / Z) * (h z * q_z z) :=
+      lintegral_withDensity_eq_lintegral_mul _ (hpz_meas.div_const Z) (hh.mul hq)
+    rw [hnum, hden, ← lintegral_const_mul' _ _ hZtop]
+    refine lintegral_congr fun z => ?_
+    have hZcancel : Z * Z⁻¹ = 1 := ENNReal.mul_inv_cancel hZ0 hZtop
+    calc q_z z * (h z * p_z z)
+        = p_z z * (h z * q_z z) := by ring
+      _ = (p_z z * (Z * Z⁻¹)) * (h z * q_z z) := by rw [hZcancel, mul_one]
+      _ = Z * ((p_z z / Z) * (h z * q_z z)) := by rw [div_eq_mul_inv]; ring
+  refine ⟨hQ_prob, hπ_prob, hmap, hbridge, fun hden0 hdentop => ?_⟩
+  have hratio : num / den = Z := by
+    rw [hbridge, ENNReal.mul_div_cancel_right hden0 hdentop]
+  have hZpos : 0 < Z.toReal := ENNReal.toReal_pos hZ0 hZtop
+  have hdenpos : 0 < den.toReal := ENNReal.toReal_pos hden0 hdentop
+  have hlog : Real.log num.toReal - Real.log den.toReal = Real.log Z.toReal := by
+    rw [hbridge, ENNReal.toReal_mul, Real.log_mul hZpos.ne' hdenpos.ne']
+    ring
+  exact ⟨hratio, hlog⟩
 
 end Cascade.Transforms.GroupWhitening
