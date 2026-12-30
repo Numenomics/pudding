@@ -26,9 +26,9 @@ Formalizes the mathematical soundness invariants for `v0.10.0` Pillar 2 Part A:
   `ENNReal.ofReal δ * (μ.withDensity (fun y => ENNReal.ofReal (π y)))`.
 * `doeblin_minorization_l1_contraction`, `doeblin_minorization_l1_geometric` — on any finite
   state space `Fin n`, any row-sum-1 matrix `P` satisfying `δ * π j ≤ P i j` (`∑ j, π j = 1`)
-  satisfies the L1 bound `l1Dist (stepDist μ P) (stepDist ν P) ≤ (1 - δ) * l1Dist μ ν` per step,
-  yielding `l1Dist (iterDist P k μ) π ≤ (1 - δ)^k * l1Dist μ π` for any stationary `π` and
-  `δ ≤ 1` (giving strict geometric decay when `0 < δ ≤ 1`).
+  satisfies `l1Dist (stepDist μ P) (stepDist ν P) ≤ (1 - δ) * l1Dist μ ν` for unit-sum vectors
+  `μ, ν`, yielding `l1Dist (iterDist P k μ) π ≤ (1 - δ)^k * l1Dist μ π` for any unit-sum `μ`,
+  stationary `π`, and `δ ≤ 1` (giving strict geometric decay when `0 < δ ≤ 1`).
 
 ## Section 2 — Exact Non-Reversible Suwa–Todo Geometric Allocation (`Fin n`)
 * `intervalOverlap`, `cumWeight`, `suwaTodoFlow`, `suwaTodoKernel` — exact Suwa–Todo (2010,
