@@ -82,6 +82,7 @@ tests = [
     ("cert: 8-case exact-norm admission batch", ["check-cert", str(fix / "diffref/cert_good_batch.json")], 0, None),
     ("cert reject: Normal on Positive", ["check-cert", str(fix / "diffref/cert_bad_normal_positive.json")], 1, "CERT_ADMISSION_MISMATCH"),
     ("cert reject: batch missing expected_admitted", ["check-cert", str(fix / "diffref/cert_bad_missing_expected.json")], 1, "PARSE_ERROR"),
+    ("cert reject: standalone missing expected_admitted", ["check-cert", str(fix / "diffref/cert_bad_standalone_missing_expected.json")], 1, "PARSE_ERROR"),
 ]
 
 def run_one(case):

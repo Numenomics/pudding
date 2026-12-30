@@ -830,11 +830,13 @@ def parseWalnutsBatchString (text : String) : Except String WalnutsDiffBatch := 
     .ok { schema, cases := out }
   | _ => .error "walnuts_batch: expected JSON object or array"
 
-/-- One batch test case for `plan_validator check-cert`. -/
+/-- One test case for `plan_validator check-cert` (batch or standalone).
+`expectedAdmitted` is always required so neither batch nor standalone differential checks
+can silently succeed on an unspecified verdict. -/
 structure CertCheckCase where
   name : String
   input : ExactNormCheckInput
-  expectedAdmitted : Option Bool
+  expectedAdmitted : Bool
   deriving DecidableEq, Repr, Inhabited
 
 structure CertCheckBatch where
@@ -905,25 +907,19 @@ private def parseCertFactors (ctx : String) (j : Lean.Json) : Except String (Arr
     out := out.push (← parseCertFactor s!"{ctx}[{i}]" arr[i]!)
   .ok out
 
-def parseCertCase (idx : Nat) (requireExpected : Bool) (j : Lean.Json) : Except String CertCheckCase := do
+def parseCertCase (idx : Nat) (j : Lean.Json) : Except String CertCheckCase := do
   let ctx := s!"cases[{idx}]"
   let obj ← match j with
     | .obj m => .ok m
     | _ => .error s!"{ctx}: expected JSON object"
-  if requireExpected then
-    checkAllowedKeys ctx obj ["var_supports", "factors", "expected_admitted"] ["name"]
-  else
-    checkAllowedKeys ctx obj ["var_supports", "factors"] ["name", "expected_admitted"]
+  checkAllowedKeys ctx obj ["var_supports", "factors", "expected_admitted"] ["name"]
   let name ← match obj.get? "name" with
     | none => .ok s!"case_{idx}"
     | some nj => parseExactString s!"{ctx}.name" nj
   let varSupports ← parseCertSupports s!"{ctx}.var_supports" (← getField ctx obj "var_supports")
   let factors ← parseCertFactors s!"{ctx}.factors" (← getField ctx obj "factors")
   let expectedAdmitted ←
-    if requireExpected then
-      some <$> parseExactBool s!"{ctx}.expected_admitted" (← getField ctx obj "expected_admitted")
-    else
-      parseOptBool ctx obj "expected_admitted"
+    parseExactBool s!"{ctx}.expected_admitted" (← getField ctx obj "expected_admitted")
   .ok { name, input := { varSupports, factors }, expectedAdmitted }
 
 def parseCertBatchString (text : String) : Except String CertCheckBatch := do
@@ -932,7 +928,7 @@ def parseCertBatchString (text : String) : Except String CertCheckBatch := do
   | .arr a =>
     let mut out : Array CertCheckCase := Array.mkEmpty a.size
     for i in [:a.size] do
-      out := out.push (← parseCertCase i true a[i]!)
+      out := out.push (← parseCertCase i a[i]!)
     .ok { schema := expectedCertSchema, cases := out }
   | .obj m =>
     if m.contains "cases" then
@@ -945,10 +941,10 @@ def parseCertBatchString (text : String) : Except String CertCheckBatch := do
         | _ => .error "cert_batch.cases: expected JSON array"
       let mut out : Array CertCheckCase := Array.mkEmpty arr.size
       for i in [:arr.size] do
-        out := out.push (← parseCertCase i true arr[i]!)
+        out := out.push (← parseCertCase i arr[i]!)
       .ok { schema, cases := out }
     else
-      let single ← parseCertCase 0 false j
+      let single ← parseCertCase 0 j
       .ok { schema := expectedCertSchema, cases := #[single] }
   | _ => .error "cert_batch: expected JSON object or array"
 
@@ -1265,20 +1261,17 @@ def runCheckCert (path : String) : IO UInt32 := do
       let reasonJson : Lean.Json := match checkRes with
         | .ok () => .null
         | .error r => .str r
-      let matched := match c.expectedAdmitted with
-        | none => admitted
-        | some exp => admitted == exp
+      let matched := admitted == c.expectedAdmitted
       results := results.push (Lean.Json.mkObj [
         ("case", Lean.toJson i),
         ("name", .str c.name),
         ("admitted", .bool admitted),
+        ("expected_admitted", .bool c.expectedAdmitted),
         ("matched", .bool matched),
         ("reason", reasonJson)
       ])
       if !matched then
-        let msg := match c.expectedAdmitted with
-          | none => s!"case {i} ({c.name}): rejected — {match checkRes with | .error r => r | .ok () => ""}"
-          | some exp => s!"case {i} ({c.name}): expected admitted={exp}, got admitted={admitted} ({match checkRes with | .error r => r | .ok () => "ok"})"
+        let msg := s!"case {i} ({c.name}): expected admitted={c.expectedAdmitted}, got admitted={admitted} ({match checkRes with | .error r => r | .ok () => "ok"})"
         errors := errors.push (Lean.Json.mkObj [
           ("code", .str "CERT_ADMISSION_MISMATCH"),
           ("message", .str msg)

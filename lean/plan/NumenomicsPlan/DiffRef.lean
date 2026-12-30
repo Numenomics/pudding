@@ -17,10 +17,11 @@ soundness theorems matching shipped Rust 1-for-1 for offline Rust↔Lean CI fuzz
    * `checkExactNormAdmission : ExactNormCheckInput → Except String Unit`
    * Exact `iff` decision soundness theorem `checkExactNormAdmission_sound`:
      `checkExactNormAdmission input = .ok () ↔ ExactNormAdmissible input`
-   * Covers `no_raw_potentials`, `no_unnormalized_modifiers` (allowing explicit normalized
-     truncation `trunc_norm_explicit = true` while rejecting unnormalized truncation),
-     `unique_prior_per_var`, `family_matches_support` (rejecting `Normal` on `Positive`
-     unless explicitly normalized-truncated), and `dag_topological_order`.
+   * Covers `no_raw_potentials`, `no_modifiers` (rejecting ALL factor modifiers —
+     including truncation, censoring, weighting, and missing-data — 1-for-1 with shipped
+     `PassCerts.lean` and `native_cascade.rs` until `T1.3` lands in lockstep with
+     `TruncCensSoundness.lean`), `args_in_domain`, `unique_prior_per_var`,
+     `family_matches_support` (rejecting `Normal` on `Positive`), and `dag_topological_order`.
 
 Zero Mathlib dependencies so `plan_validator` compiles and links in seconds; zero `sorry`,
 strictly standard axioms (`propext`, `Classical.choice`, `Quot.sound`).

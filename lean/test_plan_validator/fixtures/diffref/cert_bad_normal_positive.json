@@ -1,5 +1,5 @@
 {
-  "name": "normal_on_positive_unmarked",
+  "name": "normal_on_positive_claimed_admitted",
   "var_supports": [
     "Positive"
   ],
@@ -9,5 +9,6 @@
       "target": 0,
       "family": "Normal"
     }
-  ]
+  ],
+  "expected_admitted": true
 }
