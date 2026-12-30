@@ -46,6 +46,8 @@ jobs:
             gate_edits="$(git diff --name-only "${PR_BASE_SHA}...HEAD" -- \
               comparator/verify.py comparator/scan_tokens.py comparator/baseline.json \
               comparator/test_gates.py overlap/audit_receipt.py overlap/check.py \
+              'overlap/*.lean' 'overlap/audit/*' overlap/lean-toolchain \
+              overlap/modules.txt overlap/reproduce.sh \
               lean/lean-toolchain lean/lakefile.toml lean/lake-manifest.json \
               'lean/src/**/Audit.lean' 'lean/src/**/*Audit.lean' \
               .github/workflows/verify.yml .github/workflows/verify-ppl.yml \
@@ -55,19 +57,27 @@ jobs:
             fi
             git show "${PR_BASE_SHA}:comparator/verify.py" > "${GATE_DIR}/verify.py"
             git show "${PR_BASE_SHA}:comparator/scan_tokens.py" > "${GATE_DIR}/scan_tokens.py"
+            git show "${PR_BASE_SHA}:overlap/audit_receipt.py" > "${GATE_DIR}/audit_receipt.py"
+            git show "${PR_BASE_SHA}:overlap/check.py" > "${GATE_DIR}/check.py"
             echo "Loaded trusted gate scripts from base revision ${PR_BASE_SHA}"
           else
             cp comparator/verify.py "${GATE_DIR}/verify.py"
             cp comparator/scan_tokens.py "${GATE_DIR}/scan_tokens.py"
+            cp overlap/audit_receipt.py "${GATE_DIR}/audit_receipt.py"
+            cp overlap/check.py "${GATE_DIR}/check.py"
           fi
-          chmod 0444 "${GATE_DIR}/verify.py" "${GATE_DIR}/scan_tokens.py"
+          chmod 0444 "${GATE_DIR}/verify.py" "${GATE_DIR}/scan_tokens.py" "${GATE_DIR}/audit_receipt.py" "${GATE_DIR}/check.py"
           verify_sha256="$(sha256sum "${GATE_DIR}/verify.py" | awk '{print $1}')"
           scan_sha256="$(sha256sum "${GATE_DIR}/scan_tokens.py" | awk '{print $1}')"
+          overlap_sha256="$(sha256sum "${GATE_DIR}/audit_receipt.py" | awk '{print $1}')"
+          overlap_check_sha256="$(sha256sum "${GATE_DIR}/check.py" | awk '{print $1}')"
           echo "gate_dir=${GATE_DIR}" >> "${GITHUB_OUTPUT}"
           echo "verify_sha256=${verify_sha256}" >> "${GITHUB_OUTPUT}"
           echo "scan_tokens_sha256=${scan_sha256}" >> "${GITHUB_OUTPUT}"
+          echo "overlap_receipt_sha256=${overlap_sha256}" >> "${GITHUB_OUTPUT}"
+          echo "overlap_check_sha256=${overlap_check_sha256}" >> "${GITHUB_OUTPUT}"
 
-      - name: Check comparator spec manifest and baseline pins (pre-build)
+      - name: Check comparator manifest, audit completeness, and shrinkage (pre-build)
         env:
           GATE_DIR: ${{ steps.trusted-gate.outputs.gate_dir }}
           PR_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
@@ -88,6 +98,23 @@ jobs:
             --root "${GITHUB_WORKSPACE}" \
             --dir lean/src \
             --glob 'overlap/*.lean'
+
+      - name: Check pinned overlap source hashes and replay receipts (pre-build)
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GATE_DIR: ${{ steps.trusted-gate.outputs.gate_dir }}
+          PR_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+        run: |
+          set -euo pipefail
+          args=(--overlap-dir "${GITHUB_WORKSPACE}/overlap")
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            if [ -z "${PR_BASE_SHA}" ]; then
+              echo "ERROR: pull_request event missing PR_BASE_SHA" >&2
+              exit 1
+            fi
+            args+=(--base-ref "${PR_BASE_SHA}")
+          fi
+          python3 -I -B "${GATE_DIR}/audit_receipt.py" "${args[@]}"
 
       - name: Restore elan cache
         id: cache-elan
@@ -217,10 +244,9 @@ jobs:
               "${audit_file}" "${RUNNER_TEMP}/audit_output_${i}.txt"
           done
 
-      - name: Check pinned overlap source hashes and replay inventory
-        run: python3 -B overlap/audit_receipt.py
-
       - name: Run gate negative-control unit tests
+        env:
+          PR_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
         run: python3 -B comparator/test_gates.py
 
       - name: Save FloatLib build cache

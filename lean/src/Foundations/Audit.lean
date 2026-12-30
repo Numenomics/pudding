@@ -1070,3 +1070,94 @@ end
 #print axioms Foundations.LgoMarginalizationDpi.normal_lgo_conditional_infinite_vs_marginal_finite
 #print axioms Foundations.LgoMarginalizationDpi.normal_lgo_conjugate_likelihood_ratio
 #print axioms Foundations.LgoMarginalizationDpi.normal_lgo_conditional_finite_below_threshold
+
+-- Complete audit coverage: Foundations/BayesianCore.lean (4)
+#print axioms Cascade.Phase3BayesianCore.my_sum_div
+#print axioms Cascade.Phase3BayesianCore.wsum_pos
+#print axioms Cascade.Phase3BayesianCore.dv_term
+#print axioms Cascade.Phase3BayesianCore.hell_term
+
+-- Complete audit coverage: Foundations/Cascade.lean (14)
+#print axioms Cascade.weighted_cauchy_schwarz
+#print axioms Cascade.reweight_algebra
+#print axioms Cascade.poe_two_integral
+#print axioms Cascade.telescoping_Ico
+#print axioms Cascade.mul_min_one_div
+#print axioms Cascade.sum_sq_sub
+#print axioms Cascade.Phase3Cascade.defensive_domination_ess_tv
+#print axioms Cascade.Phase3Cascade.second_moment_reweight_monotone
+#print axioms Cascade.Phase3Cascade.poe_beta_transform_pushforward
+#print axioms Cascade.Phase3Cascade.feynman_poe_dirichlet_norm_three
+#print axioms Cascade.Phase3Cascade.coupled_mcmc_unbiased_telescoping
+#print axioms Cascade.Phase3Cascade.mh_detailed_balance_invariant
+#print axioms Cascade.Phase3Cascade.tempering_log_z_convex
+#print axioms Cascade.Phase3Cascade.tempering_path_cauchy_schwarz_optimal
+
+-- Complete audit coverage: Foundations/CascadeBridge.lean (8)
+#print axioms Cascade.Phase3CascadeBridge.optimal_bridge_sampling_mse
+#print axioms Cascade.Phase3CascadeBridge.multilevel_mc_optimal_allocation
+#print axioms Cascade.Phase3CascadeBridge.stein_gaussian_identity_1d
+#print axioms Cascade.Phase3CascadeBridge.residual_resampling_variance_le_multinomial
+#print axioms Cascade.Phase3CascadeBridge.log_concave_superlevel_convex
+#print axioms Cascade.Phase3CascadeBridge.laplace_quadratic_sandwich
+#print axioms Cascade.Phase3CascadeBridge.f_divergence_dpi_finite
+#print axioms Cascade.Phase3CascadeBridge.tempered_ais_jarzynski_unbiased
+
+-- Complete audit coverage: Foundations/CascadeDeep.lean (8)
+#print axioms Cascade.Phase3CascadeDeep.dobrushin_tv_contraction
+#print axioms Cascade.Phase3CascadeDeep.reversible_self_adjoint_l2
+#print axioms Cascade.Phase3CascadeDeep.spectral_gap_variance_decay
+#print axioms Cascade.Phase3CascadeDeep.peskun_tierney_dirichlet_order
+#print axioms Cascade.Phase3CascadeDeep.barker_vs_mh_peskun
+#print axioms Cascade.Phase3CascadeDeep.smc_ess_tempering_curvature
+#print axioms Cascade.Phase3CascadeDeep.is_variance_chi2_identity
+#print axioms Cascade.Phase3CascadeDeep.parallel_tempering_swap_detailed_balance
+
+-- Complete audit coverage: Foundations/CellAggregation.lean (3)
+#print axioms Cascade.normalPdf_neg
+#print axioms Cascade.integral_Ioi_normalPdf
+#print axioms Cascade.integrable_normalPdf
+
+-- Complete audit coverage: Foundations/ExpFamily.lean (1)
+#print axioms Cascade.measureReal_ge_le_integral_div
+
+-- Complete audit coverage: Foundations/MeasureMCT.lean (3)
+#print axioms Cascade.Phase3MeasureMCT.integrable_sub_mul_sub
+#print axioms Cascade.Phase3MeasureMCT.integrable_sq_sub
+#print axioms Cascade.Phase3MeasureMCT.sq_dev_decomp
+
+-- Complete audit coverage: Foundations/Pilot.lean (8)
+#print axioms Cascade.pilot_integral_sq_le_integral_div
+#print axioms Cascade.pilot_integral_rpow_beta
+#print axioms Cascade.Phase3Pilot.defensive_ess_floor_general
+#print axioms Cascade.Phase3Pilot.is_kahn_marshall_optimal
+#print axioms Cascade.Phase3Pilot.tv_le_half_sqrt_chi2
+#print axioms Cascade.Phase3Pilot.suwa_todo_kernel_invariant
+#print axioms Cascade.Phase3Pilot.stratified_rao_blackwell_pythagoras
+#print axioms Cascade.Phase3Pilot.feynman_poe_dirichlet_norm_two
+
+-- Complete audit coverage: Foundations/ShearStein.lean (9)
+#print axioms Cascade.Phase3ShearStein.shearInverseAux_eq
+#print axioms Cascade.Phase3ShearStein.shearInverse_left
+#print axioms Cascade.Phase3ShearStein.shearInverse_right
+#print axioms Cascade.Phase3ShearStein.shearForward_hasFDerivAt
+#print axioms Cascade.Phase3ShearStein.shearForward_differentiableAt
+#print axioms Cascade.Phase3ShearStein.shearPrefixProj_single_eq_zero
+#print axioms Cascade.Phase3ShearStein.shearJacobian_upper_eq_zero
+#print axioms Cascade.Phase3ShearStein.shearJacobian_diag_eq_one
+#print axioms Cascade.Phase3ShearStein.shearJacobian_det_eq_one
+
+-- Complete audit coverage: Foundations/SymmetryNrpt.lean (3)
+#print axioms Cascade.Phase3SymmetryNrpt.fundamental_domain_pushforward_exact
+#print axioms Cascade.Phase3SymmetryNrpt.deo_swap_preserves_product_measure
+#print axioms Cascade.Phase3SymmetryNrpt.syed_round_trip_rate_bound
+
+-- Complete audit coverage: Foundations/Variational.lean (8)
+#print axioms Cascade.Phase3Variational.gibbs
+#print axioms Cascade.Phase3Variational.jensen_log
+#print axioms Cascade.Phase3Variational.univ_nonempty_of_sum_eq_one
+#print axioms Cascade.Phase3Variational.cavi_core
+#print axioms Cascade.Phase3Variational.tempered_core
+#print axioms Cascade.Phase3Variational.mixture_core
+#print axioms Cascade.Phase3Variational.chi2_core
+#print axioms Cascade.Phase3Variational.ot_core

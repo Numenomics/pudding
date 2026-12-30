@@ -188,17 +188,844 @@ def resolve_commit(ref: str) -> str:
     return proc.stdout.strip()
 
 
-def load_audited_theorems() -> set[str]:
-    if not AUDIT_PATH.is_file():
-        raise RuntimeError(f"Missing audit file: {AUDIT_PATH}")
-    audited: set[str] = set()
-    for line in AUDIT_PATH.read_text(encoding="utf-8").splitlines():
-        parts = line.strip().split()
-        if len(parts) >= 3 and parts[0] == "#print" and parts[1] == "axioms":
-            audited.add(parts[2])
+_LEAN_DECL_MODIFIERS: frozenset[str] = frozenset(
+    {
+        "private",
+        "protected",
+        "public",
+        "noncomputable",
+        "nonrec",
+        "scoped",
+        "local",
+        "partial",
+        "unsafe",
+        "meta",
+    }
+)
+_LEAN_IMPORT_MODIFIERS: frozenset[str] = frozenset({"public", "private", "meta"})
+_LEAN_COMMAND_OR_MOD_KEYWORDS: frozenset[str] = _LEAN_DECL_MODIFIERS | frozenset(
+    {
+        "theorem",
+        "lemma",
+        "def",
+        "abbrev",
+        "example",
+        "instance",
+        "structure",
+        "class",
+        "inductive",
+        "coinductive",
+        "axiom",
+        "opaque",
+        "namespace",
+        "section",
+        "end",
+        "mutual",
+        "open",
+        "export",
+        "variable",
+        "variables",
+        "universe",
+        "universes",
+        "set_option",
+        "attribute",
+        "include",
+        "omit",
+        "import",
+        "module",
+        "prelude",
+        "deriving",
+        "initialize",
+        "builtin_initialize",
+        "notation",
+        "notation3",
+        "infix",
+        "infixl",
+        "infixr",
+        "prefix",
+        "postfix",
+        "syntax",
+        "macro",
+        "macro_rules",
+        "elab",
+        "elab_rules",
+        "declare_syntax_cat",
+        "binder_predicate",
+        "simproc",
+        "dsimproc",
+        "simproc_decl",
+        "dsimproc_decl",
+        "cbv_simproc_decl",
+        "run_cmd",
+        "run_meta",
+        "run_elab",
+        "run_tac",
+        "where",
+        "in",
+        "by",
+        "let",
+        "have",
+        "show",
+        "match",
+        "fun",
+        "if",
+        "then",
+        "else",
+        "do",
+        "for",
+        "return",
+        "try",
+        "catch",
+        "finally",
+        "unless",
+        "while",
+    }
+)
+
+# Token tuple: (kind, value, start_offset, end_offset)
+# kind in {"ID", "GUILL", "NAME_LIT", "DOT", "NUM", "STR", "CHAR", "SYM"}
+LeanToken = tuple[str, str, int, int]
+
+
+def _is_plain_lean_ident_segment(part: str) -> bool:
+    """Return True iff ``part`` is a valid plain Lean module/path identifier (no `.` or guillemets)."""
+    return (
+        bool(part)
+        and _SCAN_TOKENS._is_lean_id_first(part[0])
+        and all(_SCAN_TOKENS._is_lean_id_rest(ch) for ch in part[1:])
+    )
+
+
+def _consume_lean_name_at(text: str, pos: int) -> int | None:
+    """Consume a Lean dotted name (plain or `«...»` segments joined by `.`) starting at ``pos``."""
+    n = len(text)
+
+    def _consume_seg(p: int) -> int | None:
+        if p >= n:
+            return None
+        if text[p] == "«":
+            close = text.find("»", p + 1)
+            if close == -1:
+                raise _SCAN_TOKENS.LeanLexError("unterminated guillemet identifier")
+            return close + 1
+        if _SCAN_TOKENS._is_lean_id_first(text[p]):
+            k = p + 1
+            while k < n and _SCAN_TOKENS._is_lean_id_rest(text[k]):
+                k += 1
+            return k
+        return None
+
+    end = _consume_seg(pos)
+    if end is None:
+        return None
+    while end < n and text[end] == ".":
+        nxt = _consume_seg(end + 1)
+        if nxt is None:
+            break
+        end = nxt
+    return end
+
+
+def _tokenize_lean(text: str) -> list[LeanToken]:
+    """Fail-closed Lean 4.37 token-stream lexer (strips comments/strings, keeps `«...»` & backtick name literals intact).
+
+    Uses Lean 4's exact identifier character classes (`_is_lean_id_first` / `_is_lean_id_rest`),
+    enforces the same fail-closed lexical rules as `scan_tokens.py` (rejecting lone `\\r`,
+    unterminated comments/strings/raw-strings/guillemets, and operator-adjacent openers),
+    lexes backtick name literals (`` `foo ``, ``` ``Foo.bar ```), `..`/`...` ranges, and full
+    hex/binary/octal/decimal/scientific numeric literals (failing closed if a numeral is
+    immediately adjacent to an identifier character), and preserves `«...»` guillemets as
+    single `GUILL` tokens.
+    """
+    cr_idx = text.find("\r")
+    while cr_idx != -1:
+        if cr_idx + 1 >= len(text) or text[cr_idx + 1] != "\n":
+            raise _SCAN_TOKENS.LeanLexError("isolated carriage return (CR) is forbidden")
+        cr_idx = text.find("\r", cr_idx + 2)
+    if "\r\n" in text:
+        text = text.replace("\r\n", "\n")
+
+    toks: list[LeanToken] = []
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if ch.isspace():
+            i += 1
+            continue
+
+        if text[i : i + 2] == "--":
+            prev = text[i - 1] if i > 0 else " "
+            if i > 0 and not (prev.isspace() or prev in _SCAN_TOKENS._SAFE_COMMENT_PREV):
+                raise _SCAN_TOKENS.LeanLexError(f"ambiguous line comment opener after {prev!r}")
+            while i < n and text[i] != "\n":
+                i += 1
+            continue
+
+        if text[i : i + 2] == "/-":
+            prev = text[i - 1] if i > 0 else " "
+            if i > 0 and not (prev.isspace() or prev in _SCAN_TOKENS._SAFE_COMMENT_PREV):
+                raise _SCAN_TOKENS.LeanLexError(f"ambiguous block comment opener after {prev!r}")
+            i = _SCAN_TOKENS._skip_lean_block_comment(text, i)
+            continue
+
+        if ch == "`":
+            bt_end = i + 2 if text[i : i + 2] == "``" else i + 1
+            name_end = _consume_lean_name_at(text, bt_end)
+            if name_end is not None:
+                toks.append(("NAME_LIT", text[i:name_end], i, name_end))
+                i = name_end
+                continue
+            toks.append(("SYM", ch, i, i + 1))
+            i += 1
+            continue
+
+        if ch == "«":
+            close = text.find("»", i + 1)
+            if close == -1:
+                raise _SCAN_TOKENS.LeanLexError("unterminated guillemet identifier")
+            toks.append(("GUILL", text[i + 1 : close], i, close + 1))
+            i = close + 1
+            continue
+
+        if ch == "r":
+            j = i + 1
+            while j < n and text[j] == "#":
+                j += 1
+            if j < n and text[j] == '"':
+                prev = text[i - 1] if i > 0 else " "
+                if i == 0 or prev.isspace() or prev in _SCAN_TOKENS._SAFE_LITERAL_PREV:
+                    raw_end = _SCAN_TOKENS._try_skip_lean_raw_string(text, i)
+                    assert raw_end is not None
+                    toks.append(("STR", '""', i, raw_end))
+                    i = raw_end
+                    continue
+                raise _SCAN_TOKENS.LeanLexError(f"ambiguous raw string opener after {prev!r}")
+
+        if ch == '"':
+            end = _SCAN_TOKENS._skip_lean_string(text, i)
+            toks.append(("STR", '""', i, end))
+            i = end
+            continue
+
+        if ch == "'":
+            prev = text[i - 1] if i > 0 else " "
+            char_end = _SCAN_TOKENS._match_lean_char_literal(text, i)
+            if i == 0 or prev.isspace() or prev in _SCAN_TOKENS._SAFE_LITERAL_PREV:
+                if char_end is not None:
+                    toks.append(("CHAR", "''", i, char_end))
+                    i = char_end
+                    continue
+                toks.append(("SYM", ch, i, i + 1))
+                i += 1
+                continue
+            if char_end is not None or (i + 1 < n and text[i + 1] in ('"', "\\")):
+                raise _SCAN_TOKENS.LeanLexError(f"ambiguous quote/char literal after {prev!r}")
+            toks.append(("SYM", ch, i, i + 1))
+            i += 1
+            continue
+
+        if _SCAN_TOKENS._is_lean_id_first(ch):
+            k = i + 1
+            while k < n and _SCAN_TOKENS._is_lean_id_rest(text[k]):
+                k += 1
+            toks.append(("ID", text[i:k], i, k))
+            i = k
+            continue
+
+        if "0" <= ch <= "9":
+            k = i
+            if ch == "0" and i + 1 < n and text[i + 1] in "xXbBoO":
+                base = text[i + 1].lower()
+                digits = (
+                    "0123456789abcdefABCDEF"
+                    if base == "x"
+                    else ("01" if base == "b" else "01234567")
+                )
+                k = i + 2
+                has_digit = False
+                while k < n and (text[k] in digits or text[k] == "_"):
+                    if text[k] in digits:
+                        has_digit = True
+                    k += 1
+                if not has_digit:
+                    raise _SCAN_TOKENS.LeanLexError(
+                        f"malformed base-prefixed numeric literal at offset {i}"
+                    )
+            else:
+                prev_tight_dot = bool(toks) and toks[-1][0] == "DOT" and toks[-1][3] == i
+                while k < n and ("0" <= text[k] <= "9" or text[k] == "_"):
+                    k += 1
+                if not prev_tight_dot and k + 1 < n and text[k] == ".":
+                    if "0" <= text[k + 1] <= "9":
+                        k += 1
+                        while k < n and ("0" <= text[k] <= "9" or text[k] == "_"):
+                            k += 1
+                    elif text[k + 1] in "eE":
+                        e_pos = k + 2
+                        if e_pos < n and text[e_pos] in "+-":
+                            e_pos += 1
+                        if e_pos < n and "0" <= text[e_pos] <= "9":
+                            k += 1
+                if not prev_tight_dot and k < n and text[k] in "eE":
+                    e_pos = k + 1
+                    if e_pos < n and text[e_pos] in "+-":
+                        e_pos += 1
+                    if e_pos < n and "0" <= text[e_pos] <= "9":
+                        k = e_pos
+                        while k < n and ("0" <= text[k] <= "9" or text[k] == "_"):
+                            k += 1
+            if k < n and _SCAN_TOKENS._is_lean_id_first(text[k]):
+                raise _SCAN_TOKENS.LeanLexError(
+                    f"numeric literal immediately adjacent to identifier character {text[k]!r} at offset {k}"
+                )
+            toks.append(("NUM", text[i:k], i, k))
+            i = k
+            continue
+
+        if text[i : i + 3] == "...":
+            toks.append(("SYM", "...", i, i + 3))
+            i += 3
+            continue
+
+        if text[i : i + 2] == "..":
+            toks.append(("SYM", "..", i, i + 2))
+            i += 2
+            continue
+
+        if ch == ".":
+            toks.append(("DOT", ".", i, i + 1))
+            i += 1
+            continue
+
+        toks.append(("SYM", ch, i, i + 1))
+        i += 1
+
+    return toks
+
+
+def _validate_name_component(tok: LeanToken) -> str:
+    kind, val, s, _ = tok
+    if kind == "GUILL":
+        if not val or "." in val or any(ch.isspace() for ch in val):
+            raise RuntimeError(
+                f"guillemet identifier component cannot be empty or contain '.' or whitespace: «{val}» (offset {s})"
+            )
+    return val
+
+
+def _read_dotted_name(toks: list[LeanToken], idx: int) -> tuple[list[str] | None, int]:
+    """Read a Lean dotted identifier `A.B.«c»` starting at ``idx`` (requiring tight `.` adjacency)."""
+    if idx >= len(toks) or toks[idx][0] not in ("ID", "GUILL") or not toks[idx][1]:
+        return None, idx
+    parts = [_validate_name_component(toks[idx])]
+    cur = idx
+    while (
+        cur + 2 < len(toks)
+        and toks[cur + 1][0] == "DOT"
+        and toks[cur][3] == toks[cur + 1][2]
+        and toks[cur + 1][3] == toks[cur + 2][2]
+        and toks[cur + 2][0] in ("ID", "GUILL")
+        and toks[cur + 2][1]
+    ):
+        parts.append(_validate_name_component(toks[cur + 2]))
+        cur += 2
+    return parts, cur + 1
+
+
+def _parse_print_axioms_from_tokens(text: str) -> list[str]:
+    """Extract declaration names from active `#print axioms <decl>` commands via token stream."""
+    toks = _tokenize_lean(text)
+    decls: list[str] = []
+    i, n = 0, len(toks)
+    while i < n:
+        if (
+            toks[i][0] == "SYM"
+            and toks[i][1] == "#"
+            and i + 2 < n
+            and toks[i + 1][0] == "ID"
+            and toks[i + 1][1] == "print"
+            and toks[i][3] == toks[i + 1][2]
+            and toks[i + 2][0] == "ID"
+            and toks[i + 2][1] == "axioms"
+        ):
+            parts, next_i = _read_dotted_name(toks, i + 3)
+            if not parts:
+                raise RuntimeError(
+                    f"Malformed `#print axioms` command at byte offset {toks[i][2]}"
+                )
+            decls.append(".".join(parts))
+            i = next_i
+            continue
+        i += 1
+    return decls
+
+
+def load_audited_theorems(audit_path: pathlib.Path | None = None) -> set[str]:
+    """Parse active `#print axioms <decl>` entries from an Audit.lean file (ignoring comments/strings/guillemets)."""
+    path = audit_path if audit_path is not None else AUDIT_PATH
+    if not path.is_file():
+        raise RuntimeError(f"Missing audit file: {path}")
+    decls = _parse_print_axioms_from_tokens(_SCAN_TOKENS.read_lean_source(path))
+    audited = set(decls)
     if not audited:
-        raise RuntimeError(f"No `#print axioms` declarations found in {AUDIT_PATH}")
+        raise RuntimeError(f"No `#print axioms` declarations found in {path}")
     return audited
+
+
+def parse_lean_imports(text: str, *, strict: bool = True) -> list[str]:
+    """Extract header-only Lean 4.37 imports (optional `module`/`prelude`, then import statements).
+
+    Stops immediately at the first non-header token so body constructs (including guillemets
+    such as ``def «\\nimport Cascade.Orphan\\n» := 1``) can never spoof an import.
+    """
+    if strict:
+        toks = _tokenize_lean(text)
+    else:
+        try:
+            toks = _tokenize_lean(text)
+        except Exception:
+            imports: list[str] = []
+            for line in text.splitlines():
+                m = LEAN_IMPORT_RE.match(line)
+                if m:
+                    imports.append(m.group(1))
+            return imports
+
+    i, n = 0, len(toks)
+    if i < n and toks[i][0] == "ID" and toks[i][1] == "module":
+        i += 1
+    if i < n and toks[i][0] == "ID" and toks[i][1] == "prelude":
+        i += 1
+
+    imports = []
+    while i < n:
+        j = i
+        while j < n and toks[j][0] == "ID" and toks[j][1] in _LEAN_IMPORT_MODIFIERS:
+            j += 1
+        if j < n and toks[j][0] == "ID" and toks[j][1] == "import":
+            j += 1
+            if j < n and toks[j][0] == "ID" and toks[j][1] == "all":
+                j += 1
+            parts, next_i = _read_dotted_name(toks, j)
+            if not parts:
+                if strict:
+                    raise RuntimeError(
+                        f"Malformed import statement in Lean header at byte offset {toks[i][2]}"
+                    )
+                break
+            imports.append(".".join(parts))
+            i = next_i
+            continue
+        break
+    return imports
+
+
+def parse_public_lean_theorems(text: str, *, source_label: str = "<lean>") -> list[str]:
+    """Fail-closed token-stream parser for all public `theorem`/`lemma` declarations in Lean 4.37 source.
+
+    Tracks `namespace`, `section` (including modified `noncomputable`/`public`/`@[expose]`/`private`
+    sections), `mutual`, and `end` frames accurately, skips balanced `@[...]` attribute lists without
+    dropping declaration modifiers, supports Unicode identifiers, and fails closed on any unparseable
+    `theorem`/`lemma`/`namespace`/`end` or unbalanced delimiters.
+    """
+    toks = _tokenize_lean(text)
+    total_thm_tokens = sum(1 for tk, tv, _, _ in toks if tk == "ID" and tv in ("theorem", "lemma"))
+    consumed_thm_tokens = 0
+    stack: list[tuple[str, list[str]]] = []
+    decls: list[str] = []
+    pending_mods: list[str] = []
+    depth = 0
+    i, n = 0, len(toks)
+
+    while i < n:
+        kind, val, s, _ = toks[i]
+
+        # Skip balanced `@[...]` attribute lists at top level without clearing `pending_mods`
+        # (handles `@[simp]theorem`, multiline `@[simp,\n ...]`, `private @[simp] theorem`,
+        # `@[expose] public section`, etc.).
+        if (
+            depth == 0
+            and kind == "SYM"
+            and val == "@"
+            and i + 1 < n
+            and toks[i + 1][0] == "SYM"
+            and toks[i + 1][1] == "["
+        ):
+            bdepth = 1
+            i += 2
+            while i < n and bdepth > 0:
+                if toks[i][0] == "ID" and toks[i][1] in ("theorem", "lemma"):
+                    raise RuntimeError(
+                        f"{source_label}: unexpected `{toks[i][1]}` keyword inside `@[...]` attribute list at offset {toks[i][2]}"
+                    )
+                if toks[i][0] == "SYM":
+                    if toks[i][1] == "[":
+                        bdepth += 1
+                    elif toks[i][1] == "]":
+                        bdepth -= 1
+                i += 1
+            if bdepth != 0:
+                raise RuntimeError(f"{source_label}: unterminated `@[...]` attribute list at offset {s}")
+            continue
+
+        if kind == "SYM":
+            if val in "([{⦃":
+                depth += 1
+            elif val in ")]}⦄":
+                depth -= 1
+                if depth < 0:
+                    raise RuntimeError(
+                        f"{source_label}: unmatched closing delimiter {val!r} at offset {s}"
+                    )
+            if depth == 0:
+                pending_mods = []
+            i += 1
+            continue
+
+        is_dot_proj = i > 0 and toks[i - 1][0] == "DOT" and toks[i - 1][3] == s
+        if depth > 0:
+            if kind == "ID" and val in ("theorem", "lemma"):
+                raise RuntimeError(
+                    f"{source_label}: unexpected `{val}` keyword inside nested delimiters (depth={depth}) at offset {s}"
+                )
+            i += 1
+            continue
+
+        if kind == "ID" and val in ("theorem", "lemma") and is_dot_proj:
+            raise RuntimeError(
+                f"{source_label}: unexpected dot-projected `{val}` keyword at offset {s}"
+            )
+
+        if kind == "ID" and not is_dot_proj:
+            if val in _LEAN_DECL_MODIFIERS:
+                pending_mods.append(val)
+                i += 1
+                continue
+
+            if val == "namespace":
+                parts, next_i = _read_dotted_name(toks, i + 1)
+                if not parts:
+                    raise RuntimeError(
+                        f"{source_label}: failed to parse `namespace` name at offset {s}"
+                    )
+                stack.append(("ns", parts))
+                pending_mods = []
+                i = next_i
+                continue
+
+            if val == "section":
+                nxt = toks[i + 1] if i + 1 < n else None
+                if nxt is not None and (
+                    nxt[0] == "GUILL"
+                    or (nxt[0] == "ID" and nxt[1] not in _LEAN_COMMAND_OR_MOD_KEYWORDS)
+                ):
+                    parts, next_i = _read_dotted_name(toks, i + 1)
+                    if not parts:
+                        raise RuntimeError(
+                            f"{source_label}: failed to parse `section` name at offset {s}"
+                        )
+                    stack.append(("sec", parts))
+                    i = next_i
+                else:
+                    stack.append(("sec", []))
+                    i += 1
+                pending_mods = []
+                continue
+
+            if val == "mutual":
+                stack.append(("mutual", []))
+                pending_mods = []
+                i += 1
+                continue
+
+            if val == "end":
+                nxt = toks[i + 1] if i + 1 < n else None
+                if nxt is not None and (
+                    nxt[0] == "GUILL"
+                    or (nxt[0] == "ID" and nxt[1] not in _LEAN_COMMAND_OR_MOD_KEYWORDS)
+                ):
+                    end_parts, next_i = _read_dotted_name(toks, i + 1)
+                    if not end_parts:
+                        raise RuntimeError(
+                            f"{source_label}: failed to parse `end` target at offset {s}"
+                        )
+                    remaining = list(end_parts)
+                    while remaining:
+                        if not stack:
+                            raise RuntimeError(
+                                f"{source_label}: unmatched `end {'.'.join(end_parts)}` on empty scope stack at offset {s}"
+                            )
+                        skind, sparts = stack[-1]
+                        if not sparts:
+                            raise RuntimeError(
+                                f"{source_label}: `end {'.'.join(end_parts)}` cannot close anonymous `{skind}` frame at offset {s}"
+                            )
+                        if sparts == remaining[-len(sparts) :]:
+                            stack.pop()
+                            remaining = remaining[: -len(sparts)]
+                        elif len(sparts) > len(remaining) and sparts[-len(remaining) :] == remaining:
+                            stack[-1] = (skind, sparts[: -len(remaining)])
+                            remaining = []
+                        else:
+                            raise RuntimeError(
+                                f"{source_label}: `end {'.'.join(end_parts)}` does not match open `{skind} {'.'.join(sparts)}` at offset {s}"
+                            )
+                    i = next_i
+                else:
+                    if not stack:
+                        raise RuntimeError(
+                            f"{source_label}: bare `end` on empty scope stack at offset {s}"
+                        )
+                    stack.pop()
+                    i += 1
+                pending_mods = []
+                continue
+
+            if val in ("theorem", "lemma"):
+                parts, next_i = _read_dotted_name(toks, i + 1)
+                if not parts:
+                    raise RuntimeError(
+                        f"{source_label}: failed to parse `{val}` declaration name at offset {s}"
+                    )
+                consumed_thm_tokens += 1
+                is_priv = "private" in pending_mods
+                pending_mods = []
+                if not is_priv:
+                    if parts[0] == "_root_":
+                        if len(parts) < 2:
+                            raise RuntimeError(
+                                f"{source_label}: invalid `_root_` declaration name at offset {s}"
+                            )
+                        fqn = ".".join(parts[1:])
+                    else:
+                        ns_parts = [pt for skind, sparts in stack if skind == "ns" for pt in sparts]
+                        fqn = ".".join(ns_parts + parts)
+                    decls.append(fqn)
+                i = next_i
+                continue
+
+        pending_mods = []
+        i += 1
+
+    if depth != 0:
+        raise RuntimeError(f"{source_label}: unbalanced delimiters at EOF (depth={depth})")
+    if consumed_thm_tokens != total_thm_tokens:
+        raise RuntimeError(
+            f"{source_label}: unconsumed `theorem`/`lemma` keyword token(s) "
+            f"(consumed={consumed_thm_tokens}, total={total_thm_tokens})"
+        )
+    return decls
+
+
+def _collect_local_lean_modules(lean_src: pathlib.Path) -> dict[str, tuple[pathlib.Path, list[str]]]:
+    """Map every local Lean module under ``lean_src`` to ``(path, direct_imports)`` (rejecting symlinks & invalid names)."""
+    mods: dict[str, tuple[pathlib.Path, list[str]]] = {}
+    for dirpath, dirnames, filenames in os.walk(lean_src, followlinks=False):
+        cur_dir = pathlib.Path(dirpath)
+        dirnames.sort()
+        filenames.sort()
+        for d in dirnames:
+            dpath = cur_dir / d
+            if dpath.is_symlink():
+                raise RuntimeError(f"Symlink directory forbidden under lean/src: {dpath.relative_to(ROOT)}")
+        for fname in filenames:
+            if not fname.endswith(".lean"):
+                continue
+            p = cur_dir / fname
+            if p.is_symlink():
+                raise RuntimeError(f"Symlink Lean file forbidden: {p.relative_to(ROOT)}")
+            rel_parts = p.relative_to(lean_src).with_suffix("").parts
+            for part in rel_parts:
+                if not _is_plain_lean_ident_segment(part):
+                    raise RuntimeError(
+                        f"Invalid Lean module path component {part!r} in {p.relative_to(ROOT)}"
+                    )
+            mod = ".".join(rel_parts)
+            if mod in mods:
+                raise RuntimeError(
+                    f"Duplicate Lean module key {mod!r}: {mods[mod][0].relative_to(ROOT)} and {p.relative_to(ROOT)}"
+                )
+            imps = parse_lean_imports(_SCAN_TOKENS.read_lean_source(p), strict=True)
+            mods[mod] = (p, imps)
+    return mods
+
+
+def _transitive_imports(
+    roots: list[str], local_mods: dict[str, tuple[pathlib.Path, list[str]]]
+) -> set[str]:
+    visited: set[str] = set()
+    stack = list(roots)
+    while stack:
+        mod = stack.pop()
+        if mod in visited or mod not in local_mods:
+            continue
+        visited.add(mod)
+        _, imps = local_mods[mod]
+        for imp in imps:
+            if imp in local_mods and imp not in visited:
+                stack.append(imp)
+    return visited
+
+
+def validate_audit_completeness() -> dict[str, int]:
+    """Enforce zero unimported/unrecognized `.lean` files and zero unlisted public theorems.
+
+    Always checks `Cascade`; also checks `Foundations`, `Sbi`, and `NumenomicsPPL`
+    whenever their source directories exist under `lean/src/`. Checks EVERY `.lean`
+    file under `lean/src/` — including root `<Lib>.lean` files and `*Audit.lean`
+    files — and fails closed on any unrecognized `.lean` file outside the covered
+    library trees.
+    Returns ``{audit_rel_path: unique_audited_decl_count}`` for checked audit files.
+    """
+    lean_src = LEAN_DIR / "src"
+    if not lean_src.is_dir():
+        raise RuntimeError(f"Missing Lean source directory: {lean_src}")
+
+    local_mods = _collect_local_lean_modules(lean_src)
+    errors: list[str] = []
+    audit_counts: dict[str, int] = {}
+    covered_paths: set[pathlib.Path] = set()
+
+    for lib_name, (root_mods, audit_rel_paths) in AUDIT_REPLAY_TARGETS.items():
+        lib_dir = lean_src / lib_name
+        if not lib_dir.is_dir():
+            if lib_name == "Cascade":
+                errors.append(f"Missing required Lean library directory: {lib_dir.relative_to(ROOT)}")
+            continue
+
+        audit_paths = [ROOT / rel for rel in audit_rel_paths]
+        audit_mods = {
+            ".".join(p.relative_to(lean_src).with_suffix("").parts) for p in audit_paths
+        }
+
+        audited_union: set[str] = set()
+        for rel, apath in zip(audit_rel_paths, audit_paths):
+            if not apath.is_file():
+                errors.append(f"{lib_name}: missing audit file {rel}")
+                continue
+            decls = load_audited_theorems(apath)
+            audit_counts[rel] = len(decls)
+            audited_union.update(decls)
+
+        lib_files = [
+            p
+            for mod, (p, _) in sorted(local_mods.items())
+            if mod.startswith(f"{lib_name}.")
+        ]
+        root_files = [
+            local_mods[root_mod][0]
+            for root_mod in root_mods
+            if root_mod in local_mods
+        ]
+        covered_paths.update(lib_files)
+        covered_paths.update(root_files)
+
+        lib_mods = {
+            ".".join(p.relative_to(lean_src).with_suffix("").parts) for p in lib_files
+        }
+        non_audit_mods = lib_mods - audit_mods
+
+        # 1. Every .lean file under lean/src/<lib>/ must be transitively imported
+        #    by <lib>.lean and (for non-audit modules) by <lib>'s *Audit.lean file(s).
+        for root_mod in root_mods:
+            if root_mod not in local_mods:
+                errors.append(f"{lib_name}: missing root module lean/src/{root_mod}.lean")
+            else:
+                reach_root = _transitive_imports([root_mod], local_mods)
+                unimported_root = sorted(lib_mods - reach_root)
+                if unimported_root:
+                    errors.append(
+                        f"{lib_name}: {len(unimported_root)} `.lean` module(s) not transitively "
+                        f"imported by {root_mod}.lean: {unimported_root[:20]}"
+                    )
+
+        present_audit_mods = [m for m in sorted(audit_mods) if m in local_mods]
+        if present_audit_mods:
+            reach_audit = _transitive_imports(present_audit_mods, local_mods)
+            unimported_audit = sorted(non_audit_mods - reach_audit)
+            if unimported_audit:
+                errors.append(
+                    f"{lib_name}: {len(unimported_audit)} `.lean` module(s) not transitively "
+                    f"imported by {', '.join(present_audit_mods)}: {unimported_audit[:20]}"
+                )
+
+        # 2. Every public `theorem`/`lemma` in ANY file of `<lib>` — including root
+        #    `<lib>.lean` AND `*Audit.lean` itself — must appear in `*Audit.lean`.
+        missing_public: list[str] = []
+        for p in sorted(set(lib_files) | set(root_files)):
+            rel_posix = p.relative_to(ROOT).as_posix()
+            pub_decls = parse_public_lean_theorems(
+                _SCAN_TOKENS.read_lean_source(p), source_label=rel_posix
+            )
+            for fqn in pub_decls:
+                if fqn not in audited_union:
+                    missing_public.append(f"{fqn} ({rel_posix})")
+        if missing_public:
+            errors.append(
+                f"{lib_name}: {len(missing_public)} public theorem(s)/lemma(s) missing from "
+                f"{', '.join(audit_rel_paths)}: {missing_public[:20]}"
+            )
+
+    # 3. Reject any unrecognized `.lean` file under `lean/src/` outside covered library trees.
+    uncovered = sorted(
+        p.relative_to(ROOT).as_posix()
+        for _, (p, _) in local_mods.items()
+        if p not in covered_paths
+    )
+    if uncovered:
+        errors.append(
+            f"Unrecognized `.lean` file(s) under lean/src/ outside audited libraries "
+            f"{sorted(AUDIT_REPLAY_TARGETS)}: {uncovered[:20]}"
+        )
+
+    if errors:
+        msg = "\n".join(f"  - {e}" for e in errors)
+        raise RuntimeError(f"Audit completeness check failed:\n{msg}")
+    return audit_counts
+
+
+def _git_show_text_strict(ref: str, rel_path: str) -> str | None:
+    """Return blob contents at ``ref:rel_path``, None only if absent, failing closed on git errors."""
+    ls_proc = run(["git", "-C", str(ROOT), "ls-tree", "-z", ref, "--", rel_path])
+    if ls_proc.returncode != 0:
+        raise RuntimeError(
+            f"git ls-tree failed for {ref}:{rel_path}: {ls_proc.stderr.strip()}"
+        )
+    if not ls_proc.stdout:
+        return None
+    show_proc = run(["git", "-C", str(ROOT), "show", f"{ref}:{rel_path}"])
+    if show_proc.returncode != 0:
+        raise RuntimeError(
+            f"git show failed for existing file {ref}:{rel_path}: {show_proc.stderr.strip()}"
+        )
+    return show_proc.stdout
+
+
+def validate_audit_shrinkage(base_sha: str) -> None:
+    """Fail closed if any `#print axioms` declaration in any `*Audit.lean` was dropped vs ``base_sha``."""
+    errors: list[str] = []
+    for _, (_, audit_rel_paths) in AUDIT_REPLAY_TARGETS.items():
+        for rel_path in audit_rel_paths:
+            base_text = _git_show_text_strict(base_sha, rel_path)
+            if base_text is None:
+                continue
+            base_decls = set(_parse_print_axioms_from_tokens(base_text))
+            head_path = ROOT / rel_path
+            if not head_path.is_file():
+                errors.append(
+                    f"{rel_path}: audit file deleted (had {len(base_decls)} declarations at {base_sha[:12]})"
+                )
+                continue
+            head_decls = load_audited_theorems(head_path)
+            dropped = sorted(base_decls - head_decls)
+            if dropped:
+                errors.append(
+                    f"{rel_path}: audit shrinkage — {len(dropped)} `#print axioms` declaration(s) "
+                    f"dropped vs {base_sha[:12]}: {dropped[:20]}"
+                )
+    if errors:
+        msg = "\n".join(f"  - {e}" for e in errors)
+        raise RuntimeError(f"Audit shrinkage check failed:\n{msg}")
 
 
 def load_local_specs() -> dict[str, dict[str, Any]]:
@@ -575,7 +1402,9 @@ SPEC_RUNTIME_WEIGHTS: dict[str, int] = {
     "IntraLogSumExpAndTreeV06.json": 17,
 }
 
-LEAN_IMPORT_RE = re.compile(r"^\s*(?:public\s+)?import\s+([A-Za-z0-9_.]+)")
+LEAN_IMPORT_RE = re.compile(
+    r"^\s*(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?([A-Za-z0-9_.']+)"
+)
 
 
 def _git_ls_tree_blobs(ref: str, tree_path: str) -> dict[str, str]:
@@ -665,12 +1494,9 @@ def compute_base_export_key(
             if text is None:
                 h.update(f"fallback-ref:{ref}:{mod}\n".encode("utf-8"))
                 continue
-            for line in text.splitlines():
-                m = LEAN_IMPORT_RE.match(line)
-                if m:
-                    imp = m.group(1)
-                    if imp in mod_to_path and imp not in visited:
-                        stack.append(imp)
+            for imp in parse_lean_imports(text, strict=False):
+                if imp in mod_to_path and imp not in visited:
+                    stack.append(imp)
 
         for mod in sorted(visited):
             rel_path = mod_to_path[mod]
@@ -1111,10 +1937,9 @@ def _spec_affected_files(
     stack: list[str] = [spec["solution_module"]]
     chal_file = CHALLENGES_DIR / f"{stem}.lean"
     if chal_file.is_file():
-        for line in chal_file.read_text(encoding="utf-8").splitlines():
-            m = LEAN_IMPORT_RE.match(line)
-            if m and m.group(1) in local_mods:
-                stack.append(m.group(1))
+        for imp in parse_lean_imports(_SCAN_TOKENS.read_lean_source(chal_file), strict=True):
+            if imp in local_mods:
+                stack.append(imp)
     while stack:
         mod = stack.pop()
         if mod in visited or mod not in local_mods:
@@ -1150,11 +1975,7 @@ def detect_changed_specs(
     local_mods: dict[str, tuple[str, list[str]]] = {}
     for p in lean_src.rglob("*.lean"):
         mod = ".".join(p.relative_to(lean_src).with_suffix("").parts)
-        imps = [
-            m.group(1)
-            for line in p.read_text(encoding="utf-8").splitlines()
-            if (m := LEAN_IMPORT_RE.match(line))
-        ]
+        imps = parse_lean_imports(_SCAN_TOKENS.read_lean_source(p), strict=True)
         local_mods[mod] = (p.relative_to(ROOT).as_posix(), imps)
 
     affected: list[str] = []
@@ -1393,6 +2214,9 @@ def main() -> int:
         explicit_base_ref=(args.base_ref is not None),
         forbid_local_pins=args.forbid_local_pins,
     )
+    audit_counts = validate_audit_completeness()
+    if args.base_ref is not None:
+        validate_audit_shrinkage(base_sha)
 
     if args.print_base_export_key:
         print(
@@ -1407,9 +2231,11 @@ def main() -> int:
         return 0
 
     total_theorems = sum(len(s["theorem_names"]) for s in specs.values())
+    total_audited = sum(audit_counts.values())
     print(
-        f"OK: validated {len(specs)} comparator specs ({total_theorems} theorems) "
-        f"against pinned base {base_sha[:12]} and Audit.lean"
+        f"OK: validated {len(specs)} comparator specs ({total_theorems} theorems), "
+        f"{total_audited} audited declarations across {len(audit_counts)} *Audit.lean file(s) "
+        f"against pinned base {base_sha[:12]}"
     )
     if args.print_changed_specs:
         affected = detect_changed_specs(specs, base_sha) if args.base_ref else sorted(specs)
