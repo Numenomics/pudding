@@ -135,22 +135,22 @@ constants (`Nat.add` ... `outParam`) and the `Quot` builtins in addition to
 ## Replay every audited proof
 
 From `pudding/lean/` in a trusted checkout, use Bash to export the declarations
-listed in the four CI audits along with their dependencies. The exporter loads
+listed in the five CI audits along with their dependencies. The exporter loads
 local build artifacts. `lake check --from-export` checks the resulting proof
 terms and axioms. It skips the build and makes no comparison to a reference.
 
 ```bash
 (
   set -eu
-  lake build Cascade Foundations Sbi
-  audits=(src/Cascade/Audit.lean src/Foundations/Audit.lean src/Sbi/Prism/Audit.lean src/Sbi/PfnAudit.lean)
+  lake build Cascade Foundations Sbi NumenomicsPPL
+  audits=(src/Cascade/Audit.lean src/Foundations/Audit.lean src/Sbi/Prism/Audit.lean src/Sbi/PfnAudit.lean src/NumenomicsPPL/Audit.lean)
   names=$(awk '$1 == "#print" && $2 == "axioms" {print $3}' "${audits[@]}")
   test -n "$names"
   mapfile -t targets <<< "$names"
   proofs=$(mktemp)
   trap 'rm -f -- "$proofs"' EXIT
   printf 'Exporting %d audited declarations\n' "${#targets[@]}"
-  lake env leanexport Cascade Foundations Sbi -- Quot Quot.mk Quot.lift Quot.ind "${targets[@]}" > "$proofs"
+  lake env leanexport Cascade Foundations Sbi NumenomicsPPL -- Quot Quot.mk Quot.lift Quot.ind "${targets[@]}" > "$proofs"
   lake check --from-export="$proofs"
 )
 ```
