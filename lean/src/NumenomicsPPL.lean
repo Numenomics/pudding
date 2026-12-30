@@ -18,6 +18,10 @@ import NumenomicsPPL.OrderedSoftplus
 import NumenomicsPPL.NumericalKernels
 import NumenomicsPPL.WienerSurvival
 import NumenomicsPPL.AlgRewrite
+import NumenomicsPPL.HoistedGramHsgp
+import NumenomicsPPL.WoodburyMatVecDot
+import NumenomicsPPL.TridiagonalSsm
+import NumenomicsPPL.HmmTimeVarying
 import NumenomicsPPL.Audit
 
 /-!
