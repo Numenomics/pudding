@@ -826,6 +826,10 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.unitVecRadialPotential_orthogonal_invariant
 #print axioms NumenomicsPPL.stdGaussDensity_orthogonal_invariant
 #print axioms NumenomicsPPL.unitVecTargetDensity_orthogonal_invariant
+#print axioms NumenomicsPPL.orthogonal_det_abs_eq_one
+#print axioms NumenomicsPPL.orthogonal_mulVec_measurePreserving
+#print axioms NumenomicsPPL.stdGaussMeasure_orthogonal_invariant
+#print axioms NumenomicsPPL.unitVecProj_pushforward_orthogonal_invariant
 #print axioms NumenomicsPPL.unitVecProj_differentiableAt
 #print axioms NumenomicsPPL.logSigmoid_eq_log_sigmoid
 #print axioms NumenomicsPPL.log_sigmoid_mul_one_sub_eq_logSigmoid
@@ -865,6 +869,7 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.truncated_normalized_real_density_lintegral_eq_one
 #print axioms NumenomicsPPL.unnormalized_stdNormal_Ici_zero_mass_eq_half
 #print axioms NumenomicsPPL.unnormalized_stdNormal_Ici_zero_mass_ne_one
+#print axioms NumenomicsPPL.param_dependent_truncation_ratio_biased
 #print axioms NumenomicsPPL.normalized_stdNormal_Ici_zero_mass_eq_one
 #print axioms NumenomicsPPL.measureCdf_nonneg
 #print axioms NumenomicsPPL.measureCdf_le_one
@@ -893,10 +898,12 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.chol_cov_det_pos
 #print axioms NumenomicsPPL.chol_cov_log_det_eq
 #print axioms NumenomicsPPL.chol_mahalanobis_eq
+#print axioms NumenomicsPPL.mvStudentT_log_args_pos
 #print axioms NumenomicsPPL.mvStudentT_chol_logPdf_eq
 #print axioms NumenomicsPPL.betaProportion_shapes_pos
 #print axioms NumenomicsPPL.betaProportion_shape_sum
 #print axioms NumenomicsPPL.betaProportion_logGamma_sum
+#print axioms NumenomicsPPL.betaProportion_log_args_pos
 #print axioms NumenomicsPPL.betaProportion_logPdf_eq
 #print axioms NumenomicsPPL.betaProportion_mean
 #print axioms NumenomicsPPL.betaProportion_variance

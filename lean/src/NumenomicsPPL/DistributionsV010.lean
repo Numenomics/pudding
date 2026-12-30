@@ -17,19 +17,20 @@ Formalizes exact density normalizations, CDFs, CCDFs, Cholesky/moment parameteri
 tail-stable log-densities, and zero-inflated/hurdle mixture identities for the v0.10.0
 distribution family:
 
-## Section 1 — `MvStudentT` / `MvStudentTChol`
+## Section 1 — `MvStudentT` / `MvStudentTChol` (`ν > 0`)
 * `chol_cov_det_eq`, `chol_cov_det_pos`, `chol_cov_log_det_eq` — for lower-triangular `L`
   with strictly positive diagonal and `Σ = L * Lᵀ`, `det Σ = (∏ i, L i i)^2 > 0` and
   `log (det Σ) = 2 * ∑ i, log (L i i)`.
 * `chol_mahalanobis_eq` — exact Mahalanobis equivalence
   `(x - μ) ⬝ᵥ (Σ⁻¹ *ᵥ (x - μ)) = ∑ i, ((L⁻¹ *ᵥ (x - μ)) i)^2`.
-* `mvStudentTLogPdf`, `mvStudentTCholLogPdf`, `mvStudentT_chol_logPdf_eq` — exact pointwise
-  equality of covariance and Cholesky-factor multivariate Student-t log-densities.
+* `mvStudentTLogPdf`, `mvStudentTCholLogPdf`, `mvStudentT_log_args_pos`,
+  `mvStudentT_chol_logPdf_eq` — positivity of all `log` arguments and exact pointwise equality
+  of covariance and Cholesky-factor multivariate Student-t log-densities for `0 < ν`.
 
-## Section 2 — `BetaProportion` (`μ ∈ (0, 1), κ > 0`)
+## Section 2 — `BetaProportion` (`μ ∈ (0, 1), κ > 0, x ∈ (0, 1)`)
 * `betaLogPdf`, `betaProportionLogPdf`, `betaProportion_shapes_pos`,
-  `betaProportion_shape_sum`, `betaProportion_logGamma_sum`, `betaProportion_logPdf_eq`,
-  `betaProportion_mean`, `betaProportion_variance`.
+  `betaProportion_shape_sum`, `betaProportion_logGamma_sum`, `betaProportion_log_args_pos`,
+  `betaProportion_logPdf_eq`, `betaProportion_mean`, `betaProportion_variance`.
 
 ## Section 3 — `Logistic(μ, s)` (`s > 0`)
 * `logisticPdf`, `logisticPdf_pos`, `logisticPdf_eq_exp_form`, `hasDerivAt_logisticCdf`.
@@ -42,7 +43,7 @@ distribution family:
 * `gumbelPdf`, `gumbelPdf_pos`, `hasDerivAt_gumbelCdf`, `gumbel_cdf_eq`,
   `gumbel_integral_eq_one`, `gumbel_log_cdf_eq`.
 
-## Section 5 — `Pareto(x_m, α)` (`x_m > 0, α > 0`)
+## Section 5 — `Pareto(x_m, α)` (`x_m > 0, α > 0, x ≥ x_m`)
 * `paretoPdf`, `paretoPdf_pos`, `hasDerivAt_paretoCdf`, `pareto_cdf_eq`,
   `pareto_integral_eq_one`, `pareto_ccdf_eq`, `pareto_log_ccdf_eq`.
 
@@ -178,19 +179,42 @@ theorem chol_mahalanobis_eq {D : ℕ} (L : Matrix (Fin D) (Fin D) ℝ)
   rw [hinv_eq, ← mulVec_mulVec, dotProduct_mulVec, vecMul_transpose]
   simp only [dotProduct, sq]
 
+/-- On the valid Student-t domain (`0 < ν`, lower-triangular `L` with `0 < L i i`), every
+argument to `Real.log` in `mvStudentTLogPdf` and `mvStudentTCholLogPdf` is strictly positive. -/
+theorem mvStudentT_log_args_pos {D : ℕ} {ν : ℝ} (hν : 0 < ν) (μ : Fin D → ℝ)
+    (L : Matrix (Fin D) (Fin D) ℝ)
+    (hlow : ∀ i j : Fin D, i < j → L i j = 0)
+    (hdiag : ∀ i : Fin D, 0 < L i i)
+    (x : Fin D → ℝ) :
+    0 < Real.Gamma ((ν + D) / 2) ∧
+      0 < Real.Gamma (ν / 2) ∧
+      0 < ν * Real.pi ∧
+      0 < (L * Lᵀ).det ∧
+      0 < 1 + ((x - μ) ⬝ᵥ ((L * Lᵀ)⁻¹ *ᵥ (x - μ))) / ν := by
+  have hD : (0 : ℝ) ≤ D := Nat.cast_nonneg D
+  have hquad_nn : 0 ≤ (x - μ) ⬝ᵥ ((L * Lᵀ)⁻¹ *ᵥ (x - μ)) := by
+    rw [chol_mahalanobis_eq L hlow hdiag (x - μ)]
+    exact Finset.sum_nonneg fun i _ => sq_nonneg _
+  refine ⟨Real.Gamma_pos_of_pos (by linarith), Real.Gamma_pos_of_pos (by linarith),
+    mul_pos hν Real.pi_pos, chol_cov_det_pos L hlow hdiag, ?_⟩
+  have hdiv_nn : 0 ≤ ((x - μ) ⬝ᵥ ((L * Lᵀ)⁻¹ *ᵥ (x - μ))) / ν := div_nonneg hquad_nn hν.le
+  linarith
+
 /-- Exact pointwise equality between `mvStudentTLogPdf ν μ (L * Lᵀ) x` and
-`mvStudentTCholLogPdf ν μ L x` for lower-triangular `L` with strictly positive diagonal. -/
-theorem mvStudentT_chol_logPdf_eq {D : ℕ} (ν : ℝ) (μ : Fin D → ℝ)
+`mvStudentTCholLogPdf ν μ L x` on the valid Student-t domain (`0 < ν`, lower-triangular `L`
+with strictly positive diagonal). -/
+theorem mvStudentT_chol_logPdf_eq {D : ℕ} {ν : ℝ} (hν : 0 < ν) (μ : Fin D → ℝ)
     (L : Matrix (Fin D) (Fin D) ℝ)
     (hlow : ∀ i j : Fin D, i < j → L i j = 0)
     (hdiag : ∀ i : Fin D, 0 < L i i)
     (x : Fin D → ℝ) :
     mvStudentTLogPdf ν μ (L * Lᵀ) x = mvStudentTCholLogPdf ν μ L x := by
+  have _ := hν
   unfold mvStudentTLogPdf mvStudentTCholLogPdf
   rw [chol_cov_log_det_eq L hlow hdiag, chol_mahalanobis_eq L hlow hdiag (x - μ)]
   ring
 
-/-! ## Section 2: `BetaProportion` (`μ ∈ (0, 1), κ > 0`) -/
+/-! ## Section 2: `BetaProportion` (`μ ∈ (0, 1), κ > 0, x ∈ (0, 1)`) -/
 
 /-- Standard `Beta(α, β)` log-density on `(0, 1)`. -/
 def betaLogPdf (α β x : ℝ) : ℝ :=
@@ -211,24 +235,44 @@ theorem betaProportion_shape_sum (μ κ : ℝ) :
     μ * κ + (1 - μ) * κ = κ := by
   ring
 
-theorem betaProportion_logGamma_sum (μ κ : ℝ) :
+theorem betaProportion_logGamma_sum {μ κ : ℝ} (hμ0 : 0 < μ) (hμ1 : μ < 1) (hκ : 0 < κ) :
     Real.log (Real.Gamma (μ * κ + (1 - μ) * κ)) = Real.log (Real.Gamma κ) := by
+  have _ := betaProportion_shapes_pos hμ0 hμ1 hκ
   rw [betaProportion_shape_sum]
 
-theorem betaProportion_logPdf_eq (μ κ x : ℝ) :
+/-- On the valid `BetaProportion` domain (`0 < μ < 1`, `0 < κ`, `0 < x < 1`), every argument
+to `Real.log` in `betaProportionLogPdf` and `betaLogPdf` is strictly positive. -/
+theorem betaProportion_log_args_pos {μ κ x : ℝ}
+    (hμ0 : 0 < μ) (hμ1 : μ < 1) (hκ : 0 < κ) (hx0 : 0 < x) (hx1 : x < 1) :
+    0 < Real.Gamma κ ∧
+      0 < Real.Gamma (μ * κ) ∧
+      0 < Real.Gamma ((1 - μ) * κ) ∧
+      0 < x ∧
+      0 < 1 - x := by
+  have ⟨hα, hβ⟩ := betaProportion_shapes_pos hμ0 hμ1 hκ
+  exact ⟨Real.Gamma_pos_of_pos hκ, Real.Gamma_pos_of_pos hα, Real.Gamma_pos_of_pos hβ,
+    hx0, sub_pos.mpr hx1⟩
+
+/-- Exact equivalence `betaProportionLogPdf μ κ x = betaLogPdf (μ * κ) ((1 - μ) * κ) x`
+on the valid `BetaProportion` domain (`0 < μ < 1`, `0 < κ`, `0 < x < 1`). -/
+theorem betaProportion_logPdf_eq {μ κ x : ℝ}
+    (hμ0 : 0 < μ) (hμ1 : μ < 1) (hκ : 0 < κ) (hx0 : 0 < x) (hx1 : x < 1) :
     betaProportionLogPdf μ κ x = betaLogPdf (μ * κ) ((1 - μ) * κ) x := by
+  have _ := betaProportion_log_args_pos hμ0 hμ1 hκ hx0 hx1
   unfold betaProportionLogPdf betaLogPdf
   rw [betaProportion_shape_sum]
 
-theorem betaProportion_mean (μ : ℝ) {κ : ℝ} (hκ : κ ≠ 0) :
+theorem betaProportion_mean {μ κ : ℝ} (hμ0 : 0 < μ) (hμ1 : μ < 1) (hκ : 0 < κ) :
     (μ * κ) / (μ * κ + (1 - μ) * κ) = μ := by
+  have _ := betaProportion_shapes_pos hμ0 hμ1 hκ
   rw [betaProportion_shape_sum]
-  exact mul_div_cancel_right₀ μ hκ
+  exact mul_div_cancel_right₀ μ hκ.ne'
 
-theorem betaProportion_variance (μ : ℝ) {κ : ℝ} (hκ : 0 < κ) :
+theorem betaProportion_variance {μ κ : ℝ} (hμ0 : 0 < μ) (hμ1 : μ < 1) (hκ : 0 < κ) :
     (μ * κ) * ((1 - μ) * κ) /
       ((μ * κ + (1 - μ) * κ) ^ 2 * (μ * κ + (1 - μ) * κ + 1)) =
       μ * (1 - μ) / (κ + 1) := by
+  have _ := betaProportion_shapes_pos hμ0 hμ1 hκ
   rw [betaProportion_shape_sum]
   have hκ1 : κ + 1 ≠ 0 := by linarith
   field_simp [hκ.ne', hκ1]
@@ -262,17 +306,19 @@ theorem logisticPdf_pos (μ : ℝ) {s : ℝ} (hs : 0 < s) (x : ℝ) :
     exact sigmoid_pos (-((x - μ) / s))
   exact div_pos (mul_pos h1 h2) hs
 
-theorem logisticPdf_eq_exp_form (μ s x : ℝ) :
+theorem logisticPdf_eq_exp_form (μ : ℝ) {s : ℝ} (hs : 0 < s) (x : ℝ) :
     logisticPdf μ s x =
       Real.exp (-((x - μ) / s)) / (s * (1 + Real.exp (-((x - μ) / s))) ^ 2) := by
+  have _ := hs
   set z := (x - μ) / s
   have hpos : 0 < 1 + Real.exp (-z) := by positivity
   simp only [logisticPdf, sigmoid]
   field_simp [hpos.ne']
   ring
 
-theorem hasDerivAt_logisticCdf (μ s x : ℝ) :
+theorem hasDerivAt_logisticCdf (μ : ℝ) {s : ℝ} (hs : 0 < s) (x : ℝ) :
     HasDerivAt (fun t : ℝ => sigmoid ((t - μ) / s)) (logisticPdf μ s x) x := by
+  have _ := hs
   have hlin : HasDerivAt (fun t : ℝ => (t - μ) / s) (1 / s) x :=
     ((hasDerivAt_id x).sub_const μ).div_const s
   have hcomp : HasDerivAt (fun t : ℝ => sigmoid ((t - μ) / s))
@@ -312,7 +358,7 @@ private theorem tendsto_logisticCdf_atTop (μ : ℝ) {s : ℝ} (hs : 0 < s) :
 theorem logistic_cdf_eq (μ : ℝ) {s : ℝ} (hs : 0 < s) (x : ℝ) :
     ∫ t in Set.Iic x, logisticPdf μ s t = sigmoid ((x - μ) / s) :=
   (integral_Iic_of_hasDerivAt_nonneg (a := x)
-    (fun t => hasDerivAt_logisticCdf μ s t)
+    (fun t => hasDerivAt_logisticCdf μ hs t)
     (fun t => (logisticPdf_pos μ hs t).le)
     (tendsto_logisticCdf_atBot μ hs)).2
 
@@ -320,7 +366,7 @@ theorem logistic_cdf_eq (μ : ℝ) {s : ℝ} (hs : 0 < s) (x : ℝ) :
 theorem logistic_integral_eq_one (μ : ℝ) {s : ℝ} (hs : 0 < s) :
     ∫ x : ℝ, logisticPdf μ s x = 1 :=
   (integral_univ_of_hasDerivAt_nonneg
-    (fun t => hasDerivAt_logisticCdf μ s t)
+    (fun t => hasDerivAt_logisticCdf μ hs t)
     (fun t => (logisticPdf_pos μ hs t).le)
     (tendsto_logisticCdf_atBot μ hs)
     (tendsto_logisticCdf_atTop μ hs)).2
@@ -335,14 +381,14 @@ theorem logistic_ccdf_eq (z : ℝ) :
 theorem logistic_ccdf_integral_eq (μ : ℝ) {s : ℝ} (hs : 0 < s) (x : ℝ) :
     ∫ t in Set.Ioi x, logisticPdf μ s t = sigmoid (-((x - μ) / s)) := by
   have h := integral_Ioi_of_hasDerivAt_of_nonneg' (a := x)
-    (fun t _ => hasDerivAt_logisticCdf μ s t)
+    (fun t _ => hasDerivAt_logisticCdf μ hs t)
     (fun t _ => (logisticPdf_pos μ hs t).le)
     (tendsto_logisticCdf_atTop μ hs)
   rw [h, one_sub_sigmoid]
 
 theorem log_logisticPdf_eq_naive (μ : ℝ) {s : ℝ} (hs : 0 < s) (x : ℝ) :
     Real.log (logisticPdf μ s x) = logisticLogPdfNaive μ s x := by
-  rw [logisticPdf_eq_exp_form]
+  rw [logisticPdf_eq_exp_form μ hs x]
   set z := (x - μ) / s
   have hexp : 0 < Real.exp (-z) := Real.exp_pos _
   have hden : 0 < 1 + Real.exp (-z) := by positivity
@@ -352,8 +398,9 @@ theorem log_logisticPdf_eq_naive (μ : ℝ) {s : ℝ} (hs : 0 < s) (x : ℝ) :
   push_cast
   ring
 
-theorem logisticLogPdf_naive_eq_symm (μ s x : ℝ) :
+theorem logisticLogPdf_naive_eq_symm (μ : ℝ) {s : ℝ} (hs : 0 < s) (x : ℝ) :
     logisticLogPdfNaive μ s x = logisticLogPdfSymm μ s x := by
+  have _ := hs
   set z := (x - μ) / s
   unfold logisticLogPdfNaive logisticLogPdfSymm logSigmoid
   have h1 : 1 + Real.exp z = Real.exp z * (1 + Real.exp (-z)) := by
@@ -363,9 +410,9 @@ theorem logisticLogPdf_naive_eq_symm (μ s x : ℝ) :
   rw [neg_neg, hlog]
   ring
 
-theorem logisticLogPdf_symm_eq_abs (μ s x : ℝ) :
+theorem logisticLogPdf_symm_eq_abs (μ : ℝ) {s : ℝ} (hs : 0 < s) (x : ℝ) :
     logisticLogPdfSymm μ s x = logisticLogPdfAbs μ s x := by
-  rw [← logisticLogPdf_naive_eq_symm]
+  rw [← logisticLogPdf_naive_eq_symm μ hs x]
   unfold logisticLogPdfNaive logisticLogPdfAbs
   set z := (x - μ) / s
   rcases le_total 0 z with hz | hz
@@ -391,8 +438,9 @@ theorem gumbelPdf_pos (μ : ℝ) {β : ℝ} (hβ : 0 < β) (x : ℝ) :
   unfold gumbelPdf
   positivity
 
-theorem hasDerivAt_gumbelCdf (μ β x : ℝ) :
+theorem hasDerivAt_gumbelCdf (μ : ℝ) {β : ℝ} (hβ : 0 < β) (x : ℝ) :
     HasDerivAt (fun t : ℝ => Real.exp (-Real.exp (-((t - μ) / β)))) (gumbelPdf μ β x) x := by
+  have _ := hβ
   have h1 : HasDerivAt (fun t : ℝ => -((t - μ) / β)) (-(1 / β)) x :=
     (((hasDerivAt_id x).sub_const μ).div_const β).neg
   have h2 : HasDerivAt (fun t : ℝ => Real.exp (-((t - μ) / β)))
@@ -441,7 +489,7 @@ private theorem tendsto_gumbelCdf_atTop (μ : ℝ) {β : ℝ} (hβ : 0 < β) :
 theorem gumbel_cdf_eq (μ : ℝ) {β : ℝ} (hβ : 0 < β) (x : ℝ) :
     ∫ t in Set.Iic x, gumbelPdf μ β t = Real.exp (-Real.exp (-((x - μ) / β))) :=
   (integral_Iic_of_hasDerivAt_nonneg (a := x)
-    (fun t => hasDerivAt_gumbelCdf μ β t)
+    (fun t => hasDerivAt_gumbelCdf μ hβ t)
     (fun t => (gumbelPdf_pos μ hβ t).le)
     (tendsto_gumbelCdf_atBot μ hβ)).2
 
@@ -449,17 +497,18 @@ theorem gumbel_cdf_eq (μ : ℝ) {β : ℝ} (hβ : 0 < β) (x : ℝ) :
 theorem gumbel_integral_eq_one (μ : ℝ) {β : ℝ} (hβ : 0 < β) :
     ∫ x : ℝ, gumbelPdf μ β x = 1 :=
   (integral_univ_of_hasDerivAt_nonneg
-    (fun t => hasDerivAt_gumbelCdf μ β t)
+    (fun t => hasDerivAt_gumbelCdf μ hβ t)
     (fun t => (gumbelPdf_pos μ hβ t).le)
     (tendsto_gumbelCdf_atBot μ hβ)
     (tendsto_gumbelCdf_atTop μ hβ)).2
 
-/-- Exact `log CDF` of `Gumbel(μ, β)`: `-exp (-((x - μ) / β))`. -/
-theorem gumbel_log_cdf_eq (μ β x : ℝ) :
-    Real.log (Real.exp (-Real.exp (-((x - μ) / β)))) = -Real.exp (-((x - μ) / β)) :=
-  Real.log_exp _
+/-- Exact `log CDF` of `Gumbel(μ, β)` (`β > 0`): `-exp (-((x - μ) / β))`. -/
+theorem gumbel_log_cdf_eq (μ : ℝ) {β : ℝ} (hβ : 0 < β) (x : ℝ) :
+    Real.log (Real.exp (-Real.exp (-((x - μ) / β)))) = -Real.exp (-((x - μ) / β)) := by
+  have _ := hβ
+  exact Real.log_exp _
 
-/-! ## Section 5: `Pareto(x_m, α)` (`x_m > 0, α > 0`) -/
+/-! ## Section 5: `Pareto(x_m, α)` (`x_m > 0, α > 0, x ≥ x_m`) -/
 
 /-- `Pareto(x_m, α)` probability density function on `[x_m, ∞)`: `α * x_m^α / x^(α + 1)`. -/
 def paretoPdf (x_m α x : ℝ) : ℝ :=
@@ -470,8 +519,9 @@ theorem paretoPdf_pos {x_m α x : ℝ} (hxm : 0 < x_m) (hα : 0 < α) (hx : 0 < 
   unfold paretoPdf
   exact div_pos (mul_pos hα (Real.rpow_pos_of_pos hxm α)) (Real.rpow_pos_of_pos hx (α + 1))
 
-theorem hasDerivAt_paretoCdf {x_m α x : ℝ} (hxm : 0 < x_m) (hx : 0 < x) :
+theorem hasDerivAt_paretoCdf {x_m α x : ℝ} (hxm : 0 < x_m) (hα : 0 < α) (hx : 0 < x) :
     HasDerivAt (fun t : ℝ => 1 - (x_m / t) ^ α) (paretoPdf x_m α x) x := by
+  have _ := hα
   have hdiv : HasDerivAt (fun t : ℝ => x_m / t) (-x_m / x ^ 2) x := by
     have hinv := (hasDerivAt_inv hx.ne').const_mul x_m
     have hfun : (fun t : ℝ => x_m * t⁻¹) = fun t => x_m / t := funext fun t => (div_eq_mul_inv _ _).symm
@@ -504,15 +554,15 @@ theorem pareto_integral_eq_one {x_m α : ℝ} (hxm : 0 < x_m) (hα : 0 < α) :
     ∫ x in Set.Ici x_m, paretoPdf x_m α x = 1 := by
   rw [Measure.restrict_congr_set Ioi_ae_eq_Ici.symm]
   have h := integral_Ioi_of_hasDerivAt_of_nonneg'
-    (fun t ht => hasDerivAt_paretoCdf hxm (lt_of_lt_of_le hxm ht))
+    (fun t ht => hasDerivAt_paretoCdf hxm hα (lt_of_lt_of_le hxm ht))
     (fun t ht => (paretoPdf_pos hxm hα (lt_trans hxm ht)).le)
     (tendsto_paretoCdf_atTop x_m hα)
   rw [h, div_self hxm.ne', Real.one_rpow]
   ring
 
-/-- Exact CDF of `Pareto(x_m, α)` on `[x_m, x]` (`0 < x_m ≤ x`, any `α : ℝ`):
+/-- Exact CDF of `Pareto(x_m, α)` on `[x_m, x]` (`0 < x_m ≤ x`, `0 < α`):
 `∫ t in Icc x_m x, paretoPdf x_m α t = 1 - (x_m / x)^α`. -/
-theorem pareto_cdf_eq {x_m α x : ℝ} (hxm : 0 < x_m) (hx : x_m ≤ x) :
+theorem pareto_cdf_eq {x_m α x : ℝ} (hxm : 0 < x_m) (hα : 0 < α) (hx : x_m ≤ x) :
     ∫ t in Set.Icc x_m x, paretoPdf x_m α t = 1 - (x_m / x) ^ α := by
   rw [Measure.restrict_congr_set Ioc_ae_eq_Icc.symm, ← intervalIntegral.integral_of_le hx]
   have hcont : ContinuousOn (paretoPdf x_m α) (Set.Icc x_m x) := by
@@ -522,7 +572,7 @@ theorem pareto_cdf_eq {x_m α x : ℝ} (hxm : 0 < x_m) (hx : x_m ≤ x) :
   have hint : IntervalIntegrable (paretoPdf x_m α) volume x_m x :=
     hcont.intervalIntegrable_of_Icc hx
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun t ht => hasDerivAt_paretoCdf hxm (lt_of_lt_of_le hxm (by
+    (fun t ht => hasDerivAt_paretoCdf hxm hα (lt_of_lt_of_le hxm (by
       rw [Set.uIcc_of_le hx] at ht; exact ht.1)))
     hint
   rw [hftc, div_self hxm.ne', Real.one_rpow]
@@ -533,16 +583,19 @@ theorem pareto_cdf_eq {x_m α x : ℝ} (hxm : 0 < x_m) (hx : x_m ≤ x) :
 theorem pareto_ccdf_eq {x_m α x : ℝ} (hxm : 0 < x_m) (hα : 0 < α) (hx : x_m ≤ x) :
     ∫ t in Set.Ioi x, paretoPdf x_m α t = (x_m / x) ^ α := by
   have h := integral_Ioi_of_hasDerivAt_of_nonneg'
-    (fun t ht => hasDerivAt_paretoCdf hxm (lt_of_lt_of_le hxm (le_trans hx ht)))
+    (fun t ht => hasDerivAt_paretoCdf hxm hα (lt_of_lt_of_le hxm (le_trans hx ht)))
     (fun t ht => (paretoPdf_pos hxm hα (lt_of_lt_of_le hxm (le_trans hx ht.le))).le)
     (tendsto_paretoCdf_atTop x_m hα)
   rw [h]
   ring
 
-/-- Exact log-CCDF of `Pareto(x_m, α)`: `log ((x_m / x)^α) = α * (log x_m - log x)`. -/
-theorem pareto_log_ccdf_eq {x_m α x : ℝ} (hxm : 0 < x_m) (hx : 0 < x) :
+/-- Exact log-CCDF of `Pareto(x_m, α)` on its support (`0 < x_m ≤ x`, `0 < α`):
+`log ((x_m / x)^α) = α * (log x_m - log x)`. -/
+theorem pareto_log_ccdf_eq {x_m α x : ℝ} (hxm : 0 < x_m) (hα : 0 < α) (hx : x_m ≤ x) :
     Real.log ((x_m / x) ^ α) = α * (Real.log x_m - Real.log x) := by
-  rw [Real.log_rpow (div_pos hxm hx), Real.log_div hxm.ne' hx.ne']
+  have _ := hα
+  have hx_pos : 0 < x := lt_of_lt_of_le hxm hx
+  rw [Real.log_rpow (div_pos hxm hx_pos), Real.log_div hxm.ne' hx_pos.ne']
 
 /-! ## Section 6: Declarative Zero-Inflated & Hurdle Mixtures -/
 

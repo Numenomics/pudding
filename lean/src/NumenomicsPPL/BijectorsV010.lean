@@ -7,6 +7,9 @@ import Mathlib.Order.Prod.Lex.Basic
 import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.MeasureTheory.Constructions.Pi
+import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+import Mathlib.MeasureTheory.Measure.WithDensity
 import Mathlib.Tactic
 import NumenomicsPPL.BijectorStability
 import NumenomicsPPL.DependentBijector
@@ -49,22 +52,29 @@ the v0.10.0 `BijectorKind` family:
   `spdBijectorMap_hasFDerivAt`, `spdBijectorJac_det`, `spdBijectorJac_log_abs_det`.
 
 ## Section 4 — `UnitVector` (`S^{K-1}` Radial-Projection Embedding)
-* `euclidNormSq`, `euclidNorm`, `unitVecProj`, `unitVecRadialPotential`.
+* `euclidNormSq`, `euclidNorm`, `unitVecProj`, `unitVecRadialPotential`, `stdGaussMeasure`.
 * `unitVecProj_norm_sq_eq_one`, `unitVecProj_smul_pos`, `orthogonal_mulVec_norm_sq`,
   `unitVecProj_orthogonal_equivariant`, `unitVecRadialPotential_orthogonal_invariant`,
-  `stdGaussDensity_orthogonal_invariant`, `unitVecTargetDensity_orthogonal_invariant`,
-  and smoothness `unitVecProj_differentiableAt` on `ℝ^K \ {0}`.
+  `stdGaussDensity_orthogonal_invariant`, `unitVecTargetDensity_orthogonal_invariant`.
+* Measure-level `O(K)`-invariance: `orthogonal_det_abs_eq_one`,
+  `orthogonal_mulVec_measurePreserving`, `stdGaussMeasure_orthogonal_invariant`,
+  `unitVecProj_pushforward_orthogonal_invariant` (exact `O(K)`-invariance of the pushforward
+  measure `(stdGaussMeasure K).map unitVecProj`, without claiming spherical Haar uniqueness).
+* Differentiability on `ℝ^K \ {0}`: `unitVecProj_differentiableAt`.
 
 ## Section 5 — Vector-Valued Bounds (`LowerExp`, `UpperNegExp`, `IntervalLogit`)
-* `logSigmoid`, `logSigmoid_eq_log_sigmoid`, `log_sigmoid_mul_one_sub_eq_logSigmoid`.
+* `logSigmoid`, `logSigmoid_eq_log_sigmoid`, `log_sigmoid_mul_one_sub_eq_logSigmoid`
+  (exact algebraic log-sigmoid identities; floating-point runtimes evaluate branch-wise via
+  `-log1p(exp(-|z|))` / `z - log1p(exp(z))` to prevent `exp` overflow for large negative `z`).
 * `vecLowerExp`, `vecUpperNegExp`, `vecIntervalLogit` with exact inverses, Fréchet derivatives,
-  diagonal Jacobian determinants, and exact `log |det|` formulas.
+  diagonal Jacobian determinants, and exact `log |det|` formulas (with `∀ i, L i < U i` for
+  `vecIntervalLogit`).
 -/
 
 noncomputable section
 
-open Matrix
-open scoped BigOperators
+open Matrix MeasureTheory
+open scoped BigOperators ENNReal
 
 namespace NumenomicsPPL
 
@@ -1139,9 +1149,9 @@ theorem stdGaussDensity_orthogonal_invariant {K : ℕ} {Q : Matrix (Fin K) (Fin 
       Real.exp (-(1 / 2 : ℝ) * euclidNormSq z) := by
   rw [orthogonal_mulVec_norm_sq hQ z]
 
-/-- `O(K)`-invariance of any target density `p(z / ‖z‖) * exp(-(1/2) * ‖z‖^2)` for any
-orthogonal matrix `Q` (`Qᵀ * Q = 1`) and any `z ≠ 0`, when `p` is constant on the unit sphere
-`S^{K-1}` (certifying uniform angular pushforward on `S^{K-1}`). -/
+/-- Pointwise `O(K)`-invariance of the density `p(z / ‖z‖) * exp(-(1/2) * ‖z‖^2)` for any
+orthogonal matrix `Q` (`Qᵀ * Q = 1`) and any `z ≠ 0`, whenever `p` is constant on the unit
+sphere `S^{K-1}`. -/
 theorem unitVecTargetDensity_orthogonal_invariant {K : ℕ} {Q : Matrix (Fin K) (Fin K) ℝ}
     (hQ : Qᵀ * Q = 1) (p : (Fin K → ℝ) → ℝ)
     (hp_const : ∀ x y : Fin K → ℝ, euclidNormSq x = 1 → euclidNormSq y = 1 → p x = p y)
@@ -1157,7 +1167,94 @@ theorem unitVecTargetDensity_orthogonal_invariant {K : ℕ} {Q : Matrix (Fin K) 
     hp_const (unitVecProj (Q *ᵥ z)) (unitVecProj z)
       (unitVecProj_norm_sq_eq_one hQz_ne) (unitVecProj_norm_sq_eq_one hz)]
 
-/-- Smoothness (no pole singularities) of `unitVecProj` on `ℝ^K \ {0}`. -/
+/-- Standard isotropic Gaussian measure `N(0, I_K)` on `Fin K → ℝ`. -/
+def stdGaussMeasure (K : ℕ) : Measure (Fin K → ℝ) :=
+  (volume : Measure (Fin K → ℝ)).withDensity fun z =>
+    ENNReal.ofReal ((2 * Real.pi) ^ (-(K : ℝ) / 2) * Real.exp (-(1 / 2 : ℝ) * euclidNormSq z))
+
+/-- Any orthogonal matrix `Q` (`Qᵀ * Q = 1`) has `|det Q| = 1`. -/
+theorem orthogonal_det_abs_eq_one {K : ℕ} {Q : Matrix (Fin K) (Fin K) ℝ}
+    (hQ : Qᵀ * Q = 1) :
+    |Q.det| = 1 := by
+  have hsq : Q.det ^ 2 = 1 := by
+    have h := congrArg Matrix.det hQ
+    rw [Matrix.det_mul, Matrix.det_transpose, Matrix.det_one] at h
+    simpa [sq] using h
+  rcases sq_eq_one_iff.mp hsq with h | h <;> simp [h]
+
+/-- Any orthogonal linear map `z ↦ Q *ᵥ z` (`Qᵀ * Q = 1`) preserves Lebesgue measure on
+`Fin K → ℝ`. -/
+theorem orthogonal_mulVec_measurePreserving {K : ℕ} {Q : Matrix (Fin K) (Fin K) ℝ}
+    (hQ : Qᵀ * Q = 1) :
+    MeasurePreserving (fun z : Fin K → ℝ => Q *ᵥ z)
+      (volume : Measure (Fin K → ℝ)) (volume : Measure (Fin K → ℝ)) := by
+  have hmeas : Measurable (fun z : Fin K → ℝ => Q *ᵥ z) := by
+    refine measurable_pi_iff.mpr fun i => ?_
+    change Measurable (fun z : Fin K → ℝ => ∑ j : Fin K, Q i j * z j)
+    exact Finset.measurable_sum Finset.univ fun j _ =>
+      measurable_const.mul (measurable_pi_apply j)
+  have hdet : LinearMap.det Q.mulVecLin ≠ 0 := by
+    rw [Matrix.det_mulVecLin]
+    intro h0
+    have h1 := orthogonal_det_abs_eq_one hQ
+    simp [h0] at h1
+  refine ⟨hmeas, ?_⟩
+  have h := Measure.map_linearMap_addHaar_eq_smul_addHaar
+    (volume : Measure (Fin K → ℝ)) hdet
+  rw [Matrix.det_mulVecLin, abs_inv, orthogonal_det_abs_eq_one hQ, inv_one,
+    ENNReal.ofReal_one, one_smul] at h
+  exact h
+
+/-- Exact measure-level `O(K)`-invariance of the standard isotropic Gaussian measure
+`stdGaussMeasure K`: pushing forward by any orthogonal `Q` (`Qᵀ * Q = 1`) leaves
+`stdGaussMeasure K` invariant. -/
+theorem stdGaussMeasure_orthogonal_invariant {K : ℕ} {Q : Matrix (Fin K) (Fin K) ℝ}
+    (hQ : Qᵀ * Q = 1) :
+    (stdGaussMeasure K).map (fun z : Fin K → ℝ => Q *ᵥ z) = stdGaussMeasure K := by
+  have hmp := orthogonal_mulVec_measurePreserving hQ
+  let dens : (Fin K → ℝ) → ℝ≥0∞ := fun z =>
+    ENNReal.ofReal ((2 * Real.pi) ^ (-(K : ℝ) / 2) * Real.exp (-(1 / 2 : ℝ) * euclidNormSq z))
+  have hdens_meas : Measurable dens := by
+    have hsq_meas : Measurable (euclidNormSq (K := K)) :=
+      Finset.measurable_sum Finset.univ fun j _ => (measurable_pi_apply j).pow_const 2
+    exact ENNReal.measurable_ofReal.comp
+      (measurable_const.mul (Real.measurable_exp.comp (measurable_const.mul hsq_meas)))
+  ext A hA
+  rw [Measure.map_apply hmp.measurable hA, stdGaussMeasure,
+    withDensity_apply _ (hmp.measurable hA), withDensity_apply _ hA]
+  change ∫⁻ z in (fun z => Q *ᵥ z) ⁻¹' A, dens z ∂volume = ∫⁻ w in A, dens w ∂volume
+  conv_rhs => rw [← hmp.map_eq]
+  rw [setLIntegral_map hA hdens_meas hmp.measurable]
+  refine setLIntegral_congr_fun (hmp.measurable hA) fun z _ => ?_
+  simp only [dens, orthogonal_mulVec_norm_sq hQ z]
+
+private theorem measurable_unitVecProj {K : ℕ} :
+    Measurable (unitVecProj (K := K)) := by
+  have hnorm_meas : Measurable (euclidNorm (K := K)) := by
+    unfold euclidNorm euclidNormSq
+    exact Real.continuous_sqrt.measurable.comp
+      (Finset.measurable_sum Finset.univ fun j _ => (measurable_pi_apply j).pow_const 2)
+  refine measurable_pi_iff.mpr fun i => (measurable_pi_apply i).div hnorm_meas
+
+/-- **Exact Measure-Level `O(K)`-Invariance of the Spherical Pushforward:**
+for any orthogonal matrix `Q` (`Qᵀ * Q = 1`), the pushforward measure
+`(stdGaussMeasure K).map unitVecProj` is invariant under `x ↦ Q *ᵥ x`.
+(This proves `O(K)`-invariance of the pushforward measure itself, without claiming
+uniqueness of spherical Haar measure.) -/
+theorem unitVecProj_pushforward_orthogonal_invariant {K : ℕ} {Q : Matrix (Fin K) (Fin K) ℝ}
+    (hQ : Qᵀ * Q = 1) :
+    ((stdGaussMeasure K).map unitVecProj).map (fun x : Fin K → ℝ => Q *ᵥ x) =
+      (stdGaussMeasure K).map unitVecProj := by
+  have hQ_meas : Measurable (fun x : Fin K → ℝ => Q *ᵥ x) :=
+    (orthogonal_mulVec_measurePreserving hQ).measurable
+  rw [Measure.map_map hQ_meas measurable_unitVecProj]
+  have hcomm : (fun x : Fin K → ℝ => Q *ᵥ x) ∘ (unitVecProj (K := K)) =
+      unitVecProj ∘ fun z : Fin K → ℝ => Q *ᵥ z :=
+    funext fun z => (unitVecProj_orthogonal_equivariant hQ z).symm
+  rw [hcomm, ← Measure.map_map measurable_unitVecProj hQ_meas,
+    stdGaussMeasure_orthogonal_invariant hQ]
+
+/-- Differentiability (no pole singularities) of `unitVecProj` on `ℝ^K \ {0}`. -/
 theorem unitVecProj_differentiableAt {K : ℕ} {z : Fin K → ℝ} (hz : z ≠ 0) :
     DifferentiableAt ℝ (unitVecProj (K := K)) z := by
   have hcoord : ∀ i : Fin K, DifferentiableAt ℝ (fun u : Fin K → ℝ => u i) z := fun i =>
@@ -1175,7 +1272,10 @@ theorem unitVecProj_differentiableAt {K : ℕ} {z : Fin K → ℝ} (hz : z ≠ 0
 
 /-! ## Section 5: Vector-Valued Bounds (`LowerExp`, `UpperNegExp`, `IntervalLogit`) -/
 
-/-- Tail-stable log-sigmoid `logSigmoid z = -log (1 + exp (-z))`. -/
+/-- Exact real-valued log-sigmoid `logSigmoid z = -log (1 + exp (-z))`.
+In floating-point runtimes this algebraic identity is evaluated branch-wise (e.g., via
+`-log1p(exp(-z))` for `z ≥ 0` and `z - log1p(exp(z))` for `z < 0`) to prevent `exp`
+overflow for large negative `z`. -/
 def logSigmoid (z : ℝ) : ℝ := -Real.log (1 + Real.exp (-z))
 
 theorem logSigmoid_eq_log_sigmoid (z : ℝ) :

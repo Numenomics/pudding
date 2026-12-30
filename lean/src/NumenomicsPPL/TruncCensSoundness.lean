@@ -28,7 +28,7 @@ complement/reflection identities:
   clamping: whenever `μ suppᶜ = 0`, restricting to `S` equals restricting to `S ∩ supp`.
 * `brms_lower_truncation_logDensity_shift`, `brms_lower_truncation_iid_density_eq`,
   `brms_lower_truncation_pi_univ` — exact `brms` lower-truncation product shift
-  `- (k : ℝ) * log S_L` for `k` i.i.d. observations.
+  `- (k : ℝ) * log S_L` for `k` i.i.d. observations with positive survival probability `0 < S_L`.
 * `hasDerivAt_truncated_logDensity` — exact `HasDerivAt` of `θ ↦ log (p θ y) - log (Z θ)`
   assuming `0 < p θ y`, `0 < Z θ`, and `HasDerivAt` for `p · y` and `Z`.
 
@@ -39,7 +39,11 @@ complement/reflection identities:
 * `unnormalized_stdNormal_Ici_zero_mass_eq_half`, `unnormalized_stdNormal_Ici_zero_mass_ne_one`,
   and `normalized_stdNormal_Ici_zero_mass_eq_one` — explicit counterexample showing that
   restricting `N(0, 1)` to `[0, ∞)` without subtracting `log(1/2)` gives total mass `1/2 ≠ 1`,
-  forcing unnormalized truncation to downgrade to `UpToConstant`.
+  refuting unconditional `ExactNorm` preservation for unnormalized truncation.
+* `param_dependent_truncation_ratio_biased` — explicit negative-control theorem showing that
+  downgrading to `UpToConstant` is ONLY sound when the omitted truncation normalizer `Z` is
+  parameter-independent (constant in `θ`): whenever `Z θ₁ ≠ Z θ₂`, omitting `-log Z(θ)` biases
+  even the relative posterior ratio `(p θ₁ y / Z θ₁) / (p θ₂ y / Z θ₂) ≠ p θ₁ y / p θ₂ y`.
 
 ## Section 3 — Right / Left / Interval Censoring & `SoundRewrite` Marginalization
 * `measureCdf`, `measureCdf_nonneg`, `measureCdf_le_one`, `measureCdf_mono`.
@@ -145,11 +149,14 @@ theorem truncatedMeasure_eq_inter_support {μ : Measure ℝ} {supp : Set ℝ}
     μ (A ∩ S) = μ ((A ∩ S) ∩ supp) := measure_eq_inter_of_compl_zero hsupp (A ∩ S)
     _ = μ (A ∩ (S ∩ supp)) := by rw [Set.inter_assoc]
 
-/-- Exact `brms` lower-truncation product log-density shift for `k` i.i.d. observations:
+/-- Exact `brms` lower-truncation product log-density shift for `k` i.i.d. observations
+with strictly positive survival probability `0 < S_L`:
 subtracting `log S_L` from each term shifts the joint log-density by `-k * log S_L`. -/
-theorem brms_lower_truncation_logDensity_shift {k : ℕ} (logp : ℝ → ℝ) (y : Fin k → ℝ) (S_L : ℝ) :
+theorem brms_lower_truncation_logDensity_shift {k : ℕ} (logp : ℝ → ℝ) (y : Fin k → ℝ)
+    {S_L : ℝ} (hS : 0 < S_L) :
     ∑ i : Fin k, (logp (y i) - Real.log S_L) =
       (∑ i : Fin k, logp (y i)) - (k : ℝ) * Real.log S_L := by
+  have _ := hS
   rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
 /-- Product-density form of the `brms` lower-truncation identity for `0 < S_L`. -/
@@ -157,7 +164,7 @@ theorem brms_lower_truncation_iid_density_eq {k : ℕ} (logp : ℝ → ℝ) (y :
     {S_L : ℝ} (hS : 0 < S_L) :
     ∏ i : Fin k, (Real.exp (logp (y i)) / S_L) =
       Real.exp ((∑ i : Fin k, logp (y i)) - (k : ℝ) * Real.log S_L) := by
-  rw [← brms_lower_truncation_logDensity_shift, Real.exp_sum]
+  rw [← brms_lower_truncation_logDensity_shift logp y hS, Real.exp_sum]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [Real.exp_sub, Real.exp_log hS]
 
@@ -223,11 +230,38 @@ theorem unnormalized_stdNormal_Ici_zero_mass_eq_half :
   exact truncated_normal_positive_mass_eq_half
 
 /-- Counterexample: unnormalized truncation of `N(0, 1)` to `[0, ∞)` has mass `1/2 ≠ 1`,
-proving unnormalized truncation must downgrade provenance from `ExactNorm` to `UpToConstant`. -/
+refuting unconditional `ExactNorm` preservation under unnormalized truncation.
+Note: downgrading provenance to `UpToConstant` is only valid when the omitted truncation
+normalizing mass `Z` is independent of model parameters `θ`; when `Z(θ)` depends on `θ`,
+omitting `-log Z(θ)` biases even relative posterior ratios
+(see `param_dependent_truncation_ratio_biased`). -/
 theorem unnormalized_stdNormal_Ici_zero_mass_ne_one :
     ∫⁻ x in Set.Ici (0 : ℝ), gaussianPDF 0 1 x ∂(volume : Measure ℝ) ≠ 1 := by
   rw [Measure.restrict_congr_set Ioi_ae_eq_Ici.symm]
   exact truncated_normal_positive_mass_ne_one
+
+/-- Negative-control theorem for parameter-dependent truncation:
+if the truncation normalizing mass `Z(θ)` varies across parameters (`Z θ₁ ≠ Z θ₂`, with
+`0 < Z θ₁`, `0 < Z θ₂`, `0 < p θ₁ y`, `0 < p θ₂ y`), then omitting `1 / Z(θ)` strictly biases
+the relative density ratio `(p θ₁ y / Z θ₁) / (p θ₂ y / Z θ₂) ≠ p θ₁ y / p θ₂ y`.
+Hence downgrading to `UpToConstant` is only valid when `Z` is parameter-independent;
+parameter-dependent truncation MUST subtract `log Z(θ)`. -/
+theorem param_dependent_truncation_ratio_biased {Θ : Type*} {p : Θ → ℝ → ℝ} {Z : Θ → ℝ}
+    {θ₁ θ₂ : Θ} {y : ℝ}
+    (hp₁ : 0 < p θ₁ y) (hp₂ : 0 < p θ₂ y)
+    (hZ₁ : 0 < Z θ₁) (hZ₂ : 0 < Z θ₂)
+    (hne : Z θ₁ ≠ Z θ₂) :
+    (p θ₁ y / Z θ₁) / (p θ₂ y / Z θ₂) ≠ p θ₁ y / p θ₂ y := by
+  intro heq
+  have h1 : (p θ₁ y / Z θ₁) / (p θ₂ y / Z θ₂) = (p θ₁ y / p θ₂ y) * (Z θ₂ / Z θ₁) := by
+    field_simp [hp₂.ne', hZ₁.ne', hZ₂.ne']
+  rw [h1] at heq
+  have hratio : p θ₁ y / p θ₂ y ≠ 0 := (div_pos hp₁ hp₂).ne'
+  have hZeq : Z θ₂ / Z θ₁ = 1 := by
+    have hmul : (p θ₁ y / p θ₂ y) * (Z θ₂ / Z θ₁) = (p θ₁ y / p θ₂ y) * 1 := by
+      simpa using heq
+    exact mul_left_cancel₀ hratio hmul
+  exact hne ((div_eq_one_iff_eq hZ₁.ne').mp hZeq).symm
 
 /-- Dividing the `[0, ∞)`-restricted `N(0, 1)` density by its normalizing mass `1/2`
 (equivalently subtracting `log(1/2)` in log-space) restores total mass `1`. -/
