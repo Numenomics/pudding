@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -34,12 +35,10 @@ SPEC = _CHECK.SPEC
 AUDIT = ROOT / "audit"
 INPUT = "5c95814cefcec52354c21304788d82c89f2434bda7d53a76e761d4ac59ff966f"
 
-PINNED_RECEIPT_FILES = (
-    "audit/verified.txt",
-    "audit/receipt.json",
-    "audit/input-sha256.txt",
-    "audit/theorem.txt",
+PINNED_TOPLEVEL_FILES = (
     "lean-toolchain",
+    "modules.txt",
+    "reproduce.sh",
 )
 
 
@@ -51,8 +50,33 @@ def digest_bytes(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def _verify_pinned_blob(git_root, base_sha, root, rel_overlap, rel):
+    git_rel = f"{rel_overlap}/{rel}" if rel_overlap != "." else rel
+    show_proc = subprocess.run(
+        ["git", "-C", str(git_root), "show", f"{base_sha}:{git_rel}"],
+        capture_output=True,
+    )
+    if show_proc.returncode != 0:
+        raise AssertionError(
+            f"Pinned overlap file {git_rel!r} missing at base revision {base_sha[:12]}: "
+            f"{show_proc.stderr.decode('utf-8', errors='replace').strip()}"
+        )
+    local_path = root / rel
+    if local_path.is_symlink():
+        raise AssertionError(f"Pinned overlap file {git_rel!r} must not be a symlink")
+    if not local_path.is_file():
+        raise AssertionError(f"Pinned overlap file {git_rel!r} deleted relative to {base_sha[:12]}")
+    expected_sha = digest_bytes(show_proc.stdout)
+    actual_sha = digest(local_path)
+    if actual_sha != expected_sha:
+        raise AssertionError(
+            f"Pinned overlap file {git_rel!r} modified relative to {base_sha[:12]} "
+            f"(expected SHA256 {expected_sha}, got {actual_sha})"
+        )
+
+
 def check_base_ref(base_ref, overlap_dir=None, repo_root=None):
-    """Fail closed if any pinned `overlap/` receipt file was modified or deleted vs `base_ref`."""
+    """Fail closed if any file under `overlap/audit/` or pinned top-level files changed vs `base_ref`."""
     root = (overlap_dir or ROOT).resolve()
     git_root = (repo_root or root.parent).resolve()
     rev_proc = subprocess.run(
@@ -69,30 +93,65 @@ def check_base_ref(base_ref, overlap_dir=None, repo_root=None):
     except ValueError as exc:
         raise AssertionError(f"overlap dir {root} is not inside git repo {git_root}") from exc
 
-    for rel in PINNED_RECEIPT_FILES:
-        git_rel = f"{rel_overlap}/{rel}" if rel_overlap != "." else rel
-        show_proc = subprocess.run(
-            ["git", "-C", str(git_root), "show", f"{base_sha}:{git_rel}"],
-            capture_output=True,
+    audit_git_prefix = f"{rel_overlap}/audit" if rel_overlap != "." else "audit"
+    ls_proc = subprocess.run(
+        ["git", "-C", str(git_root), "ls-tree", "-r", "-z", base_sha, "--", audit_git_prefix],
+        capture_output=True,
+    )
+    if ls_proc.returncode != 0:
+        raise AssertionError(
+            f"git ls-tree failed for {base_sha[:12]}:{audit_git_prefix}: "
+            f"{ls_proc.stderr.decode('utf-8', errors='replace').strip()}"
         )
-        if show_proc.returncode != 0:
-            raise AssertionError(
-                f"Pinned overlap receipt {git_rel!r} missing at base revision {base_sha[:12]}: "
-                f"{show_proc.stderr.decode('utf-8', errors='replace').strip()}"
-            )
-        local_path = root / rel
-        if local_path.is_symlink():
-            raise AssertionError(f"Pinned overlap receipt {git_rel!r} must not be a symlink")
-        if not local_path.is_file():
-            raise AssertionError(f"Pinned overlap receipt {git_rel!r} deleted relative to {base_sha[:12]}")
-        expected_sha = digest_bytes(show_proc.stdout)
-        actual_sha = digest(local_path)
-        if actual_sha != expected_sha:
-            raise AssertionError(
-                f"Pinned overlap receipt {git_rel!r} modified relative to {base_sha[:12]} "
-                f"(expected SHA256 {expected_sha}, got {actual_sha})"
-            )
-    print(f"Pinned overlap receipts match base revision {base_sha[:12]} ({len(PINNED_RECEIPT_FILES)} files).")
+    base_audit_rels = set()
+    for entry in ls_proc.stdout.split(b"\0"):
+        if not entry:
+            continue
+        meta, raw_path = entry.split(b"\t", 1)
+        parts = meta.decode("utf-8").split()
+        if len(parts) >= 3 and parts[1] == "blob":
+            git_path = raw_path.decode("utf-8")
+            prefix = f"{rel_overlap}/" if rel_overlap != "." else ""
+            assert git_path.startswith(prefix), git_path
+            base_audit_rels.add(git_path[len(prefix) :])
+    if not base_audit_rels:
+        raise AssertionError(f"No pinned files found under {audit_git_prefix!r} at {base_sha[:12]}")
+
+    audit_dir = root / "audit"
+    if audit_dir.is_symlink() or not audit_dir.is_dir():
+        raise AssertionError(f"Pinned overlap audit directory missing or symlinked: {audit_dir}")
+    local_audit_rels = set()
+    for dirpath, dirnames, filenames in os.walk(audit_dir, followlinks=False):
+        cur = Path(dirpath)
+        for d in sorted(dirnames):
+            dpath = cur / d
+            if dpath.is_symlink():
+                raise AssertionError(f"Symlink directory forbidden under overlap/audit/: {dpath}")
+        for f in sorted(filenames):
+            fpath = cur / f
+            if fpath.is_symlink():
+                raise AssertionError(f"Symlink file forbidden under overlap/audit/: {fpath}")
+            local_audit_rels.add(fpath.relative_to(root).as_posix())
+
+    added_audit = sorted(local_audit_rels - base_audit_rels)
+    if added_audit:
+        raise AssertionError(
+            f"Unexpected file(s) added under {audit_git_prefix}/ relative to {base_sha[:12]}: {added_audit}"
+        )
+    removed_audit = sorted(base_audit_rels - local_audit_rels)
+    if removed_audit:
+        raise AssertionError(
+            f"Pinned file(s) deleted under {audit_git_prefix}/ relative to {base_sha[:12]}: {removed_audit}"
+        )
+
+    pinned_rels = sorted(base_audit_rels) + list(PINNED_TOPLEVEL_FILES)
+    for rel in pinned_rels:
+        _verify_pinned_blob(git_root, base_sha, root, rel_overlap, rel)
+
+    print(
+        f"Pinned overlap receipts and metadata match base revision {base_sha[:12]} "
+        f"({len(base_audit_rels)} audit files + {len(PINNED_TOPLEVEL_FILES)} top-level files)."
+    )
 
 
 def check_transfer(overlap_dir=None):

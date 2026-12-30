@@ -1547,8 +1547,9 @@ class TestComparatorPinAndManifestGates(unittest.TestCase):
             self.assertEqual(loaded, {"Real.activeTheorem"})
 
     def test_lean_437_module_system_imports_parsed(self) -> None:
-        """`LEAN_IMPORT_RE` and `parse_lean_imports` must handle Lean 4.37 import modifiers and ignore comments."""
+        """`LEAN_IMPORT_RE` and header-only `parse_lean_imports` handle Lean 4.37 modifiers and stop at body."""
         src = (
+            "module\n"
             "import Foo.Plain\n"
             "public import Foo.Public\n"
             "meta import Foo.Meta\n"
@@ -1560,6 +1561,7 @@ class TestComparatorPinAndManifestGates(unittest.TestCase):
             "-- import Foo.LineCommented\n"
             "/- public import Foo.BlockCommented -/\n"
             'def s : String := "\nimport Foo.InString\n"\n'
+            "import Foo.AfterBody\n"
         )
         expected = [
             "Foo.Plain",
@@ -1572,11 +1574,337 @@ class TestComparatorPinAndManifestGates(unittest.TestCase):
             "Foo.MetaAll",
         ]
         self.assertEqual(verify.parse_lean_imports(src), expected)
-        for line, mod in zip(src.splitlines()[: len(expected)], expected):
+        for line, mod in zip(src.splitlines()[1 : 1 + len(expected)], expected):
             m = verify.LEAN_IMPORT_RE.match(line)
             self.assertIsNotNone(m, f"LEAN_IMPORT_RE failed to match: {line!r}")
             assert m is not None
             self.assertEqual(m.group(1), mod)
+
+    def test_b1_all_lean_declaration_forms_and_fail_closed(self) -> None:
+        """B1: every Lean 4.37 public `theorem`/`lemma` form must be parsed and fail closed if unlisted."""
+        cases = [
+            ("nonrec", "nonrec theorem evil : True := trivial", "Cascade.Transforms.Toy.evil"),
+            (
+                "set-option-in",
+                "set_option maxRecDepth 1000 in theorem evil : True := trivial",
+                "Cascade.Transforms.Toy.evil",
+            ),
+            ("open-in", "open Nat in theorem evil : True := trivial", "Cascade.Transforms.Toy.evil"),
+            ("same-line-after-def", "def a := 1 theorem evil : True := trivial", "Cascade.Transforms.Toy.evil"),
+            (
+                "same-line-after-namespace",
+                "namespace B theorem evil : True := trivial\nend B",
+                "Cascade.Transforms.Toy.B.evil",
+            ),
+            ("multiline-name", "theorem\n  evil : True := trivial", "Cascade.Transforms.Toy.evil"),
+            ("unicode-ident", "theorem φ_evil : True := trivial", "Cascade.Transforms.Toy.φ_evil"),
+            ("attr-no-space", "@[simp]theorem evil : True := trivial", "Cascade.Transforms.Toy.evil"),
+            (
+                "attr-multiline",
+                "@[simp,\n  norm_cast]\ntheorem evil : True := trivial",
+                "Cascade.Transforms.Toy.evil",
+            ),
+        ]
+        with tempfile.TemporaryDirectory(prefix="pudding-b1-decls-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+            toy_path = root / "lean" / "src" / "Cascade" / "Transforms" / "Toy.lean"
+
+            # Positive control: Unicode private lemma (`η64_helper`) is allowed without Audit entry.
+            toy_path.write_text(
+                "namespace Cascade.Transforms.Toy\n"
+                "private lemma η64_helper : True := trivial\n"
+                "theorem t1 : True := trivial\n"
+                "theorem t2 : True := trivial\n"
+                "end Cascade.Transforms.Toy\n",
+                encoding="utf-8",
+            )
+            ok_proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertEqual(ok_proc.returncode, 0, ok_proc.stderr + ok_proc.stdout)
+
+            # Negative controls: each of the 9 B1 forms MUST fail closed naming the unlisted FQN.
+            for label, snippet, expected_fqn in cases:
+                with self.subTest(b1_form=label):
+                    toy_path.write_text(
+                        "namespace Cascade.Transforms.Toy\n"
+                        "theorem t1 : True := trivial\n"
+                        "theorem t2 : True := trivial\n"
+                        f"{snippet}\n"
+                        "end Cascade.Transforms.Toy\n",
+                        encoding="utf-8",
+                    )
+                    proc = _run(
+                        [
+                            sys.executable,
+                            "-I",
+                            "-B",
+                            str(VERIFY_PATH),
+                            "--repo-root",
+                            str(root),
+                            "--base-ref",
+                            base_sha,
+                            "--check-manifest-only",
+                        ]
+                    )
+                    self.assertNotEqual(proc.returncode, 0, f"{label}: {proc.stdout}\n{proc.stderr}")
+                    self.assertIn("missing from lean/src/Cascade/Audit.lean", proc.stderr)
+                    self.assertIn(expected_fqn, proc.stderr)
+
+            # Unparseable theorem keyword MUST fail closed with parse error.
+            with self.assertRaises(RuntimeError) as ctx:
+                verify.parse_public_lean_theorems("theorem := 1\n")
+            self.assertIn("failed to parse `theorem` declaration name", str(ctx.exception))
+
+    def test_b2_modified_sections_preserve_enclosing_namespace_and_prevent_spoofing(self) -> None:
+        """B2: `noncomputable`/`public`/`@[expose] public`/`private` sections push frames so `end` never pops namespace."""
+        for label, sec_header in (
+            ("noncomputable-section", "noncomputable section"),
+            ("public-section", "public section"),
+            ("expose-public-section", "@[expose] public section"),
+            ("private-section", "private section"),
+        ):
+            with self.subTest(section_kind=label):
+                src = (
+                    "namespace A\n"
+                    f"{sec_header}\n"
+                    "def x : Nat := 1\n"
+                    "end\n"
+                    "theorem logAddExp_eq : True := trivial\n"
+                    "end A\n"
+                )
+                self.assertEqual(verify.parse_public_lean_theorems(src), ["A.logAddExp_eq"])
+
+        # Spoofing attempt: `namespace A.Zz` + `noncomputable section` + `end` MUST keep `A.Zz` active
+        # so `logAddExp_eq` resolves to `A.Zz.logAddExp_eq` and CANNOT spoof `A.logAddExp_eq`.
+        with tempfile.TemporaryDirectory(prefix="pudding-b2-spoof-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+            toy_path = root / "lean" / "src" / "Cascade" / "Transforms" / "Toy.lean"
+            toy_path.write_text(
+                "namespace Cascade.Transforms.Toy\n"
+                "theorem t1 : True := trivial\n"
+                "theorem t2 : True := trivial\n"
+                "namespace Zz\n"
+                "noncomputable section\n"
+                "end\n"
+                "theorem t1 : True := trivial\n"
+                "end Zz\n"
+                "end Cascade.Transforms.Toy\n",
+                encoding="utf-8",
+            )
+            proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("Cascade.Transforms.Toy.Zz.t1", proc.stderr)
+
+    def test_b3_audit_file_root_file_and_unknown_lean_src_tree_checked(self) -> None:
+        """B3: unlisted theorems in `*Audit.lean` or root `Cascade.lean` and unknown `lean/src/Extra/A.lean` fail closed."""
+        # 1. Unlisted public theorem declared inside Cascade/Audit.lean itself.
+        with tempfile.TemporaryDirectory(prefix="pudding-b3-audit-thm-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+            audit_path = root / "lean" / "src" / "Cascade" / "Audit.lean"
+            audit_path.write_text(
+                audit_path.read_text(encoding="utf-8") + "theorem sneaky_in_audit : True := trivial\n",
+                encoding="utf-8",
+            )
+            proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("sneaky_in_audit", proc.stderr)
+
+        # 2. Unlisted public theorem declared inside root lean/src/Cascade.lean.
+        with tempfile.TemporaryDirectory(prefix="pudding-b3-root-thm-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+            root_mod = root / "lean" / "src" / "Cascade.lean"
+            root_mod.write_text(
+                root_mod.read_text(encoding="utf-8") + "theorem sneaky_in_root : True := trivial\n",
+                encoding="utf-8",
+            )
+            proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("sneaky_in_root", proc.stderr)
+
+        # 3. Unknown `.lean` file outside audited library trees (`lean/src/Extra/A.lean`).
+        with tempfile.TemporaryDirectory(prefix="pudding-b3-extra-file-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+            extra = root / "lean" / "src" / "Extra" / "A.lean"
+            extra.parent.mkdir(parents=True)
+            extra.write_text("theorem escaped : True := trivial\n", encoding="utf-8")
+            proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("Unrecognized `.lean` file(s) under lean/src/", proc.stderr)
+            self.assertIn("lean/src/Extra/A.lean", proc.stderr)
+
+    def test_b4_guillemet_fake_import_in_body_rejected(self) -> None:
+        """B4: `def «\\nimport Cascade.Orphan\\n» := 1` must never spoof an import."""
+        fake_src = "import Cascade.Transforms.Toy\ndef «\nimport Cascade.Transforms.Orphan\n» := 1\n"
+        self.assertEqual(verify.parse_lean_imports(fake_src), ["Cascade.Transforms.Toy"])
+
+        with tempfile.TemporaryDirectory(prefix="pudding-b4-guill-imp-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+            orphan = root / "lean" / "src" / "Cascade" / "Transforms" / "Orphan.lean"
+            orphan.write_text("namespace Cascade.Transforms.Orphan\nend Cascade.Transforms.Orphan\n", encoding="utf-8")
+            # Try to spoof importing Orphan via guillemet identifier in both Cascade.lean and Audit.lean.
+            for rel in ("lean/src/Cascade.lean", "lean/src/Cascade/Audit.lean"):
+                p = root / rel
+                p.write_text(
+                    p.read_text(encoding="utf-8") + "def «\nimport Cascade.Transforms.Orphan\n» := 1\n",
+                    encoding="utf-8",
+                )
+            proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("not transitively imported", proc.stderr)
+            self.assertIn("Cascade.Transforms.Orphan", proc.stderr)
+
+    def test_s2_audit_shrinkage_fails_closed_on_git_error(self) -> None:
+        """S2: `validate_audit_shrinkage` must fail closed on invalid/unreadable base ref instead of skipping."""
+        with tempfile.TemporaryDirectory(prefix="pudding-s2-git-err-") as tmp:
+            root = pathlib.Path(tmp)
+            _init_synthetic_repo(root)
+            verify.configure_paths(root)
+            with self.assertRaises(RuntimeError) as ctx:
+                verify.validate_audit_shrinkage("0000000000000000000000000000000000000000")
+            self.assertIn("git ls-tree failed", str(ctx.exception))
+
+    def test_s4_overlap_pins_entire_audit_tree_modules_and_reproduce(self) -> None:
+        """S4: adding `overlap/audit/new.txt` or editing `modules.txt`/`reproduce.sh` fails closed vs base ref."""
+        with tempfile.TemporaryDirectory(prefix="pudding-s4-overlap-") as tmp:
+            root = pathlib.Path(tmp)
+            _git(root, "init", "-b", "main")
+            _git(root, "config", "user.email", "test@numenomics.local")
+            _git(root, "config", "user.name", "Gate Test")
+
+            dst_overlap = root / "overlap"
+            shutil.copytree(OVERLAP_DIR, dst_overlap)
+            _git(root, "add", "overlap")
+            _git(root, "commit", "-m", "commit overlap")
+            base_sha = _git(root, "rev-parse", "HEAD")
+
+            with tempfile.TemporaryDirectory(prefix="pudding-s4-gate-") as gate_tmp:
+                gate_dir = pathlib.Path(gate_tmp)
+                shutil.copy2(OVERLAP_RECEIPT_PATH, gate_dir / "audit_receipt.py")
+                shutil.copy2(OVERLAP_CHECK_PATH, gate_dir / "check.py")
+
+                def _run_overlap() -> subprocess.CompletedProcess[str]:
+                    return _run(
+                        [
+                            sys.executable,
+                            "-I",
+                            "-B",
+                            str(gate_dir / "audit_receipt.py"),
+                            "--overlap-dir",
+                            str(dst_overlap),
+                            "--base-ref",
+                            base_sha,
+                        ]
+                    )
+
+                # 1. Unexpected added file under overlap/audit/.
+                extra_file = dst_overlap / "audit" / "new.txt"
+                extra_file.write_text("sneaky\n", encoding="utf-8")
+                proc1 = _run_overlap()
+                self.assertNotEqual(proc1.returncode, 0, proc1.stdout + proc1.stderr)
+                self.assertIn("Unexpected file(s) added under overlap/audit/", proc1.stderr)
+                self.assertIn("audit/new.txt", proc1.stderr)
+                extra_file.unlink()
+
+                # 2. Modified overlap/modules.txt.
+                mod_file = dst_overlap / "modules.txt"
+                orig_mod = mod_file.read_bytes()
+                mod_file.write_bytes(orig_mod + b"\n# tampered\n")
+                proc2 = _run_overlap()
+                self.assertNotEqual(proc2.returncode, 0, proc2.stdout + proc2.stderr)
+                self.assertIn("overlap/modules.txt", proc2.stderr)
+                self.assertIn("modified relative to", proc2.stderr)
+                mod_file.write_bytes(orig_mod)
+
+                # 3. Modified overlap/reproduce.sh.
+                rep_file = dst_overlap / "reproduce.sh"
+                orig_rep = rep_file.read_bytes()
+                rep_file.write_bytes(orig_rep + b"\n# tampered\n")
+                proc3 = _run_overlap()
+                self.assertNotEqual(proc3.returncode, 0, proc3.stdout + proc3.stderr)
+                self.assertIn("overlap/reproduce.sh", proc3.stderr)
+                self.assertIn("modified relative to", proc3.stderr)
+                rep_file.write_bytes(orig_rep)
+
+                # Clean repo passes again.
+                proc_ok = _run_overlap()
+                self.assertEqual(proc_ok.returncode, 0, proc_ok.stdout + proc_ok.stderr)
 
 
 class TestLiveLeanComparatorMutants(unittest.TestCase):
