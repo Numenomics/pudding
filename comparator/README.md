@@ -1,16 +1,17 @@
 # Comparator checks for Cascade, NumenomicsPPL, Sbi, and the referee
 
-The 31 JSON files list 755 proved theorem names (104 original Cascade and
+The 36 JSON files list 882 proved theorem names (104 original Cascade and
 Referee v2 theorems, 196 Cascade v0.6/v0.6.3 theorems, 27 Cascade v0.7.0
 theorems, 42 on basin evidence, 24 on coordinate symmetries, 2 on windows
 that the draws chose, 23 on children with a scale each, 12 on
 straight-line programs in batches, 14 on hidden Markov chains, 120 on
 skipping randomized WALNUTS and variable-depth stopped doubling trees, 46 on
-general-metric SPD and palindromic `OmelyanMn2` skipping WALNUTS, 88 across
-flagship `NumenomicsPPL` passes — `LogQuad` (25), `DenseGp` (8),
-`AlgRewrite` (39), and `HmmMarginal` (16) — plus 57 across flagship `Sbi`
-modules — `Calibration` (17), `Pfn.Core` (15), and
-`Prism.SupportBijection` (25)). Every
+general-metric SPD and palindromic `OmelyanMn2` skipping WALNUTS, 215 across
+`NumenomicsPPL` passes — `LogQuad` (25), `DenseGp` (8), `AlgRewrite` (39),
+`HmmMarginal` (16), `HoistedGramHsgp` (24), `WoodburyMatVecDot` (17),
+`TridiagonalSsm` (33), `HmmTimeVarying` (10), and `LoweringAlgebraV09`
+(43) — plus 57 across flagship `Sbi` modules — `Calibration` (17),
+`Pfn.Core` (15), and `Prism.SupportBijection` (25)). Every
 spec pairs a separate statement-only challenge
 module (`ComparatorChallenges.<Name>` under
 [`../lean/challenges/ComparatorChallenges/`](../lean/challenges/ComparatorChallenges/))
@@ -31,17 +32,19 @@ with its proved `solution_module` under `lean/src/`:
 
 In Lean `v4.37.0`:
 
-- **4 of 31** challenge files (`DiscoveryScreen`, `IntraLogSumExpAndTreeV06`,
+- **4 of 36** challenge files (`DiscoveryScreen`, `IntraLogSumExpAndTreeV06`,
   `RefereeRisk`, `SbiPrismSupportBijection`) use `module` + `public import` +
   `@[expose] public section`.
-- **5 of 31** (`MultiChartTailBridge`, `MultiDriverCgtt`, `SbiCalibration`,
+- **5 of 36** (`MultiChartTailBridge`, `MultiDriverCgtt`, `SbiCalibration`,
   `SplitHarmonicWindow`, `WalnutsNutsBridge`) use legacy `import` because
   `Cascade.Specs.*` are not yet Lean `module` files (`cannot import non-module
   ... from module`).
-- **22 of 31** (`AdaptiveWalnutsV06`, `AntitheticDefensiveV06`, `BasinEvidence`,
+- **27 of 36** (`AdaptiveWalnutsV06`, `AntitheticDefensiveV06`, `BasinEvidence`,
   `CascadeV070`, `ChildFunnels`, `CoordinateSymmetry`,
   `FactorizedLiftAndFrozenIsV06`, `HiddenMarkov`, `MultiParentFunnelAndBasinV06`,
-  `PplAlgRewrite`, `PplDenseGp`, `PplHmmMarginal`, `PplLogQuad`,
+  `PplAlgRewrite`, `PplDenseGp`, `PplHmmMarginal`, `PplHmmTimeVarying`,
+  `PplHoistedGramHsgp`, `PplLogQuad`, `PplLoweringAlgebraV09`,
+  `PplTridiagonalSsm`, `PplWoodburyMatVecDot`,
   `PrincipledFixesV063`, `SbiPfnCore`, `SchurCollapseV06`, `SelectedWindow`,
   `SharpTruncatedTvV06`, `SkippingWalnuts`, `SkippingWalnutsGeneralMetric`,
   `StraightLine`, `StructuralPassAndContractV06`) use
@@ -52,14 +55,20 @@ In Lean `v4.37.0`:
   bit-for-bit identical) or because they import non-`module` `Cascade.*`,
   `NumenomicsPPL.*`, `Sbi.*`, or Mathlib modules.
 - **Direct `lake comparator` note for `MultiDriverCgtt.json`, `PplDenseGp.json`,
-  and `PplHmmMarginal.json`**: `28/31` specs pass direct comparison against
-  `ComparatorChallenges.*`. These three specs pass pinned base-ref verification
+  `PplHmmMarginal.json`, `PplHoistedGramHsgp.json`, `PplTridiagonalSsm.json`,
+  and `PplWoodburyMatVecDot.json`**: `30/36` specs pass direct comparison against
+  `ComparatorChallenges.*`. These six specs pass pinned base-ref verification
   (`verify.py`), while direct comparison against `ComparatorChallenges.*` fails
-  solely because a `def`'s `Prop` field calls a `private lemma` (which Lean
-  mangles with the module name): `vecDotCLM` → `vecDot_add_right` in
+  solely because a `def`'s `Prop` field or theorem statement calls a `private lemma`
+  (which Lean mangles with the module name): `vecDotCLM` → `vecDot_add_right` in
   `MultiDriverCgtt.lean`, `reconstruct` → `conditional_meas` in
-  `NumenomicsPPL/DenseGp.lean`, and `discretePosteriorKernel` →
-  `measurable_discretePosteriorProb` in `NumenomicsPPL/HmmMarginal.lean`.
+  `NumenomicsPPL/DenseGp.lean`, `discretePosteriorKernel` →
+  `measurable_discretePosteriorProb` in `NumenomicsPPL/HmmMarginal.lean`,
+  `posDefGaussKernel` / `hsgp_*_collapse_sound` → `measurable_hsgp*` in
+  `NumenomicsPPL/HoistedGramHsgp.lean`, `ssm_*_collapse_sound` →
+  `measurable_ssm*` in `NumenomicsPPL/TridiagonalSsm.lean`, and
+  `woodburyMatheronKernel` → `measurable_woodbury*` in
+  `NumenomicsPPL/WoodburyMatVecDot.lean`.
   Making those helper lemmas public or inlining their proofs in a reviewed
   commit that bumps `baseline.json` resolves direct comparison cleanly.
 
@@ -197,6 +206,11 @@ from `"solution_module"`) and is pinned in [`baseline.json`](baseline.json).
 | [`PplDenseGp.json`](PplDenseGp.json) | `NumenomicsPPL.DenseGp` ([source](../lean/src/NumenomicsPPL/DenseGp.lean)) | 8 | Dense Gaussian process `Model` prior/noise SPD, joint-evidence-conditional factorization, exact log-marginal and tangent derivative, Matheron posterior reconstruction kernel, and `FiberwiseSoundRewrite` soundness (`denseGp_sound`, `denseGp_fiberwise`) |
 | [`PplAlgRewrite.json`](PplAlgRewrite.json) | `NumenomicsPPL.AlgRewrite` ([source](../lean/src/NumenomicsPPL/AlgRewrite.lean)) | 39 | Proof-carrying equational rewrite certificates (`AlgStep`, `AlgCert`, `AlgShiftCert`) lifting a.e. log-density rewrites to `SoundRewrite` and `SoundRewritePipeline` evidence preservation; distributive heteroscedastic group-quadratic SICM hoisting; hoisted Gram sufficient statistics and Jacobian-corrected `σ`-cancellation reparameterization; concrete non-vacuity witnesses |
 | [`PplHmmMarginal.json`](PplHmmMarginal.json) | `NumenomicsPPL.HmmMarginal` ([source](../lean/src/NumenomicsPPL/HmmMarginal.lean)) | 16 | Exact HMM forward DP equivalence, finite discrete marginalization `FiberwiseSoundRewrite` and posterior reconstruction kernel, sequential FFBS backward-sampling factorization, and single-sweep forward-backward (`α_pred · β`) deletion/LOO-CV marginal identities |
+| [`PplHoistedGramHsgp.json`](PplHoistedGramHsgp.json) | `NumenomicsPPL.HoistedGramHsgp` ([source](../lean/src/NumenomicsPPL/HoistedGramHsgp.lean)) | 24 | General `PosDef` `LogQuadMv` marginalization and conditional Gaussian kernel; static hoisted-Gram `O(M²)` HSGP sufficient-statistic collapse, unconditional SPD precision, singularity-free whitened primal equivalence (`β = diag(s) *ᵥ z`), and `FiberwiseSoundRewrite` evidence preservation |
+| [`PplWoodburyMatVecDot.json`](PplWoodburyMatVecDot.json) | `NumenomicsPPL.WoodburyMatVecDot` ([source](../lean/src/NumenomicsPPL/WoodburyMatVecDot.lean)) | 17 | Dynamic-scale low-rank Woodbury `MatVecDot` (`P ≫ N`) strict SPD, Sherman–Morrison–Woodbury inverse/determinant/log-det/quadratic-form and mode identities, rectangular Matheron conditional Gaussian simulation law, and `FiberwiseSoundRewrite` equivalence to dense-precision marginal |
+| [`PplTridiagonalSsm.json`](PplTridiagonalSsm.json) | `NumenomicsPPL.TridiagonalSsm` ([source](../lean/src/NumenomicsPPL/TridiagonalSsm.lean)) | 33 | Tridiagonal Gaussian SSM precision with arbitrary missing-observation mask, unit-lower-bidiagonal congruence and unconditional SPD, exact `O(T)` lower-bidiagonal Cholesky / Thomas factorization with zero fill-in, `O(T)` Takahashi selected-inverse recursion and `HasDerivAt` log-marginal derivative, and masked `FiberwiseSoundRewrite` |
+| [`PplHmmTimeVarying.json`](PplHmmTimeVarying.json) | `NumenomicsPPL.HmmTimeVarying` ([source](../lean/src/NumenomicsPPL/HmmTimeVarying.lean)) | 10 | Time-inhomogeneous discrete HMM forward DP equivalence, reduction to time-homogeneous HMM, `FiberwiseSoundRewrite` marginalization and posterior kernel, and sequential time-inhomogeneous FFBS backward-sampling factorization |
+| [`PplLoweringAlgebraV09.json`](PplLoweringAlgebraV09.json) | `NumenomicsPPL.LoweringAlgebraV09` ([source](../lean/src/NumenomicsPPL/LoweringAlgebraV09.lean)) | 43 | Branchless guard hoisting, `Stage::Data` hoisting, and SIMD plate-batch tiling; branchless `softplus`/`logAddExp`, `Log1pSq` VJP/HVP, `Beta` mean–precision `log Γ` cancellation and upward recurrence, and `LogNormal` QR sufficient-statistic reduction; ranged plated `select()` partition, indicator-blend, branch-local `fderiv`, and `Option ℝ` input-masking soundness + counterexample |
 | [`SbiCalibration.json`](SbiCalibration.json) | `Sbi.Calibration` ([source](../lean/src/Sbi/Calibration.lean)) | 17 | Split conformal calibration order-statistic equivalence, rank bounds, and exchangeable finite-sample coverage; CAP defensive importance sampling weight bounds, unbiased evidence estimation, and second-moment bound; exact square-root allocation law and integer step optimality |
 | [`SbiPfnCore.json`](SbiPfnCore.json) | `Sbi.Pfn.Core` ([source](../lean/src/Sbi/Pfn/Core.lean)) | 15 | Prior-fitted network conditional log-score optimality, set-prediction equivariance, epistemic projectivity and covariance sum, bar-distribution density/CDF/quantile law, partition log-regret, CRPS linear/Lomax wings, positive-affine predictive invariance, dyadic anchor simplex/ticket/rank, integer TV, omitted-family TV, and balanced coupling marginal preservation |
 | [`SbiPrismSupportBijection.json`](SbiPrismSupportBijection.json) | `Sbi.Prism.SupportBijection` ([source](../lean/src/Sbi/Prism/SupportBijection.lean)) | 25 | Smooth support coordinate `Chart` monotonicity, bijectivity, inverse derivative, and normalized density pushforward; logistic-box, exp-shift, upper-shift, and affine charts with log-Jacobians and stable softplus; clamping non-injectivity, unnormalized truncation bias, raw evidence bias, common-factor cancellation, and Gaussian/chart witnesses |

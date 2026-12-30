@@ -1,0 +1,23 @@
+{
+  "challenge_module": "ComparatorChallenges.PplHmmTimeVarying",
+  "solution_module": "NumenomicsPPL.HmmTimeVarying",
+  "theorem_names": [
+    "NumenomicsPPL.hmmJointWeightTimeVarying_const_eq",
+    "NumenomicsPPL.hmmForwardVecTimeVarying_const_eq",
+    "NumenomicsPPL.hmmJointWeightTimeVarying_snoc",
+    "NumenomicsPPL.hmm_timeVarying_forward_vec_eq_sum",
+    "NumenomicsPPL.hmm_timeVarying_forward_eq_sum",
+    "NumenomicsPPL.measurable_hmmJointWeightTimeVarying",
+    "NumenomicsPPL.hmm_timeVarying_marginal_sound",
+    "NumenomicsPPL.hmm_timeVarying_marginal_fiberwise",
+    "NumenomicsPPL.hmm_timeVarying_forward_mul_ffbsCondProb",
+    "NumenomicsPPL.hmm_timeVarying_ffbs_factorization"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

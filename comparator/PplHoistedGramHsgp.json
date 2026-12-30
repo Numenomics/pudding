@@ -1,0 +1,37 @@
+{
+  "challenge_module": "ComparatorChallenges.PplHoistedGramHsgp",
+  "solution_module": "NumenomicsPPL.HoistedGramHsgp",
+  "theorem_names": [
+    "NumenomicsPPL.logQuadMv_marginalLogZPosDef_eq_of_cholesky",
+    "NumenomicsPPL.logQuadMv_posDef_eval_eq",
+    "NumenomicsPPL.logQuadMv_posDef_exp_eval_eq",
+    "NumenomicsPPL.logQuadMv_posDef_lintegral_eq",
+    "NumenomicsPPL.measurable_matrix_inv_entry",
+    "NumenomicsPPL.isMarkovKernel_posDefGaussKernel",
+    "NumenomicsPPL.logQuadMv_posDef_sound",
+    "NumenomicsPPL.hsgp_hoisted_residual_sq_eq",
+    "NumenomicsPPL.hsgp_hoisted_loglik_eq",
+    "NumenomicsPPL.hsgp_hoisted_joint_logQuad_eq",
+    "NumenomicsPPL.hsgp_offset_joint_logQuad_eq",
+    "NumenomicsPPL.hsgp_offset_const_eq_hoisted",
+    "NumenomicsPPL.hsgpPrec_symm",
+    "NumenomicsPPL.hsgpPrec_posDef",
+    "NumenomicsPPL.hsgpNonCenteredPrec_posDef",
+    "NumenomicsPPL.hsgp_nonCentered_joint_logQuad_eq",
+    "NumenomicsPPL.hsgp_nonCentered_prec_congruence",
+    "NumenomicsPPL.hsgp_nonCentered_conditional_equiv",
+    "NumenomicsPPL.hsgp_whitened_logDet_and_quad_cancel",
+    "NumenomicsPPL.hsgp_nonCentered_marginalLogZ_eq",
+    "NumenomicsPPL.hsgp_hoisted_collapse_sound",
+    "NumenomicsPPL.hsgp_offset_collapse_sound",
+    "NumenomicsPPL.hsgp_whitened_collapse_sound",
+    "NumenomicsPPL.hsgp_hoisted_collapse_evidence"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}
