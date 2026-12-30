@@ -1,0 +1,30 @@
+{
+  "challenge_module": "ComparatorChallenges.PplWoodburyMatVecDot",
+  "solution_module": "NumenomicsPPL.WoodburyMatVecDot",
+  "theorem_names": [
+    "NumenomicsPPL.woodburyCov_posDef",
+    "NumenomicsPPL.woodburyPrec_posDef",
+    "NumenomicsPPL.woodbury_prec_mul_gain",
+    "NumenomicsPPL.woodbury_matVecDot_inv",
+    "NumenomicsPPL.woodbury_matVecDot_det",
+    "NumenomicsPPL.woodbury_matVecDot_logDet",
+    "NumenomicsPPL.woodbury_matVecDot_quadForm",
+    "NumenomicsPPL.woodbury_matVecDot_mode_eq",
+    "NumenomicsPPL.woodbury_matVecDot_joint_eq_logQuad",
+    "NumenomicsPPL.woodbury_matVecDot_marginalLogZ_eq",
+    "NumenomicsPPL.woodbury_matVecDot_pdf_factorization",
+    "NumenomicsPPL.woodbury_matheron_map",
+    "NumenomicsPPL.woodburyMatheronKernel_apply",
+    "NumenomicsPPL.isMarkovKernel_woodburyMatheronKernel",
+    "NumenomicsPPL.woodbury_matVecDot_sound",
+    "NumenomicsPPL.woodbury_matVecDot_marginal_eq_dense",
+    "NumenomicsPPL.woodbury_matVecDot_evidence"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

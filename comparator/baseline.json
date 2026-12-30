@@ -97,11 +97,41 @@
       "theorem_count": 16,
       "theorem_names_sha256": "99b5d0cac759a8f6fa967002cbc761506e489cea71295c4bedea5b7f2b0dd058"
     },
+    "PplHmmTimeVarying.json": {
+      "module": "NumenomicsPPL.HmmTimeVarying",
+      "challenge_ref": "78f247b7beb690513d7e676e2d596b9e54d38fbb",
+      "theorem_count": 10,
+      "theorem_names_sha256": "3d57e7effa6856858ea5db71312ff90674a2ace3b04b627868af975c63871a05"
+    },
+    "PplHoistedGramHsgp.json": {
+      "module": "NumenomicsPPL.HoistedGramHsgp",
+      "challenge_ref": "78f247b7beb690513d7e676e2d596b9e54d38fbb",
+      "theorem_count": 24,
+      "theorem_names_sha256": "af7c9ca25ec3accfd5dd1b891680547f4e5b9e0e7df00d3052c4deb8df3783d2"
+    },
     "PplLogQuad.json": {
       "module": "NumenomicsPPL.LogQuad",
       "challenge_ref": "3927f28a719ebbf877404c5fee67767a0333f2a7",
       "theorem_count": 25,
       "theorem_names_sha256": "ab02a83eeb75e6d287f5a68572fca96575895db136da738e49750bd1ea7357a8"
+    },
+    "PplLoweringAlgebraV09.json": {
+      "module": "NumenomicsPPL.LoweringAlgebraV09",
+      "challenge_ref": "78f247b7beb690513d7e676e2d596b9e54d38fbb",
+      "theorem_count": 43,
+      "theorem_names_sha256": "9d7b9889e81c1fc1558f469c2f9e20f1f8598d3f486b6c5adb6678a1a8a2672d"
+    },
+    "PplTridiagonalSsm.json": {
+      "module": "NumenomicsPPL.TridiagonalSsm",
+      "challenge_ref": "78f247b7beb690513d7e676e2d596b9e54d38fbb",
+      "theorem_count": 33,
+      "theorem_names_sha256": "c63d450b7777ec10c6863b6f3b4c07bced5192f621e0503933c6b38916d49d92"
+    },
+    "PplWoodburyMatVecDot.json": {
+      "module": "NumenomicsPPL.WoodburyMatVecDot",
+      "challenge_ref": "78f247b7beb690513d7e676e2d596b9e54d38fbb",
+      "theorem_count": 17,
+      "theorem_names_sha256": "a02205b90ef10b153283417755c0f53d186ec1bea0363bec3ed93549c71630f0"
     },
     "PrincipledFixesV063.json": {
       "module": "Cascade.Transforms.PrincipledFixesV063",
