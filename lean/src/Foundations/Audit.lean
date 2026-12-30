@@ -297,11 +297,11 @@ example : Cascade.Phase3NonparamAndKernelSpec.KaplanMeierSurvivalNelsonAalenBoun
 example : Cascade.Phase3NonparamAndKernelSpec.DirichletProcessStickBreakingSumProp := Cascade.Phase3NonparamAndKernel.dirichlet_process_stick_breaking_sum
 
 -- Curved PMR, Unimodal Fast-Path & Tail Coverage (6)
-example : Cascade.Phase3CurvedPmrSpec.pmr_gaussian_momentum_preservation := Cascade.Phase3CurvedPmr.pmr_gaussian_momentum_preservation
+example : Cascade.Phase3CurvedPmrSpec.pmr_orthogonal_variance_algebra := Cascade.Phase3CurvedPmr.pmr_orthogonal_variance_algebra
 example : Cascade.Phase3CurvedPmrSpec.pmr_generalized_detailed_balance := Cascade.Phase3CurvedPmr.pmr_generalized_detailed_balance
 example : Cascade.Phase3CurvedPmrSpec.pmr_ar1_autocorr_time_monotone := Cascade.Phase3CurvedPmr.pmr_ar1_autocorr_time_monotone
 example : Cascade.Phase3CurvedPmrSpec.unimodal_fast_path_f11_unbiased := Cascade.Phase3CurvedPmr.unimodal_fast_path_f11_unbiased
-example : Cascade.Phase3CurvedPmrSpec.pareto_k_finite_variance_threshold := Cascade.Phase3CurvedPmr.pareto_k_finite_variance_threshold
+example : Cascade.Phase3CurvedPmrSpec.psis_k_gate_formula_bounds := Cascade.Phase3CurvedPmr.psis_k_gate_formula_bounds
 example : Cascade.Phase3CurvedPmrSpec.laplace_box_tail_domination := Cascade.Phase3CurvedPmr.laplace_box_tail_domination
 -- IR Charts & Crossed Plates (5)
 example : Cascade.Phase3IrChartsSpec.InterceptCollapseBijectionAndUnitJacobianProp := Cascade.Phase3IrCharts.intercept_collapse_bijection_and_unit_jacobian
@@ -311,7 +311,7 @@ example : Cascade.Phase3IrChartsSpec.PartialNonCenterBijectionAndJacobianProp :=
 example : Cascade.Phase3IrChartsSpec.CrossedPlateConditionalIndependenceProp := Cascade.Phase3IrCharts.crossed_plate_conditional_independence
 -- Rosenbrock 20D Quadratic Shear & HSGP Reverse Adjoint (4)
 example : Cascade.Phase3RosenbrockHsgpSpec.rosenbrock_shear_flattening_exact := Cascade.Phase3RosenbrockHsgp.rosenbrock_shear_flattening_exact
-example : Cascade.Phase3RosenbrockHsgpSpec.rosenbrock_multi_pair_rank_bound := Cascade.Phase3RosenbrockHsgp.rosenbrock_multi_pair_rank_bound
+example : Cascade.Phase3RosenbrockHsgpSpec.rosenbrock_multi_pair_kernel_dim_bound := Cascade.Phase3RosenbrockHsgp.rosenbrock_multi_pair_kernel_dim_bound
 example : Cascade.Phase3RosenbrockHsgpSpec.rosenbrock_multi_pair_shear_bijection := Cascade.Phase3RosenbrockHsgp.rosenbrock_multi_pair_shear_bijection
 example : Cascade.Phase3RosenbrockHsgpSpec.hsgp_per_row_log_var_deriv := Cascade.Phase3RosenbrockHsgp.hsgp_per_row_log_var_deriv
 
@@ -372,7 +372,7 @@ example : Cascade.Phase3GpCertSpec.GeometricSlabExteriorTail1dProp := Cascade.Ph
 example : Cascade.Phase3GpCertSpec.QuadrantExponentialTail2dProp := Cascade.Phase3GpCert.quadrant_exponential_tail_2d
 
 -- High-D BNN Optimization (4)
-example : Cascade.Phase3HighDBnnSpec.DenseCovDofUnderdeterminedProp := Cascade.Phase3HighDBnn.dense_cov_dof_underdetermined
+example : Cascade.Phase3HighDBnnSpec.DenseCovParamCountArithProp := Cascade.Phase3HighDBnn.dense_cov_param_count_arith
 example : Cascade.Phase3HighDBnnSpec.CenteredFunnelSufficientStatsProp := Cascade.Phase3HighDBnn.centered_funnel_sufficient_stats
 example : Cascade.Phase3HighDBnnSpec.LowRankDiagSpdProp := Cascade.Phase3HighDBnn.low_rank_diag_spd
 example : Cascade.Phase3HighDBnnSpec.HighDSymT2MixtureInvarianceProp := Cascade.Phase3HighDBnn.high_d_sym_t2_mixture_invariance
@@ -574,11 +574,11 @@ example : Cascade.Phase3HighDBnnSpec.HighDSymT2MixtureInvarianceProp := Cascade.
 #print axioms Cascade.Phase3NonparamAndKernel.empirical_cdf_monotone_bounds
 #print axioms Cascade.Phase3NonparamAndKernel.kaplan_meier_survival_nelson_aalen_bound
 #print axioms Cascade.Phase3NonparamAndKernel.dirichlet_process_stick_breaking_sum
-#print axioms Cascade.Phase3CurvedPmr.pmr_gaussian_momentum_preservation
+#print axioms Cascade.Phase3CurvedPmr.pmr_orthogonal_variance_algebra
 #print axioms Cascade.Phase3CurvedPmr.pmr_generalized_detailed_balance
 #print axioms Cascade.Phase3CurvedPmr.pmr_ar1_autocorr_time_monotone
 #print axioms Cascade.Phase3CurvedPmr.unimodal_fast_path_f11_unbiased
-#print axioms Cascade.Phase3CurvedPmr.pareto_k_finite_variance_threshold
+#print axioms Cascade.Phase3CurvedPmr.psis_k_gate_formula_bounds
 #print axioms Cascade.Phase3CurvedPmr.laplace_box_tail_domination
 #print axioms Cascade.Phase3IrCharts.intercept_collapse_bijection_and_unit_jacobian
 #print axioms Cascade.Phase3IrCharts.intercept_collapse_prior_marginalization
@@ -604,7 +604,7 @@ example : Cascade.Phase3HighDBnnSpec.HighDSymT2MixtureInvarianceProp := Cascade.
 #print axioms Cascade.Phase3HierWiring.helmert_orthogonal_norm_preserving
 #print axioms Cascade.Phase3HierWiring.bonferroni_f_gate_monotone
 #print axioms Cascade.Phase3RosenbrockHsgp.rosenbrock_shear_flattening_exact
-#print axioms Cascade.Phase3RosenbrockHsgp.rosenbrock_multi_pair_rank_bound
+#print axioms Cascade.Phase3RosenbrockHsgp.rosenbrock_multi_pair_kernel_dim_bound
 #print axioms Cascade.Phase3RosenbrockHsgp.rosenbrock_multi_pair_shear_bijection
 #print axioms Cascade.Phase3RosenbrockHsgp.hsgp_per_row_log_var_deriv
 #print axioms Cascade.Phase3GpCert.latent_gaussian_marginal_identity
@@ -616,7 +616,7 @@ example : Cascade.Phase3HighDBnnSpec.HighDSymT2MixtureInvarianceProp := Cascade.
 #print axioms Cascade.Phase3AtlasSota.systematic_stratum_offspring_bounds_proof
 #print axioms Cascade.Phase3AtlasSota.hamilton_apportionment_exact_sum_and_bound_proof
 #print axioms Cascade.Phase3AtlasSota.shrinkage_and_quantile_laws_monotone_proof
-#print axioms Cascade.Phase3HighDBnn.dense_cov_dof_underdetermined
+#print axioms Cascade.Phase3HighDBnn.dense_cov_param_count_arith
 #print axioms Cascade.Phase3HighDBnn.centered_funnel_sufficient_stats
 #print axioms Cascade.Phase3HighDBnn.low_rank_diag_spd
 #print axioms Cascade.Phase3HighDBnn.high_d_sym_t2_mixture_invariance

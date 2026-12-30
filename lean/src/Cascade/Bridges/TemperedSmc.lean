@@ -11,7 +11,7 @@ Proves all 7 Slice 2 target statements of `Cascade.Milestone2Spec`:
 - `chart_sorted_resample_unbiased`
 - `waste_free_preserves_invariant`
 - `feynman_kac_step_unbiased`
-- `tempered_smc_zhat_unbiased`
+- `tempered_smc_zhat_telescoping`
 -/
 
 noncomputable section
@@ -439,10 +439,10 @@ theorem feynman_kac_step_unbiased :
   rw [← hMinv f hf, lintegral_withDensity_eq_lintegral_mul γ_prev hG (hMm f hf)]
   rfl
 
-/-! ## S2.7: Multi-stage Tempered SMC evidence unbiasedness -/
+/-! ## S2.7: Multi-stage Tempered SMC evidence telescoping lemma -/
 
-theorem tempered_smc_zhat_unbiased :
-    Cascade.Milestone2Spec.tempered_smc_zhat_unbiased := by
+theorem tempered_smc_zhat_telescoping :
+    Cascade.Milestone2Spec.tempered_smc_zhat_telescoping := by
   intro d K charts hmix γ hγ _hγ_nonneg T β _hβ0 hβT _hβmono γ_t G_step hG_eq hγ_step
     Ω _ P m hm W X hPool0 hstep
   have hq0_cont : Continuous (q0 charts) := (DefensiveIS.q0_density d K charts hmix).1

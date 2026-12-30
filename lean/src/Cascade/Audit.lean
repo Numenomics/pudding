@@ -208,7 +208,7 @@ axioms `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms Cascade.TemperedSmc.chart_sorted_resample_unbiased
 #print axioms Cascade.TemperedSmc.waste_free_preserves_invariant
 #print axioms Cascade.TemperedSmc.feynman_kac_step_unbiased
-#print axioms Cascade.TemperedSmc.tempered_smc_zhat_unbiased
+#print axioms Cascade.TemperedSmc.tempered_smc_zhat_telescoping
 
 -- Milestone 2: Suwa-Todo Geometric Allocation & Pool-MCMC (Cascade/SuwaTodo.lean)
 #print axioms Cascade.SuwaTodo.suwa_todo_row_sum

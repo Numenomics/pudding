@@ -72,24 +72,50 @@ def student_t1_cdf_properties : Prop :=
   (∀ x : ℝ, studentT1Cdf (-x) = 1 - studentT1Cdf x) ∧
   StrictMono studentT1Cdf
 
-/-- Specification: CAP Block CSIR context-invariant caching preserves every candidate log-density
-and importance log-weight. -/
+/-- Replace coordinates in active block `B` of full parameter vector `θ` with `cand`,
+leaving all fixed context coordinates `i ∉ B` unchanged. -/
+def updateBlock {D : ℕ} (B : Finset (Fin D)) (θ cand : Fin D → ℝ) : Fin D → ℝ :=
+  fun i => if i ∈ B then cand i else θ i
+
+/-- Zero-mask coordinates in active block `B`, exposing only the fixed context `i ∉ B`
+to the CAP encoder. -/
+def maskBlock {D : ℕ} (B : Finset (Fin D)) (θ : Fin D → ℝ) : Fin D → ℝ :=
+  fun i => if i ∈ B then 0 else θ i
+
+/-- Specification: CAP Block CSIR context-masking & caching soundness.
+Updating the active block `B` of an incumbent state `θ` with any candidate `cands k` leaves the
+masked context `maskBlock B (updateBlock B θ (cands k))` identical to `maskBlock B θ` (and
+every masked linear context projection equal to its `Bᶜ`-sum). Consequently, caching
+`(cachedSummary, cachedParams)` once from `maskBlock B θ` produces the exact same neural
+conditional log-density and candidate importance log-weight as re-encoding the full candidate
+state `updateBlock B θ (cands k)` for every candidate `k : Fin K`. -/
 def cap_block_csir_context_caching : Prop :=
-  ∀ {Ctx Summ Params Cand : Type} {K : ℕ}
-    (enc : Ctx → Summ)
+  ∀ {Obs Summ Params : Type} {D H K : ℕ}
+    (B : Finset (Fin D))
+    (W : Fin H → Fin D → ℝ)
+    (enc : (Fin D → ℝ) → Obs → Summ)
     (head : Summ → Params)
-    (evalNeural : Cand → Params → ℝ)
-    (combineDef : ℝ → Cand → ℝ)
-    (logTarget : Cand → ℝ)
-    (ctx : Ctx)
-    (cands : Fin K → Cand),
-    let cachedSummary := enc ctx
+    (evalNeural : (Fin D → ℝ) → Params → ℝ)
+    (combineDef : ℝ → (Fin D → ℝ) → ℝ)
+    (logTarget : (Fin D → ℝ) → ℝ)
+    (θ : Fin D → ℝ)
+    (y : Obs)
+    (cands : Fin K → Fin D → ℝ),
+    let cachedSummary := enc (maskBlock B θ) y
     let cachedParams := head cachedSummary
+    (∀ k : Fin K, maskBlock B (updateBlock B θ (cands k)) = maskBlock B θ) ∧
+    (∀ k : Fin K, ∀ r : Fin H,
+      ∑ i : Fin D, W r i * maskBlock B (updateBlock B θ (cands k)) i =
+        ∑ i ∈ Bᶜ, W r i * θ i) ∧
     (∀ k : Fin K,
-      evalNeural (cands k) cachedParams = evalNeural (cands k) (head (enc ctx))) ∧
+      let θ_k := updateBlock B θ (cands k)
+      evalNeural (cands k) cachedParams =
+        evalNeural (cands k) (head (enc (maskBlock B θ_k) y))) ∧
     (∀ k : Fin K,
-      logTarget (cands k) - combineDef (evalNeural (cands k) cachedParams) (cands k) =
-      logTarget (cands k) - combineDef (evalNeural (cands k) (head (enc ctx))) (cands k))
+      let θ_k := updateBlock B θ (cands k)
+      logTarget θ_k - combineDef (evalNeural (cands k) cachedParams) (cands k) =
+        logTarget θ_k -
+          combineDef (evalNeural (cands k) (head (enc (maskBlock B θ_k) y))) (cands k))
 
 /-- Specification: factorized bilinear-input layer forward and backward identities for
 `TailFlowSbi::fit` over all `B × B` pairs `[s_i; x_j]`. -/
@@ -263,8 +289,33 @@ theorem student_t1_cdf_properties :
 
 theorem cap_block_csir_context_caching :
     Cascade.SbiFastRuntimeSpec.cap_block_csir_context_caching := by
-  intro Ctx Summ Params Cand K enc head evalNeural combineDef logTarget ctx cands
-  exact ⟨fun _ => rfl, fun _ => rfl⟩
+  intro Obs Summ Params D H K B W enc head evalNeural combineDef logTarget θ y cands
+    cachedSummary cachedParams
+  have hmask : ∀ k : Fin K, maskBlock B (updateBlock B θ (cands k)) = maskBlock B θ := by
+    intro k
+    funext i
+    by_cases hi : i ∈ B <;> simp [maskBlock, updateBlock, hi]
+  refine ⟨hmask, ?_, ?_, ?_⟩
+  · intro k r
+    rw [hmask k]
+    have hsplit :
+        (∑ i : Fin D, W r i * maskBlock B θ i) =
+          (∑ i ∈ B, W r i * maskBlock B θ i) + ∑ i ∈ Bᶜ, W r i * maskBlock B θ i := by
+      rw [← Finset.sum_add_sum_compl B (fun i => W r i * maskBlock B θ i)]
+    rw [hsplit]
+    have hB : ∑ i ∈ B, W r i * maskBlock B θ i = 0 :=
+      Finset.sum_eq_zero fun i hi => by simp [maskBlock, hi]
+    have hBc : ∑ i ∈ Bᶜ, W r i * maskBlock B θ i = ∑ i ∈ Bᶜ, W r i * θ i :=
+      Finset.sum_congr rfl fun i hi => by
+        have hnot : i ∉ B := Finset.mem_compl.mp hi
+        simp [maskBlock, hnot]
+    rw [hB, zero_add, hBc]
+  · intro k
+    dsimp only [cachedParams, cachedSummary]
+    rw [hmask k]
+  · intro k
+    dsimp only [cachedParams, cachedSummary]
+    rw [hmask k]
 
 theorem tailflow_factorized_ratio_layer :
     Cascade.SbiFastRuntimeSpec.tailflow_factorized_ratio_layer := by

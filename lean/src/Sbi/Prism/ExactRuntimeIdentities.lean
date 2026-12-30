@@ -381,15 +381,80 @@ theorem kde_bandwidth_component_log_density {D : ℕ} {L₀ : Matrix (Fin D) (Fi
 -- 3. IRLS Iteration-0 Permutation Invariance (`Lc2stTest`)
 -- ============================================================================
 
+/-- Conditional pair-swap map on `2n` paired rows: for pair `i = r / 2`, swaps
+`2i ↔ 2i + 1` whenever `signs i = true`, and leaves pair `i` fixed otherwise. -/
+def pairSwapFn {n : ℕ} (signs : Fin n → Bool) (r : Fin (2 * n)) : Fin (2 * n) :=
+  if signs ⟨r.val / 2, by omega⟩ then
+    if h : r.val % 2 = 0 then ⟨r.val + 1, by omega⟩ else ⟨r.val - 1, by omega⟩
+  else
+    r
+
+theorem pairSwapFn_involutive {n : ℕ} (signs : Fin n → Bool) :
+    Function.Involutive (pairSwapFn signs) := by
+  intro r
+  unfold pairSwapFn
+  by_cases hs : signs ⟨r.val / 2, by omega⟩ = true
+  · by_cases he : r.val % 2 = 0
+    · have hdiv : (r.val + 1) / 2 = r.val / 2 := by omega
+      have hmod : (r.val + 1) % 2 ≠ 0 := by omega
+      have hs' : signs ⟨(r.val + 1) / 2, by omega⟩ = true := by
+        simpa [hdiv] using hs
+      simp only [hs, ↓reduceIte, he, ↓reduceDIte, hs', hmod]
+      ext
+      dsimp
+    · have hdiv : (r.val - 1) / 2 = r.val / 2 := by omega
+      have hmod : (r.val - 1) % 2 = 0 := by omega
+      have hs' : signs ⟨(r.val - 1) / 2, by omega⟩ = true := by
+        simpa [hdiv] using hs
+      simp only [hs, ↓reduceIte, he, ↓reduceDIte, hs', hmod]
+      ext
+      dsimp
+      omega
+  · simp [hs]
+
+/-- Conditional pair-swap permutation `Equiv.Perm (Fin (2 * n))` induced by `signs`. -/
+def pairSwap {n : ℕ} (signs : Fin n → Bool) : Equiv.Perm (Fin (2 * n)) where
+  toFun := pairSwapFn signs
+  invFun := pairSwapFn signs
+  left_inv := pairSwapFn_involutive signs
+  right_inv := pairSwapFn_involutive signs
+
+/-- Row-permuted design matrix `Φ_s` obtained by applying `pairSwap signs` to the rows of `Φ`. -/
+def permutePairs {n p : ℕ} (signs : Fin n → Bool)
+    (Φ : Matrix (Fin (2 * n)) (Fin p) ℝ) : Matrix (Fin (2 * n)) (Fin p) ℝ :=
+  Φ.submatrix (pairSwap signs) id
+
+/-- Canonical binary labels `y₀` on `2n` paired rows: `0` on even rows `2i`, `1` on odd rows `2i + 1`. -/
+def pairLabels {n : ℕ} (r : Fin (2 * n)) : ℝ :=
+  if r.val % 2 = 0 then 0 else 1
+
 /-- IRLS logistic Fisher weight `p (1 - p) / (2n)` at linear predictor `η`. -/
 def irlsWeight (n : ℕ) (η : ℝ) : ℝ :=
   sigmoid η * (1 - sigmoid η) / (2 * (n : ℝ))
 
-/-- IRLS Hessian `H(Φ, w, reg) = Φᵀ diag(wt(Φ w)) Φ + diag(reg)` for `2n` rows. -/
+/-- IRLS Hessian `H(Φ_s, w, reg) = Φ_sᵀ diag(wt(Φ_s w)) Φ_s + diag(reg)` for the
+pair-swapped design matrix `Φ_s = permutePairs signs Φ`. -/
 def irlsHessian {n p : ℕ} (Φ : Matrix (Fin (2 * n)) (Fin p) ℝ)
-    (w reg : Fin p → ℝ) (_signs : Fin n → Bool) : Matrix (Fin p) (Fin p) ℝ :=
-  Φ.transpose * Matrix.diagonal (fun r => irlsWeight n (Φ.mulVec w r)) * Φ +
+    (w reg : Fin p → ℝ) (signs : Fin n → Bool) : Matrix (Fin p) (Fin p) ℝ :=
+  let Φs := permutePairs signs Φ
+  Φs.transpose * Matrix.diagonal (fun r => irlsWeight n (Φs.mulVec w r)) * Φs +
     Matrix.diagonal reg
+
+/-- IRLS ridge-regularized logistic gradient
+`g(Φ_s, w, reg) = (1 / (2n)) Φ_sᵀ (σ(Φ_s w) - y₀) + reg ⊙ w`. -/
+def irlsGrad {n p : ℕ} (Φ : Matrix (Fin (2 * n)) (Fin p) ℝ)
+    (w reg : Fin p → ℝ) (signs : Fin n → Bool) : Fin p → ℝ :=
+  let Φs := permutePairs signs Φ
+  (1 / (2 * (n : ℝ))) • (Φs.transpose.mulVec (fun r => sigmoid (Φs.mulVec w r) - pairLabels r)) +
+    fun j => reg j * w j
+
+/-- Permuting paired rows via `pairSwap signs` preserves the Gram matrix `Φᵀ Φ` identically. -/
+theorem permutePairs_gram {n p : ℕ} (signs : Fin n → Bool)
+    (Φ : Matrix (Fin (2 * n)) (Fin p) ℝ) :
+    (permutePairs signs Φ).transpose * permutePairs signs Φ = Φ.transpose * Φ := by
+  ext j k
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, permutePairs, Matrix.submatrix_apply, id_eq]
+  exact Equiv.sum_comp (pairSwap signs) (fun r => Φ r j * Φ r k)
 
 /-- At `w = 0`, every logistic probability is `1/2`, so `p(1 - p) = 1/4`. -/
 theorem irls_iter0_fisher_weight (n : ℕ) :
@@ -398,14 +463,15 @@ theorem irls_iter0_fisher_weight (n : ℕ) :
   rw [sigmoid_zero]
   ring
 
-/-- At `w^(0) = 0`, the IRLS Hessian equals `(1 / (8n)) Φᵀ Φ + diag(reg)`,
-strictly independent of the permutation signs. -/
+/-- At `w^(0) = 0`, the IRLS Hessian for ANY pair-swap permutation `signs` equals
+`(1 / (8n)) Φᵀ Φ + diag(reg)`, proved via Gram-matrix invariance under `pairSwap signs`. -/
 theorem irls_iter0_hessian_eq {n p : ℕ} (Φ : Matrix (Fin (2 * n)) (Fin p) ℝ)
     (reg : Fin p → ℝ) (signs : Fin n → Bool) :
     irlsHessian Φ 0 reg signs =
       (1 / (8 * (n : ℝ))) • (Φ.transpose * Φ) + Matrix.diagonal reg := by
   unfold irlsHessian
-  have hwt : (fun r : Fin (2 * n) => irlsWeight n (Φ.mulVec 0 r)) =
+  dsimp only
+  have hwt : (fun r : Fin (2 * n) => irlsWeight n ((permutePairs signs Φ).mulVec 0 r)) =
       fun _ => (1 / (8 * (n : ℝ))) := by
     funext r
     simp [Matrix.mulVec_zero, irls_iter0_fisher_weight]
@@ -414,14 +480,83 @@ theorem irls_iter0_hessian_eq {n p : ℕ} (Φ : Matrix (Fin (2 * n)) (Fin p) ℝ
       (1 / (8 * (n : ℝ))) • (1 : Matrix (Fin (2 * n)) (Fin (2 * n)) ℝ) := by
     ext i j
     by_cases h : i = j <;> simp [Matrix.diagonal, h]
-  rw [hdiag, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul]
+  rw [hdiag, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, permutePairs_gram]
 
-/-- Exact permutation invariance: any two conditional pair-swap permutations
-share the identical iteration-0 IRLS Hessian `H₀`. -/
+/-- Exact permutation invariance: any two conditional pair-swap permutations `s₁, s₂`
+share the identical iteration-0 IRLS Hessian `H₀` (proved via `pairSwap` Gram invariance). -/
 theorem irls_iter0_permutation_invariant {n p : ℕ} (Φ : Matrix (Fin (2 * n)) (Fin p) ℝ)
     (reg : Fin p → ℝ) (s₁ s₂ : Fin n → Bool) :
     irlsHessian Φ 0 reg s₁ = irlsHessian Φ 0 reg s₂ := by
   rw [irls_iter0_hessian_eq, irls_iter0_hessian_eq]
+
+/-- Explicit dependence of the iteration-0 IRLS gradient on `signs`: at `w^(0) = 0`,
+`pairSwap signs` flips the sign of each pair's difference `Φ_{2i} - Φ_{2i+1}` whenever
+`signs i = true` (showing that `signs` genuinely enters the IRLS step even though `H₀`
+is invariant). -/
+theorem irls_iter0_grad_eq {n p : ℕ} (Φ : Matrix (Fin (2 * n)) (Fin p) ℝ)
+    (reg : Fin p → ℝ) (signs : Fin n → Bool) (j : Fin p) :
+    irlsGrad Φ 0 reg signs j =
+      (1 / (4 * (n : ℝ))) *
+        ∑ i : Fin n,
+          (if signs i then (-1 : ℝ) else 1) *
+            (Φ ⟨2 * i.val, by omega⟩ j - Φ ⟨2 * i.val + 1, by omega⟩ j) := by
+  unfold irlsGrad
+  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, mul_zero, add_zero,
+    Matrix.mulVec_zero, sigmoid_zero]
+  have hmv :
+      (permutePairs signs Φ).transpose.mulVec (fun r => (1 / 2 : ℝ) - pairLabels r) j =
+        ∑ r : Fin (2 * n),
+          Φ (pairSwap signs r) j * ((1 / 2 : ℝ) - pairLabels r) := by
+    simp [Matrix.mulVec, dotProduct, permutePairs]
+  rw [hmv]
+  let e : Fin n × Fin 2 ≃ Fin (2 * n) :=
+    { toFun := fun ⟨i, b⟩ => ⟨2 * i.val + b.val, by omega⟩
+      invFun := fun r => (⟨r.val / 2, by omega⟩, ⟨r.val % 2, by omega⟩)
+      left_inv := fun ⟨i, b⟩ => by
+        ext <;> dsimp <;> omega
+      right_inv := fun r => by
+        ext; dsimp; omega }
+  rw [← Equiv.sum_comp e]
+  rw [Fintype.sum_prod_type]
+  have hpair : ∀ i : Fin n,
+      (∑ b : Fin 2, Φ (pairSwap signs (e (i, b))) j * ((1 / 2 : ℝ) - pairLabels (e (i, b)))) =
+        (1 / 2 : ℝ) * ((if signs i then (-1 : ℝ) else 1) *
+          (Φ ⟨2 * i.val, by omega⟩ j - Φ ⟨2 * i.val + 1, by omega⟩ j)) := by
+    intro i
+    rw [Fin.sum_univ_two]
+    have he0 : pairLabels (e (i, 0)) = 0 := by
+      unfold pairLabels e
+      simp
+    have he1 : pairLabels (e (i, 1)) = 1 := by
+      unfold pairLabels e
+      simp
+    rw [he0, he1]
+    have hp0 : pairSwap signs (e (i, 0)) =
+        if signs i then ⟨2 * i.val + 1, by omega⟩ else ⟨2 * i.val, by omega⟩ := by
+      change pairSwapFn signs ⟨2 * i.val + 0, by omega⟩ = _
+      unfold pairSwapFn
+      have hdiv : (2 * i.val + 0) / 2 = i.val := by omega
+      have hfin : (⟨(2 * i.val + 0) / 2, by omega⟩ : Fin n) = i := Fin.ext hdiv
+      rw [hfin]
+      by_cases hs : signs i = true
+      · simp [hs]
+      · simp [hs]
+    have hp1 : pairSwap signs (e (i, 1)) =
+        if signs i then ⟨2 * i.val, by omega⟩ else ⟨2 * i.val + 1, by omega⟩ := by
+      change pairSwapFn signs ⟨2 * i.val + 1, by omega⟩ = _
+      unfold pairSwapFn
+      have hdiv : (2 * i.val + 1) / 2 = i.val := by omega
+      have hmod : (2 * i.val + 1) % 2 ≠ 0 := by omega
+      have hfin : (⟨(2 * i.val + 1) / 2, by omega⟩ : Fin n) = i := Fin.ext hdiv
+      rw [hfin]
+      by_cases hs : signs i = true
+      · simp only [hs, ↓reduceIte, hmod, ↓reduceDIte]
+        ext; dsimp
+      · simp [hs]
+    rw [hp0, hp1]
+    by_cases hs : signs i = true <;> simp [hs] <;> ring
+  simp_rw [hpair, ← Finset.mul_sum]
+  ring
 
 /-- Whenever `n ≥ 1` and every ridge penalty `reg j > 0`, the shared iteration-0
 Hessian `H₀` is strictly positive definite (so its Cholesky factor exists). -/

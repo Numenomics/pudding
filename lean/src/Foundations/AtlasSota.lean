@@ -139,16 +139,110 @@ theorem systematic_stratum_offspring_bounds_proof :
   have hhi_lt : (hi : ℝ) < (M : ℝ) * b - u + 1 := Int.ceil_lt_add_one _
   constructor <;> linarith
 
+private lemma exists_top_card_subset {K : ℕ} (r : Fin K → ℝ) :
+    ∀ m ≤ K, ∃ T : Finset (Fin K), T.card = m ∧ ∀ k ∈ T, ∀ j ∉ T, r j ≤ r k := by
+  intro m
+  induction m with
+  | zero =>
+    intro _
+    exact ⟨∅, rfl, fun _ hk => absurd hk (Finset.notMem_empty _)⟩
+  | succ m ih =>
+    intro hm
+    obtain ⟨T, hcard, htop⟩ := ih (Nat.le_of_succ_le hm)
+    have hcomp_ne : (Finset.univ \ T).Nonempty := by
+      have hcard_lt : T.card < (Finset.univ : Finset (Fin K)).card := by
+        rw [hcard, Finset.card_univ, Fintype.card_fin]
+        omega
+      exact Finset.sdiff_nonempty.mpr fun hsub =>
+        not_le_of_gt hcard_lt (Finset.card_le_card hsub)
+    obtain ⟨j0, hj0_mem, hj0_max⟩ := Finset.exists_max_image (Finset.univ \ T) r hcomp_ne
+    have hj0_not : j0 ∉ T := (Finset.mem_sdiff.mp hj0_mem).2
+    refine ⟨insert j0 T, by rw [Finset.card_insert_of_notMem hj0_not, hcard], ?_⟩
+    intro k hk j hj
+    have hj_notT : j ∉ T := fun h => hj (Finset.mem_insert_of_mem h)
+    have hj_sdiff : j ∈ Finset.univ \ T := Finset.mem_sdiff.mpr ⟨Finset.mem_univ j, hj_notT⟩
+    rcases Finset.mem_insert.mp hk with rfl | hkT
+    · exact hj0_max j hj_sdiff
+    · exact htop k hkT j hj_notT
+
 theorem hamilton_apportionment_exact_sum_and_bound_proof :
     Phase3AtlasSotaSpec.hamilton_apportionment_exact_sum_and_bound := by
-  intro q c hc
-  have hfl : (Int.floor q : ℝ) ≤ q := Int.floor_le q
-  have hlt : q < (Int.floor q : ℝ) + 1 := Int.lt_floor_add_one q
-  rw [abs_lt]
-  rcases hc with rfl | ⟨hstrict, rfl⟩
-  · constructor <;> linarith
-  · push_cast
-    constructor <;> linarith
+  intro K N w hw hSpos S q f r R
+  have hq_nonneg : ∀ k, 0 ≤ q k := fun k => by
+    dsimp [q]
+    exact div_nonneg (mul_nonneg (Nat.cast_nonneg N) (hw k)) hSpos.le
+  have hr_nonneg : ∀ k, 0 ≤ r k := fun k => sub_nonneg.mpr (Nat.floor_le (hq_nonneg k))
+  have hr_lt_one : ∀ k, r k < 1 := fun k => by
+    dsimp [r, f]
+    linarith [Nat.lt_floor_add_one (q k)]
+  have hq_sum : ∑ k : Fin K, q k = (N : ℝ) := by
+    dsimp [q]
+    rw [← Finset.sum_div, ← Finset.mul_sum]
+    change (N : ℝ) * S / S = (N : ℝ)
+    exact mul_div_cancel_right₀ (N : ℝ) hSpos.ne'
+  have hf_sum_le : ∑ k : Fin K, f k ≤ N := by
+    have hreal : ((∑ k : Fin K, f k : ℕ) : ℝ) ≤ (N : ℝ) := by
+      rw [Nat.cast_sum, ← hq_sum]
+      exact Finset.sum_le_sum fun k _ => Nat.floor_le (hq_nonneg k)
+    exact_mod_cast hreal
+  have hR_real : (R : ℝ) = ∑ k : Fin K, r k := by
+    dsimp [R, r]
+    rw [Nat.cast_sub hf_sum_le, Finset.sum_sub_distrib, hq_sum, Nat.cast_sum]
+  have hR_le_K : R ≤ K := by
+    have hreal : (R : ℝ) ≤ (K : ℝ) := by
+      rw [hR_real]
+      calc ∑ k : Fin K, r k
+          ≤ ∑ _k : Fin K, (1 : ℝ) := Finset.sum_le_sum fun k _ => (hr_lt_one k).le
+        _ = (K : ℝ) := by simp
+    exact_mod_cast hreal
+  refine ⟨exists_top_card_subset r R hR_le_K, ?_⟩
+  intro T hTcard hTtop c
+  refine ⟨?_, ?_⟩
+  · dsimp [c]
+    rw [Finset.sum_add_distrib]
+    have hsum_ite : (∑ k : Fin K, if k ∈ T then (1 : ℕ) else 0) = T.card := by
+      simp
+    rw [hsum_ite, hTcard]
+    dsimp [R]
+    omega
+  · intro k
+    by_cases hk : k ∈ T
+    · have hr_pos : 0 < r k := by
+        by_contra hle
+        push Not at hle
+        have hrk0 : r k = 0 := le_antisymm hle (hr_nonneg k)
+        have hout0 : ∀ j ∉ T, r j = 0 := fun j hj =>
+          le_antisymm ((hTtop k hk j hj).trans_eq hrk0) (hr_nonneg j)
+        have hsum_eq : ∑ i : Fin K, r i = ∑ i ∈ T.erase k, r i := by
+          rw [← Finset.sum_subset (Finset.subset_univ T) (fun j _ hj => hout0 j hj)]
+          rw [← Finset.add_sum_erase T r hk, hrk0, zero_add]
+        have hsum_le : ∑ i ∈ T.erase k, r i ≤ ((T.erase k).card : ℝ) := by
+          calc ∑ i ∈ T.erase k, r i
+              ≤ ∑ _i ∈ T.erase k, (1 : ℝ) := Finset.sum_le_sum fun i _ => (hr_lt_one i).le
+            _ = ((T.erase k).card : ℝ) := by simp
+        have hcard_erase : (T.erase k).card = R - 1 := by
+          rw [Finset.card_erase_of_mem hk, hTcard]
+        have hR_pos : 1 ≤ R := by
+          have : 0 < T.card := Finset.card_pos.mpr ⟨k, hk⟩
+          omega
+        have hR_le : (R : ℝ) ≤ ((R - 1 : ℕ) : ℝ) := by
+          rw [hR_real, hsum_eq, ← hcard_erase]
+          exact hsum_le
+        rw [Nat.cast_sub hR_pos, Nat.cast_one] at hR_le
+        linarith
+      dsimp [c]
+      simp only [hk, ↓reduceIte]
+      rw [Nat.cast_add, Nat.cast_one, abs_lt]
+      have hlt := hr_lt_one k
+      dsimp [r] at hr_pos hlt
+      constructor <;> linarith
+    · dsimp [c]
+      simp only [hk, ↓reduceIte, add_zero]
+      rw [abs_lt]
+      have hnn := hr_nonneg k
+      have hlt := hr_lt_one k
+      dsimp [r] at hnn hlt
+      constructor <;> linarith
 
 theorem shrinkage_and_quantile_laws_monotone_proof :
     Phase3AtlasSotaSpec.shrinkage_and_quantile_laws_monotone := by

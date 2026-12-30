@@ -554,10 +554,17 @@ def feynman_kac_step_unbiased : Prop :=
                  else (∑ i : Fin m, G (X ω i))⁻¹ * ∑ i : Fin m, G (X ω i) * M f (X ω i))
               ∂P = ∫⁻ x, f x ∂(γ_prev.withDensity G)
 
-/-- S2.7: Multi-stage Tempered SMC evidence unbiasedness across any frozen ladder
-`0 = β_0 ≤ β_1 ≤ ... ≤ β_T = 1`: telescoping `γ_0 = q_0`, `dγ_t = G_t dγ_{t-1}`, `γ_T = γ`
-gives exact `𝔼[Ẑ_T] = ∫ γ` (for both standard and waste-free `P = 3` SMC). -/
-def tempered_smc_zhat_unbiased : Prop :=
+/-- S2.7: Multi-stage tempered SMC evidence telescoping / induction lemma: given a frozen
+ladder `0 = β_0 ≤ β_1 ≤ ... ≤ β_T = 1` with `γ_0 = q_0`, `dγ_t = G_t dγ_{t-1}`, `γ_T = γ`,
+a `γ_0`-unbiased initial pool `(W 0, X 0)`, and assuming the per-stage one-step unbiasedness
+recurrence directly for each `t < T`, induction yields `∫⁻ ω, W T ω ∂P = ∫⁻ z, ENNReal.ofReal (γ z)`.
+
+Note: this lemma assumes the per-stage one-step recurrence directly as a hypothesis rather than
+constructing the resample–move Markov kernel; for the full measure-theoretic kernel-level
+tempered SMC unbiasedness theorem, see `Cascade.Spec2.smc_tempered_unbiased`
+(`Cascade/Specs/EnginePhase2Spec.lean:516`, proved as `Cascade.smc_tempered_unbiased` in
+`Cascade/Bridges/TceEvidence.lean:308`). -/
+def tempered_smc_zhat_telescoping : Prop :=
   ∀ (d K : ℕ) (charts : Fin K → Chart d), MixtureValid charts →
     ∀ (γ : Vec d → ℝ), Measurable γ → (∀ z, 0 ≤ γ z) →
       ∀ (T : ℕ) (β : ℕ → ℝ), β 0 = 0 → β T = 1 → (∀ t < T, β t ≤ β (t + 1)) →

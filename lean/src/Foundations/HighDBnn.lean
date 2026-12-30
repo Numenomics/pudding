@@ -7,7 +7,7 @@ import Mathlib.Tactic.Positivity
 # Cascade vNext Phase 3 — High-D BNN Optimization Proofs
 
 Proves H1–H4 from `Phase3HighDBnnSpec.lean`:
-- `dense_cov_dof_underdetermined`
+- `dense_cov_param_count_arith`
 - `centered_funnel_sufficient_stats`
 - `low_rank_diag_spd`
 - `high_d_sym_t2_mixture_invariance`
@@ -20,9 +20,9 @@ open scoped BigOperators
 namespace Cascade
 namespace Phase3HighDBnn
 
-/-- H1: Degrees-of-freedom rank-deficiency bound for dense `d x d` covariance estimation. -/
-theorem dense_cov_dof_underdetermined :
-    Cascade.Phase3HighDBnnSpec.DenseCovDofUnderdeterminedProp := by
+/-- H1: Pure `ℕ` parameter-count / DOF counting arithmetic for a symmetric `d × d` matrix. -/
+theorem dense_cov_param_count_arith :
+    Cascade.Phase3HighDBnnSpec.DenseCovParamCountArithProp := by
   intro d N hd
   refine ⟨fun h => ?_, fun hN => ?_⟩
   · omega
@@ -179,7 +179,7 @@ theorem high_d_sym_t2_mixture_invariance :
 end Phase3HighDBnn
 
 export Phase3HighDBnn
-  (dense_cov_dof_underdetermined centered_funnel_sufficient_stats
+  (dense_cov_param_count_arith centered_funnel_sufficient_stats
    low_rank_diag_spd high_d_sym_t2_mixture_invariance)
 
 end Cascade
