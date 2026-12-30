@@ -819,8 +819,9 @@ theorem isMarkovKernel_gammaKernel {Θ : Type*} [MeasurableSpace Θ]
 
 /-- **Plated `k`-Observation Gamma–Poisson `FiberwiseSoundRewrite`:**
 Eliminating `lam | θ ~ Gamma(α θ, β θ)` under `k` independent observations
-`ys i | lam ~ Poisson(e i * lam)` (`∀ i, 0 ≤ e i`) produces the exact Negative-Binomial
-marginal density on `Θ` and exact fiberwise redraw kernel
+`ys i | lam ~ Poisson(e i * lam)` (`∀ i, 0 ≤ e i`) produces the exact Negative-Multinomial
+joint marginal density on `Θ` (with Negative-Binomial marginal for the aggregate count
+`∑ i, ys i`) and exact fiberwise redraw kernel
 `lam | θ, ys ~ Gamma(α θ + ∑ i, ys i, β θ + ∑ i, e i)`. -/
 theorem gammaPoisson_prod_fiberwise_sound {Θ : Type*} [MeasurableSpace Θ]
     (μΘ : Measure Θ) [SFinite μΘ] {k : ℕ}

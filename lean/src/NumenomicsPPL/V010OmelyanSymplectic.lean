@@ -35,13 +35,14 @@ sharpness gate (`C3-A3`):
     `omelyanMn2Step_hasFDerivAt_symplectic`, `omelyanMn2Rollout_hasFDerivAt_symplectic` —
     when `M_invᵀ = M_inv` and `gradU` has symmetric Fréchet derivative `H q` at every `q`,
     the Fréchet derivative `d(Φ^L)` preserves `ω(v, w) = v.1 ⬝ᵥ w.2 - v.2 ⬝ᵥ w.1`.
-* **Exact Hamiltonian MH Detailed Balance with Symmetric `|ΔH| ≤ B` Divergence Guard:**
+* **Exact Hamiltonian MH Accepted-Move Detailed Balance with Symmetric `|ΔH| ≤ B` Divergence Guard:**
   * `hamiltonian_momFlip`, `omelyanDeltaH_rev`, `omelyanMn2Rollout_mh_detailed_balance`,
     `omelyanMn2Rollout_symGuard_detailed_balance` — combining `omelyanMn2Rollout` with
-    `V010MamsGuard.symGuardAccept B` preserves exact Boltzmann detailed balance.
+    `V010MamsGuard.symGuardAccept B` preserves exact pointwise Boltzmann detailed balance.
   * `omelyanMn2Rollout_symGuard_integral_balance` — full phase-space Lebesgue-integral
-    skew-detailed-balance identity for any measurable `f : Phase → ℝ≥0∞` whenever `U` and
-    `gradU` are measurable.
+    accepted-move skew-detailed-balance identity for any measurable two-argument test function
+    `f : Phase → Phase → ℝ≥0∞` whenever `U` and `gradU` are measurable (note: proves the
+    accepted-move flux balance, not a full rejection-inclusive transition kernel).
 
 ## Section 2 — Warmup-Only Sharpness Gate Invariance (`C3-A3`: `ESS + ASIS` vs `WALNUTS`)
 * `sharpnessGateThreshold` (`7.5 = 15 / 2`), `sharpnessGate`, `warmupSelectedKernel`.
@@ -726,8 +727,10 @@ theorem essAsisSharpnessGate_invariant {X Y : Type*} [MeasurableSpace X] [Measur
 Even when two transition matrices `K₁` (identity) and `K₂` (swap) on `Fin 2` are BOTH
 strictly invariant for the uniform distribution `π = (1/2, 1/2)`, switching between `K₁`
 and `K₂` based on the *current production state* (`K_switch 0 = K₁ 0`, `K_switch 1 = K₂ 1`)
-destroys stationarity (`(π K_switch)(0) = 1 ≠ 1/2 = π(0)`). This explains why the `C3-A3`
-sharpness gate MUST be frozen strictly from warmup pilot state before production. -/
+destroys stationarity (`(π K_switch)(0) = 1 ≠ 1/2 = π(0)`). Thus state-dependent switching
+can destroy stationarity even when both component kernels are `π`-invariant, whereas freezing
+the `C3-A3` sharpness gate strictly from warmup pilot state before production is sufficient
+to preserve `π`-stationarity under the stated invariance assumptions. -/
 theorem stateDependentKernelSwitch_breaks_invariance :
     let π : Fin 2 → ℝ := fun _ => 1 / 2
     let K₁ : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 1 else 0

@@ -325,7 +325,9 @@ def periodicPrior {n : ℕ} (x : Fin n → ℝ) (α p ℓ jitter : ℝ) : Matrix
 /-- **Periodic Kernel Positive-Semidefiniteness:**
 Using `2 sin²(θ) = 1 - cos(2θ)` and `cos(a - b) = cos a cos b + sin a sin b`, the periodic
 kernel matrix equals `exp(-1 / ℓ²) • exp((c cᵀ + s sᵀ) / ℓ²)` and is `PosSemidef` for
-all `p, ℓ : ℝ`. -/
+all `p, ℓ : ℝ` (note: at `p = 0` or `ℓ = 0`, Lean's totalized division collapses the kernel
+to the all-ones matrix, which remains `PosSemidef`; ordinary periodic GP covariance semantics
+require `p ≠ 0` and `ℓ > 0`). -/
 theorem periodicKernel_posSemidef {n : ℕ} (x : Fin n → ℝ) (p ℓ : ℝ) :
     (periodicKernel x p ℓ).PosSemidef := by
   let c : Fin n → ℝ := fun i => Real.cos (2 * Real.pi * x i / p)
