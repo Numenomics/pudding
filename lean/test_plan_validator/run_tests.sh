@@ -83,6 +83,18 @@ tests = [
     ("cert reject: Normal on Positive", ["check-cert", str(fix / "diffref/cert_bad_normal_positive.json")], 1, "CERT_ADMISSION_MISMATCH"),
     ("cert reject: batch missing expected_admitted", ["check-cert", str(fix / "diffref/cert_bad_missing_expected.json")], 1, "PARSE_ERROR"),
     ("cert reject: standalone missing expected_admitted", ["check-cert", str(fix / "diffref/cert_bad_standalone_missing_expected.json")], 1, "PARSE_ERROR"),
+    # 7. check-structural
+    ("structural: 32-case v0.10.0 structural rewrite batch", ["check-structural", str(fix / "diffref/structural_good_batch.json")], 0, None),
+    ("structural reject: drifted helmert reduced_dim", ["check-structural", str(fix / "diffref/structural_bad_mismatch.json")], 1, "STRUCTURAL_DIFF_MISMATCH"),
+    ("structural reject: drifted conjugate redraw family", ["check-structural", str(fix / "diffref/structural_bad_redraw_mismatch.json")], 1, "STRUCTURAL_DIFF_MISMATCH"),
+    ("structural reject: batch missing expected_admitted", ["check-structural", str(fix / "diffref/structural_bad_missing_expected.json")], 1, "PARSE_ERROR"),
+    ("structural reject: standalone missing expected_reduced_dim", ["check-structural", str(fix / "diffref/structural_bad_standalone_missing_expected.json")], 1, "PARSE_ERROR"),
+    ("structural reject: strict deny_unknown_fields", ["check-structural", str(fix / "diffref/structural_bad_unknown_field.json")], 1, "PARSE_ERROR"),
+    # 8. check-sampler-gates
+    ("sampler-gates: 14-case v0.10.0 ESS+ASIS & OmelyanMn2 batch", ["check-sampler-gates", str(fix / "diffref/sampler_gates_good_batch.json")], 0, None),
+    ("sampler-gates reject: drifted ESS+ASIS sharpness threshold", ["check-sampler-gates", str(fix / "diffref/sampler_gates_bad_mismatch.json")], 1, "SAMPLER_GATE_DIFF_MISMATCH"),
+    ("sampler-gates reject: missing expected_kernel", ["check-sampler-gates", str(fix / "diffref/sampler_gates_bad_missing_expected.json")], 1, "PARSE_ERROR"),
+    ("sampler-gates reject: strict deny_unknown_fields", ["check-sampler-gates", str(fix / "diffref/sampler_gates_bad_unknown_field.json")], 1, "PARSE_ERROR"),
 ]
 
 def run_one(case):

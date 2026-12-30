@@ -1,0 +1,147 @@
+{
+  "schema": "sampler-gates-diff/v1",
+  "cases": [
+    {
+      "name": "ess_asis_below_threshold",
+      "op": "ess_asis_gate",
+      "decided_in_warmup": true,
+      "eligible_gaussian_prior": true,
+      "mean_f_lik_evals_x1000": 4200,
+      "asis_enabled": true,
+      "expected_kernel": "EssAsis"
+    },
+    {
+      "name": "ess_asis_exact_boundary_7500",
+      "op": "ess_asis_gate",
+      "decided_in_warmup": true,
+      "eligible_gaussian_prior": true,
+      "mean_f_lik_evals_x1000": 7500,
+      "asis_enabled": true,
+      "expected_kernel": "EssAsis"
+    },
+    {
+      "name": "ess_asis_above_boundary_7501_fallback",
+      "op": "ess_asis_gate",
+      "decided_in_warmup": true,
+      "eligible_gaussian_prior": true,
+      "mean_f_lik_evals_x1000": 7501,
+      "asis_enabled": true,
+      "expected_kernel": "AdaptiveWalnuts"
+    },
+    {
+      "name": "ess_asis_production_fail_closed",
+      "op": "ess_asis_gate",
+      "decided_in_warmup": false,
+      "eligible_gaussian_prior": true,
+      "mean_f_lik_evals_x1000": 1000,
+      "asis_enabled": true,
+      "expected_kernel": "AdaptiveWalnuts"
+    },
+    {
+      "name": "ess_asis_disabled_fallback",
+      "op": "ess_asis_gate",
+      "decided_in_warmup": true,
+      "eligible_gaussian_prior": true,
+      "mean_f_lik_evals_x1000": 2000,
+      "asis_enabled": false,
+      "expected_kernel": "AdaptiveWalnuts"
+    },
+    {
+      "name": "ess_asis_nongaussian_prior_fallback",
+      "op": "ess_asis_gate",
+      "decided_in_warmup": true,
+      "eligible_gaussian_prior": false,
+      "mean_f_lik_evals_x1000": 2000,
+      "asis_enabled": true,
+      "expected_kernel": "AdaptiveWalnuts"
+    },
+    {
+      "name": "omelyan_mn2_admitted",
+      "op": "omelyan_mn2_gate",
+      "frozen_in_production": true,
+      "symmetric_dh_guard": true,
+      "max_dh_positive": true,
+      "num_steps": 4,
+      "stage_weights_sum_unity": true,
+      "smooth_target": true,
+      "expected_admitted": true
+    },
+    {
+      "name": "omelyan_mn2_single_step_admitted",
+      "op": "omelyan_mn2_gate",
+      "frozen_in_production": true,
+      "symmetric_dh_guard": true,
+      "max_dh_positive": true,
+      "num_steps": 1,
+      "stage_weights_sum_unity": true,
+      "smooth_target": true,
+      "expected_admitted": true
+    },
+    {
+      "name": "omelyan_mn2_unfrozen_rejected",
+      "op": "omelyan_mn2_gate",
+      "frozen_in_production": false,
+      "symmetric_dh_guard": true,
+      "max_dh_positive": true,
+      "num_steps": 4,
+      "stage_weights_sum_unity": true,
+      "smooth_target": true,
+      "expected_admitted": false
+    },
+    {
+      "name": "omelyan_mn2_asymmetric_dh_rejected",
+      "op": "omelyan_mn2_gate",
+      "frozen_in_production": true,
+      "symmetric_dh_guard": false,
+      "max_dh_positive": true,
+      "num_steps": 4,
+      "stage_weights_sum_unity": true,
+      "smooth_target": true,
+      "expected_admitted": false
+    },
+    {
+      "name": "omelyan_mn2_zero_steps_rejected",
+      "op": "omelyan_mn2_gate",
+      "frozen_in_production": true,
+      "symmetric_dh_guard": true,
+      "max_dh_positive": true,
+      "num_steps": 0,
+      "stage_weights_sum_unity": true,
+      "smooth_target": true,
+      "expected_admitted": false
+    },
+    {
+      "name": "omelyan_mn2_bad_weights_rejected",
+      "op": "omelyan_mn2_gate",
+      "frozen_in_production": true,
+      "symmetric_dh_guard": true,
+      "max_dh_positive": true,
+      "num_steps": 4,
+      "stage_weights_sum_unity": false,
+      "smooth_target": true,
+      "expected_admitted": false
+    },
+    {
+      "name": "omelyan_mn2_nonsmooth_rejected",
+      "op": "omelyan_mn2_gate",
+      "frozen_in_production": true,
+      "symmetric_dh_guard": true,
+      "max_dh_positive": true,
+      "num_steps": 4,
+      "stage_weights_sum_unity": true,
+      "smooth_target": false,
+      "expected_admitted": false
+    },
+    {
+      "name": "omelyan_mn2_nonpositive_max_dh_rejected",
+      "op": "omelyan_mn2_gate",
+      "frozen_in_production": true,
+      "symmetric_dh_guard": true,
+      "max_dh_positive": false,
+      "num_steps": 4,
+      "stage_weights_sum_unity": true,
+      "smooth_target": true,
+      "expected_admitted": false
+    }
+  ]
+}

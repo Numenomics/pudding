@@ -1,0 +1,17 @@
+{
+  "schema": "sampler-gates-diff/v1",
+  "cases": [
+    {
+      "name": "unknown_field_rejected",
+      "op": "omelyan_mn2_gate",
+      "frozen_in_production": true,
+      "symmetric_dh_guard": true,
+      "max_dh_positive": true,
+      "num_steps": 4,
+      "stage_weights_sum_unity": true,
+      "smooth_target": true,
+      "expected_admitted": true,
+      "extra_unrecognized": false
+    }
+  ]
+}

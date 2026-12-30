@@ -22,9 +22,24 @@ soundness theorems matching shipped Rust 1-for-1 for offline Rust↔Lean CI fuzz
      `PassCerts.lean` and `native_cascade.rs` until `T1.3` lands in lockstep with
      `TruncCensSoundness.lean`), `args_in_domain`, `unique_prior_per_var`,
      `family_matches_support` (rejecting `Normal` on `Positive`), and `dag_topological_order`.
+3. **`v0.10.0` Structural Rewrite Admission Reference Checkers (`check-structural`):**
+   * Non-Gaussian Conjugacy (`checkConjugateCollapse`, `checkConjugateCollapse_admitted_iff`,
+     `checkConjugateCollapse_redraw_iff`)
+   * Thin-QR Orthogonalization (`checkThinQr`, `checkThinQr_admitted_iff`)
+   * Helmert Intercept-Mean Collapse (`checkHelmertCollapse`, `checkHelmertCollapse_admitted_iff`,
+     `checkHelmertCollapse_dim_reduction`)
+   * Data-Informed Partial Centering (`checkPartialCentering`, `checkPartialCentering_admitted_iff`,
+     centered/non-centered endpoint lemmas)
+   * Kronecker 2D GP & Extended Dense GP Kernels (`checkKroneckerGp`, `checkKroneckerGp_admitted_iff`)
+4. **`v0.10.0` Sampler Gate Reference Checkers (`check-sampler-gates`):**
+   * `ESS + ASIS` (`C3-A3`) warmup-only sharpness gate (`selectEssAsisOrWalnuts`,
+     `essAsisSharpnessThresholdX1000 := 7500`, `selectEssAsisOrWalnuts_eq_essAsis_iff`,
+     `selectEssAsisOrWalnuts_fail_closed_production`)
+   * `OmelyanMn2` production gate (`checkOmelyanMn2Gate`, `checkOmelyanMn2Gate_admitted_iff`,
+     `checkOmelyanMn2Gate_requires_frozen`)
 
-Zero Mathlib dependencies so `plan_validator` compiles and links in seconds; zero `sorry`,
-strictly standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Zero Mathlib dependencies so `plan_validator` compiles and links in seconds; zero unfinished
+proofs, strictly standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
 namespace NumenomicsPlan.DiffRef
@@ -608,6 +623,537 @@ theorem cert_normal_on_positive_rejected :
 
 theorem cert_cyclic_dag_rejected :
     (checkExactNormAdmission certCyclicDagRejected).isOk = false := by decide
+
+/-! ## Part 3: `v0.10.0` Structural Rewrite Admission Reference Checkers -/
+
+/-! ### 3.1 Non-Gaussian Conjugacy (`checkConjugateCollapse`) -/
+
+/-- Supported non-Gaussian conjugate prior/likelihood pairs for exact marginalization
+and conditional posterior redraw. -/
+inductive ConjugatePair where
+  | betaBinomial
+  | gammaPoisson
+  | dirichletMultinomial
+  deriving DecidableEq, Repr, Inhabited
+
+def ConjugatePair.toWire : ConjugatePair → String
+  | .betaBinomial => "BetaBinomial"
+  | .gammaPoisson => "GammaPoisson"
+  | .dirichletMultinomial => "DirichletMultinomial"
+
+def ConjugatePair.ofWire? : String → Option ConjugatePair
+  | "BetaBinomial" => some .betaBinomial
+  | "GammaPoisson" => some .gammaPoisson
+  | "DirichletMultinomial" => some .dirichletMultinomial
+  | _ => none
+
+/-- Exact conditional posterior redraw family corresponding to a collapsed conjugate pair. -/
+inductive RedrawFamily where
+  | beta
+  | gamma
+  | dirichlet
+  deriving DecidableEq, Repr, Inhabited
+
+def RedrawFamily.toWire : RedrawFamily → String
+  | .beta => "Beta"
+  | .gamma => "Gamma"
+  | .dirichlet => "Dirichlet"
+
+def RedrawFamily.ofWire? : String → Option RedrawFamily
+  | "Beta" => some .beta
+  | "Gamma" => some .gamma
+  | "Dirichlet" => some .dirichlet
+  | _ => none
+
+/-- Canonical posterior redraw family for each supported conjugate pair. -/
+def ConjugatePair.redrawFamily : ConjugatePair → RedrawFamily
+  | .betaBinomial => .beta
+  | .gammaPoisson => .gamma
+  | .dirichletMultinomial => .dirichlet
+
+/-- Executable dimension compatibility check for a conjugate pair given `groupCount ≥ 1`:
+* Scalar pairs (`BetaBinomial`, `GammaPoisson`): `latentDim = groupCount`.
+* Simplex pair (`DirichletMultinomial`): `latentDim = groupCount * k` for some `k ≥ 2`. -/
+def ConjugatePair.validDimBool (pair : ConjugatePair) (groupCount latentDim : Nat) : Bool :=
+  match pair with
+  | .betaBinomial | .gammaPoisson => decide (latentDim = groupCount)
+  | .dirichletMultinomial =>
+      decide (latentDim % groupCount = 0) && decide (2 * groupCount ≤ latentDim)
+
+/-- Declarative dimension compatibility predicate for a conjugate pair. -/
+def ConjugatePair.ValidDim (pair : ConjugatePair) (groupCount latentDim : Nat) : Prop :=
+  match pair with
+  | .betaBinomial | .gammaPoisson => latentDim = groupCount
+  | .dirichletMultinomial => ∃ k : Nat, 2 ≤ k ∧ latentDim = groupCount * k
+
+theorem conjugatePair_validDimBool_iff (pair : ConjugatePair) (groupCount latentDim : Nat)
+    (hg : 1 ≤ groupCount) :
+    pair.validDimBool groupCount latentDim = true ↔ pair.ValidDim groupCount latentDim := by
+  cases pair with
+  | betaBinomial | gammaPoisson =>
+    simp [ConjugatePair.validDimBool, ConjugatePair.ValidDim]
+  | dirichletMultinomial =>
+    simp only [ConjugatePair.validDimBool, ConjugatePair.ValidDim, Bool.and_eq_true,
+      decide_eq_true_eq]
+    constructor
+    · intro ⟨hmod, hge⟩
+      have hdiv : groupCount * (latentDim / groupCount) = latentDim := by
+        have hdm := Nat.div_add_mod latentDim groupCount
+        omega
+      refine ⟨latentDim / groupCount, ?_, hdiv.symm⟩
+      have hmul : groupCount * 2 ≤ groupCount * (latentDim / groupCount) := by omega
+      exact Nat.le_of_mul_le_mul_left hmul (by omega)
+    · intro ⟨k, hk, heq⟩
+      subst heq
+      constructor
+      · exact Nat.mul_mod_right groupCount k
+      · have hmul : groupCount * 2 ≤ groupCount * k := Nat.mul_le_mul_left groupCount hk
+        omega
+
+/-- Input specification for `checkConjugateCollapse`. -/
+structure ConjugateCollapseInput where
+  pair : ConjugatePair
+  groupCount : Nat
+  latentDim : Nat
+  hasFactorModifiers : Bool
+  isolatedFiber : Bool
+  hyperparamsPositive : Bool
+  obsInDomain : Bool
+  supportBoundsRefLatent : Bool
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Verdict returned by `checkConjugateCollapse`. -/
+structure ConjugateCollapseResult where
+  admitted : Bool
+  collapsedDim : Nat
+  redraw : Option RedrawFamily
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Declarative mathematical specification (`Prop`) of non-Gaussian conjugate collapse admission. -/
+structure ConjugateCollapseAdmissible (input : ConjugateCollapseInput) : Prop where
+  group_count_pos : 1 ≤ input.groupCount
+  dim_valid : input.pair.ValidDim input.groupCount input.latentDim
+  no_factor_modifiers : input.hasFactorModifiers = false
+  isolated_fiber : input.isolatedFiber = true
+  hyperparams_positive : input.hyperparamsPositive = true
+  obs_in_domain : input.obsInDomain = true
+  no_support_bound_ref : input.supportBoundsRefLatent = false
+
+/-- Executable non-Gaussian conjugate collapse admission reference checker. -/
+def checkConjugateCollapse (input : ConjugateCollapseInput) : ConjugateCollapseResult :=
+  let admitted :=
+    decide (1 ≤ input.groupCount) &&
+    input.pair.validDimBool input.groupCount input.latentDim &&
+    !input.hasFactorModifiers &&
+    input.isolatedFiber &&
+    input.hyperparamsPositive &&
+    input.obsInDomain &&
+    !input.supportBoundsRefLatent
+  if admitted then
+    { admitted := true, collapsedDim := input.latentDim, redraw := some input.pair.redrawFamily }
+  else
+    { admitted := false, collapsedDim := 0, redraw := none }
+
+theorem checkConjugateCollapse_admitted_iff (input : ConjugateCollapseInput) :
+    (checkConjugateCollapse input).admitted = true ↔ ConjugateCollapseAdmissible input := by
+  unfold checkConjugateCollapse
+  dsimp only
+  split
+  · rename_i h
+    simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq] at h
+    rcases h with ⟨⟨⟨⟨⟨⟨hg, hdim⟩, hmod⟩, hiso⟩, hhyp⟩, hobs⟩, hsup⟩
+    have hdimProp := (conjugatePair_validDimBool_iff input.pair input.groupCount input.latentDim hg).mp hdim
+    exact ⟨fun _ => ⟨hg, hdimProp, hmod, hiso, hhyp, hobs, hsup⟩, fun _ => rfl⟩
+  · rename_i h
+    constructor
+    · intro hfalse; cases hfalse
+    · intro hadm
+      exfalso
+      apply h
+      have hdimBool :=
+        (conjugatePair_validDimBool_iff input.pair input.groupCount input.latentDim hadm.group_count_pos).mpr
+          hadm.dim_valid
+      simp [hadm.group_count_pos, hdimBool, hadm.no_factor_modifiers, hadm.isolated_fiber,
+        hadm.hyperparams_positive, hadm.obs_in_domain, hadm.no_support_bound_ref]
+
+theorem checkConjugateCollapse_admitted_outputs (input : ConjugateCollapseInput)
+    (h : (checkConjugateCollapse input).admitted = true) :
+    (checkConjugateCollapse input).collapsedDim = input.latentDim ∧
+    (checkConjugateCollapse input).redraw = some input.pair.redrawFamily := by
+  unfold checkConjugateCollapse at h ⊢
+  dsimp only at h ⊢
+  split at h
+  · rename_i hcond
+    simp [hcond]
+  · cases h
+
+theorem checkConjugateCollapse_rejected_outputs (input : ConjugateCollapseInput)
+    (h : (checkConjugateCollapse input).admitted = false) :
+    (checkConjugateCollapse input).collapsedDim = 0 ∧
+    (checkConjugateCollapse input).redraw = none := by
+  unfold checkConjugateCollapse at h ⊢
+  dsimp only at h ⊢
+  split at h
+  · cases h
+  · rename_i hcond
+    simp [hcond]
+
+theorem checkConjugateCollapse_redraw_iff (input : ConjugateCollapseInput) (fam : RedrawFamily) :
+    (checkConjugateCollapse input).redraw = some fam ↔
+      ((checkConjugateCollapse input).admitted = true ∧ fam = input.pair.redrawFamily) := by
+  unfold checkConjugateCollapse
+  dsimp only
+  split
+  · simp [eq_comm]
+  · simp
+
+theorem conjugatePair_redrawFamily_spec :
+    ConjugatePair.betaBinomial.redrawFamily = .beta ∧
+    ConjugatePair.gammaPoisson.redrawFamily = .gamma ∧
+    ConjugatePair.dirichletMultinomial.redrawFamily = .dirichlet :=
+  ⟨rfl, rfl, rfl⟩
+
+/-! ### 3.2 Thin-QR Orthogonalization (`checkThinQr`) -/
+
+/-- Input specification for `checkThinQr`. -/
+structure ThinQrInput where
+  nObs : Nat
+  nPred : Nat
+  dataOnlyDesign : Bool
+  rNonsingular : Bool
+  linearPredictorOnly : Bool
+  scaledStanQr : Bool
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Executable Thin-QR orthogonalization admission reference checker. -/
+def checkThinQr (input : ThinQrInput) : Bool :=
+  decide (1 ≤ input.nPred) &&
+  decide (input.nPred ≤ input.nObs) &&
+  input.dataOnlyDesign &&
+  input.rNonsingular &&
+  input.linearPredictorOnly &&
+  (!input.scaledStanQr || decide (2 ≤ input.nObs))
+
+theorem checkThinQr_admitted_iff (input : ThinQrInput) :
+    checkThinQr input = true ↔
+      (1 ≤ input.nPred ∧
+       input.nPred ≤ input.nObs ∧
+       input.dataOnlyDesign = true ∧
+       input.rNonsingular = true ∧
+       input.linearPredictorOnly = true ∧
+       (input.scaledStanQr = false ∨ 2 ≤ input.nObs)) := by
+  unfold checkThinQr
+  simp [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, and_assoc]
+
+theorem checkThinQr_scaled_requires_two_obs (input : ThinQrInput)
+    (hadm : checkThinQr input = true) (hscaled : input.scaledStanQr = true) :
+    2 ≤ input.nObs := by
+  have h := (checkThinQr_admitted_iff input).mp hadm
+  rcases h.2.2.2.2.2 with hfalse | hge
+  · rw [hscaled] at hfalse; cases hfalse
+  · exact hge
+
+/-! ### 3.3 Helmert Intercept-Mean Collapse (`checkHelmertCollapse`) -/
+
+/-- Input specification for `checkHelmertCollapse`. -/
+structure HelmertCollapseInput where
+  nGroups : Nat
+  gaussianInterceptPrior : Bool
+  gaussianGroupPrior : Bool
+  additiveWithIntercept : Bool
+  isolatedFromOtherFactors : Bool
+  supportBoundsRefGroup : Bool
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Verdict returned by `checkHelmertCollapse`. -/
+structure HelmertCollapseResult where
+  admitted : Bool
+  reducedDim : Nat
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Executable Helmert intercept-mean collapse admission reference checker. -/
+def checkHelmertCollapse (input : HelmertCollapseInput) : HelmertCollapseResult :=
+  let admitted :=
+    decide (2 ≤ input.nGroups) &&
+    input.gaussianInterceptPrior &&
+    input.gaussianGroupPrior &&
+    input.additiveWithIntercept &&
+    input.isolatedFromOtherFactors &&
+    !input.supportBoundsRefGroup
+  { admitted, reducedDim := if admitted then input.nGroups - 1 else input.nGroups }
+
+theorem checkHelmertCollapse_admitted_iff (input : HelmertCollapseInput) :
+    (checkHelmertCollapse input).admitted = true ↔
+      (2 ≤ input.nGroups ∧
+       input.gaussianInterceptPrior = true ∧
+       input.gaussianGroupPrior = true ∧
+       input.additiveWithIntercept = true ∧
+       input.isolatedFromOtherFactors = true ∧
+       input.supportBoundsRefGroup = false) := by
+  unfold checkHelmertCollapse
+  simp [Bool.and_eq_true, decide_eq_true_eq, and_assoc]
+
+theorem checkHelmertCollapse_dim_reduction (input : HelmertCollapseInput)
+    (h : (checkHelmertCollapse input).admitted = true) :
+    (checkHelmertCollapse input).reducedDim + 1 = input.nGroups := by
+  have hge : 2 ≤ input.nGroups := ((checkHelmertCollapse_admitted_iff input).mp h).1
+  unfold checkHelmertCollapse at h ⊢
+  dsimp only at h ⊢
+  rw [h]
+  simp only [↓reduceIte]
+  omega
+
+theorem checkHelmertCollapse_rejected_preserves_dim (input : HelmertCollapseInput)
+    (h : (checkHelmertCollapse input).admitted = false) :
+    (checkHelmertCollapse input).reducedDim = input.nGroups := by
+  unfold checkHelmertCollapse at h ⊢
+  dsimp only at h ⊢
+  rw [h]
+  rfl
+
+/-! ### 3.4 Data-Informed Partial Centering (`checkPartialCentering`) -/
+
+/-- Input specification for `checkPartialCentering` using exact rational scaling
+`α = alphaNum / alphaDen ∈ [0, 1]` (`0 < alphaDen ∧ alphaNum ≤ alphaDen`). -/
+structure PartialCenteringInput where
+  alphaNum : Nat
+  alphaDen : Nat
+  gaussianParent : Bool
+  scalePositive : Bool
+  supportBoundsRefVar : Bool
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Executable partial-centering admission reference checker. -/
+def checkPartialCentering (input : PartialCenteringInput) : Bool :=
+  decide (0 < input.alphaDen) &&
+  decide (input.alphaNum ≤ input.alphaDen) &&
+  input.gaussianParent &&
+  input.scalePositive &&
+  !input.supportBoundsRefVar
+
+theorem checkPartialCentering_admitted_iff (input : PartialCenteringInput) :
+    checkPartialCentering input = true ↔
+      (0 < input.alphaDen ∧
+       input.alphaNum ≤ input.alphaDen ∧
+       input.gaussianParent = true ∧
+       input.scalePositive = true ∧
+       input.supportBoundsRefVar = false) := by
+  unfold checkPartialCentering
+  simp [Bool.and_eq_true, decide_eq_true_eq, and_assoc]
+
+/-- Endpoint lemma: pure centered parameterization (`α = 0 / d`, `d > 0`) is admitted whenever
+the structural preconditions hold. -/
+theorem checkPartialCentering_centered_endpoint (alphaDen : Nat) (hden : 0 < alphaDen) :
+    checkPartialCentering {
+      alphaNum := 0, alphaDen := alphaDen,
+      gaussianParent := true, scalePositive := true, supportBoundsRefVar := false
+    } = true := by
+  rw [checkPartialCentering_admitted_iff]
+  exact ⟨hden, Nat.zero_le alphaDen, rfl, rfl, rfl⟩
+
+/-- Endpoint lemma: pure non-centered parameterization (`α = d / d = 1`, `d > 0`) is admitted
+whenever the structural preconditions hold. -/
+theorem checkPartialCentering_noncentered_endpoint (alphaDen : Nat) (hden : 0 < alphaDen) :
+    checkPartialCentering {
+      alphaNum := alphaDen, alphaDen := alphaDen,
+      gaussianParent := true, scalePositive := true, supportBoundsRefVar := false
+    } = true := by
+  rw [checkPartialCentering_admitted_iff]
+  exact ⟨hden, Nat.le_refl alphaDen, rfl, rfl, rfl⟩
+
+theorem checkPartialCentering_zero_den_rejected (input : PartialCenteringInput)
+    (hden : input.alphaDen = 0) :
+    checkPartialCentering input = false := by
+  cases h : checkPartialCentering input with
+  | false => rfl
+  | true =>
+    have hpos := ((checkPartialCentering_admitted_iff input).mp h).1
+    omega
+
+theorem checkPartialCentering_gt_one_rejected (input : PartialCenteringInput)
+    (hgt : input.alphaDen < input.alphaNum) :
+    checkPartialCentering input = false := by
+  cases h : checkPartialCentering input with
+  | false => rfl
+  | true =>
+    have hle := ((checkPartialCentering_admitted_iff input).mp h).2.1
+    omega
+
+/-! ### 3.5 Kronecker 2D GP & Extended Dense GP Kernels (`checkKroneckerGp`) -/
+
+/-- Supported dense and Kronecker-factorized GP covariance kernels in `v0.10.0`. -/
+inductive GpKernelKind where
+  | rbf
+  | periodic
+  | matern12
+  | matern32
+  | matern52
+  deriving DecidableEq, Repr, Inhabited
+
+def GpKernelKind.toWire : GpKernelKind → String
+  | .rbf => "Rbf"
+  | .periodic => "Periodic"
+  | .matern12 => "Matern12"
+  | .matern32 => "Matern32"
+  | .matern52 => "Matern52"
+
+def GpKernelKind.ofWire? : String → Option GpKernelKind
+  | "Rbf" => some .rbf
+  | "Periodic" => some .periodic
+  | "Matern12" => some .matern12
+  | "Matern32" => some .matern32
+  | "Matern52" => some .matern52
+  | _ => none
+
+/-- Input specification for `checkKroneckerGp`. -/
+structure KroneckerGpInput where
+  n1 : Nat
+  n2 : Nat
+  totalObs : Nat
+  kernel1 : GpKernelKind
+  kernel2 : GpKernelKind
+  hyperparamsPositive : Bool
+  noisePositive : Bool
+  periodPositive1 : Bool
+  periodPositive2 : Bool
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Executable Kronecker 2D GP admission reference checker. -/
+def checkKroneckerGp (input : KroneckerGpInput) : Bool :=
+  decide (1 ≤ input.n1) &&
+  decide (1 ≤ input.n2) &&
+  decide (input.totalObs = input.n1 * input.n2) &&
+  input.hyperparamsPositive &&
+  input.noisePositive &&
+  (input.kernel1 != .periodic || input.periodPositive1) &&
+  (input.kernel2 != .periodic || input.periodPositive2)
+
+theorem checkKroneckerGp_admitted_iff (input : KroneckerGpInput) :
+    checkKroneckerGp input = true ↔
+      (1 ≤ input.n1 ∧
+       1 ≤ input.n2 ∧
+       input.totalObs = input.n1 * input.n2 ∧
+       input.hyperparamsPositive = true ∧
+       input.noisePositive = true ∧
+       (input.kernel1 ≠ .periodic ∨ input.periodPositive1 = true) ∧
+       (input.kernel2 ≠ .periodic ∨ input.periodPositive2 = true)) := by
+  unfold checkKroneckerGp
+  simp [Bool.and_eq_true, Bool.or_eq_true, bne_iff_ne, decide_eq_true_eq, and_assoc]
+
+/-! ## Part 4: `v0.10.0` Sampler Gate Reference Checkers -/
+
+/-! ### 4.1 `ESS + ASIS` (`C3-A3`) Warmup-Only Sharpness Gate (`selectEssAsisOrWalnuts`) -/
+
+/-- Sampler kernel chosen by the warmup-only `ESS + ASIS` sharpness gate. -/
+inductive SelectedKernel where
+  | essAsis
+  | adaptiveWalnuts
+  deriving DecidableEq, Repr, Inhabited
+
+def SelectedKernel.toWire : SelectedKernel → String
+  | .essAsis => "EssAsis"
+  | .adaptiveWalnuts => "AdaptiveWalnuts"
+
+def SelectedKernel.ofWire? : String → Option SelectedKernel
+  | "EssAsis" => some .essAsis
+  | "AdaptiveWalnuts" => some .adaptiveWalnuts
+  | _ => none
+
+/-- Exact rational-scaled sharpness threshold (`7500 / 1000 = 7.5` mean likelihood evaluations per
+ESS step) validated in the `C3-A3` ablation. -/
+def essAsisSharpnessThresholdX1000 : Nat := 7500
+
+/-- Input specification for `selectEssAsisOrWalnuts`. -/
+structure EssAsisGateInput where
+  decidedInWarmup : Bool
+  eligibleGaussianPrior : Bool
+  meanFLikEvalsX1000 : Nat
+  asisEnabled : Bool
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Warmup-only sharpness gate selecting `ESS + ASIS` iff all eligibility criteria and the
+exact `mean_f_lik_evals_x1000 ≤ 7500` bound hold; otherwise fails closed to `AdaptiveWalnuts`. -/
+def selectEssAsisOrWalnuts (input : EssAsisGateInput) : SelectedKernel :=
+  if input.decidedInWarmup &&
+     input.eligibleGaussianPrior &&
+     input.asisEnabled &&
+     decide (input.meanFLikEvalsX1000 ≤ essAsisSharpnessThresholdX1000) then
+    .essAsis
+  else
+    .adaptiveWalnuts
+
+theorem selectEssAsisOrWalnuts_eq_essAsis_iff (input : EssAsisGateInput) :
+    selectEssAsisOrWalnuts input = .essAsis ↔
+      (input.decidedInWarmup = true ∧
+       input.eligibleGaussianPrior = true ∧
+       input.asisEnabled = true ∧
+       input.meanFLikEvalsX1000 ≤ essAsisSharpnessThresholdX1000) := by
+  unfold selectEssAsisOrWalnuts
+  split
+  · rename_i h
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    rcases h with ⟨⟨⟨hw, hel⟩, ha⟩, hle⟩
+    exact ⟨fun _ => ⟨hw, hel, ha, hle⟩, fun _ => rfl⟩
+  · rename_i h
+    constructor
+    · intro hne; cases hne
+    · intro ⟨hw, hel, ha, hle⟩
+      exfalso
+      apply h
+      simp [hw, hel, ha, hle]
+
+/-- Production fail-closed guarantee: once warmup ends (`decidedInWarmup = false`), the gate
+never switches into `ESS + ASIS` and always fails closed to `AdaptiveWalnuts`. -/
+theorem selectEssAsisOrWalnuts_fail_closed_production (input : EssAsisGateInput)
+    (hprod : input.decidedInWarmup = false) :
+    selectEssAsisOrWalnuts input = .adaptiveWalnuts := by
+  unfold selectEssAsisOrWalnuts
+  simp [hprod]
+
+theorem selectEssAsisOrWalnuts_above_threshold_fallback (input : EssAsisGateInput)
+    (hsharp : essAsisSharpnessThresholdX1000 < input.meanFLikEvalsX1000) :
+    selectEssAsisOrWalnuts input = .adaptiveWalnuts := by
+  unfold selectEssAsisOrWalnuts
+  have hnotle : ¬ (input.meanFLikEvalsX1000 ≤ essAsisSharpnessThresholdX1000) := by omega
+  simp [hnotle]
+
+/-! ### 4.2 `OmelyanMn2` Production Gate (`checkOmelyanMn2Gate`) -/
+
+/-- Input specification for `checkOmelyanMn2Gate`. -/
+structure OmelyanMn2GateInput where
+  frozenInProduction : Bool
+  symmetricDhGuard : Bool
+  maxDhPositive : Bool
+  numSteps : Nat
+  stageWeightsSumUnity : Bool
+  smoothTarget : Bool
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Executable `OmelyanMn2` palindromic/symplectic production gate reference checker. -/
+def checkOmelyanMn2Gate (input : OmelyanMn2GateInput) : Bool :=
+  input.frozenInProduction &&
+  input.symmetricDhGuard &&
+  input.maxDhPositive &&
+  decide (1 ≤ input.numSteps) &&
+  input.stageWeightsSumUnity &&
+  input.smoothTarget
+
+theorem checkOmelyanMn2Gate_admitted_iff (input : OmelyanMn2GateInput) :
+    checkOmelyanMn2Gate input = true ↔
+      (input.frozenInProduction = true ∧
+       input.symmetricDhGuard = true ∧
+       input.maxDhPositive = true ∧
+       1 ≤ input.numSteps ∧
+       input.stageWeightsSumUnity = true ∧
+       input.smoothTarget = true) := by
+  unfold checkOmelyanMn2Gate
+  simp [Bool.and_eq_true, decide_eq_true_eq, and_assoc]
+
+theorem checkOmelyanMn2Gate_requires_frozen (input : OmelyanMn2GateInput)
+    (hunfrozen : input.frozenInProduction = false) :
+    checkOmelyanMn2Gate input = false := by
+  unfold checkOmelyanMn2Gate
+  simp [hunfrozen]
 
 
 end NumenomicsPlan.DiffRef
