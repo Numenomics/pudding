@@ -44,6 +44,9 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 COMPARATOR_DIR = REPO_ROOT / "comparator"
 SCAN_TOKENS_PATH = COMPARATOR_DIR / "scan_tokens.py"
 VERIFY_PATH = COMPARATOR_DIR / "verify.py"
+OVERLAP_DIR = REPO_ROOT / "overlap"
+OVERLAP_RECEIPT_PATH = OVERLAP_DIR / "audit_receipt.py"
+OVERLAP_CHECK_PATH = OVERLAP_DIR / "check.py"
 
 RUN_LIVE_LEAN_TESTS = False
 
@@ -105,15 +108,27 @@ def _init_synthetic_repo(
 
     thm_names = ["Cascade.Transforms.Toy.t1", "Cascade.Transforms.Toy.t2"]
     (root / "lean" / "challenges" / "ComparatorChallenges" / "Toy.lean").write_text(
-        "theorem t1 : True := by sorry\ntheorem t2 : True := by sorry\n",
+        "namespace Cascade.Transforms.Toy\n"
+        "theorem t1 : True := by sorry\n"
+        "theorem t2 : True := by sorry\n"
+        "end Cascade.Transforms.Toy\n",
+        encoding="utf-8",
+    )
+    (root / "lean" / "src" / "Cascade.lean").write_text(
+        "import Cascade.Audit\nimport Cascade.Transforms.Toy\n",
         encoding="utf-8",
     )
     (root / "lean" / "src" / "Cascade" / "Transforms" / "Toy.lean").write_text(
-        "theorem t1 : True := trivial\ntheorem t2 : True := trivial\n",
+        "namespace Cascade.Transforms.Toy\n"
+        "theorem t1 : True := trivial\n"
+        "theorem t2 : True := trivial\n"
+        "end Cascade.Transforms.Toy\n",
         encoding="utf-8",
     )
     (root / "lean" / "src" / "Cascade" / "Audit.lean").write_text(
-        "\n".join(f"#print axioms {t}" for t in thm_names) + "\n",
+        "import Cascade.Transforms.Toy\n"
+        + "\n".join(f"#print axioms {t}" for t in thm_names)
+        + "\n",
         encoding="utf-8",
     )
     spec = {
@@ -900,13 +915,20 @@ class TestAxiomAuditVerification(unittest.TestCase):
     """Negative controls for `comparator/scan_tokens.py verify-axioms`."""
 
     def test_clean_standard_axioms_pass(self) -> None:
-        audit_src = "#print axioms Foo.a\n#print axioms Foo.b\n"
+        audit_src = (
+            "#print axioms Foo.a\n"
+            "#print axioms Foo.b\n"
+            "#print axioms Foo.bar'\n"
+            "#print axioms Foo.baz'_qux\n"
+        )
         output = (
             "'Foo.a' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
             "'Foo.b' does not depend on any axioms\n"
+            "'Foo.bar'' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+            "'Foo.baz'_qux' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n"
         )
-        count, errors = scan_tokens.verify_axiom_output(audit_src, output, required_decls=["Foo.a"])
-        self.assertEqual(count, 2)
+        count, errors = scan_tokens.verify_axiom_output(audit_src, output, required_decls=["Foo.a", "Foo.bar'"])
+        self.assertEqual(count, 4)
         self.assertEqual(errors, [])
 
     def test_extra_axiom_rejected(self) -> None:
@@ -1242,11 +1264,13 @@ class TestComparatorPinAndManifestGates(unittest.TestCase):
         )
 
     def test_trusted_gate_isolated_execution_outside_repo(self) -> None:
-        """Simulates CI extracting verify.py + scan_tokens.py into RUNNER_TEMP and running with `python3 -I`."""
+        """Simulates CI extracting verify.py + scan_tokens.py + overlap scripts into RUNNER_TEMP and running with `python3 -I`."""
         with tempfile.TemporaryDirectory(prefix="pudding-trusted-gate-") as gate_tmp:
             gate_dir = pathlib.Path(gate_tmp)
             shutil.copy2(VERIFY_PATH, gate_dir / "verify.py")
             shutil.copy2(SCAN_TOKENS_PATH, gate_dir / "scan_tokens.py")
+            shutil.copy2(OVERLAP_RECEIPT_PATH, gate_dir / "audit_receipt.py")
+            shutil.copy2(OVERLAP_CHECK_PATH, gate_dir / "check.py")
 
             proc_v = _run(
                 [
@@ -1275,6 +1299,284 @@ class TestComparatorPinAndManifestGates(unittest.TestCase):
                 ]
             )
             self.assertEqual(proc_s.returncode, 0, proc_s.stderr + proc_s.stdout)
+
+            proc_o = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(gate_dir / "audit_receipt.py"),
+                    "--overlap-dir",
+                    str(OVERLAP_DIR),
+                    "--base-ref",
+                    "HEAD",
+                ]
+            )
+            self.assertEqual(proc_o.returncode, 0, proc_o.stderr + proc_o.stdout)
+
+    def test_unlisted_public_cascade_theorem_rejected(self) -> None:
+        """Any public theorem/lemma under `lean/src/Cascade/` missing from `Cascade/Audit.lean` must fail closed."""
+        with tempfile.TemporaryDirectory(prefix="pudding-unlisted-thm-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+            toy_path = root / "lean" / "src" / "Cascade" / "Transforms" / "Toy.lean"
+            # Positive control: private theorems and comments/strings mentioning `theorem` pass.
+            toy_path.write_text(
+                "namespace Cascade.Transforms.Toy\n"
+                "/-- Docstring mentioning\ntheorem fake_doc : True := trivial\n-/\n"
+                'def note : String := "\ntheorem fake_str : True := trivial\n"\n'
+                "private theorem helper_priv : True := trivial\n"
+                "theorem t1 : True := trivial\n"
+                "theorem t2 : True := trivial\n"
+                "end Cascade.Transforms.Toy\n",
+                encoding="utf-8",
+            )
+            ok_proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertEqual(ok_proc.returncode, 0, ok_proc.stderr + ok_proc.stdout)
+
+            # Negative control: adding an unlisted public theorem MUST fail closed.
+            toy_path.write_text(
+                "namespace Cascade.Transforms.Toy\n"
+                "theorem t1 : True := trivial\n"
+                "theorem t2 : True := trivial\n"
+                "theorem sneaky_unlisted : True := trivial\n"
+                "end Cascade.Transforms.Toy\n",
+                encoding="utf-8",
+            )
+            bad_proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(bad_proc.returncode, 0, bad_proc.stdout + bad_proc.stderr)
+            self.assertIn("missing from lean/src/Cascade/Audit.lean", bad_proc.stderr)
+            self.assertIn("Cascade.Transforms.Toy.sneaky_unlisted", bad_proc.stderr)
+
+    def test_unimported_cascade_file_rejected(self) -> None:
+        """Any `.lean` file under `lean/src/Cascade/` not transitively imported by `Cascade.lean` & `Cascade/Audit.lean` fails."""
+        with tempfile.TemporaryDirectory(prefix="pudding-unimported-file-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+            orphan = root / "lean" / "src" / "Cascade" / "Transforms" / "Orphan.lean"
+            orphan.write_text("namespace Cascade.Transforms.Orphan\nend Cascade.Transforms.Orphan\n", encoding="utf-8")
+
+            proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("not transitively imported", proc.stderr)
+            self.assertIn("Cascade.Transforms.Orphan", proc.stderr)
+
+            # Even if imported by Cascade.lean, omitting it from Cascade/Audit.lean MUST still fail.
+            cascade_root = root / "lean" / "src" / "Cascade.lean"
+            cascade_root.write_text(
+                cascade_root.read_text(encoding="utf-8") + "import Cascade.Transforms.Orphan\n",
+                encoding="utf-8",
+            )
+            proc2 = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc2.returncode, 0, proc2.stdout + proc2.stderr)
+            self.assertIn("not transitively imported by Cascade.Audit", proc2.stderr)
+            self.assertIn("Cascade.Transforms.Orphan", proc2.stderr)
+
+    def test_audit_shrinkage_unpinned_declaration_fails_closed(self) -> None:
+        """Dropping an unpinned `#print axioms` line relative to `--base-ref` must fail closed."""
+        with tempfile.TemporaryDirectory(prefix="pudding-audit-shrink-") as tmp:
+            root = pathlib.Path(tmp)
+            _init_synthetic_repo(root)
+            # Add an unpinned helper module + declaration at base_sha (not in Toy.json).
+            extra_mod = root / "lean" / "src" / "Cascade" / "Transforms" / "Extra.lean"
+            extra_mod.write_text(
+                "namespace Cascade.Transforms.Extra\n"
+                "theorem unpinned_helper : True := trivial\n"
+                "end Cascade.Transforms.Extra\n",
+                encoding="utf-8",
+            )
+            cascade_root = root / "lean" / "src" / "Cascade.lean"
+            cascade_root.write_text(
+                cascade_root.read_text(encoding="utf-8") + "import Cascade.Transforms.Extra\n",
+                encoding="utf-8",
+            )
+            audit_path = root / "lean" / "src" / "Cascade" / "Audit.lean"
+            audit_path.write_text(
+                "import Cascade.Transforms.Extra\n"
+                + audit_path.read_text(encoding="utf-8")
+                + "#print axioms Cascade.Transforms.Extra.unpinned_helper\n",
+                encoding="utf-8",
+            )
+            _git(root, "add", ".")
+            _git(root, "commit", "-m", "add unpinned audited helper")
+            base_sha = _git(root, "rev-parse", "HEAD")
+
+            # Attacker deletes BOTH the theorem AND its `#print axioms` line (so completeness
+            # alone would pass, proving the shrinkage gate itself rejects the drop!).
+            extra_mod.write_text(
+                "namespace Cascade.Transforms.Extra\nend Cascade.Transforms.Extra\n",
+                encoding="utf-8",
+            )
+            audit_path.write_text(
+                audit_path.read_text(encoding="utf-8").replace(
+                    "#print axioms Cascade.Transforms.Extra.unpinned_helper\n", ""
+                ),
+                encoding="utf-8",
+            )
+
+            proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("audit shrinkage", proc.stderr)
+            self.assertIn("Cascade.Transforms.Extra.unpinned_helper", proc.stderr)
+
+    def test_overlap_receipt_tampering_vs_base_ref_fails_closed(self) -> None:
+        """Editing an `overlap/*.lean` proof AND refreshing `overlap/audit/verified.txt` fails against `--base-ref`."""
+        with tempfile.TemporaryDirectory(prefix="pudding-overlap-tamper-") as tmp:
+            root = pathlib.Path(tmp)
+            _git(root, "init", "-b", "main")
+            _git(root, "config", "user.email", "test@numenomics.local")
+            _git(root, "config", "user.name", "Gate Test")
+
+            dst_overlap = root / "overlap"
+            shutil.copytree(OVERLAP_DIR, dst_overlap)
+            _git(root, "add", "overlap")
+            _git(root, "commit", "-m", "commit overlap receipts")
+            base_sha = _git(root, "rev-parse", "HEAD")
+
+            # Attacker edits EventDefinitions.lean AND refreshes its SHA-256 in verified.txt
+            # so a base-blind check would exit 0.
+            target_lean = dst_overlap / "EventDefinitions.lean"
+            orig_bytes = target_lean.read_bytes()
+            old_sha = hashlib.sha256(orig_bytes).hexdigest()
+            new_bytes = orig_bytes + b"\n-- tampered\n"
+            target_lean.write_bytes(new_bytes)
+            new_sha = hashlib.sha256(new_bytes).hexdigest()
+
+            verified_path = dst_overlap / "audit" / "verified.txt"
+            verified_txt = verified_path.read_text(encoding="utf-8")
+            self.assertIn(old_sha, verified_txt)
+            verified_path.write_text(verified_txt.replace(old_sha, new_sha), encoding="utf-8")
+
+            # Without --base-ref, self-consistent tampering would pass; WITH --base-ref from an
+            # isolated gate dir, it MUST fail closed.
+            with tempfile.TemporaryDirectory(prefix="pudding-overlap-gate-") as gate_tmp:
+                gate_dir = pathlib.Path(gate_tmp)
+                shutil.copy2(OVERLAP_RECEIPT_PATH, gate_dir / "audit_receipt.py")
+                shutil.copy2(OVERLAP_CHECK_PATH, gate_dir / "check.py")
+
+                proc = _run(
+                    [
+                        sys.executable,
+                        "-I",
+                        "-B",
+                        str(gate_dir / "audit_receipt.py"),
+                        "--overlap-dir",
+                        str(dst_overlap),
+                        "--base-ref",
+                        base_sha,
+                    ]
+                )
+                self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+                self.assertIn("overlap/audit/verified.txt", proc.stderr)
+                self.assertIn("modified relative to", proc.stderr)
+
+    def test_commented_out_print_axioms_ignored_by_load_audited_theorems(self) -> None:
+        """`load_audited_theorems` must ignore `#print axioms` inside `/- ... -/`, `-- ...`, and strings."""
+        with tempfile.TemporaryDirectory(prefix="pudding-comment-audit-") as tmp:
+            audit_file = pathlib.Path(tmp) / "Audit.lean"
+            audit_file.write_text(
+                "-- #print axioms Fake.lineComment\n"
+                "/- #print axioms Fake.blockComment -/\n"
+                "/- outer /- #print axioms Fake.nestedBlock -/ still comment\n"
+                "#print axioms Fake.stillInBlock -/\n"
+                'def decoy : String := "\n#print axioms Fake.inString\n"\n'
+                "#print axioms Real.activeTheorem\n",
+                encoding="utf-8",
+            )
+            loaded = verify.load_audited_theorems(audit_file)
+            self.assertEqual(loaded, {"Real.activeTheorem"})
+
+    def test_lean_437_module_system_imports_parsed(self) -> None:
+        """`LEAN_IMPORT_RE` and `parse_lean_imports` must handle Lean 4.37 import modifiers and ignore comments."""
+        src = (
+            "import Foo.Plain\n"
+            "public import Foo.Public\n"
+            "meta import Foo.Meta\n"
+            "import all Foo.All\n"
+            "public meta import Foo.PublicMeta\n"
+            "public meta import all Foo.PublicMetaAll\n"
+            "private import Foo.Private\n"
+            "meta import all Foo.MetaAll\n"
+            "-- import Foo.LineCommented\n"
+            "/- public import Foo.BlockCommented -/\n"
+            'def s : String := "\nimport Foo.InString\n"\n'
+        )
+        expected = [
+            "Foo.Plain",
+            "Foo.Public",
+            "Foo.Meta",
+            "Foo.All",
+            "Foo.PublicMeta",
+            "Foo.PublicMetaAll",
+            "Foo.Private",
+            "Foo.MetaAll",
+        ]
+        self.assertEqual(verify.parse_lean_imports(src), expected)
+        for line, mod in zip(src.splitlines()[: len(expected)], expected):
+            m = verify.LEAN_IMPORT_RE.match(line)
+            self.assertIsNotNone(m, f"LEAN_IMPORT_RE failed to match: {line!r}")
+            assert m is not None
+            self.assertEqual(m.group(1), mod)
 
 
 class TestLiveLeanComparatorMutants(unittest.TestCase):

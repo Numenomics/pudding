@@ -188,17 +188,278 @@ def resolve_commit(ref: str) -> str:
     return proc.stdout.strip()
 
 
-def load_audited_theorems() -> set[str]:
-    if not AUDIT_PATH.is_file():
-        raise RuntimeError(f"Missing audit file: {AUDIT_PATH}")
+_DOUBLE_QUOTED_STR_RE = re.compile(r'"[^"]*"')
+_LEAN_NAMESPACE_RE = re.compile(r"^namespace\s+([A-Za-z0-9_.']+)")
+_LEAN_SECTION_RE = re.compile(r"^section(?:\s+([A-Za-z0-9_.']+))?\b")
+_LEAN_END_RE = re.compile(r"^end(?:\s+([A-Za-z0-9_.']+))?\b")
+_LEAN_THEOREM_DECL_RE = re.compile(
+    r"^(?P<indent>[ \t]*)"
+    r"(?P<mods>(?:(?:@\[[^\]]*\]|private|protected|noncomputable|scoped|local|partial|unsafe|meta|public)\s+)*)"
+    r"(?P<kw>theorem|lemma)\s+"
+    r"(?P<name>[A-Za-z_][A-Za-z0-9_.'₀-₉]*)"
+)
+
+
+def _strip_lean_comments_and_strings(text: str) -> str:
+    """Strip Lean line/nested-block comments and double-quoted string bodies (preserving newlines)."""
+    clean = _SCAN_TOKENS.strip_lean_comments(text)
+    return _DOUBLE_QUOTED_STR_RE.sub(
+        lambda m: '""' + ("\n" * m.group(0).count("\n")),
+        clean,
+    )
+
+
+def load_audited_theorems(audit_path: pathlib.Path | None = None) -> set[str]:
+    """Parse active `#print axioms <decl>` entries from an Audit.lean file (ignoring comments/strings)."""
+    path = audit_path if audit_path is not None else AUDIT_PATH
+    if not path.is_file():
+        raise RuntimeError(f"Missing audit file: {path}")
+    clean = _strip_lean_comments_and_strings(_SCAN_TOKENS.read_lean_source(path))
     audited: set[str] = set()
-    for line in AUDIT_PATH.read_text(encoding="utf-8").splitlines():
+    for line in clean.splitlines():
         parts = line.strip().split()
         if len(parts) >= 3 and parts[0] == "#print" and parts[1] == "axioms":
             audited.add(parts[2])
     if not audited:
-        raise RuntimeError(f"No `#print axioms` declarations found in {AUDIT_PATH}")
+        raise RuntimeError(f"No `#print axioms` declarations found in {path}")
     return audited
+
+
+def parse_lean_imports(text: str, *, strict: bool = True) -> list[str]:
+    """Extract imported Lean module names (supporting Lean 4.37 module-system modifiers)."""
+    if strict:
+        clean = _strip_lean_comments_and_strings(text)
+    else:
+        try:
+            clean = _strip_lean_comments_and_strings(text)
+        except Exception:
+            clean = text
+    imports: list[str] = []
+    for line in clean.splitlines():
+        m = LEAN_IMPORT_RE.match(line)
+        if m:
+            imports.append(m.group(1))
+    return imports
+
+
+def parse_public_lean_theorems(text: str) -> list[str]:
+    """Extract fully-qualified names of all public `theorem`/`lemma` declarations in Lean source."""
+    clean = _strip_lean_comments_and_strings(text)
+    stack: list[tuple[str, list[str]]] = []
+    decls: list[str] = []
+    prev_mod = ""
+    for line in clean.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if not line[0].isspace():
+            m_ns = _LEAN_NAMESPACE_RE.match(line)
+            if m_ns:
+                stack.append(("ns", m_ns.group(1).split(".")))
+                prev_mod = ""
+                continue
+            m_sec = _LEAN_SECTION_RE.match(line)
+            if m_sec:
+                parts = m_sec.group(1).split(".") if m_sec.group(1) else []
+                stack.append(("sec", parts))
+                prev_mod = ""
+                continue
+            m_end = _LEAN_END_RE.match(line)
+            if m_end:
+                end_name = m_end.group(1)
+                if end_name is None:
+                    if stack:
+                        stack.pop()
+                else:
+                    remaining = end_name.split(".")
+                    while remaining and stack:
+                        kind, parts = stack[-1]
+                        if not parts:
+                            stack.pop()
+                            continue
+                        if parts == remaining[-len(parts) :]:
+                            stack.pop()
+                            remaining = remaining[: -len(parts)]
+                        elif len(parts) > len(remaining) and parts[-len(remaining) :] == remaining:
+                            stack[-1] = (kind, parts[: -len(remaining)])
+                            remaining = []
+                        else:
+                            stack.pop()
+                            break
+                prev_mod = ""
+                continue
+
+        m_decl = _LEAN_THEOREM_DECL_RE.match(line)
+        if m_decl:
+            mods = f"{prev_mod} {m_decl.group('mods')}".split()
+            prev_mod = ""
+            if "private" in mods:
+                continue
+            name = m_decl.group("name")
+            if name.startswith("_root_."):
+                fqn = name[len("_root_.") :]
+            else:
+                ns_parts = [pt for kind, parts in stack if kind == "ns" for pt in parts]
+                fqn = ".".join(ns_parts + [name]) if ns_parts else name
+            decls.append(fqn)
+            continue
+
+        if stripped in ("private", "protected", "noncomputable", "public", "meta", "scoped", "local"):
+            prev_mod = f"{prev_mod} {stripped}".strip()
+        elif not stripped.startswith("@["):
+            prev_mod = ""
+    return decls
+
+
+def _collect_local_lean_modules(lean_src: pathlib.Path) -> dict[str, tuple[pathlib.Path, list[str]]]:
+    """Map every local Lean module under ``lean_src`` to ``(path, direct_imports)``."""
+    mods: dict[str, tuple[pathlib.Path, list[str]]] = {}
+    for p in sorted(lean_src.rglob("*.lean")):
+        if p.is_symlink():
+            raise RuntimeError(f"Symlink Lean file forbidden: {p.relative_to(ROOT)}")
+        mod = ".".join(p.relative_to(lean_src).with_suffix("").parts)
+        imps = parse_lean_imports(_SCAN_TOKENS.read_lean_source(p), strict=True)
+        mods[mod] = (p, imps)
+    return mods
+
+
+def _transitive_imports(
+    roots: list[str], local_mods: dict[str, tuple[pathlib.Path, list[str]]]
+) -> set[str]:
+    visited: set[str] = set()
+    stack = list(roots)
+    while stack:
+        mod = stack.pop()
+        if mod in visited or mod not in local_mods:
+            continue
+        visited.add(mod)
+        _, imps = local_mods[mod]
+        for imp in imps:
+            if imp in local_mods and imp not in visited:
+                stack.append(imp)
+    return visited
+
+
+def validate_audit_completeness() -> dict[str, int]:
+    """Enforce zero unimported `.lean` files and zero unlisted public theorems.
+
+    Always checks `Cascade`; also checks `Foundations`, `Sbi`, and `NumenomicsPPL`
+    whenever their source directories exist under `lean/src/`.
+    Returns ``{audit_rel_path: unique_audited_decl_count}`` for checked audit files.
+    """
+    lean_src = LEAN_DIR / "src"
+    if not lean_src.is_dir():
+        raise RuntimeError(f"Missing Lean source directory: {lean_src}")
+
+    local_mods = _collect_local_lean_modules(lean_src)
+    errors: list[str] = []
+    audit_counts: dict[str, int] = {}
+
+    for lib_name, (root_mods, audit_rel_paths) in AUDIT_REPLAY_TARGETS.items():
+        lib_dir = lean_src / lib_name
+        if not lib_dir.is_dir():
+            if lib_name == "Cascade":
+                errors.append(f"Missing required Lean library directory: {lib_dir.relative_to(ROOT)}")
+            continue
+
+        audit_paths = [ROOT / rel for rel in audit_rel_paths]
+        audit_mods = {
+            ".".join(p.relative_to(lean_src).with_suffix("").parts) for p in audit_paths
+        }
+
+        audited_union: set[str] = set()
+        for rel, apath in zip(audit_rel_paths, audit_paths):
+            if not apath.is_file():
+                errors.append(f"{lib_name}: missing audit file {rel}")
+                continue
+            decls = load_audited_theorems(apath)
+            audit_counts[rel] = len(decls)
+            audited_union.update(decls)
+
+        lib_files = sorted(lib_dir.rglob("*.lean"))
+        lib_mods = {
+            ".".join(p.relative_to(lean_src).with_suffix("").parts) for p in lib_files
+        }
+        non_audit_mods = lib_mods - audit_mods
+
+        # 1. Every .lean file under lean/src/<lib>/ must be transitively imported
+        #    by <lib>.lean and (for non-audit modules) by <lib>'s *Audit.lean file(s).
+        for root_mod in root_mods:
+            if root_mod not in local_mods:
+                errors.append(f"{lib_name}: missing root module lean/src/{root_mod}.lean")
+            else:
+                reach_root = _transitive_imports([root_mod], local_mods)
+                unimported_root = sorted(lib_mods - reach_root)
+                if unimported_root:
+                    errors.append(
+                        f"{lib_name}: {len(unimported_root)} `.lean` module(s) not transitively "
+                        f"imported by {root_mod}.lean: {unimported_root[:20]}"
+                    )
+
+        present_audit_mods = [m for m in sorted(audit_mods) if m in local_mods]
+        if present_audit_mods:
+            reach_audit = _transitive_imports(present_audit_mods, local_mods)
+            unimported_audit = sorted(non_audit_mods - reach_audit)
+            if unimported_audit:
+                errors.append(
+                    f"{lib_name}: {len(unimported_audit)} `.lean` module(s) not transitively "
+                    f"imported by {', '.join(present_audit_mods)}: {unimported_audit[:20]}"
+                )
+
+        # 2. Every public `theorem`/`lemma` under lean/src/<lib>/ must appear in *Audit.lean.
+        missing_public: list[str] = []
+        for p in lib_files:
+            mod = ".".join(p.relative_to(lean_src).with_suffix("").parts)
+            if mod in audit_mods:
+                continue
+            pub_decls = parse_public_lean_theorems(_SCAN_TOKENS.read_lean_source(p))
+            for fqn in pub_decls:
+                if fqn not in audited_union:
+                    missing_public.append(f"{fqn} ({p.relative_to(ROOT).as_posix()})")
+        if missing_public:
+            errors.append(
+                f"{lib_name}: {len(missing_public)} public theorem(s)/lemma(s) missing from "
+                f"{', '.join(audit_rel_paths)}: {missing_public[:20]}"
+            )
+
+    if errors:
+        msg = "\n".join(f"  - {e}" for e in errors)
+        raise RuntimeError(f"Audit completeness check failed:\n{msg}")
+    return audit_counts
+
+
+def validate_audit_shrinkage(base_sha: str) -> None:
+    """Fail closed if any `#print axioms` declaration in any `*Audit.lean` was dropped vs ``base_sha``."""
+    errors: list[str] = []
+    for _, (_, audit_rel_paths) in AUDIT_REPLAY_TARGETS.items():
+        for rel_path in audit_rel_paths:
+            base_text = _git_show_text(base_sha, rel_path)
+            if base_text is None:
+                continue
+            base_clean = _strip_lean_comments_and_strings(base_text)
+            base_decls = {
+                parts[2]
+                for line in base_clean.splitlines()
+                if len(parts := line.strip().split()) >= 3
+                and parts[0] == "#print"
+                and parts[1] == "axioms"
+            }
+            head_path = ROOT / rel_path
+            if not head_path.is_file():
+                errors.append(
+                    f"{rel_path}: audit file deleted (had {len(base_decls)} declarations at {base_sha[:12]})"
+                )
+                continue
+            head_decls = load_audited_theorems(head_path)
+            dropped = sorted(base_decls - head_decls)
+            if dropped:
+                errors.append(
+                    f"{rel_path}: audit shrinkage — {len(dropped)} `#print axioms` declaration(s) "
+                    f"dropped vs {base_sha[:12]}: {dropped[:20]}"
+                )
+    if errors:
+        msg = "\n".join(f"  - {e}" for e in errors)
+        raise RuntimeError(f"Audit shrinkage check failed:\n{msg}")
 
 
 def load_local_specs() -> dict[str, dict[str, Any]]:
@@ -575,7 +836,9 @@ SPEC_RUNTIME_WEIGHTS: dict[str, int] = {
     "IntraLogSumExpAndTreeV06.json": 17,
 }
 
-LEAN_IMPORT_RE = re.compile(r"^\s*(?:public\s+)?import\s+([A-Za-z0-9_.]+)")
+LEAN_IMPORT_RE = re.compile(
+    r"^\s*(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?([A-Za-z0-9_.']+)"
+)
 
 
 def _git_ls_tree_blobs(ref: str, tree_path: str) -> dict[str, str]:
@@ -665,12 +928,9 @@ def compute_base_export_key(
             if text is None:
                 h.update(f"fallback-ref:{ref}:{mod}\n".encode("utf-8"))
                 continue
-            for line in text.splitlines():
-                m = LEAN_IMPORT_RE.match(line)
-                if m:
-                    imp = m.group(1)
-                    if imp in mod_to_path and imp not in visited:
-                        stack.append(imp)
+            for imp in parse_lean_imports(text, strict=False):
+                if imp in mod_to_path and imp not in visited:
+                    stack.append(imp)
 
         for mod in sorted(visited):
             rel_path = mod_to_path[mod]
@@ -1111,10 +1371,9 @@ def _spec_affected_files(
     stack: list[str] = [spec["solution_module"]]
     chal_file = CHALLENGES_DIR / f"{stem}.lean"
     if chal_file.is_file():
-        for line in chal_file.read_text(encoding="utf-8").splitlines():
-            m = LEAN_IMPORT_RE.match(line)
-            if m and m.group(1) in local_mods:
-                stack.append(m.group(1))
+        for imp in parse_lean_imports(_SCAN_TOKENS.read_lean_source(chal_file), strict=True):
+            if imp in local_mods:
+                stack.append(imp)
     while stack:
         mod = stack.pop()
         if mod in visited or mod not in local_mods:
@@ -1150,11 +1409,7 @@ def detect_changed_specs(
     local_mods: dict[str, tuple[str, list[str]]] = {}
     for p in lean_src.rglob("*.lean"):
         mod = ".".join(p.relative_to(lean_src).with_suffix("").parts)
-        imps = [
-            m.group(1)
-            for line in p.read_text(encoding="utf-8").splitlines()
-            if (m := LEAN_IMPORT_RE.match(line))
-        ]
+        imps = parse_lean_imports(_SCAN_TOKENS.read_lean_source(p), strict=True)
         local_mods[mod] = (p.relative_to(ROOT).as_posix(), imps)
 
     affected: list[str] = []
@@ -1393,6 +1648,9 @@ def main() -> int:
         explicit_base_ref=(args.base_ref is not None),
         forbid_local_pins=args.forbid_local_pins,
     )
+    audit_counts = validate_audit_completeness()
+    if args.base_ref is not None:
+        validate_audit_shrinkage(base_sha)
 
     if args.print_base_export_key:
         print(
@@ -1407,9 +1665,11 @@ def main() -> int:
         return 0
 
     total_theorems = sum(len(s["theorem_names"]) for s in specs.values())
+    total_audited = sum(audit_counts.values())
     print(
-        f"OK: validated {len(specs)} comparator specs ({total_theorems} theorems) "
-        f"against pinned base {base_sha[:12]} and Audit.lean"
+        f"OK: validated {len(specs)} comparator specs ({total_theorems} theorems), "
+        f"{total_audited} audited declarations across {len(audit_counts)} *Audit.lean file(s) "
+        f"against pinned base {base_sha[:12]}"
     )
     if args.print_changed_specs:
         affected = detect_changed_specs(specs, base_sha) if args.base_ref else sorted(specs)

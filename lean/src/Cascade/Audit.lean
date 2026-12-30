@@ -131,6 +131,27 @@ import Cascade.Transforms.OneSidedBridgeEvidence
 import Cascade.Kernels.MamsRapidityGuard
 import Cascade.Kernels.SkippingWalnuts
 import Cascade.Kernels.SkippingWalnutsGeneralMetric
+import Cascade.Bridges.CoupledCensoring
+import Cascade.Bridges.CycleGraphHolonomy
+import Cascade.Certificates.PsisFiniteSample
+import Cascade.Kernels.RankOne
+import Cascade.Kernels.Refresh
+import Cascade.Shells.Ensemble
+import Cascade.Shells.ExponentialAxis
+import Cascade.Shells.FiberNormal
+import Cascade.Shells.GuardedLeapfrog
+import Cascade.Shells.LocalTails
+import Cascade.Shells.PeakDirection
+import Cascade.Shells.PeakWhitening
+import Cascade.Shells.ProposalLag
+import Cascade.Shells.Residual
+import Cascade.Shells.ResidualBounds
+import Cascade.Shells.Scatter
+import Cascade.Shells.ShellFlow
+import Cascade.Shells.ShellPair
+import Cascade.Shells.ShellTilt
+import Cascade.Shells.WarpForce
+import Cascade.Transforms.ConditionalGaussianRisk
 
 /-!
 # Axiom audit
@@ -2783,3 +2804,861 @@ Each audited theorem `Cascade.X` has exactly the type of its frozen statement
 #print axioms Cascade.SkippingWalnutsGeneralMetric.omelyan_general_stopped_marginal_invariant
 #print axioms Cascade.SkippingWalnutsGeneralMetric.omelyan_general_stopped_marginal_invariant_restrict
 #print axioms Cascade.SkippingWalnutsGeneralMetric.omelyan_general_nondiag_witness
+
+/-! ## Complete audit coverage: `Cascade/Bridges/AntitheticDefensiveV06.lean` (40) -/
+
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.variance_eq_expectation_sq
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.variance_nonneg
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.expectation_const
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.variance_const
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.expectation_comp_involution
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.variance_comp_involution
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.antithetic_variance_reduction_eq
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.cov_self_comp_le_variance
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.antithetic_eq_const_of_sum_eq
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.antithetic_variance_zero_of_sum_eq
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.antithetic_affine_eq_mean
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.antithetic_dotProduct_variance_zero
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.schurLift_neg
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.schurAntithetic_eq_antithetic
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.schur_antithetic_product_unbiased
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.schur_antithetic_cond_variance_le
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.schur_antithetic_linear_eq
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.qMix_pos
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.qMix_sum_eq_one
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.secondMoment_pos
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.secondMoment_self
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.secondMoment_ge_one
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.chi2Div_nonneg
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.secondMoment_qMix_le_fit
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.secondMoment_qMix_le_def
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.secondMoment_qMix_convex
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.secondMoment_qMix_exact_fit_le
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.idealEssFrac_qMix_exact_fit_ge
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.secondMoment_qMix_exact_fit_mono
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.idealEssFrac_qMix_exact_fit_anti
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.weight_le_one
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.sum_sq_pos_of_sum_eq_one
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.sum_sq_le_one
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.one_le_mul_sum_sq
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.kishEss_ge_one
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.kishEss_le_card
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.kishEss_uniform
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.kishEss_delta
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.weight_sq_le_of_kishEss_ge
+#print axioms Cascade.Bridges.AntitheticDefensiveV06.weight_le_of_kishEss_ge
+
+/-! ## Complete audit coverage: `Cascade/Bridges/Chi2.lean` (32) -/
+
+#print axioms Cascade.Chi2.sqn_nonneg
+#print axioms Cascade.Chi2.euclNorm_nonneg
+#print axioms Cascade.Chi2.euclNorm_sq
+#print axioms Cascade.Chi2.continuous_euclNorm
+#print axioms Cascade.Chi2.norm_le_euclNorm
+#print axioms Cascade.Chi2.sqn_mulVec_le
+#print axioms Cascade.Chi2.sqn_sub_le
+#print axioms Cascade.Chi2.sqn_affine_le
+#print axioms Cascade.Chi2.gaussStd_pos
+#print axioms Cascade.Chi2.studentT_pos
+#print axioms Cascade.Chi2.cauchyProd_pos
+#print axioms Cascade.Chi2.comp5_pos
+#print axioms Cascade.Chi2.gauss_le_comp5
+#print axioms Cascade.Chi2.t1_le_comp5
+#print axioms Cascade.Chi2.cauchy_le_comp5
+#print axioms Cascade.Chi2.term_le_q0
+#print axioms Cascade.Chi2.nonempty_of_mixtureValid
+#print axioms Cascade.Chi2.eps_stdChart
+#print axioms Cascade.Chi2.q0_stdChart
+#print axioms Cascade.Chi2.mixtureValid_stdChart
+#print axioms Cascade.Chi2.gaussStd_eq_prod
+#print axioms Cascade.Chi2.integrable_gaussStd
+#print axioms Cascade.Chi2.lintegral_gaussStd
+#print axioms Cascade.Chi2.ess_floor_gaussian
+#print axioms Cascade.Chi2.q0_ge_poly
+#print axioms Cascade.Chi2.chi2_finite_elliptical
+#print axioms Cascade.Chi2.integrable_one_add_sq_rpow
+#print axioms Cascade.Chi2.lintegral_comp_affine_lt_top
+#print axioms Cascade.Chi2.cauchy_factor_ge
+#print axioms Cascade.Chi2.factor_eq
+#print axioms Cascade.Chi2.chi2_finite_product
+#print axioms Cascade.Chi2.chi2_finite_product_std
+
+/-! ## Complete audit coverage: `Cascade/Bridges/CoupledCensoring.lean` (19) -/
+
+#print axioms Cascade.Coupled.TwoState.bit_mem
+#print axioms Cascade.Coupled.TwoState.immediate_iff
+#print axioms Cascade.Coupled.TwoState.zero_of_immediate
+#print axioms Cascade.Coupled.TwoState.lag_one
+#print axioms Cascade.Coupled.TwoState.duration_mean
+#print axioms Cascade.Coupled.TwoState.duration_second_moment
+#print axioms Cascade.Coupled.TwoState.immediate_probability
+#print axioms Cascade.Coupled.TwoState.completed_mean
+#print axioms Cascade.Coupled.TwoState.mean
+#print axioms Cascade.Coupled.TwoState.second_moment
+#print axioms Cascade.Coupled.TwoState.square_integrable
+#print axioms Cascade.Coupled.TwoState.variance_eq
+#print axioms Cascade.two_state_censoring_counterexample
+#print axioms Cascade.symmetric_two_state_censoring
+#print axioms Cascade.no_universal_censoring_fraction_bias_bound
+#print axioms Cascade.completion_conditioning_cs_bias_bound
+#print axioms Cascade.Coupled.bcWeight_mem
+#print axioms Cascade.truncated_coupled_bias_bound
+#print axioms Cascade.truncated_coupled_geometric_hazard_bound
+
+/-! ## Complete audit coverage: `Cascade/Bridges/CoupledLag.lean` (4) -/
+
+#print axioms Cascade.Coupled.filter_eq_image
+#print axioms Cascade.Coupled.inner_reindex
+#print axioms Cascade.Coupled.lag_filter
+#print axioms Cascade.Coupled.tv_filter
+
+/-! ## Complete audit coverage: `Cascade/Bridges/CrossFitBridgeAndImhThin.lean` (2) -/
+
+#print axioms Cascade.Bridges.CrossFitBridgeAndImhThin.logF1_pos
+#print axioms Cascade.Bridges.CrossFitBridgeAndImhThin.logF2_pos
+
+/-! ## Complete audit coverage: `Cascade/Bridges/CycleGraphHolonomy.lean` (13) -/
+
+#print axioms Cascade.weighted_gls_pythagorean
+#print axioms Cascade.coherent_shift_zero_cycle_residual
+#print axioms Cascade.single_vertex_modedrop_invisible
+#print axioms Cascade.single_vertex_modedrop_unbounded
+#print axioms Cascade.imperfect_anchor_exact_residual
+#print axioms Cascade.Gls.incidence_constant
+#print axioms Cascade.imperfect_anchor_fiedler_lower_bound
+#print axioms Cascade.Gls.exists_weighted_fit
+#print axioms Cascade.Gls.weightedFit_normal
+#print axioms Cascade.Gls.profileMatrix_mulVec
+#print axioms Cascade.Gls.profileMatrix_symmetric
+#print axioms Cascade.two_edge_cut_equal_cycle_projection
+#print axioms Cascade.two_edge_cut_equal_profile_scores
+
+/-! ## Complete audit coverage: `Cascade/Bridges/FactorizedLiftAndFrozenIsV06.lean` (8) -/
+
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.lift_nonneg
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.lift_marginal_eq
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.lift_sum_one
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.frozen_dependent_unnormalized_unbiased_joint
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.blockPoolEst_mul_selProb
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.iidPoolLaw_sum_one
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.iidPoolLaw_marginal
+#print axioms Cascade.Bridges.FactorizedLiftAndFrozenIsV06.blockRelVar_nonneg
+
+/-! ## Complete audit coverage: `Cascade/Bridges/PoeBridge.lean` (5) -/
+
+#print axioms Cascade.Poe.dot_mulVec_symm
+#print axioms Cascade.Poe.quad_sub
+#print axioms Cascade.Poe.sum_smul_mulVec
+#print axioms Cascade.Poe.dot_sum_smul
+#print axioms Cascade.Poe.transpose_sum_smul
+
+/-! ## Complete audit coverage: `Cascade/Bridges/Rng.lean` (21) -/
+
+#print axioms Cascade.RngProofs.M0inv_mul
+#print axioms Cascade.RngProofs.M1inv_mul
+#print axioms Cascade.RngProofs.lo_mul
+#print axioms Cascade.RngProofs.round_eq
+#print axioms Cascade.RngProofs.xor_cancel_left
+#print axioms Cascade.RngProofs.xor_cancel_right
+#print axioms Cascade.RngProofs.inv_mul_cancel0
+#print axioms Cascade.RngProofs.inv_mul_cancel1
+#print axioms Cascade.RngProofs.mul_inv_cancel0
+#print axioms Cascade.RngProofs.mul_inv_cancel1
+#print axioms Cascade.RngProofs.roundInv_round
+#print axioms Cascade.RngProofs.round_roundInv
+#print axioms Cascade.RngProofs.blockLoop_bijective_aux
+#print axioms Cascade.RngProofs.block_injective
+#print axioms Cascade.RngProofs.stages_toNat
+#print axioms Cascade.RngProofs.toNat_stageChainId
+#print axioms Cascade.RngProofs.step_eq_of_halves
+#print axioms Cascade.RngProofs.nthWord_eq
+#print axioms Cascade.RngProofs.ofNat_succ
+#print axioms Cascade.RngProofs.stepN_succ
+#print axioms Cascade.RngProofs.nthWord_fromPhaseKey
+
+/-! ## Complete audit coverage: `Cascade/Bridges/StanLiftCertification.lean` (3) -/
+
+#print axioms Cascade.Bridges.StanLiftCertification.exp_sum_pos
+#print axioms Cascade.Bridges.StanLiftCertification.softmaxProb_pos
+#print axioms Cascade.Bridges.StanLiftCertification.softmaxProb_sum_eq_one
+
+/-! ## Complete audit coverage: `Cascade/Bridges/StateGraphMbar.lean` (8) -/
+
+#print axioms Cascade.Mbar.denom_pos
+#print axioms Cascade.Mbar.denom_shift
+#print axioms Cascade.Mbar.sum_cnt_weight
+#print axioms Cascade.Mbar.denom_update
+#print axioms Cascade.Mbar.lin_update
+#print axioms Cascade.Mbar.denom_split
+#print axioms Cascade.Mbar.denom_update_unsampled
+#print axioms Cascade.Mbar.log_denom_ge
+
+/-! ## Complete audit coverage: `Cascade/Bridges/Unbiased.lean` (13) -/
+
+#print axioms Cascade.Unbiased.measurable_foldl
+#print axioms Cascade.Unbiased.measurable_mulVec
+#print axioms Cascade.Unbiased.measurable_logAddExp_comp
+#print axioms Cascade.Unbiased.measurable_logSigma
+#print axioms Cascade.Unbiased.measurable_muHat
+#print axioms Cascade.Unbiased.measurable_forward
+#print axioms Cascade.Unbiased.measurable_shear_delta
+#print axioms Cascade.Unbiased.measurable_shear_apply
+#print axioms Cascade.Unbiased.measurable_frozen_apply
+#print axioms Cascade.Unbiased.measurable_logDetRust
+#print axioms Cascade.Unbiased.measurable_pulledDensity
+#print axioms Cascade.Unbiased.zhat_unbiased_conditional_of
+#print axioms Cascade.Unbiased.zhat_unbiased_tower_of
+
+/-! ## Complete audit coverage: `Cascade/Certificates/CertAllocation.lean` (12) -/
+
+#print axioms Cascade.CertAllocation.theoremA_lower
+#print axioms Cascade.CertAllocation.theoremA_attained
+#print axioms Cascade.CertAllocation.theoremA_cell_local_lower
+#print axioms Cascade.CertAllocation.theoremA_cell_local_attained
+#print axioms Cascade.CertAllocation.theoremB_popoviciu
+#print axioms Cascade.CertAllocation.theoremB_unbiased
+#print axioms Cascade.CertAllocation.theoremB_stratified
+#print axioms Cascade.CertAllocation.theoremB_proportional
+#print axioms Cascade.CertAllocation.theoremB_hoeffding
+#print axioms Cascade.CertAllocation.work_ratio_h
+#print axioms Cascade.CertAllocation.work_ratio_clamp
+#print axioms Cascade.CertAllocation.work_ratio_N
+
+/-! ## Complete audit coverage: `Cascade/Certificates/CertTv.lean` (6) -/
+
+#print axioms Cascade.CertTv.cell_mass_enclosure
+#print axioms Cascade.CertTv.tv_test_functions
+#print axioms Cascade.CertTv.tv_all_events
+#print axioms Cascade.CertTv.tv_cells
+#print axioms Cascade.CertTv.tv_restoration
+#print axioms Cascade.CertTv.tv_bound_range
+
+/-! ## Complete audit coverage: `Cascade/Certificates/PsisFiniteSample.lean` (6) -/
+
+#print axioms Cascade.PsisFiniteSample.psis_midpoint_strict_underestimation
+#print axioms Cascade.PsisFiniteSample.psis_strictAntiOn
+#print axioms Cascade.PsisFiniteSample.psis_tendsto_atTop
+#print axioms Cascade.PsisFiniteSample.psis_zero_bias_offset_exists_unique
+#print axioms Cascade.PsisFiniteSample.snis_ratio_error_decomp
+#print axioms Cascade.PsisFiniteSample.snis_unnormalized_debiasing_reversal
+
+/-! ## Complete audit coverage: `Cascade/Kernels/BlockCsir.lean` (7) -/
+
+#print axioms Cascade.Csir.expect_eq
+#print axioms Cascade.Csir.expect_insertNth
+#print axioms Cascade.Csir.sum_mul_expect
+#print axioms Cascade.Csir.measurable_expect
+#print axioms Cascade.Csir.lintegral_pi_eval
+#print axioms Cascade.Csir.lintegral_pi_insertNth
+#print axioms Cascade.Csir.lintegral_sum_fresh
+
+/-! ## Complete audit coverage: `Cascade/Kernels/CdoKinetic.lean` (17) -/
+
+#print axioms Cascade.Cdo.invariant_id
+#print axioms Cascade.Cdo.foldl_invariant
+#print axioms Cascade.Cdo.mul_min_one_div
+#print axioms Cascade.Cdo.pre_succ
+#print axioms Cascade.Cdo.pre_zero
+#print axioms Cascade.Cdo.pre_one
+#print axioms Cascade.Cdo.pre_mono
+#print axioms Cascade.Cdo.pre_nonneg
+#print axioms Cascade.Cdo.min4
+#print axioms Cascade.Cdo.flow_eq
+#print axioms Cascade.Cdo.overlap_clamp_left
+#print axioms Cascade.Cdo.overlap_clamp_right
+#print axioms Cascade.Cdo.clampTo_of_le
+#print axioms Cascade.Cdo.clampTo_of_ge
+#print axioms Cascade.Cdo.loT_bounds
+#print axioms Cascade.Cdo.row_sum
+#print axioms Cascade.Cdo.col_sum
+
+/-! ## Complete audit coverage: `Cascade/Kernels/Leapfrog.lean` (4) -/
+
+#print axioms Cascade.Leapfrog.chartRespRaw_pos
+#print axioms Cascade.Leapfrog.chartRespRaw_sum_pos
+#print axioms Cascade.Leapfrog.continuous_chartRespRaw
+#print axioms Cascade.Leapfrog.continuous_chartResp
+
+/-! ## Complete audit coverage: `Cascade/Kernels/LogisticHessianCv.lean` (3) -/
+
+#print axioms Cascade.Kernels.LogisticHessianCv.one_sub_sigmoid
+#print axioms Cascade.Kernels.LogisticHessianCv.deriv_sigmoid_eq
+#print axioms Cascade.Kernels.LogisticHessianCv.deriv_deriv_sigmoid_eq
+
+/-! ## Complete audit coverage: `Cascade/Kernels/MamsGeometry.lean` (48) -/
+
+#print axioms Cascade.MamsGeometry.sqn_nonneg
+#print axioms Cascade.MamsGeometry.euclNorm_nonneg
+#print axioms Cascade.MamsGeometry.euclNorm_sq
+#print axioms Cascade.MamsGeometry.sqn_eq_zero_iff
+#print axioms Cascade.MamsGeometry.euclNorm_eq_zero_iff
+#print axioms Cascade.MamsGeometry.sqn_pos_iff
+#print axioms Cascade.MamsGeometry.euclNorm_pos_iff
+#print axioms Cascade.MamsGeometry.vecDot_self
+#print axioms Cascade.MamsGeometry.vecDot_comm
+#print axioms Cascade.MamsGeometry.vecDot_zero_left
+#print axioms Cascade.MamsGeometry.vecDot_zero_right
+#print axioms Cascade.MamsGeometry.vecDot_neg_left
+#print axioms Cascade.MamsGeometry.vecDot_neg_right
+#print axioms Cascade.MamsGeometry.vecDot_add_left
+#print axioms Cascade.MamsGeometry.vecDot_add_right
+#print axioms Cascade.MamsGeometry.vecDot_sub_left
+#print axioms Cascade.MamsGeometry.vecDot_sub_right
+#print axioms Cascade.MamsGeometry.vecDot_smul_left
+#print axioms Cascade.MamsGeometry.vecDot_smul_right
+#print axioms Cascade.MamsGeometry.sqn_smul
+#print axioms Cascade.MamsGeometry.sqn_div
+#print axioms Cascade.MamsGeometry.sqn_linear_comb
+#print axioms Cascade.MamsGeometry.sqn_add_smul
+#print axioms Cascade.MamsGeometry.sqn_sub_smul
+#print axioms Cascade.MamsGeometry.euclNorm_smul
+#print axioms Cascade.MamsGeometry.cauchy_schwarz_sq
+#print axioms Cascade.MamsGeometry.abs_vecDot_le_one
+#print axioms Cascade.MamsGeometry.sqn_radProj
+#print axioms Cascade.MamsGeometry.euclNorm_radProj
+#print axioms Cascade.MamsGeometry.radProj_smul_pos
+#print axioms Cascade.MamsGeometry.radProj_of_sqn_one
+#print axioms Cascade.MamsGeometry.euclNorm_smul_radProj
+#print axioms Cascade.MamsGeometry.abs_sinh_lt_cosh
+#print axioms Cascade.MamsGeometry.mamsKickDenom_pos
+#print axioms Cascade.MamsGeometry.mamsKick_of_sqn_zero
+#print axioms Cascade.MamsGeometry.mamsKickDenom_of_sqn_zero
+#print axioms Cascade.MamsGeometry.mamsKick_neg_eps
+#print axioms Cascade.MamsGeometry.mamsKickDenom_neg_eps
+#print axioms Cascade.MamsGeometry.vecDot_mulVec_orth
+#print axioms Cascade.MamsGeometry.sqn_mulVec_orth
+#print axioms Cascade.MamsGeometry.euclNorm_mulVec_orth
+#print axioms Cascade.MamsGeometry.gaussStd_mulVec_orth
+#print axioms Cascade.MamsGeometry.radProj_mulVec_orth
+#print axioms Cascade.MamsGeometry.orth_abs_det
+#print axioms Cascade.MamsGeometry.measurable_euclNorm
+#print axioms Cascade.MamsGeometry.measurable_radProj
+#print axioms Cascade.MamsGeometry.measurePreserving_mulVec_orth_volume
+#print axioms Cascade.MamsGeometry.measurePreserving_mulVec_orth_stdGauss
+
+/-! ## Complete audit coverage: `Cascade/Kernels/MamsInvariance.lean` (5) -/
+
+#print axioms Cascade.MamsInvariance.mamsMn2NormOne_of
+#print axioms Cascade.MamsInvariance.mamsMn2Reversible_of
+#print axioms Cascade.MamsInvariance.mamsMn2PushforwardJacobian_of
+#print axioms Cascade.MamsInvariance.mamsMhSkewDetailedBalance_of
+#print axioms Cascade.MamsInvariance.mamsTransitionInvariant_of
+
+/-! ## Complete audit coverage: `Cascade/Kernels/RankOne.lean` (4) -/
+
+#print axioms Cascade.RankOne.volume_eq
+#print axioms Cascade.RankOne.density_eq
+#print axioms Cascade.RankOne.ratio_eq
+#print axioms Cascade.RankOne.log_balance
+
+/-! ## Complete audit coverage: `Cascade/Kernels/Refresh.lean` (4) -/
+
+#print axioms Cascade.Refresh.ratio_eq
+#print axioms Cascade.Refresh.accepts_all
+#print axioms Cascade.Refresh.global_error
+#print axioms Cascade.Refresh.missed_region
+
+/-! ## Complete audit coverage: `Cascade/Kernels/SoaParallelInvariance.lean` (2) -/
+
+#print axioms Cascade.Kernels.SoaParallelInvariance.runSchedule_append
+#print axioms Cascade.Kernels.SoaParallelInvariance.runSchedule_eq_piecewise
+
+/-! ## Complete audit coverage: `Cascade/Kernels/SpdmpCarryover.lean` (11) -/
+
+#print axioms Cascade.Sched.round_aux
+#print axioms Cascade.Sched.select_aux
+#print axioms Cascade.StickyBps.tendsto_exp_neg_sq_half
+#print axioms Cascade.StickyBps.hasDerivAt_neg_exp
+#print axioms Cascade.StickyBps.integral_Ioi_mul_exp
+#print axioms Cascade.StickyBps.integral_abs_mul_exp
+#print axioms Cascade.StickyBps.sqrt_two_pi_pos
+#print axioms Cascade.StickyBps.sqrt2OverPi_pos
+#print axioms Cascade.StickyBps.sqrt_mul_sqrt2OverPi
+#print axioms Cascade.StickyBps.integral_abs_mul_phi
+#print axioms Cascade.StickyBps.releaseDensity_eq
+
+/-! ## Complete audit coverage: `Cascade/Kernels/VerletReversibility.lean` (16) -/
+
+#print axioms Cascade.Verlet.kick_kick
+#print axioms Cascade.Verlet.kick_zero
+#print axioms Cascade.Verlet.drift_drift
+#print axioms Cascade.Verlet.drift_zero
+#print axioms Cascade.Verlet.flip_flip
+#print axioms Cascade.Verlet.kick_flip
+#print axioms Cascade.Verlet.drift_flip
+#print axioms Cascade.Verlet.flip_leapfrog_flip
+#print axioms Cascade.Verlet.step_reversible
+#print axioms Cascade.Verlet.iterate_reversible
+#print axioms Cascade.Verlet.rollout_prefix
+#print axioms Cascade.Verlet.rollout_eq_iterate
+#print axioms Cascade.Verlet.measurePreserving_kick
+#print axioms Cascade.Verlet.measurePreserving_drift
+#print axioms Cascade.Verlet.measurePreserving_flip
+#print axioms Cascade.Verlet.measurePreserving_foldl
+
+/-! ## Complete audit coverage: `Cascade/Shells/Ensemble.lean` (3) -/
+
+#print axioms Cascade.Ensemble.marginal
+#print axioms Cascade.Ensemble.shared_marginals
+#print axioms Cascade.Ensemble.product_not_stationary
+
+/-! ## Complete audit coverage: `Cascade/Shells/ExponentialAxis.lean` (5) -/
+
+#print axioms Cascade.ExponentialAxis.recurrence
+#print axioms Cascade.ExponentialAxis.recover
+#print axioms Cascade.ExponentialAxis.projected_recurrence
+#print axioms Cascade.ExponentialAxis.projection_ratio
+#print axioms Cascade.ExponentialAxis.exponential_axis
+
+/-! ## Complete audit coverage: `Cascade/Shells/FiberNormal.lean` (10) -/
+
+#print axioms Cascade.FiberNormal.signal
+#print axioms Cascade.FiberNormal.parallel
+#print axioms Cascade.FiberNormal.cubic
+#print axioms Cascade.FiberNormal.good_anchor
+#print axioms Cascade.FiberNormal.false_normal
+#print axioms Cascade.FiberNormal.flat_anchor
+#print axioms Cascade.FiberNormal.two_anchors
+#print axioms Cascade.FiberNormal.collinear_anchors
+#print axioms Cascade.FiberNormal.opposite_sign
+#print axioms Cascade.FiberNormal.signal_even
+
+/-! ## Complete audit coverage: `Cascade/Shells/GuardedLeapfrog.lean` (6) -/
+
+#print axioms Cascade.Leapfrog.undoKick
+#print axioms Cascade.Leapfrog.undoDrift
+#print axioms Cascade.Leapfrog.bounded_neg
+#print axioms Cascade.Leapfrog.reverse_step
+#print axioms Cascade.Leapfrog.reverse_path
+#print axioms Cascade.Leapfrog.one_sided
+
+/-! ## Complete audit coverage: `Cascade/Shells/LocalTails.lean` (5) -/
+
+#print axioms Cascade.LocalTails.component
+#print axioms Cascade.LocalTails.mixture
+#print axioms Cascade.LocalTails.omit_iff
+#print axioms Cascade.LocalTails.disjoint_peaks
+#print axioms Cascade.LocalTails.soft_assignment
+
+/-! ## Complete audit coverage: `Cascade/Shells/PeakDirection.lean` (5) -/
+
+#print axioms Cascade.PeakDirection.transverse
+#print axioms Cascade.PeakDirection.dot_identity
+#print axioms Cascade.PeakDirection.fixed
+#print axioms Cascade.PeakDirection.weighted
+#print axioms Cascade.PeakDirection.nonunique
+
+/-! ## Complete audit coverage: `Cascade/Shells/PeakWhitening.lean` (4) -/
+
+#print axioms Cascade.PeakWhitening.centers
+#print axioms Cascade.PeakWhitening.axis
+#print axioms Cascade.PeakWhitening.score
+#print axioms Cascade.PeakWhitening.anisotropic
+
+/-! ## Complete audit coverage: `Cascade/Shells/ProposalLag.lean` (6) -/
+
+#print axioms Cascade.ProposalLag.flux
+#print axioms Cascade.ProposalLag.output
+#print axioms Cascade.ProposalLag.paired_sums
+#print axioms Cascade.ProposalLag.unit_change
+#print axioms Cascade.ProposalLag.short_run
+#print axioms Cascade.ProposalLag.longer_run
+
+/-! ## Complete audit coverage: `Cascade/Shells/Residual.lean` (9) -/
+
+#print axioms Cascade.Residual.involution
+#print axioms Cascade.Residual.square_sum
+#print axioms Cascade.Residual.log_balance
+#print axioms Cascade.Residual.interaction
+#print axioms Cascade.Residual.many_weak_terms
+#print axioms Cascade.Residual.accepted_flux
+#print axioms Cascade.Residual.unchanged_mean
+#print axioms Cascade.Residual.error_change
+#print axioms Cascade.Residual.excess
+
+/-! ## Complete audit coverage: `Cascade/Shells/ResidualBounds.lean` (4) -/
+
+#print axioms Cascade.ResidualBounds.decided
+#print axioms Cascade.ResidualBounds.truncation
+#print axioms Cascade.ResidualBounds.split_height
+#print axioms Cascade.ResidualBounds.rejection_correction
+
+/-! ## Complete audit coverage: `Cascade/Shells/Scatter.lean` (5) -/
+
+#print axioms Cascade.Scatter.expand
+#print axioms Cascade.Scatter.nonnegative
+#print axioms Cascade.Scatter.leverage
+#print axioms Cascade.Scatter.outlier
+#print axioms Cascade.Scatter.random_reflection
+
+/-! ## Complete audit coverage: `Cascade/Shells/ShellFlow.lean` (10) -/
+
+#print axioms Cascade.ShellFlow.balance
+#print axioms Cascade.ShellFlow.symmetric_loss
+#print axioms Cascade.ShellFlow.correction_loss
+#print axioms Cascade.ShellFlow.protected_flow
+#print axioms Cascade.ShellFlow.upper_pos
+#print axioms Cascade.ShellFlow.upper_neg
+#print axioms Cascade.ShellFlow.convex
+#print axioms Cascade.ShellFlow.pilot_convex
+#print axioms Cascade.ShellFlow.angular_floor
+#print axioms Cascade.ShellFlow.floor_attained
+
+/-! ## Complete audit coverage: `Cascade/Shells/ShellPair.lean` (6) -/
+
+#print axioms Cascade.ShellPair.sandwich
+#print axioms Cascade.ShellPair.sharp
+#print axioms Cascade.ShellPair.invariant
+#print axioms Cascade.ShellPair.lift_balance
+#print axioms Cascade.ShellPair.integrate
+#print axioms Cascade.ShellPair.sign_variance
+
+/-! ## Complete audit coverage: `Cascade/Shells/ShellTilt.lean` (8) -/
+
+#print axioms Cascade.ShellTilt.orbit_law
+#print axioms Cascade.ShellTilt.bounded_tilt
+#print axioms Cascade.ShellTilt.conditional_law
+#print axioms Cascade.ShellTilt.marginal_pairs
+#print axioms Cascade.ShellTilt.parity_mean
+#print axioms Cascade.ShellTilt.supporting_line
+#print axioms Cascade.ShellTilt.affine_bound
+#print axioms Cascade.ShellTilt.optimal
+
+/-! ## Complete audit coverage: `Cascade/Shells/WarpForce.lean` (5) -/
+
+#print axioms Cascade.WarpForce.unshift
+#print axioms Cascade.WarpForce.adjoint
+#print axioms Cascade.WarpForce.accumulate
+#print axioms Cascade.WarpForce.blind
+#print axioms Cascade.WarpForce.missing_volume
+
+/-! ## Complete audit coverage: `Cascade/Specs/EnginePhase2Sanity.lean` (1) -/
+
+#print axioms Cascade.Sanity2.rn_fix
+
+/-! ## Complete audit coverage: `Cascade/Transforms/Affine.lean` (21) -/
+
+#print axioms Cascade.Affine.log_inv_sqrt
+#print axioms Cascade.Affine.inv_sqrt_pos
+#print axioms Cascade.Affine.log_abs_prod_of_pos
+#print axioms Cascade.Affine.conj_diagonal_mul_conj_diagonal
+#print axioms Cascade.Affine.det_smul_one_add_mul
+#print axioms Cascade.Affine.smul_one_add_mul_mul_woodbury
+#print axioms Cascade.Affine.diagonal_mul_diagonal_inv
+#print axioms Cascade.Affine.lowRank_mul_lowRank
+#print axioms Cascade.Affine.dense_whitening
+#print axioms Cascade.Affine.DplrAux.S_eq
+#print axioms Cascade.Affine.DplrAux.gram_eq
+#print axioms Cascade.Affine.DplrAux.beta_pos
+#print axioms Cascade.Affine.DplrAux.prod_dInvSqrt_pos
+#print axioms Cascade.Affine.DplrAux.det_S_mul
+#print axioms Cascade.Affine.DplrAux.log_abs_det_S
+#print axioms Cascade.Affine.dplr_forward_eq
+#print axioms Cascade.Affine.dplr_inverseRust_eq
+#print axioms Cascade.Affine.dplr_det_lemma
+#print axioms Cascade.Affine.dplr_woodbury
+#print axioms Cascade.Affine.dplr_orthonormal
+#print axioms Cascade.Affine.dplr_rust_inverse_needs_orthonormal
+
+/-! ## Complete audit coverage: `Cascade/Transforms/CascadeSbiFastIdentities.lean` (2) -/
+
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.one_add_exp_neg_pos
+#print axioms Cascade.Transforms.CascadeSbiFastIdentities.one_sub_sigmoid
+
+/-! ## Complete audit coverage: `Cascade/Transforms/CondGaussianFlatTop.lean` (6) -/
+
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTop_eq_posWing
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTopDeriv_eq_posWingDeriv
+#print axioms Cascade.Transforms.CondGaussianFlatTop.flatTopDeriv2_eq_posWingDeriv2
+#print axioms Cascade.Transforms.CondGaussianFlatTop.tanh_pos_of_pos
+#print axioms Cascade.Transforms.CondGaussianFlatTop.tanh_half_log
+#print axioms Cascade.Transforms.CondGaussianFlatTop.half_log_tanh
+
+/-! ## Complete audit coverage: `Cascade/Transforms/ConditionalGaussianRisk.lean` (8) -/
+
+#print axioms Cascade.ConditionalGaussianRisk.thirdDeriv_apply
+#print axioms Cascade.ConditionalGaussianRisk.multidriver_third_deriv_gram_exact
+#print axioms Cascade.ConditionalGaussianRisk.multidriver_gram_eigenvalues
+#print axioms Cascade.ConditionalGaussianRisk.multidriver_gram_driver_span
+#print axioms Cascade.ConditionalGaussianRisk.gaussian_chi2_finite_iff
+#print axioms Cascade.ConditionalGaussianRisk.gaussian_square_ratio_integral
+#print axioms Cascade.ConditionalGaussianRisk.gaussian_square_ratio_mono_abs
+#print axioms Cascade.ConditionalGaussianRisk.gaussian_chi2_divergent
+
+/-! ## Complete audit coverage: `Cascade/Transforms/FunnelBasic.lean` (32) -/
+
+#print axioms Cascade.FunnelBasic.logAddExp_eq_log
+#print axioms Cascade.FunnelBasic.logAddExp_eq
+#print axioms Cascade.FunnelBasic.sigmoid_eq_logistic
+#print axioms Cascade.FunnelBasic.sigmoid_pos
+#print axioms Cascade.FunnelBasic.sigmoid_lt_one
+#print axioms Cascade.FunnelBasic.sigmoid_eq
+#print axioms Cascade.FunnelBasic.logSigma_none
+#print axioms Cascade.FunnelBasic.logSigma_some
+#print axioms Cascade.FunnelBasic.logSigma_closed_form
+#print axioms Cascade.FunnelBasic.logSigma_hasDerivAt
+#print axioms Cascade.FunnelBasic.contDiff_logSigma
+#print axioms Cascade.FunnelBasic.contDiff_muHat_foldl
+#print axioms Cascade.FunnelBasic.contDiff_muHat
+#print axioms Cascade.FunnelBasic.muHat_foldl_congr
+#print axioms Cascade.FunnelBasic.muHat_congr
+#print axioms Cascade.FunnelBasic.contDiff_update_of
+#print axioms Cascade.FunnelBasic.childSlot_spec
+#print axioms Cascade.FunnelBasic.childSlot_eq_none_iff
+#print axioms Cascade.FunnelBasic.foldl_update_apply
+#print axioms Cascade.FunnelBasic.inverse_apply
+#print axioms Cascade.FunnelBasic.idxOf_lt_of_prefix
+#print axioms Cascade.FunnelBasic.forward_prefix
+#print axioms Cascade.FunnelBasic.apply_solves
+#print axioms Cascade.FunnelBasic.solves_unique
+#print axioms Cascade.FunnelBasic.apply_eq_iff
+#print axioms Cascade.FunnelBasic.tnc_left_inverse
+#print axioms Cascade.FunnelBasic.tnc_right_inverse
+#print axioms Cascade.FunnelBasic.contDiff_forward_foldl
+#print axioms Cascade.FunnelBasic.contDiff_inverse_foldl
+#print axioms Cascade.FunnelBasic.contDiff_apply_top
+#print axioms Cascade.FunnelBasic.contDiff_inverse
+#print axioms Cascade.FunnelBasic.tnc_contDiff
+
+/-! ## Complete audit coverage: `Cascade/Transforms/FunnelDeriv.lean` (46) -/
+
+#print axioms Cascade.FunnelDeriv.updCLM_apply
+#print axioms Cascade.FunnelDeriv.hasFDerivAt_update
+#print axioms Cascade.FunnelDeriv.sum_update_mul
+#print axioms Cascade.FunnelDeriv.sum_mul_update
+#print axioms Cascade.FunnelDeriv.det_of_lower_wrt_list
+#print axioms Cascade.FunnelDeriv.locLin_apply
+#print axioms Cascade.FunnelDeriv.locLin_single
+#print axioms Cascade.FunnelDeriv.hasFDerivAt_locFoldl
+#print axioms Cascade.FunnelDeriv.hasFDerivAt_muHat
+#print axioms Cascade.FunnelDeriv.locFold_apply_of
+#print axioms Cascade.FunnelDeriv.locFold_pair
+#print axioms Cascade.FunnelDeriv.childSlot_spec
+#print axioms Cascade.FunnelDeriv.prod_childSlot
+#print axioms Cascade.FunnelDeriv.rowD_apply
+#print axioms Cascade.FunnelDeriv.E_apply_ne
+#print axioms Cascade.FunnelDeriv.DE_apply_ne
+#print axioms Cascade.FunnelDeriv.Phi_apply_not_mem
+#print axioms Cascade.FunnelDeriv.dPhi_apply_not_mem
+#print axioms Cascade.FunnelDeriv.Phi_parent
+#print axioms Cascade.FunnelDeriv.DE_single_ne
+#print axioms Cascade.FunnelDeriv.DE_single_self
+#print axioms Cascade.FunnelDeriv.good_of_idx
+#print axioms Cascade.FunnelDeriv.good_order
+#print axioms Cascade.FunnelDeriv.foldl_fwdStep
+#print axioms Cascade.FunnelDeriv.apply_eq
+#print axioms Cascade.FunnelDeriv.logDet_eq
+#print axioms Cascade.FunnelDeriv.Lsum_eq
+#print axioms Cascade.FunnelDeriv.hasDerivAt_sigma
+#print axioms Cascade.FunnelDeriv.hasFDerivAt_row
+#print axioms Cascade.FunnelDeriv.hasFDerivAt_E
+#print axioms Cascade.FunnelDeriv.hasFDerivAt_G
+#print axioms Cascade.FunnelDeriv.hasFDerivAt_Phi
+#print axioms Cascade.FunnelDeriv.hasFDerivAt_Lsum
+#print axioms Cascade.FunnelDeriv.fderiv_apply
+#print axioms Cascade.FunnelDeriv.dPhi_tri
+#print axioms Cascade.FunnelDeriv.dPhi_diag
+#print axioms Cascade.FunnelDeriv.vjpStep_none
+#print axioms Cascade.FunnelDeriv.vjpStep_some
+#print axioms Cascade.FunnelDeriv.step_pair
+#print axioms Cascade.FunnelDeriv.vjp_aux
+#print axioms Cascade.FunnelDeriv.det_eq
+#print axioms Cascade.FunnelDeriv.H_eq_exp_G
+#print axioms Cascade.FunnelDeriv.tnc_jacobian_triangular_of
+#print axioms Cascade.FunnelDeriv.tnc_det_of
+#print axioms Cascade.FunnelDeriv.tnc_logDet_of
+#print axioms Cascade.FunnelDeriv.tnc_vjp_of
+
+/-! ## Complete audit coverage: `Cascade/Transforms/GroupWhitening.lean` (9) -/
+
+#print axioms Cascade.Transforms.GroupWhitening.tendsto_weight_of_atTop
+#print axioms Cascade.Transforms.GroupWhitening.Edge.mid_update
+#print axioms Cascade.Transforms.GroupWhitening.Edge.ls_update
+#print axioms Cascade.Transforms.GroupWhitening.Edge.measurable_ls
+#print axioms Cascade.Transforms.GroupWhitening.Edge.measurable_mid
+#print axioms Cascade.Transforms.GroupWhitening.Edge.measurable_fwd
+#print axioms Cascade.Transforms.GroupWhitening.Edge.lintegral_affine
+#print axioms Cascade.Transforms.GroupWhitening.measurable_run
+#print axioms Cascade.Transforms.GroupWhitening.measurable_logDet
+
+/-! ## Complete audit coverage: `Cascade/Transforms/HiddenMarkov.lean` (10) -/
+
+#print axioms Cascade.Transforms.HiddenMarkov.toReal_forward
+#print axioms Cascade.Transforms.HiddenMarkov.scaled_nonneg
+#print axioms Cascade.Transforms.HiddenMarkov.scaled_term_eq_zero
+#print axioms Cascade.Transforms.HiddenMarkov.scaled_mul_adjoint
+#print axioms Cascade.Transforms.HiddenMarkov.prod_scale
+#print axioms Cascade.Transforms.HiddenMarkov.sum_dForward
+#print axioms Cascade.Transforms.HiddenMarkov.Within.mul
+#print axioms Cascade.Transforms.HiddenMarkov.Within.sum
+#print axioms Cascade.Transforms.HiddenMarkov.two_pow_eq_exp
+#print axioms Cascade.Transforms.HiddenMarkov.half_pow_eq_exp
+
+/-! ## Complete audit coverage: `Cascade/Transforms/IltTransport.lean` (8) -/
+
+#print axioms Cascade.Ilt.scale_pos
+#print axioms Cascade.Ilt.scale_ne_zero
+#print axioms Cascade.Ilt.xOf_eq
+#print axioms Cascade.Ilt.epsOf_xOf
+#print axioms Cascade.Ilt.xOf_epsOf
+#print axioms Cascade.Ilt.log_abs_det_diagonal_mul
+#print axioms Cascade.Ilt.hAt_update
+#print axioms Cascade.Ilt.hAt_pos
+
+/-! ## Complete audit coverage: `Cascade/Transforms/IntraLogSumExpAndTreeV06.lean` (5) -/
+
+#print axioms Cascade.Transforms.IntraLogSumExpAndTreeV06.temperedWeight_pos
+#print axioms Cascade.Transforms.IntraLogSumExpAndTreeV06.temperedWeight_sum_one
+#print axioms Cascade.Transforms.IntraLogSumExpAndTreeV06.temperedWeight_ratio_lifted
+#print axioms Cascade.Transforms.IntraLogSumExpAndTreeV06.Z_q_pos
+#print axioms Cascade.Transforms.IntraLogSumExpAndTreeV06.log_evidence_error_bound_no_trunc
+
+/-! ## Complete audit coverage: `Cascade/Transforms/IrDiscreteAndJetIdentities.lean` (2) -/
+
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.beta_last
+#print axioms Cascade.Transforms.IrDiscreteAndJetIdentities.beta_step
+
+/-! ## Complete audit coverage: `Cascade/Transforms/IrGraphPlannerIdentities.lean` (5) -/
+
+#print axioms Cascade.Transforms.IrGraphPlannerIdentities.sweepStep_subset
+#print axioms Cascade.Transforms.IrGraphPlannerIdentities.sweepStep_mono
+#print axioms Cascade.Transforms.IrGraphPlannerIdentities.sweepStep_iterate_subset
+#print axioms Cascade.Transforms.IrGraphPlannerIdentities.sweepStep_iterate_mono
+#print axioms Cascade.Transforms.IrGraphPlannerIdentities.sweepStep_iterate_fixpoint_of_eq
+
+/-! ## Complete audit coverage: `Cascade/Transforms/Normalization.lean` (34) -/
+
+#print axioms Cascade.Normalization.lintegral_ofReal_of_integral_eq
+#print axioms Cascade.Normalization.lintegral_ofReal_sum_mul
+#print axioms Cascade.Normalization.sqrt_pow_eq_rpow
+#print axioms Cascade.Normalization.lintegral_comp_affine
+#print axioms Cascade.Normalization.sqn_nonneg
+#print axioms Cascade.Normalization.continuous_sqn
+#print axioms Cascade.Normalization.integral_exp_neg_mul_sqn
+#print axioms Cascade.Normalization.lintegral_exp_neg_mul_sqn
+#print axioms Cascade.Normalization.gaussStd_pos
+#print axioms Cascade.Normalization.continuous_gaussStd
+#print axioms Cascade.Normalization.lintegral_gaussStd
+#print axioms Cascade.Normalization.integral_cauchy1
+#print axioms Cascade.Normalization.cauchyProd_pos
+#print axioms Cascade.Normalization.continuous_cauchyProd
+#print axioms Cascade.Normalization.lintegral_cauchyProd
+#print axioms Cascade.Normalization.lintegral_rpow_mul_exp_neg_mul_Ioi
+#print axioms Cascade.Normalization.studentT_nonneg
+#print axioms Cascade.Normalization.continuous_studentT
+#print axioms Cascade.Normalization.lintegral_studentT
+#print axioms Cascade.Normalization.components_normalized
+#print axioms Cascade.Normalization.comp5_eq_sum
+#print axioms Cascade.Normalization.mixF_nonneg
+#print axioms Cascade.Normalization.continuous_mixF
+#print axioms Cascade.Normalization.lintegral_mixF
+#print axioms Cascade.Normalization.mixW_nonneg
+#print axioms Cascade.Normalization.continuous_comp5
+#print axioms Cascade.Normalization.comp5_pos
+#print axioms Cascade.Normalization.lintegral_comp5
+#print axioms Cascade.Normalization.continuous_eps
+#print axioms Cascade.Normalization.continuous_chartDensity
+#print axioms Cascade.Normalization.chartDensity_pos
+#print axioms Cascade.Normalization.lintegral_chartDensity
+#print axioms Cascade.Normalization.q0_eq_sum
+#print axioms Cascade.Normalization.q0_density
+
+/-! ## Complete audit coverage: `Cascade/Transforms/ProgramFastReverse.lean` (1) -/
+
+#print axioms Cascade.Transforms.ProgramFastReverse.sigmoid_denom_pos
+
+/-! ## Complete audit coverage: `Cascade/Transforms/Pullback.lean` (14) -/
+
+#print axioms Cascade.Pullback.pullback_generic
+#print axioms Cascade.Pullback.affApply_eq_clm
+#print axioms Cascade.Pullback.affApply_hasFDerivAt
+#print axioms Cascade.Pullback.affApply_contDiff
+#print axioms Cascade.Pullback.affApply_bijective
+#print axioms Cascade.Pullback.det_toContinuousLinearMap_toLin'
+#print axioms Cascade.Pullback.clm_det_comp
+#print axioms Cascade.Pullback.frozen_hasFDerivAt
+#print axioms Cascade.Pullback.frozen_det
+#print axioms Cascade.Pullback.frozen_det_ne_zero
+#print axioms Cascade.Pullback.frozen_diffeo_of
+#print axioms Cascade.Pullback.pulledDensity_eq
+#print axioms Cascade.Pullback.pullback_measure_of
+#print axioms Cascade.Pullback.evidence_invariant_of
+
+/-! ## Complete audit coverage: `Cascade/Transforms/SchurCollapseV06.lean` (11) -/
+
+#print axioms Cascade.Transforms.SchurCollapseV06.symm_dotProduct_mulVec_comm
+#print axioms Cascade.Transforms.SchurCollapseV06.symm_quad_add
+#print axioms Cascade.Transforms.SchurCollapseV06.schur_complement_symm
+#print axioms Cascade.Transforms.SchurCollapseV06.hvp_colorVec_apply
+#print axioms Cascade.Transforms.SchurCollapseV06.cpr_hvp_zero_of_no_row_conflict
+#print axioms Cascade.Transforms.SchurCollapseV06.quadratic_grad_diff
+#print axioms Cascade.Transforms.SchurCollapseV06.quadratic_trapezoidal_residual_zero
+#print axioms Cascade.Transforms.SchurCollapseV06.unpeel_peel
+#print axioms Cascade.Transforms.SchurCollapseV06.peel_unpeel
+#print axioms Cascade.Transforms.SchurCollapseV06.affine_peel_hessian_symm
+#print axioms Cascade.Transforms.SchurCollapseV06.affine_peel_grad_pullback
+
+/-! ## Complete audit coverage: `Cascade/Transforms/Shear.lean` (35) -/
+
+#print axioms Cascade.Shear.foldl_update_add
+#print axioms Cascade.Shear.foldl_ite_add
+#print axioms Cascade.Shear.contDiff_update_fun
+#print axioms Cascade.Shear.mulVecCLM_apply
+#print axioms Cascade.Shear.toMatrix'_mulVecCLM
+#print axioms Cascade.Shear.dsum_congr
+#print axioms Cascade.Shear.dsum_smul
+#print axioms Cascade.Shear.contDiff_dsum
+#print axioms Cascade.Shear.delta_apply
+#print axioms Cascade.Shear.delta_eq
+#print axioms Cascade.Shear.delta_congr
+#print axioms Cascade.Shear.delta_smul
+#print axioms Cascade.Shear.delta_zero
+#print axioms Cascade.Shear.contDiff_delta
+#print axioms Cascade.Shear.differentiable_delta
+#print axioms Cascade.Shear.solveV_eq
+#print axioms Cascade.Shear.solveV_add_delta
+#print axioms Cascade.Shear.eq_of_add_delta_eq
+#print axioms Cascade.Shear.Qt_Q
+#print axioms Cascade.Shear.Qt_apply
+#print axioms Cascade.Shear.inverse_apply
+#print axioms Cascade.Shear.apply_inverse
+#print axioms Cascade.Shear.apply_eq_clm
+#print axioms Cascade.Shear.contDiff_shear
+#print axioms Cascade.Shear.contDiff_foldl_step
+#print axioms Cascade.Shear.contDiff_solveV
+#print axioms Cascade.Shear.contDiff_shearInverse
+#print axioms Cascade.Shear.hasFDerivAt_shear
+#print axioms Cascade.Shear.fderiv_delta_single
+#print axioms Cascade.Shear.fderiv_delta_zero
+#print axioms Cascade.Shear.det_fderiv_shear
+#print axioms Cascade.Shear.tqtm_origin
+#print axioms Cascade.Shear.tqtm_inverse
+#print axioms Cascade.Shear.tqtm_volume_preserving
+#print axioms Cascade.Shear.tqtm_square_form
+
+/-! ## Complete audit coverage: `Cascade/Transforms/SparsePredictor.lean` (1) -/
+
+#print axioms Cascade.Transforms.SparsePredictor.scatter_apply
+
+/-! ## Complete audit coverage: `Cascade/Transforms/StepSizeRefreshGuard.lean` (12) -/
+
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.clamp_ge_left
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.clamp_le_right
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.clamp_eq_self
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.clamp_mono
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.clamp_lt_of_lt
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.epsMin_pos
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.epsFloor_pos
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.epsMin_lt_epsFloor
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.epsFloor_lt_epsMax
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.epsMin_le_epsMax
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.logMin_le_logMax
+#print axioms Cascade.Transforms.StepSizeRefreshGuard.log_epsFloor_lt_logMax
+
+/-! ## Complete audit coverage: `Cascade/Transforms/TakahashiSelectedInverse.lean` (5) -/
+
+#print axioms Cascade.Transforms.TakahashiSelectedInverse.isUnit_det_of_lowerTriangular
+#print axioms Cascade.Transforms.TakahashiSelectedInverse.permMat_mul_transpose
+#print axioms Cascade.Transforms.TakahashiSelectedInverse.permMat_transpose_mul
+#print axioms Cascade.Transforms.TakahashiSelectedInverse.permMat_conj_apply
+#print axioms Cascade.Transforms.TakahashiSelectedInverse.sum_perm_sign_prod_erase_eq_adjugate
