@@ -18,23 +18,25 @@ This module closes the dependent-chain soundness gaps left open by `BasinEvidenc
    `upperBet_two_duplicated_fails`): on a 4-point probability space satisfying
    `MarginalSample`, exponent `1` is a valid `EValue` while exponent `2` strictly violates
    `EValue` (both Bochner integral and `ENNReal` Lebesgue integral exceed `1`). This
-   formalizes why within-chain `bulk_ess > 1` must not be plugged into `upperBet`.
-2. **Held-out / frozen-reference requirement (`givenFit_eValue`,
+   refutes exponent `2` on a dependent chain and shows that `MarginalSample` alone
+   provides no general exponent-inflation guarantee (no specific ESS estimator is analyzed).
+2. **Held-out / frozen-reference soundness (`givenFit_eValue`,
    `pilotFrozen_from_prod_evalue`, `splitChainCrossFit_from_prod_evalue`,
    `frozen_reference_valid`, `crossfit_reference_bias_counterexample`):**
-   Constructive Fubini proofs show that fitting the reference on an independent pilot
-   space or on a disjoint independent chain fold yields an unconditional `EValue`.
-   Conversely, fitting the reference density `q` on the same dependent chain breaks
-   `EValue` even at exponent `1` and exact target marginal (exact expectation
-   `4200 / 3971 > 1`), whereas freezing the same reference family on an independent pilot
-   draw restores `EValue`.
+   Constructive Fubini proofs show that when a score is conditionally a valid `EValue`
+   given a fit on an independent pilot space or disjoint independent chain fold,
+   integrating over the fit yields an unconditional `EValue`. Conversely, fitting the
+   reference density `q` on the same dependent chain can break `EValue` even at
+   exponent `1` and exact target marginal (by violating `MarginalSample.bridge`, with
+   exact expectation `4200 / 3971 > 1`), whereas freezing the same reference family on an
+   independent pilot draw restores `EValue`.
 3. **Multi-chain independent product `EValue` for arbitrarily autocorrelated chains
    (`EValue.prod_indep`, `upperBet_indep_chains_product_evalue`,
    `upperTest_indep_chains_product_evalue`, `prod_upperTest_indep_chains_evalue`,
    `chain_product_upperBet_valid`, `indepChains_upperBet_bias_budget`,
    `indepChains_upperBet_biased_evalue`, `indepChains_unmixed_fails`):**
-   Recovers `K`-fold statistical power across `K` mutually independent MCMC chains
-   (each internally arbitrarily autocorrelated, exponent `1` per chain) in both:
+   Permits multiplying `K` chain contributions at exponent `1` each across `K` mutually
+   independent chains (each internally arbitrarily autocorrelated) in both:
    - the per-chain independent-reference product `∏ k : Fin K, upperBet (Q k) (P k) 1 a Z`
      (valid even for unmixed heterogeneous basins via `min` inside each `upperBet`), and
    - the shared-reference `K`-chain product `upperBetIndepChains Q P a Z` at common scale
@@ -321,7 +323,8 @@ On `duplicatedMu` (satisfying `MarginalSample` with exact target marginal and fr
 reference), raising the exponent from `1` to `2` strictly violates `EValue`:
 both the Bochner integral and `ENNReal` Lebesgue integral exceed `1` (the single atom
 `(false, false)` already contributes `(1/512) * (274625/512) = 274625/262144 > 1`).
-Formalizes why `bulk_ess > 1` cannot be plugged into `upperBet` on a single autocorrelated chain. -/
+Refutes exponent `2` on this duplicated-draw example, showing that `MarginalSample` alone
+provides no general exponent-inflation guarantee (no specific ESS estimator is analyzed here). -/
 theorem upperBet_two_duplicated_fails :
     1 < ∫ ω, upperBet duplicatedQ duplicatedP 2 (1 / 64) 1 ω ∂duplicatedMu ∧
     1 < ∫⁻ ω, ENNReal.ofReal (upperBet duplicatedQ duplicatedP 2 (1 / 64) 1 ω) ∂duplicatedMu ∧
@@ -447,8 +450,9 @@ theorem pilotFrozen_from_prod_evalue
 /-- **Constructive cross-chain split cross-fitting (`splitChainCrossFit_from_prod_evalue`):**
 When two disjoint chain folds (`Ω_A`, `Ω_B`) are mutually independent (with independent
 reference noise `Ω_UA`, `Ω_UB`), Fold 1 fits on `Ω_A` and scores `Ω_B × Ω_UB`, while Fold 2
-fits on `Ω_B` and scores `Ω_A × Ω_UA`. Averaging `(E₁ + E₂) / 2` yields an unconditional
-`EValue` with zero within-chain autocorrelation leakage. -/
+fits on `Ω_B` and scores `Ω_A × Ω_UA`. Provided each fold's score is conditionally a valid
+`EValue` on its held-out fold (`hcond₁`, `hcond₂`), averaging `(E₁ + E₂) / 2` yields an
+unconditional `EValue`. -/
 theorem splitChainCrossFit_from_prod_evalue
     {Ω_A Ω_B Ω_UA Ω_UB : Type*}
     [MeasurableSpace Ω_A] [MeasurableSpace Ω_B]
@@ -648,7 +652,9 @@ def crossfitP : Unit → Ratios (Bool × Bool) := fun _ =>
 /-- **Same-chain cross-fit reference bias counterexample (`crossfit_reference_bias_counterexample`):**
 Even at exponent `n = 1` with exact target marginal `x ~ p = Uniform(Bool)` and an exact
 full-support normalized reference family `q_x`, fitting `q_x` on the same dependent chain
-breaks `MarginalSample.separate` and strictly violates `EValue`:
+violates `MarginalSample.bridge` (at `c = 1/2`, `(Z / c) * B(c) = 18 / 19 > 118 / 209 = A(c)`,
+even though `crossfitP.r` is identically `5 / 9` and hence trivially independent of `crossfitQ.r`)
+and strictly violates `EValue`:
 `E[upperBet crossfitQ crossfitP 1 (1/2) 1] = 4200 / 3971 > 1` (≈ `1.058`). -/
 theorem crossfit_reference_bias_counterexample :
     (∫ ω, upperBet crossfitQ crossfitP 1 (1 / 2) 1 ω ∂crossfitMu) = 4200 / 3971 ∧
@@ -994,10 +1000,12 @@ theorem upperBetIndepChains_mono (Q : Ratios Ω) (P : κ → Ratios Ω) {a Z W :
     rw [div_le_div_iff₀ (by positivity) (by positivity)]
     nlinarith
 
-/-- Mutual independence of the reference vector `Q` and the `K` chains `P : κ → Ratios Ω`
-(with zero independence assumption among draws *within* any chain `P k`), paired with
-each chain's time-averaged bridge mean `B k c` and an explicit burn-in bias budget `η ≥ 0`.
-Set `η = 0` for the exact stationary case (`IndepChainsMarginalSample`). -/
+/-- Mutual independence of the transformed reference factor and the `K` per-chain score factors
+(derivable from raw-vector mutual independence via `chainsIndep_of_raw_iIndepFun`, with zero
+independence assumption among draws *within* any chain `P k`), paired with each chain's
+time-averaged bridge mean `B k c` and an explicit one-sided average bridge slack `η ≥ 0`.
+Set `η = 0` for the zero-slack average bridge condition (`IndepChainsMarginalSample`, which
+imposes `(∑ k, B k c) / K ≤ (c / Z) * A c` rather than stationarity itself). -/
 structure BiasedIndepChainsSample (μ : Measure Ω) (Q : Ratios Ω) (P : κ → Ratios Ω)
     (Z η : ℝ) where
   eta_nonneg : 0 ≤ η
@@ -1062,7 +1070,8 @@ theorem chainsIndep_of_raw_iIndepFun {μ : Measure Ω} {Q : Ratios Ω} {P : κ �
     | some k => simp [g, hpEq]
   rwa [hfun] at hcomp
 
-/-- Exact stationary specialization (`η = 0`): `IndepChainsMarginalSample`. -/
+/-- Zero-slack specialization (`η = 0`): `IndepChainsMarginalSample` imposes the one-sided
+average bridge inequality `(∑ k, B k c) / K ≤ (c / Z) * A c` (not stationarity itself). -/
 abbrev IndepChainsMarginalSample (μ : Measure Ω) (Q : Ratios Ω) (P : κ → Ratios Ω) (Z : ℝ) :=
   BiasedIndepChainsSample μ Q P Z 0
 
@@ -1224,9 +1233,9 @@ theorem indepChains_upperBet_bias_budget {Q : Ratios Ω} {P : κ → Ratios Ω} 
   exact ((integral_mono hint_bet hprod_int hdom).trans_eq hprod_eq).trans hprod_le
 
 /-- **Exact `K`-chain product `EValue` (`chain_product_upperBet_valid`):**
-When `η = 0` (`IndepChainsMarginalSample`), `upperBetIndepChains Q P a Z` is a genuine
-`EValue` earning full `K`-fold power across `K` mutually independent chains with arbitrary
-within-chain autocorrelation. -/
+Under `IndepChainsMarginalSample` (`η = 0`), `upperBetIndepChains Q P a Z` is a genuine
+`EValue` multiplying `K` chain contributions at exponent `1` each across `K` mutually
+independent chains with arbitrary within-chain autocorrelation. -/
 theorem chain_product_upperBet_valid {Q : Ratios Ω} {P : κ → Ratios Ω} {Z a : ℝ}
     (s : IndepChainsMarginalSample μ Q P Z) (hZ : 0 < Z) (ha : a ∈ Set.Ioo (0 : ℝ) 1) :
     EValue μ (upperBetIndepChains Q P a Z) := by
@@ -1322,9 +1331,11 @@ theorem unmix_one_valid :
 
 /-- **Exact unmixed boundary counterexample (`indepChains_unmixed_fails`):**
 On the same unmixed two-chain basin (`w = (9/10, 1/10)`), shared-reference `upperBetIndepChains`
-has exact expectation `159068 / 136161 > 1` (≈ `1.168`), refuting `EValue`. Proves why
-unmixed heterogeneous basins require `min_k` (`upperBet ... 1`) rather than shared-reference
-`∏_k` unless chains have uniform `1/K` average bridge coverage. -/
+has exact expectation `159068 / 136161 > 1` (≈ `1.168`), refuting `EValue`. This shows that
+weighted `MarginalSample` alone does not guarantee validity of shared-reference
+`upperBetIndepChains`; uniform `1/K` average bridge coverage (`IndepChainsMarginalSample`) is a
+sufficient condition for `upperBetIndepChains`, whereas `min_k` (`upperBet ... 1`) remains
+valid under weighted `MarginalSample`. -/
 theorem indepChains_unmixed_fails :
     (∫ b, upperBetIndepChains unmixQ unmixP (1 / 2) 1 b ∂duplicatedMuQ) = 159068 / 136161 ∧
     ¬ EValue duplicatedMuQ (upperBetIndepChains unmixQ unmixP (1 / 2) 1) := by
