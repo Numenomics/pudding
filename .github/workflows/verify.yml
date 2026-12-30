@@ -152,7 +152,14 @@ jobs:
 
       - name: Build Lean libraries
         working-directory: lean
-        run: lake build Cascade Foundations Sbi
+        run: |
+          set -euo pipefail
+          build_log="${RUNNER_TEMP}/lake_build.log"
+          lake build Cascade Foundations Sbi 2>&1 | tee "${build_log}"
+          if grep -nE -e "uses 'sorry'" -e 'uses `sorry`' -e '\bsorryAx\b' "${build_log}"; then
+            echo "ERROR: Lean build output reported sorry / sorryAx usage" >&2
+            exit 1
+          fi
 
       - name: Run axiom audit and verify standard-only axioms
         working-directory: lean
