@@ -18,6 +18,10 @@ import NumenomicsPPL.SoaReversibility
 import NumenomicsPPL.BijectorStability
 import NumenomicsPPL.WienerSurvival
 import NumenomicsPPL.AlgRewrite
+import NumenomicsPPL.HoistedGramHsgp
+import NumenomicsPPL.WoodburyMatVecDot
+import NumenomicsPPL.TridiagonalSsm
+import NumenomicsPPL.HmmTimeVarying
 
 /-!
 # NumenomicsPPL axiom audit
@@ -530,3 +534,95 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.scale_cancellation_evidence
 #print axioms NumenomicsPPL.witness_sicm_group_quadratic
 #print axioms NumenomicsPPL.witness_hoisted_gram_and_scale_cancel
+
+-- HoistedGramHsgp (Part A: hoisted-Gram dynamic-scale & whitened primal HSGP collapse)
+#print axioms NumenomicsPPL.logQuadMv_marginalLogZPosDef_eq_of_cholesky
+#print axioms NumenomicsPPL.logQuadMv_posDef_eval_eq
+#print axioms NumenomicsPPL.logQuadMv_posDef_exp_eval_eq
+#print axioms NumenomicsPPL.logQuadMv_posDef_lintegral_eq
+#print axioms NumenomicsPPL.measurable_matrix_inv_entry
+#print axioms NumenomicsPPL.isMarkovKernel_posDefGaussKernel
+#print axioms NumenomicsPPL.logQuadMv_posDef_sound
+#print axioms NumenomicsPPL.hsgp_hoisted_residual_sq_eq
+#print axioms NumenomicsPPL.hsgp_hoisted_loglik_eq
+#print axioms NumenomicsPPL.hsgp_hoisted_joint_logQuad_eq
+#print axioms NumenomicsPPL.hsgp_offset_joint_logQuad_eq
+#print axioms NumenomicsPPL.hsgp_offset_const_eq_hoisted
+#print axioms NumenomicsPPL.hsgpPrec_symm
+#print axioms NumenomicsPPL.hsgpPrec_posDef
+#print axioms NumenomicsPPL.hsgpNonCenteredPrec_posDef
+#print axioms NumenomicsPPL.hsgp_nonCentered_joint_logQuad_eq
+#print axioms NumenomicsPPL.hsgp_nonCentered_prec_congruence
+#print axioms NumenomicsPPL.hsgp_nonCentered_conditional_equiv
+#print axioms NumenomicsPPL.hsgp_whitened_logDet_and_quad_cancel
+#print axioms NumenomicsPPL.hsgp_nonCentered_marginalLogZ_eq
+#print axioms NumenomicsPPL.hsgp_hoisted_collapse_sound
+#print axioms NumenomicsPPL.hsgp_offset_collapse_sound
+#print axioms NumenomicsPPL.hsgp_whitened_collapse_sound
+#print axioms NumenomicsPPL.hsgp_hoisted_collapse_evidence
+
+-- WoodburyMatVecDot (Part B: dynamic-scale low-rank Woodbury MatVecDot collapse)
+#print axioms NumenomicsPPL.woodburyCov_posDef
+#print axioms NumenomicsPPL.woodburyPrec_posDef
+#print axioms NumenomicsPPL.woodbury_prec_mul_gain
+#print axioms NumenomicsPPL.woodbury_matVecDot_inv
+#print axioms NumenomicsPPL.woodbury_matVecDot_det
+#print axioms NumenomicsPPL.woodbury_matVecDot_logDet
+#print axioms NumenomicsPPL.woodbury_matVecDot_quadForm
+#print axioms NumenomicsPPL.woodbury_matVecDot_mode_eq
+#print axioms NumenomicsPPL.woodbury_matVecDot_joint_eq_logQuad
+#print axioms NumenomicsPPL.woodbury_matVecDot_marginalLogZ_eq
+#print axioms NumenomicsPPL.woodbury_matVecDot_pdf_factorization
+#print axioms NumenomicsPPL.woodbury_matheron_map
+#print axioms NumenomicsPPL.woodburyMatheronKernel_apply
+#print axioms NumenomicsPPL.isMarkovKernel_woodburyMatheronKernel
+#print axioms NumenomicsPPL.woodbury_matVecDot_sound
+#print axioms NumenomicsPPL.woodbury_matVecDot_marginal_eq_dense
+#print axioms NumenomicsPPL.woodbury_matVecDot_evidence
+
+-- TridiagonalSsm (Part C: tridiagonal Gaussian SSM collapse with arbitrary missing mask)
+#print axioms NumenomicsPPL.ssmObsWeight_nonneg
+#print axioms NumenomicsPPL.ssm_masked_indep_of_missing_y
+#print axioms NumenomicsPPL.ssmPrecision_symm
+#print axioms NumenomicsPPL.ssmPrecision_tridiagonal
+#print axioms NumenomicsPPL.ssmPrecision_diag_castSucc
+#print axioms NumenomicsPPL.ssmPrecision_diag_last
+#print axioms NumenomicsPPL.ssmPrecision_subdiag
+#print axioms NumenomicsPPL.ssmPrecision_superdiag
+#print axioms NumenomicsPPL.ssmUnitBidiag_det
+#print axioms NumenomicsPPL.ssmUnitBidiag_mulVec
+#print axioms NumenomicsPPL.ssmPrecision_eq_congruence
+#print axioms NumenomicsPPL.ssmPrecision_quadForm_eq_sos
+#print axioms NumenomicsPPL.ssmPrecision_posDef
+#print axioms NumenomicsPPL.ssm_weighted_logDensity_eq_logQuad
+#print axioms NumenomicsPPL.ssm_masked_logDensity_eq_logQuad
+#print axioms NumenomicsPPL.ssmFilteredPrec_pos
+#print axioms NumenomicsPPL.ssmCholPivot_pos
+#print axioms NumenomicsPPL.ssmCholPivot_zero
+#print axioms NumenomicsPPL.ssmCholPivot_step
+#print axioms NumenomicsPPL.ssmChol_lowerBidiag
+#print axioms NumenomicsPPL.ssmChol_lowerTriangular
+#print axioms NumenomicsPPL.ssmChol_diag_pos
+#print axioms NumenomicsPPL.ssmChol_mul_transpose
+#print axioms NumenomicsPPL.ssmChol_zero_fill_identity_order
+#print axioms NumenomicsPPL.ssmChol_det_and_logDet
+#print axioms NumenomicsPPL.tridiag_takahashi_band_recursion
+#print axioms NumenomicsPPL.ssm_takahashi_band_recursion
+#print axioms NumenomicsPPL.tridiag_trace_eq_band_sum
+#print axioms NumenomicsPPL.tridiag_logMarginal_hasDerivAt
+#print axioms NumenomicsPPL.ssmMarginalLogZ_eq_posDef
+#print axioms NumenomicsPPL.ssm_collapse_sound
+#print axioms NumenomicsPPL.ssm_masked_collapse_sound
+#print axioms NumenomicsPPL.ssm_masked_collapse_evidence
+
+-- HmmTimeVarying (Part D: time-inhomogeneous discrete HMM SoundRewrite + FFBS)
+#print axioms NumenomicsPPL.hmmJointWeightTimeVarying_const_eq
+#print axioms NumenomicsPPL.hmmForwardVecTimeVarying_const_eq
+#print axioms NumenomicsPPL.hmmJointWeightTimeVarying_snoc
+#print axioms NumenomicsPPL.hmm_timeVarying_forward_vec_eq_sum
+#print axioms NumenomicsPPL.hmm_timeVarying_forward_eq_sum
+#print axioms NumenomicsPPL.measurable_hmmJointWeightTimeVarying
+#print axioms NumenomicsPPL.hmm_timeVarying_marginal_sound
+#print axioms NumenomicsPPL.hmm_timeVarying_marginal_fiberwise
+#print axioms NumenomicsPPL.hmm_timeVarying_forward_mul_ffbsCondProb
+#print axioms NumenomicsPPL.hmm_timeVarying_ffbs_factorization
