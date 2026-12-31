@@ -100,15 +100,15 @@ jobs:
           key: ${{ steps.export-key.outputs.key }}
 
   paranoid-comparator-shard:
-    # 11 shards -> 3-4 specs per shard (timed DiscoveryScreen --paranoid at ~4m45s cold on 2 vCPUs).
-    name: "Paranoid Comparator (Shard ${{ matrix.shard }}/11)"
+    # 12 shards -> 1-5 specs per shard, LPT-balanced by SPEC_RUNTIME_WEIGHTS (min 253s / max 270s).
+    name: "Paranoid Comparator (Shard ${{ matrix.shard }}/12)"
     needs: [comparator-prepare]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -177,11 +177,11 @@ jobs:
           EXPORTS_CACHE_HIT: ${{ steps.cache-exports.outputs.cache-hit }}
         run: |
           set -euo pipefail
-          args=(--repo-root "${GITHUB_WORKSPACE}" --paranoid --shard "${SHARD}/11" --jobs 2 --timeout 1800)
+          args=(--repo-root "${GITHUB_WORKSPACE}" --paranoid --shard "${SHARD}/12" --jobs 2 --timeout 1800)
           if [ "${EXPORTS_CACHE_HIT}" = "true" ]; then
             args+=(--challenge-export-dir /tmp/comparator-exports)
           else
-            echo "::warning::Base challenge exports cache missed in paranoid shard ${SHARD}/11; falling back to local worktree export"
+            echo "::warning::Base challenge exports cache missed in paranoid shard ${SHARD}/12; falling back to local worktree export"
           fi
           python3 -I -B comparator/verify.py "${args[@]}"
 

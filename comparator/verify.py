@@ -1417,7 +1417,10 @@ def select_shard(
 
 # Empirical CI replay durations (seconds on ubuntu-latest) used to balance shards.
 SPEC_RUNTIME_WEIGHTS: dict[str, int] = {
+    "PplKroneckerGpV010.json": 260,
+    "PplV010StructuralPasses.json": 166,
     "PplTridiagonalSsm.json": 135,
+    "PplV010OmelyanSymplectic.json": 131,
     "PplDenseGp.json": 117,
     "SbiPrismSupportBijection.json": 112,
     "PplTruncCensSoundness.json": 110,

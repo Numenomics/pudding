@@ -1,19 +1,20 @@
 # Comparator checks for Cascade, NumenomicsPPL, Sbi, and the referee
 
-The 42 JSON files list 1,131 proved theorem names (104 original Cascade and
+The 45 JSON files list 1,250 proved theorem names (104 original Cascade and
 Referee v2 theorems, 196 Cascade v0.6/v0.6.3 theorems, 27 Cascade v0.7.0
 theorems, 42 on basin evidence, 24 on coordinate symmetries, 2 on windows
 that the draws chose, 23 on children with a scale each, 12 on
 straight-line programs in batches, 14 on hidden Markov chains, 120 on
 skipping randomized WALNUTS and variable-depth stopped doubling trees, 46 on
-general-metric SPD and palindromic `OmelyanMn2` skipping WALNUTS, 464 across
+general-metric SPD and palindromic `OmelyanMn2` skipping WALNUTS, 583 across
 `NumenomicsPPL` modules — `LogQuad` (25), `DenseGp` (8), `AlgRewrite` (39),
 `HmmMarginal` (16), `HoistedGramHsgp` (24), `WoodburyMatVecDot` (17),
 `TridiagonalSsm` (33), `HmmTimeVarying` (10), `LoweringAlgebraV09` (43),
 `V010MixtureImhSuwaTodo` (22), `V010MamsGuard` (26), `V010EllipticalAsis`
-(34), `BijectorsV010` (83), `TruncCensSoundness` (39), and
-`DistributionsV010` (45) — plus 57 across flagship `Sbi` modules —
-`Calibration` (17), `Pfn.Core` (15), and `Prism.SupportBijection` (25)). Every
+(34), `BijectorsV010` (83), `TruncCensSoundness` (39), `DistributionsV010`
+(45), `V010StructuralPasses` (55), `KroneckerGpV010` (32), and
+`V010OmelyanSymplectic` (32) — plus 57 across flagship `Sbi` modules —
+`Calibration` (17), `Pfn.Core` (15), and `Prism.SupportBijection` (25)). Across the full `lean/src/` audit manifest, these 1,250 pinned theorems sit inside **4,900 audited `lean/src/` declarations** (`Cascade` 3,058, `Foundations` 690, `Sbi` 131 + 61, `NumenomicsPPL` 960; **3,650** outside comparator coverage); separately from the `lean/src/` comparator manifest, [`../lean/plan/NumenomicsPlan/Audit.lean`](../lean/plan/NumenomicsPlan/Audit.lean) audits **123 declarations** (`20` `--require-decl`, `61` `plan_validator` fixture checks in `.github/workflows/verify-ppl.yml`), for **5,023** combined audited declarations. Every
 spec pairs a separate statement-only challenge
 module (`ComparatorChallenges.<Name>` under
 [`../lean/challenges/ComparatorChallenges/`](../lean/challenges/ComparatorChallenges/))
@@ -34,22 +35,23 @@ with its proved `solution_module` under `lean/src/`:
 
 In Lean `v4.37.0`:
 
-- **4 of 42** challenge files (`DiscoveryScreen`, `IntraLogSumExpAndTreeV06`,
+- **4 of 45** challenge files (`DiscoveryScreen`, `IntraLogSumExpAndTreeV06`,
   `RefereeRisk`, `SbiPrismSupportBijection`) use `module` + `public import` +
   `@[expose] public section`.
-- **5 of 42** (`MultiChartTailBridge`, `MultiDriverCgtt`, `SbiCalibration`,
+- **5 of 45** (`MultiChartTailBridge`, `MultiDriverCgtt`, `SbiCalibration`,
   `SplitHarmonicWindow`, `WalnutsNutsBridge`) use legacy `import` because
   `Cascade.Specs.*` are not yet Lean `module` files (`cannot import non-module
   ... from module`).
-- **33 of 42** (`AdaptiveWalnutsV06`, `AntitheticDefensiveV06`, `BasinEvidence`,
+- **36 of 45** (`AdaptiveWalnutsV06`, `AntitheticDefensiveV06`, `BasinEvidence`,
   `CascadeV070`, `ChildFunnels`, `CoordinateSymmetry`,
   `FactorizedLiftAndFrozenIsV06`, `HiddenMarkov`, `MultiParentFunnelAndBasinV06`,
   `PplAlgRewrite`, `PplBijectorsV010`, `PplDenseGp`, `PplDistributionsV010`,
-  `PplHmmMarginal`, `PplHmmTimeVarying`, `PplHoistedGramHsgp`, `PplLogQuad`,
-  `PplLoweringAlgebraV09`, `PplTridiagonalSsm`, `PplTruncCensSoundness`,
-  `PplV010EllipticalAsis`, `PplV010MamsGuard`, `PplV010MixtureImhSuwaTodo`,
-  `PplWoodburyMatVecDot`, `PrincipledFixesV063`, `SbiPfnCore`,
-  `SchurCollapseV06`, `SelectedWindow`, `SharpTruncatedTvV06`,
+  `PplHmmMarginal`, `PplHmmTimeVarying`, `PplHoistedGramHsgp`,
+  `PplKroneckerGpV010`, `PplLogQuad`, `PplLoweringAlgebraV09`,
+  `PplTridiagonalSsm`, `PplTruncCensSoundness`, `PplV010EllipticalAsis`,
+  `PplV010MamsGuard`, `PplV010MixtureImhSuwaTodo`, `PplV010OmelyanSymplectic`,
+  `PplV010StructuralPasses`, `PplWoodburyMatVecDot`, `PrincipledFixesV063`,
+  `SbiPfnCore`, `SchurCollapseV06`, `SelectedWindow`, `SharpTruncatedTvV06`,
   `SkippingWalnuts`, `SkippingWalnutsGeneralMetric`, `StraightLine`,
   `StructuralPassAndContractV06`) use
   legacy `import`, either because Lean `v4.37.0` computes a different
@@ -60,7 +62,7 @@ In Lean `v4.37.0`:
   `NumenomicsPPL.*`, `Sbi.*`, or Mathlib modules.
 - **Direct `lake comparator` note for `MultiDriverCgtt.json`, `PplDenseGp.json`,
   `PplHmmMarginal.json`, `PplHoistedGramHsgp.json`, `PplTridiagonalSsm.json`,
-  and `PplWoodburyMatVecDot.json`**: `36/42` specs pass direct comparison against
+  and `PplWoodburyMatVecDot.json`**: `39/45` specs pass direct comparison against
   `ComparatorChallenges.*`. These six specs pass pinned base-ref verification
   (`verify.py`), while direct comparison against `ComparatorChallenges.*` fails
   solely because a `def`'s `Prop` field or theorem statement calls a `private lemma`
@@ -221,6 +223,9 @@ from `"solution_module"`) and is pinned in [`baseline.json`](baseline.json).
 | [`PplBijectorsV010.json`](PplBijectorsV010.json) | `NumenomicsPPL.BijectorsV010` ([source](../lean/src/NumenomicsPPL/BijectorsV010.lean)) | 83 | `PositiveOrdered` cumulative-exp bijection and lower-triangular log-Jacobian; orthonormal Helmert `ZeroSum` and plated `zero_sum` isometry/surjectivity; rectangular/square `SpdChol` and exact composite Bartlett `Spd` (`L Lᵀ`) Fréchet derivative and log-Jacobian; `UnitVector` `O(K)`-invariant Gaussian pushforward; vector `LowerExp`, `UpperNegExp`, and `IntervalLogit` bijections and log-Jacobians |
 | [`PplTruncCensSoundness.json`](PplTruncCensSoundness.json) | `NumenomicsPPL.TruncCensSoundness` ([source](../lean/src/NumenomicsPPL/TruncCensSoundness.lean)) | 39 | Truncated measure normalization, density representation, support-aware clamping, `brms` lower-truncation product shift, and `HasDerivAt`; `ExactNorm` vs `UpToConstant` counterexample and parameter-dependent truncation ratio bias; right/left/interval censoring `FiberwiseSoundRewrite` marginalization; incomplete gamma complement and incomplete beta reflection identities |
 | [`PplDistributionsV010.json`](PplDistributionsV010.json) | `NumenomicsPPL.DistributionsV010` ([source](../lean/src/NumenomicsPPL/DistributionsV010.lean)) | 45 | `MvStudentT` vs `MvStudentTChol` determinant, Mahalanobis, and log-density equivalence; `BetaProportion` log-density, mean, and variance; `Logistic`, `Gumbel`, and `Pareto` exact CDF/CCDF, unit integrals, and tail-stable log-densities; zero-inflated and hurdle PMF normalization plus untruncated-hurdle counterexample |
+| [`PplV010StructuralPasses.json`](PplV010StructuralPasses.json) | `NumenomicsPPL.V010StructuralPasses` ([source](../lean/src/NumenomicsPPL/V010StructuralPasses.lean)) | 55 | Non-Gaussian conjugacy (`Beta–Binomial` plated `FiberwiseSoundRewrite`, single/plated `Gamma–Poisson` `NegBin` `FiberwiseSoundRewrite`, `Dirichlet–Multinomial` Bayes and log-density factorization); automatic thin-QR and Stan scaled-QR orthogonalization (`SoundRewrite`, upper-triangular `log |det R⁻¹|`); Helmert intercept-mean collapse (`FiberwiseSoundRewrite`) and data-informed partial centering (`α : Fin G → ℝ`, hierarchical `SoundRewrite`) |
+| [`PplKroneckerGpV010.json`](PplKroneckerGpV010.json) | `NumenomicsPPL.KroneckerGpV010` ([source](../lean/src/NumenomicsPPL/KroneckerGpV010.lean)) | 32 | Separable 2D Kronecker GP (`K₁ ⊗ₖ K₂ + σ² • 1`) spectral diagonalization, strict SPD, exact inverse, `det`, `log det`, spectral quadratic form, and `O(n₁ n₂ (n₁ + n₂))` matrix-sandwich contraction; periodic kernel PSD/PD; Gaussian scale-mixture integral identities and Matérn-1/2 (OU), Matérn-3/2, and Matérn-5/2 kernel PSD/PD in arbitrary dimension `d` and 1D |
+| [`PplV010OmelyanSymplectic.json`](PplV010OmelyanSymplectic.json) | `NumenomicsPPL.V010OmelyanSymplectic` ([source](../lean/src/NumenomicsPPL/V010OmelyanSymplectic.lean)) | 32 | Palindromic 5-stage Omelyan–Mryglod–Folk (`MN2`) integrator momentum-flip time-reversibility, Lebesgue volume preservation, canonical symplectic 2-form preservation (`HasFDerivAt`), and pointwise + phase-space integral Boltzmann skew detailed balance under the symmetric `|ΔH| ≤ B` divergence guard; warmup-only `C3-A3` sharpness-gate (`ESS + ASIS` vs `WALNUTS`) stationarity preservation vs state-dependent switching counterexample |
 | [`SbiCalibration.json`](SbiCalibration.json) | `Sbi.Calibration` ([source](../lean/src/Sbi/Calibration.lean)) | 17 | Split conformal calibration order-statistic equivalence, rank bounds, and exchangeable finite-sample coverage; CAP defensive importance sampling weight bounds, unbiased evidence estimation, and second-moment bound; exact square-root allocation law and integer step optimality |
 | [`SbiPfnCore.json`](SbiPfnCore.json) | `Sbi.Pfn.Core` ([source](../lean/src/Sbi/Pfn/Core.lean)) | 15 | Prior-fitted network conditional log-score optimality, set-prediction equivariance, epistemic projectivity and covariance sum, bar-distribution density/CDF/quantile law, partition log-regret, CRPS linear/Lomax wings, positive-affine predictive invariance, dyadic anchor simplex/ticket/rank, integer TV, omitted-family TV, and balanced coupling marginal preservation |
 | [`SbiPrismSupportBijection.json`](SbiPrismSupportBijection.json) | `Sbi.Prism.SupportBijection` ([source](../lean/src/Sbi/Prism/SupportBijection.lean)) | 25 | Smooth support coordinate `Chart` monotonicity, bijectivity, inverse derivative, and normalized density pushforward; logistic-box, exp-shift, upper-shift, and affine charts with log-Jacobians and stable softplus; clamping non-injectivity, unnormalized truncation bias, raw evidence bias, common-factor cancellation, and Gaussian/chart witnesses |
