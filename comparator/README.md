@@ -14,7 +14,7 @@ general-metric SPD and palindromic `OmelyanMn2` skipping WALNUTS, 583 across
 (34), `BijectorsV010` (83), `TruncCensSoundness` (39), `DistributionsV010`
 (45), `V010StructuralPasses` (55), `KroneckerGpV010` (32), and
 `V010OmelyanSymplectic` (32) — plus 57 across flagship `Sbi` modules —
-`Calibration` (17), `Pfn.Core` (15), and `Prism.SupportBijection` (25)). Across the full `lean/src/` audit manifest, these 1,250 pinned theorems sit inside **4,900 audited `lean/src/` declarations** (`Cascade` 3,058, `Foundations` 690, `Sbi` 131 + 61, `NumenomicsPPL` 960; **3,650** outside comparator coverage); alongside `lean/src/`, [`../lean/plan/NumenomicsPlan/Audit.lean`](../lean/plan/NumenomicsPlan/Audit.lean) audits **124 declarations** (`20` `--require-decl`, `66` `plan_validator` fixture checks in `.github/workflows/verify-ppl.yml`, and 6-kernel replay in `.github/workflows/paranoid.yml`), for **5,024** combined audited declarations. Every
+`Calibration` (17), `Pfn.Core` (15), and `Prism.SupportBijection` (25)). Across the full `lean/src/` audit manifest, these 1,250 pinned theorems sit inside **4,900 audited `lean/src/` declarations** (`Cascade` 3,058, `Foundations` 690, `Sbi` 131 + 61, `NumenomicsPPL` 960; **3,650** outside comparator coverage); alongside `lean/src/`, [`../lean/plan/NumenomicsPlan/Audit.lean`](../lean/plan/NumenomicsPlan/Audit.lean) audits **124 declarations** (`20` `--require-decl`, `70` `plan_validator` fixture checks in `.github/workflows/verify-ppl.yml`, and 6-kernel replay in `.github/workflows/paranoid.yml`), for **5,024** combined audited declarations. Every
 spec pairs a separate statement-only challenge
 module (`ComparatorChallenges.<Name>` under
 [`../lean/challenges/ComparatorChallenges/`](../lean/challenges/ComparatorChallenges/))
@@ -107,7 +107,7 @@ python3 -B comparator/verify.py --spec DiscoveryScreen
 # Independent multi-kernel replay (--paranoid: leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron)
 python3 -B comparator/verify.py --paranoid --spec DiscoveryScreen
 
-# Independently replay all audited declarations in Foundations, Sbi, NumenomicsPPL, and Cascade
+# Independently replay all audited declarations in Foundations, Sbi, NumenomicsPPL, Cascade, and NumenomicsPlan
 python3 -B comparator/verify.py --replay-audits --paranoid
 
 # Run the negative-control mutation test suite (add --with-lean for live lake comparator mutants)
@@ -141,22 +141,22 @@ constants (`Nat.add` ... `outParam`) and the `Quot` builtins in addition to
 ## Replay every audited proof
 
 From `pudding/lean/` in a trusted checkout, use Bash to export the declarations
-listed in the five CI audits along with their dependencies. The exporter loads
+listed in the six CI audits along with their dependencies. The exporter loads
 local build artifacts. `lake check --from-export` checks the resulting proof
 terms and axioms. It skips the build and makes no comparison to a reference.
 
 ```bash
 (
   set -eu
-  lake build Cascade Foundations Sbi NumenomicsPPL
-  audits=(src/Cascade/Audit.lean src/Foundations/Audit.lean src/Sbi/Prism/Audit.lean src/Sbi/PfnAudit.lean src/NumenomicsPPL/Audit.lean)
+  lake build Cascade Foundations Sbi NumenomicsPPL NumenomicsPlan
+  audits=(src/Cascade/Audit.lean src/Foundations/Audit.lean src/Sbi/Prism/Audit.lean src/Sbi/PfnAudit.lean src/NumenomicsPPL/Audit.lean plan/NumenomicsPlan/Audit.lean)
   names=$(awk '$1 == "#print" && $2 == "axioms" {print $3}' "${audits[@]}")
   test -n "$names"
   mapfile -t targets <<< "$names"
   proofs=$(mktemp)
   trap 'rm -f -- "$proofs"' EXIT
   printf 'Exporting %d audited declarations\n' "${#targets[@]}"
-  lake env leanexport Cascade Foundations Sbi NumenomicsPPL -- Quot Quot.mk Quot.lift Quot.ind "${targets[@]}" > "$proofs"
+  lake env leanexport Cascade Foundations Sbi NumenomicsPPL NumenomicsPlan -- Quot Quot.mk Quot.lift Quot.ind "${targets[@]}" > "$proofs"
   lake check --from-export="$proofs"
 )
 ```

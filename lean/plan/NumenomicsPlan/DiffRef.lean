@@ -339,9 +339,10 @@ def certFamilyMatchesSupport : CertDistFamily → CertSupportKind → Bool
   | .gamma, .positive => true
   | .logNormal, .positive => true
   | .beta, .unit => true
-  -- `Uniform(a, b)` is NOT normalized on an arbitrary `Bounded(lo, hi)` / `Unit` support
-  -- unless `(a, b) = (lo, hi)`. Reject unconditionally until endpoint equality is modeled
-  -- in both `PassCerts.lean` and `crates/numenomics-passes/src/provenance.rs`.
+  -- `Uniform(a, b)` integrates to 1 over a declared `Bounded(lo, hi)` / `Unit` support
+  -- only when `[a, b] ⊆ [lo, hi]` (with `a < b`). Because this checker does not carry
+  -- endpoint parameters, reject unconditionally to stay aligned with `PassCerts.lean`
+  -- and `crates/numenomics-passes/src/provenance.rs`.
   | _, _ => false
 
 theorem certFamilyMatchesSupport_uniform_false (s : CertSupportKind) :
@@ -401,9 +402,9 @@ def factorDagAdmitted : CertFactor → Bool
   | .priorDist t _ _ _ parents =>
     parents.toList.all fun p => decide (p < t)
 
-/-- Declarative mathematical specification (`Prop`) of exact-normalization admission matching
-shipped `NumenomicsPPL.AdmittedExactNormalization` (`PassCerts.lean`) and
-`audit_normalization_provenance_impl` (`crates/numenomics-passes/src/provenance.rs`) 1-for-1:
+/-- Declarative mathematical specification (`Prop`) of exact-normalization admission aligned
+with `NumenomicsPPL.AdmittedExactNormalization` (`PassCerts.lean`) and
+`audit_normalization_provenance_impl` (`crates/numenomics-passes/src/provenance.rs`):
 1. `no_raw_potentials`: no `RawPotential` factors.
 2. `no_modifiers`: every `priorDist` has `modifier = .none` (rejects `Trunc`, `Cens`, `Weight`, `Mi`).
 3. `args_in_domain`: every `priorDist` has `argsInDomain = true`.
