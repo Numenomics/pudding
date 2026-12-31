@@ -50,6 +50,7 @@ jobs:
               overlap/modules.txt overlap/reproduce.sh \
               lean/lean-toolchain lean/lakefile.toml lean/lake-manifest.json \
               'lean/src/**/Audit.lean' 'lean/src/**/*Audit.lean' \
+              'lean/plan/**/Audit.lean' 'lean/plan/**/*Audit.lean' \
               .github/workflows/verify.yml .github/workflows/verify-ppl.yml \
               .github/workflows/paranoid.yml .github/CODEOWNERS TRUSTED.md || true)"
             if [ -n "${gate_edits}" ]; then
@@ -97,6 +98,7 @@ jobs:
           python3 -I -B "${GATE_DIR}/scan_tokens.py" scan \
             --root "${GITHUB_WORKSPACE}" \
             --dir lean/src \
+            --dir lean/plan \
             --glob 'overlap/*.lean'
 
       - name: Check pinned overlap source hashes and replay receipts (pre-build)
@@ -223,6 +225,7 @@ jobs:
           python3 -I -B "${FRESH_GATE}/scan_tokens.py" scan \
             --root "${GITHUB_WORKSPACE}" \
             --dir lean/src \
+            --dir lean/plan \
             --glob 'overlap/*.lean' \
             --label post-build
 

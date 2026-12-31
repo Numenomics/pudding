@@ -19,9 +19,9 @@ soundness theorems matching shipped Rust 1-for-1 for offline Rust↔Lean CI fuzz
      `checkExactNormAdmission input = .ok () ↔ ExactNormAdmissible input`
    * Covers `no_raw_potentials`, `no_modifiers` (rejecting ALL factor modifiers —
      including truncation, censoring, weighting, and missing-data — 1-for-1 with shipped
-     `PassCerts.lean` and `native_cascade.rs` until `T1.3` lands in lockstep with
-     `TruncCensSoundness.lean`), `args_in_domain`, `unique_prior_per_var`,
-     `family_matches_support` (rejecting `Normal` on `Positive`), and `dag_topological_order`.
+     `PassCerts.lean` and `crates/numenomics-passes/src/provenance.rs`), `args_in_domain`,
+     `unique_prior_per_var`, `family_matches_support` (rejecting `Normal` on `Positive` and
+     unparameterized `Uniform` on `Bounded`/`Unit`), and `dag_topological_order`.
 3. **`v0.10.0` Structural Rewrite Admission Reference Checkers (`check-structural`):**
    * Non-Gaussian Conjugacy (`checkConjugateCollapse`, `checkConjugateCollapse_admitted_iff`,
      `checkConjugateCollapse_redraw_iff`)
@@ -32,7 +32,7 @@ soundness theorems matching shipped Rust 1-for-1 for offline Rust↔Lean CI fuzz
      centered/non-centered endpoint lemmas)
    * Kronecker 2D GP & Extended Dense GP Kernels (`checkKroneckerGp`, `checkKroneckerGp_admitted_iff`)
 4. **`v0.10.0` Sampler Gate Reference Checkers (`check-sampler-gates`):**
-   * `ESS + ASIS` (`C3-A3`) warmup-only sharpness gate (`selectEssAsisOrWalnuts`,
+   * `ESS + ASIS` warmup-only sharpness gate (`selectEssAsisOrWalnuts`,
      `essAsisSharpnessThresholdX1000 := 7500`, `selectEssAsisOrWalnuts_eq_essAsis_iff`,
      `selectEssAsisOrWalnuts_fail_closed_production`)
    * `OmelyanMn2` production gate (`checkOmelyanMn2Gate`, `checkOmelyanMn2Gate_admitted_iff`,
@@ -339,17 +339,21 @@ def certFamilyMatchesSupport : CertDistFamily → CertSupportKind → Bool
   | .gamma, .positive => true
   | .logNormal, .positive => true
   | .beta, .unit => true
-  | .uniform, .bounded => true
-  | .uniform, .unit => true
+  -- `Uniform(a, b)` is NOT normalized on an arbitrary `Bounded(lo, hi)` / `Unit` support
+  -- unless `(a, b) = (lo, hi)`. Reject unconditionally until endpoint equality is modeled
+  -- in both `PassCerts.lean` and `crates/numenomics-passes/src/provenance.rs`.
   | _, _ => false
 
+theorem certFamilyMatchesSupport_uniform_false (s : CertSupportKind) :
+    certFamilyMatchesSupport .uniform s = false := by
+  cases s <;> rfl
+
 /-- Factor entry for exact-normalization admission differential checking, aligned 1-for-1
-with shipped `PassCerts.lean` (`AdmittedExactNormalization`) and `native_cascade.rs`
-(`audit_normalization_provenance_impl`).
+with shipped `PassCerts.lean` (`AdmittedExactNormalization`) and
+`crates/numenomics-passes/src/provenance.rs` (`audit_normalization_provenance_impl`).
 * `modifier`: ALL non-`None` modifiers (including `Trunc`, `Cens`, `Weight`, `Mi`) are
-  rejected to match shipped `PassCerts.lean` and `native_cascade.rs` (`v0.10.0` `T1.3` will
-  extend truncation admission in lockstep with `TruncCensSoundness.lean` once shipped in Rust).
-* `argsInDomain`: mirrors `prior_args_provably_in_domain` in `native_cascade.rs`. -/
+  rejected to match shipped `PassCerts.lean` and `provenance.rs`.
+* `argsInDomain`: mirrors `prior_args_provably_in_domain` in `provenance.rs`. -/
 inductive CertFactor where
   | priorDist (target : Nat) (family : CertDistFamily) (modifier : CertModifier)
       (argsInDomain : Bool) (parents : Array Nat)
@@ -370,14 +374,14 @@ def countPriorsFor (factors : List CertFactor) (v : Nat) : Nat :=
     | .rawPotential => false).length
 
 /-- Check whether one factor has no modifier (`modifier = .none`), matching `PassCerts.lean`
-(`no_modifiers`) and `native_cascade.rs` (`f.modifier.is_some()` rejection). -/
+(`no_modifiers`) and `provenance.rs` (`f.modifier.is_some()` rejection). -/
 def factorNoModifier : CertFactor → Bool
   | .rawPotential => false
   | .priorDist _ _ .none _ _ => true
   | .priorDist _ _ _ _ _ => false
 
 /-- Check whether one factor's distribution arguments are provably in domain
-(mirroring `prior_args_provably_in_domain` in `native_cascade.rs`). -/
+(mirroring `prior_args_provably_in_domain` in `provenance.rs`). -/
 def factorArgsInDomain : CertFactor → Bool
   | .rawPotential => false
   | .priorDist _ _ _ inDom _ => inDom
@@ -399,7 +403,7 @@ def factorDagAdmitted : CertFactor → Bool
 
 /-- Declarative mathematical specification (`Prop`) of exact-normalization admission matching
 shipped `NumenomicsPPL.AdmittedExactNormalization` (`PassCerts.lean`) and
-`audit_normalization_provenance_impl` (`native_cascade.rs`) 1-for-1:
+`audit_normalization_provenance_impl` (`crates/numenomics-passes/src/provenance.rs`) 1-for-1:
 1. `no_raw_potentials`: no `RawPotential` factors.
 2. `no_modifiers`: every `priorDist` has `modifier = .none` (rejects `Trunc`, `Cens`, `Weight`, `Mi`).
 3. `args_in_domain`: every `priorDist` has `argsInDomain = true`.
@@ -1042,7 +1046,7 @@ theorem checkKroneckerGp_admitted_iff (input : KroneckerGpInput) :
 
 /-! ## Part 4: `v0.10.0` Sampler Gate Reference Checkers -/
 
-/-! ### 4.1 `ESS + ASIS` (`C3-A3`) Warmup-Only Sharpness Gate (`selectEssAsisOrWalnuts`) -/
+/-! ### 4.1 `ESS + ASIS` Warmup-Only Sharpness Gate (`selectEssAsisOrWalnuts`) -/
 
 /-- Sampler kernel chosen by the warmup-only `ESS + ASIS` sharpness gate. -/
 inductive SelectedKernel where
@@ -1060,7 +1064,7 @@ def SelectedKernel.ofWire? : String → Option SelectedKernel
   | _ => none
 
 /-- Exact rational-scaled sharpness threshold (`7500 / 1000 = 7.5` mean likelihood evaluations per
-ESS step) validated in the `C3-A3` ablation. -/
+ESS step) for warmup-only `ESS + ASIS` routing. -/
 def essAsisSharpnessThresholdX1000 : Nat := 7500
 
 /-- Input specification for `selectEssAsisOrWalnuts`. -/

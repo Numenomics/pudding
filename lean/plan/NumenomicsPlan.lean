@@ -3,6 +3,7 @@ import NumenomicsPlan.InferencePlan
 import NumenomicsPlan.RewriteWitness
 import NumenomicsPlan.ContractCore
 import NumenomicsPlan.DiffRef
+import NumenomicsPlan.Audit
 
 /-!
 # NumenomicsPlan

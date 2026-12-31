@@ -2300,6 +2300,125 @@ class TestComparatorPinAndManifestGates(unittest.TestCase):
             self.assertNotEqual(proc_unknown.returncode, 0, proc_unknown.stdout + proc_unknown.stderr)
             self.assertIn("unknown library 'UnknownLib'", proc_unknown.stderr)
 
+    def test_numenomics_plan_audit_completeness_and_shrinkage(self) -> None:
+        """`lean/plan/NumenomicsPlan` enforces completeness, unrecognized-file rejection, and anti-shrinkage."""
+        with tempfile.TemporaryDirectory(prefix="pudding-plan-audit-") as tmp:
+            root = pathlib.Path(tmp) / "repo"
+            root.mkdir()
+            base_sha = _init_synthetic_repo(root)
+
+            plan_dir = root / "lean" / "plan" / "NumenomicsPlan"
+            plan_dir.mkdir(parents=True)
+            (root / "lean" / "plan" / "NumenomicsPlan.lean").write_text(
+                "import NumenomicsPlan.Demo\nimport NumenomicsPlan.Audit\n",
+                encoding="utf-8",
+            )
+            (plan_dir / "Demo.lean").write_text(
+                "namespace NumenomicsPlan\ntheorem plan_a : True := trivial\ntheorem plan_b : True := trivial\nend NumenomicsPlan\n",
+                encoding="utf-8",
+            )
+            plan_audit = plan_dir / "Audit.lean"
+            plan_audit.write_text(
+                "import NumenomicsPlan.Demo\n"
+                "#print axioms NumenomicsPlan.plan_a\n"
+                "#print axioms NumenomicsPlan.plan_b\n",
+                encoding="utf-8",
+            )
+            _git(root, "add", "lean/plan")
+            _git(root, "commit", "-m", "add NumenomicsPlan")
+            plan_base_sha = _git(root, "rev-parse", "HEAD").strip()
+
+            # 1. Clean NumenomicsPlan passes manifest, completeness, and shrinkage checks.
+            proc_ok = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    plan_base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertEqual(proc_ok.returncode, 0, proc_ok.stdout + proc_ok.stderr)
+
+            # 2. Unlisted public theorem in lean/plan/NumenomicsPlan is rejected.
+            (plan_dir / "Demo.lean").write_text(
+                "namespace NumenomicsPlan\n"
+                "theorem plan_a : True := trivial\n"
+                "theorem plan_b : True := trivial\n"
+                "theorem plan_unlisted : True := trivial\n"
+                "end NumenomicsPlan\n",
+                encoding="utf-8",
+            )
+            proc_unlisted = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    plan_base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc_unlisted.returncode, 0, proc_unlisted.stdout + proc_unlisted.stderr)
+            self.assertIn("NumenomicsPlan.plan_unlisted", proc_unlisted.stderr)
+
+            # 3. Unrecognized file under lean/plan/ is rejected.
+            (plan_dir / "Demo.lean").write_text(
+                "namespace NumenomicsPlan\ntheorem plan_a : True := trivial\ntheorem plan_b : True := trivial\nend NumenomicsPlan\n",
+                encoding="utf-8",
+            )
+            rogue = root / "lean" / "plan" / "Rogue.lean"
+            rogue.write_text("theorem rogue : True := trivial\n", encoding="utf-8")
+            proc_rogue = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    plan_base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc_rogue.returncode, 0, proc_rogue.stdout + proc_rogue.stderr)
+            self.assertIn("lean/plan/Rogue.lean", proc_rogue.stderr)
+            rogue.unlink()
+
+            # 4. Dropping a `#print axioms` line from lean/plan/NumenomicsPlan/Audit.lean fails shrinkage.
+            (plan_dir / "Demo.lean").write_text(
+                "namespace NumenomicsPlan\ntheorem plan_a : True := trivial\nend NumenomicsPlan\n",
+                encoding="utf-8",
+            )
+            plan_audit.write_text(
+                "import NumenomicsPlan.Demo\n#print axioms NumenomicsPlan.plan_a\n",
+                encoding="utf-8",
+            )
+            proc_shrink = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    plan_base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc_shrink.returncode, 0, proc_shrink.stdout + proc_shrink.stderr)
+            self.assertIn("audit shrinkage", proc_shrink.stderr)
+            self.assertIn("NumenomicsPlan.plan_b", proc_shrink.stderr)
+
 
 class TestLiveLeanComparatorMutants(unittest.TestCase):
     """End-to-end negative-control mutants executed against real Lean + `lake comparator` inside `bwrap`.
