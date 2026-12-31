@@ -6,7 +6,7 @@ import NumenomicsPlan.DiffRef
 /-!
 # `NumenomicsPlan.PlanValidator` — Offline CI Validator CLI (`plan_validator`)
 
-Lives under `lean/cli/` so the pure verified proof library under `lean/src/NumenomicsPlan/`
+Lives under `lean/cli/` so the pure verified proof library under `lean/plan/NumenomicsPlan/`
 remains 100% free of `IO` and `Lean.*` metaprogramming tokens (`scan_tokens.py` clean).
 
 Subcommands:
@@ -731,12 +731,6 @@ def evalWalnutsCase (idx : Nat) : WalnutsDiffCase → WalnutsCaseResult
       mismatchMsg := if ok then none else
         some s!"case {idx} (deterministic_step): expected {exp.toWire}, got {actual.toWire}" }
 
-private def parseOptBool (ctx : String) (obj : Std.TreeMap.Raw String Lean.Json compare) (key : String) :
-    Except String (Option Bool) :=
-  match obj.get? key with
-  | none => .ok none
-  | some j => some <$> parseExactBool s!"{ctx}.{key}" j
-
 private def parseOptNatList (ctx : String) (j : Lean.Json) : Except String (List (Option Nat)) := do
   let arr ← match j with
     | .arr a => .ok a
@@ -814,6 +808,8 @@ def parseWalnutsBatchString (text : String) : Except String WalnutsDiffBatch := 
   let j ← Lean.Json.parse text
   match j with
   | .arr a =>
+    if a.isEmpty then
+      throw "walnuts_batch: batch cases must be non-empty"
     let mut out : Array WalnutsDiffCase := Array.mkEmpty a.size
     for i in [:a.size] do
       out := out.push (← parseWalnutsCase i a[i]!)
@@ -826,6 +822,8 @@ def parseWalnutsBatchString (text : String) : Except String WalnutsDiffBatch := 
     let arr ← match (← getField "walnuts_batch" m "cases") with
       | .arr a => .ok a
       | _ => .error "walnuts_batch.cases: expected JSON array"
+    if arr.isEmpty then
+      throw "walnuts_batch.cases: batch cases must be non-empty"
     let mut out : Array WalnutsDiffCase := Array.mkEmpty arr.size
     for i in [:arr.size] do
       out := out.push (← parseWalnutsCase i arr[i]!)
@@ -928,6 +926,8 @@ def parseCertBatchString (text : String) : Except String CertCheckBatch := do
   let j ← Lean.Json.parse text
   match j with
   | .arr a =>
+    if a.isEmpty then
+      throw "cert_batch: batch cases must be non-empty"
     let mut out : Array CertCheckCase := Array.mkEmpty a.size
     for i in [:a.size] do
       out := out.push (← parseCertCase i a[i]!)
@@ -941,6 +941,8 @@ def parseCertBatchString (text : String) : Except String CertCheckBatch := do
       let arr ← match (← getField "cert_batch" m "cases") with
         | .arr a => .ok a
         | _ => .error "cert_batch.cases: expected JSON array"
+      if arr.isEmpty then
+        throw "cert_batch.cases: batch cases must be non-empty"
       let mut out : Array CertCheckCase := Array.mkEmpty arr.size
       for i in [:arr.size] do
         out := out.push (← parseCertCase i arr[i]!)
@@ -1186,6 +1188,8 @@ def parseStructuralBatchString (text : String) : Except String StructuralDiffBat
   let j ← Lean.Json.parse text
   match j with
   | .arr a =>
+    if a.isEmpty then
+      throw "structural_batch: batch cases must be non-empty"
     let mut out : Array StructuralDiffCase := Array.mkEmpty a.size
     for i in [:a.size] do
       out := out.push (← parseStructuralCase i a[i]!)
@@ -1199,6 +1203,8 @@ def parseStructuralBatchString (text : String) : Except String StructuralDiffBat
       let arr ← match (← getField "structural_batch" m "cases") with
         | .arr a => .ok a
         | _ => .error "structural_batch.cases: expected JSON array"
+      if arr.isEmpty then
+        throw "structural_batch.cases: batch cases must be non-empty"
       let mut out : Array StructuralDiffCase := Array.mkEmpty arr.size
       for i in [:arr.size] do
         out := out.push (← parseStructuralCase i arr[i]!)
@@ -1294,6 +1300,8 @@ def parseSamplerGatesBatchString (text : String) : Except String SamplerGateDiff
   let j ← Lean.Json.parse text
   match j with
   | .arr a =>
+    if a.isEmpty then
+      throw "sampler_gates_batch: batch cases must be non-empty"
     let mut out : Array SamplerGateDiffCase := Array.mkEmpty a.size
     for i in [:a.size] do
       out := out.push (← parseSamplerGateCase i a[i]!)
@@ -1307,6 +1315,8 @@ def parseSamplerGatesBatchString (text : String) : Except String SamplerGateDiff
       let arr ← match (← getField "sampler_gates_batch" m "cases") with
         | .arr a => .ok a
         | _ => .error "sampler_gates_batch.cases: expected JSON array"
+      if arr.isEmpty then
+        throw "sampler_gates_batch.cases: batch cases must be non-empty"
       let mut out : Array SamplerGateDiffCase := Array.mkEmpty arr.size
       for i in [:arr.size] do
         out := out.push (← parseSamplerGateCase i arr[i]!)

@@ -78,11 +78,16 @@ tests = [
     ("walnuts reject: missing expected field", ["check-walnuts", str(fix / "diffref/walnuts_bad_missing_expected.json")], 1, "PARSE_ERROR"),
     ("walnuts reject: rev_errors length != k", ["check-walnuts", str(fix / "diffref/walnuts_bad_rev_len_mismatch.json")], 1, "PARSE_ERROR"),
     ("walnuts reject: shift overflow k >= 32", ["check-walnuts", str(fix / "diffref/walnuts_bad_shift_overflow.json")], 1, "PARSE_ERROR"),
+    ("walnuts reject: empty batch", ["check-walnuts", str(fix / "diffref/walnuts_bad_empty_batch.json")], 1, "PARSE_ERROR"),
+    ("walnuts reject: empty array", ["check-walnuts", str(fix / "diffref/bad_empty_array.json")], 1, "PARSE_ERROR"),
     # 6. check-cert
-    ("cert: 8-case exact-norm admission batch", ["check-cert", str(fix / "diffref/cert_good_batch.json")], 0, None),
+    ("cert: 10-case exact-norm admission batch", ["check-cert", str(fix / "diffref/cert_good_batch.json")], 0, None),
     ("cert reject: Normal on Positive", ["check-cert", str(fix / "diffref/cert_bad_normal_positive.json")], 1, "CERT_ADMISSION_MISMATCH"),
+    ("cert reject: Uniform on Bounded", ["check-cert", str(fix / "diffref/cert_bad_uniform_admitted.json")], 1, "CERT_ADMISSION_MISMATCH"),
     ("cert reject: batch missing expected_admitted", ["check-cert", str(fix / "diffref/cert_bad_missing_expected.json")], 1, "PARSE_ERROR"),
     ("cert reject: standalone missing expected_admitted", ["check-cert", str(fix / "diffref/cert_bad_standalone_missing_expected.json")], 1, "PARSE_ERROR"),
+    ("cert reject: empty batch", ["check-cert", str(fix / "diffref/cert_bad_empty_batch.json")], 1, "PARSE_ERROR"),
+    ("cert reject: empty array", ["check-cert", str(fix / "diffref/bad_empty_array.json")], 1, "PARSE_ERROR"),
     # 7. check-structural
     ("structural: 32-case v0.10.0 structural rewrite batch", ["check-structural", str(fix / "diffref/structural_good_batch.json")], 0, None),
     ("structural reject: drifted helmert reduced_dim", ["check-structural", str(fix / "diffref/structural_bad_mismatch.json")], 1, "STRUCTURAL_DIFF_MISMATCH"),
@@ -90,11 +95,15 @@ tests = [
     ("structural reject: batch missing expected_admitted", ["check-structural", str(fix / "diffref/structural_bad_missing_expected.json")], 1, "PARSE_ERROR"),
     ("structural reject: standalone missing expected_reduced_dim", ["check-structural", str(fix / "diffref/structural_bad_standalone_missing_expected.json")], 1, "PARSE_ERROR"),
     ("structural reject: strict deny_unknown_fields", ["check-structural", str(fix / "diffref/structural_bad_unknown_field.json")], 1, "PARSE_ERROR"),
+    ("structural reject: empty batch", ["check-structural", str(fix / "diffref/structural_bad_empty_batch.json")], 1, "PARSE_ERROR"),
+    ("structural reject: empty array", ["check-structural", str(fix / "diffref/bad_empty_array.json")], 1, "PARSE_ERROR"),
     # 8. check-sampler-gates
     ("sampler-gates: 14-case v0.10.0 ESS+ASIS & OmelyanMn2 batch", ["check-sampler-gates", str(fix / "diffref/sampler_gates_good_batch.json")], 0, None),
     ("sampler-gates reject: drifted ESS+ASIS sharpness threshold", ["check-sampler-gates", str(fix / "diffref/sampler_gates_bad_mismatch.json")], 1, "SAMPLER_GATE_DIFF_MISMATCH"),
     ("sampler-gates reject: missing expected_kernel", ["check-sampler-gates", str(fix / "diffref/sampler_gates_bad_missing_expected.json")], 1, "PARSE_ERROR"),
     ("sampler-gates reject: strict deny_unknown_fields", ["check-sampler-gates", str(fix / "diffref/sampler_gates_bad_unknown_field.json")], 1, "PARSE_ERROR"),
+    ("sampler-gates reject: empty batch", ["check-sampler-gates", str(fix / "diffref/sampler_gates_bad_empty_batch.json")], 1, "PARSE_ERROR"),
+    ("sampler-gates reject: empty array", ["check-sampler-gates", str(fix / "diffref/bad_empty_array.json")], 1, "PARSE_ERROR"),
 ]
 
 def run_one(case):

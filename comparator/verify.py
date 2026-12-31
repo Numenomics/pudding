@@ -105,6 +105,16 @@ AUDIT_REPLAY_TARGETS: dict[str, tuple[list[str], list[str]]] = {
     "Foundations": (["Foundations"], ["lean/src/Foundations/Audit.lean"]),
     "Sbi": (["Sbi"], ["lean/src/Sbi/Prism/Audit.lean", "lean/src/Sbi/PfnAudit.lean"]),
     "NumenomicsPPL": (["NumenomicsPPL"], ["lean/src/NumenomicsPPL/Audit.lean"]),
+    "NumenomicsPlan": (["NumenomicsPlan"], ["lean/plan/NumenomicsPlan/Audit.lean"]),
+}
+
+# Source directory under `lean/` for each audited library target.
+AUDIT_TARGET_SRC_DIRS: dict[str, str] = {
+    "Cascade": "src",
+    "Foundations": "src",
+    "Sbi": "src",
+    "NumenomicsPPL": "src",
+    "NumenomicsPlan": "plan",
 }
 
 # Built-in kernel constants required by Lean v4.37.0's `lake comparator`
@@ -574,10 +584,10 @@ def load_audited_theorems(audit_path: pathlib.Path | None = None) -> set[str]:
 
 def load_audited_theorems_by_library() -> dict[str, set[str]]:
     """Load audited `#print axioms` declarations keyed by top-level library in `AUDIT_REPLAY_TARGETS`."""
-    lean_src = LEAN_DIR / "src"
     by_lib: dict[str, set[str]] = {}
     for lib_name, (_, audit_rel_paths) in AUDIT_REPLAY_TARGETS.items():
-        lib_dir = lean_src / lib_name
+        src_root = LEAN_DIR / AUDIT_TARGET_SRC_DIRS[lib_name]
+        lib_dir = src_root / lib_name
         if not lib_dir.is_dir():
             if lib_name == "Cascade":
                 raise RuntimeError(f"Missing required Lean library directory: {lib_dir}")
@@ -887,113 +897,126 @@ def _transitive_imports(
 def validate_audit_completeness() -> dict[str, int]:
     """Enforce zero unimported/unrecognized `.lean` files and zero unlisted public theorems.
 
-    Always checks `Cascade`; also checks `Foundations`, `Sbi`, and `NumenomicsPPL`
-    whenever their source directories exist under `lean/src/`. Checks EVERY `.lean`
-    file under `lean/src/` — including root `<Lib>.lean` files and `*Audit.lean`
-    files — and fails closed on any unrecognized `.lean` file outside the covered
-    library trees.
+    Always checks `Cascade` under `lean/src/`; also checks `Foundations`, `Sbi`, and
+    `NumenomicsPPL` under `lean/src/` and `NumenomicsPlan` under `lean/plan/` whenever
+    their source directories exist. Checks EVERY `.lean` file under each present source
+    root — including root `<Lib>.lean` files and `*Audit.lean` files — and fails closed
+    on any unrecognized `.lean` file outside the covered library trees.
     Returns ``{audit_rel_path: unique_audited_decl_count}`` for checked audit files.
     """
-    lean_src = LEAN_DIR / "src"
-    if not lean_src.is_dir():
-        raise RuntimeError(f"Missing Lean source directory: {lean_src}")
-
-    local_mods = _collect_local_lean_modules(lean_src)
     errors: list[str] = []
     audit_counts: dict[str, int] = {}
-    covered_paths: set[pathlib.Path] = set()
 
-    for lib_name, (root_mods, audit_rel_paths) in AUDIT_REPLAY_TARGETS.items():
-        lib_dir = lean_src / lib_name
-        if not lib_dir.is_dir():
-            if lib_name == "Cascade":
-                errors.append(f"Missing required Lean library directory: {lib_dir.relative_to(ROOT)}")
+    libs_by_src_dir: dict[str, list[str]] = {}
+    for lib_name in AUDIT_REPLAY_TARGETS:
+        libs_by_src_dir.setdefault(AUDIT_TARGET_SRC_DIRS[lib_name], []).append(lib_name)
+
+    for src_dir_name, lib_names in libs_by_src_dir.items():
+        src_root = LEAN_DIR / src_dir_name
+        if not src_root.is_dir():
+            if src_dir_name == "src":
+                raise RuntimeError(f"Missing Lean source directory: {src_root}")
             continue
 
-        audit_paths = [ROOT / rel for rel in audit_rel_paths]
-        audit_mods = {
-            ".".join(p.relative_to(lean_src).with_suffix("").parts) for p in audit_paths
-        }
+        local_mods = _collect_local_lean_modules(src_root)
+        covered_paths: set[pathlib.Path] = set()
 
-        audited_union: set[str] = set()
-        for rel, apath in zip(audit_rel_paths, audit_paths):
-            if not apath.is_file():
-                errors.append(f"{lib_name}: missing audit file {rel}")
-                continue
-            decls = load_audited_theorems(apath)
-            audit_counts[rel] = len(decls)
-            audited_union.update(decls)
-
-        lib_files = [
-            p
-            for mod, (p, _) in sorted(local_mods.items())
-            if mod.startswith(f"{lib_name}.")
-        ]
-        root_files = [
-            local_mods[root_mod][0]
-            for root_mod in root_mods
-            if root_mod in local_mods
-        ]
-        covered_paths.update(lib_files)
-        covered_paths.update(root_files)
-
-        lib_mods = {
-            ".".join(p.relative_to(lean_src).with_suffix("").parts) for p in lib_files
-        }
-        non_audit_mods = lib_mods - audit_mods
-
-        # 1. Every .lean file under lean/src/<lib>/ must be transitively imported
-        #    by <lib>.lean and (for non-audit modules) by <lib>'s *Audit.lean file(s).
-        for root_mod in root_mods:
-            if root_mod not in local_mods:
-                errors.append(f"{lib_name}: missing root module lean/src/{root_mod}.lean")
-            else:
-                reach_root = _transitive_imports([root_mod], local_mods)
-                unimported_root = sorted(lib_mods - reach_root)
-                if unimported_root:
+        for lib_name in lib_names:
+            root_mods, audit_rel_paths = AUDIT_REPLAY_TARGETS[lib_name]
+            lib_dir = src_root / lib_name
+            if not lib_dir.is_dir():
+                if lib_name == "Cascade":
                     errors.append(
-                        f"{lib_name}: {len(unimported_root)} `.lean` module(s) not transitively "
-                        f"imported by {root_mod}.lean: {unimported_root[:20]}"
+                        f"Missing required Lean library directory: {lib_dir.relative_to(ROOT)}"
+                    )
+                continue
+
+            audit_paths = [ROOT / rel for rel in audit_rel_paths]
+            audit_mods = {
+                ".".join(p.relative_to(src_root).with_suffix("").parts) for p in audit_paths
+            }
+
+            audited_union: set[str] = set()
+            for rel, apath in zip(audit_rel_paths, audit_paths):
+                if not apath.is_file():
+                    errors.append(f"{lib_name}: missing audit file {rel}")
+                    continue
+                decls = load_audited_theorems(apath)
+                audit_counts[rel] = len(decls)
+                audited_union.update(decls)
+
+            lib_files = [
+                p
+                for mod, (p, _) in sorted(local_mods.items())
+                if mod.startswith(f"{lib_name}.")
+            ]
+            root_files = [
+                local_mods[root_mod][0]
+                for root_mod in root_mods
+                if root_mod in local_mods
+            ]
+            covered_paths.update(lib_files)
+            covered_paths.update(root_files)
+
+            lib_mods = {
+                ".".join(p.relative_to(src_root).with_suffix("").parts) for p in lib_files
+            }
+            non_audit_mods = lib_mods - audit_mods
+
+            # 1. Every .lean file under lean/<src_dir>/<lib>/ must be transitively imported
+            #    by <lib>.lean and (for non-audit modules) by <lib>'s *Audit.lean file(s).
+            for root_mod in root_mods:
+                if root_mod not in local_mods:
+                    errors.append(
+                        f"{lib_name}: missing root module lean/{src_dir_name}/{root_mod}.lean"
+                    )
+                else:
+                    reach_root = _transitive_imports([root_mod], local_mods)
+                    unimported_root = sorted(lib_mods - reach_root)
+                    if unimported_root:
+                        errors.append(
+                            f"{lib_name}: {len(unimported_root)} `.lean` module(s) not transitively "
+                            f"imported by {root_mod}.lean: {unimported_root[:20]}"
+                        )
+
+            present_audit_mods = [m for m in sorted(audit_mods) if m in local_mods]
+            if present_audit_mods:
+                reach_audit = _transitive_imports(present_audit_mods, local_mods)
+                unimported_audit = sorted(non_audit_mods - reach_audit)
+                if unimported_audit:
+                    errors.append(
+                        f"{lib_name}: {len(unimported_audit)} `.lean` module(s) not transitively "
+                        f"imported by {', '.join(present_audit_mods)}: {unimported_audit[:20]}"
                     )
 
-        present_audit_mods = [m for m in sorted(audit_mods) if m in local_mods]
-        if present_audit_mods:
-            reach_audit = _transitive_imports(present_audit_mods, local_mods)
-            unimported_audit = sorted(non_audit_mods - reach_audit)
-            if unimported_audit:
+            # 2. Every public `theorem`/`lemma` in ANY file of `<lib>` — including root
+            #    `<lib>.lean` AND `*Audit.lean` itself — must appear in `*Audit.lean`.
+            missing_public: list[str] = []
+            for p in sorted(set(lib_files) | set(root_files)):
+                rel_posix = p.relative_to(ROOT).as_posix()
+                pub_decls = parse_public_lean_theorems(
+                    _SCAN_TOKENS.read_lean_source(p), source_label=rel_posix
+                )
+                for fqn in pub_decls:
+                    if fqn not in audited_union:
+                        missing_public.append(f"{fqn} ({rel_posix})")
+            if missing_public:
                 errors.append(
-                    f"{lib_name}: {len(unimported_audit)} `.lean` module(s) not transitively "
-                    f"imported by {', '.join(present_audit_mods)}: {unimported_audit[:20]}"
+                    f"{lib_name}: {len(missing_public)} public theorem(s)/lemma(s) missing from "
+                    f"{', '.join(audit_rel_paths)}: {missing_public[:20]}"
                 )
 
-        # 2. Every public `theorem`/`lemma` in ANY file of `<lib>` — including root
-        #    `<lib>.lean` AND `*Audit.lean` itself — must appear in `*Audit.lean`.
-        missing_public: list[str] = []
-        for p in sorted(set(lib_files) | set(root_files)):
-            rel_posix = p.relative_to(ROOT).as_posix()
-            pub_decls = parse_public_lean_theorems(
-                _SCAN_TOKENS.read_lean_source(p), source_label=rel_posix
-            )
-            for fqn in pub_decls:
-                if fqn not in audited_union:
-                    missing_public.append(f"{fqn} ({rel_posix})")
-        if missing_public:
-            errors.append(
-                f"{lib_name}: {len(missing_public)} public theorem(s)/lemma(s) missing from "
-                f"{', '.join(audit_rel_paths)}: {missing_public[:20]}"
-            )
-
-    # 3. Reject any unrecognized `.lean` file under `lean/src/` outside covered library trees.
-    uncovered = sorted(
-        p.relative_to(ROOT).as_posix()
-        for _, (p, _) in local_mods.items()
-        if p not in covered_paths
-    )
-    if uncovered:
-        errors.append(
-            f"Unrecognized `.lean` file(s) under lean/src/ outside audited libraries "
-            f"{sorted(AUDIT_REPLAY_TARGETS)}: {uncovered[:20]}"
+        # 3. Reject any unrecognized `.lean` file under `lean/<src_dir>/` outside covered library trees.
+        uncovered = sorted(
+            p.relative_to(ROOT).as_posix()
+            for _, (p, _) in local_mods.items()
+            if p not in covered_paths
         )
+        if uncovered:
+            errors.append(
+                f"Unrecognized `.lean` file(s) under lean/{src_dir_name}/ outside audited libraries "
+                f"{sorted(lib_names)}: {uncovered[:20]}"
+            )
 
     if errors:
         msg = "\n".join(f"  - {e}" for e in errors)
@@ -2074,7 +2097,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--replay-audits",
         action="store_true",
-        help="Export and replay audited declarations from Foundations, Sbi, NumenomicsPPL, and Cascade via `lake check --from-export`",
+        help="Export and replay audited declarations from Foundations, Sbi, NumenomicsPPL, Cascade, and NumenomicsPlan via `lake check --from-export`",
     )
     parser.add_argument(
         "--audit-target",

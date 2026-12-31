@@ -45,6 +45,7 @@ Verifies that EVERY public theorem across `NumenomicsPlan` (`Core`, `ContractCor
 #print axioms NumenomicsPlan.DiffRef.walnutsEnergyGuard_iff
 #print axioms NumenomicsPlan.DiffRef.walnutsEnergyGuard_symm
 #print axioms NumenomicsPlan.DiffRef.walnutsDeterministicStep_accepted_iff
+#print axioms NumenomicsPlan.DiffRef.certFamilyMatchesSupport_uniform_false
 #print axioms NumenomicsPlan.DiffRef.checkExactNormAdmission_sound
 #print axioms NumenomicsPlan.DiffRef.cert_admitted_hierarchical_ok
 #print axioms NumenomicsPlan.DiffRef.cert_trunc_modifier_rejected

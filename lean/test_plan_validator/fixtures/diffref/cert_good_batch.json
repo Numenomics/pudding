@@ -158,6 +158,40 @@
         }
       ],
       "expected_admitted": false
+    },
+    {
+      "name": "uniform_on_bounded_rejected",
+      "var_supports": [
+        "Bounded"
+      ],
+      "factors": [
+        {
+          "kind": "PriorDist",
+          "target": 0,
+          "family": "Uniform",
+          "modifier": "None",
+          "args_in_domain": true,
+          "parents": []
+        }
+      ],
+      "expected_admitted": false
+    },
+    {
+      "name": "uniform_on_unit_rejected",
+      "var_supports": [
+        "Unit"
+      ],
+      "factors": [
+        {
+          "kind": "PriorDist",
+          "target": 0,
+          "family": "Uniform",
+          "modifier": "None",
+          "args_in_domain": true,
+          "parents": []
+        }
+      ],
+      "expected_admitted": false
     }
   ]
 }
