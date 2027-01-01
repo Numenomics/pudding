@@ -1,0 +1,61 @@
+{
+  "provenance": {
+    "schema": "numsbi/v1",
+    "artifact_id": "art-cuda-uhfm-64d",
+    "model_id": "inverse-64d",
+    "simulator_version": "0.11.0",
+    "backend": "BurnCuda",
+    "arch": "NvidiaSm120Blackwell",
+    "precision": "NativeF32",
+    "burn_ge_023": true,
+    "cuda_tf32_opt_out": true,
+    "shared_autotune_cache": false,
+    "capability": "NormalizedPosterior",
+    "support_charts_fitted_in_f64": true,
+    "calibration_computed_in_f64": true,
+    "parity_evidence": {
+      "LogDensity": {
+        "n_probe": 64,
+        "n_nonfinite": 0,
+        "median_nats": 0.00018,
+        "p90_nats": 0.00042,
+        "max_nats": 0.00085,
+        "cpu32_median_nats": 1.2e-05,
+        "cpu32_p90_nats": 3.1e-05
+      }
+    },
+    "grad_receipt": {
+      "driver_build_id": "cuda-13.5-sm120-0.23",
+      "op_families_checked": true,
+      "full_batch_checked": true,
+      "n_nonfinite": 0,
+      "max_rel_err": 0.0018
+    }
+  },
+  "payload": {
+    "GraphIr": {
+      "topology": "SemigroupFlowMap",
+      "param_dim": 64,
+      "causal_edges": [],
+      "coupling_visits": [],
+      "required_inversion_depth": 0,
+      "inversion_depth_executed": 0,
+      "config_json": "{\"nfe\": 4}",
+      "tensors": [
+        {
+          "name": "vel.0.weight",
+          "shape": [
+            2,
+            2
+          ],
+          "data": [
+            0.5,
+            0.0,
+            0.0,
+            0.5
+          ]
+        }
+      ]
+    }
+  }
+}

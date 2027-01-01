@@ -2,6 +2,9 @@ import Lean.Data.Json
 import NumenomicsPlan.Core
 import NumenomicsPlan.ContractCore
 import NumenomicsPlan.DiffRef
+import NumenomicsPlan.SbiDiffRef
+import NumenomicsPlan.SbiGpuArtifactRef
+import NumenomicsPlan.SbiDagFlowRef
 
 /-!
 # `NumenomicsPlan.PlanValidator` — Offline CI Validator CLI (`plan_validator`)
@@ -18,6 +21,7 @@ Subcommands:
 * `plan_validator check-cert <file.json>`
 * `plan_validator check-structural <file.json>`
 * `plan_validator check-sampler-gates <file.json>`
+* `plan_validator check-sbi <file.json>`
 
 All receipts use the unified RFC verdict vocabulary: `status: "ACCEPTED" | "REJECTED"`
 (never `"VERIFIED"`), explicitly partitioned into `proved_if_assumptions_hold`, `assumed`,
@@ -26,7 +30,7 @@ and `claimed_by_optimizer`.
 
 namespace NumenomicsPlan
 
-open NumenomicsPlan.Contract NumenomicsPlan.DiffRef
+open NumenomicsPlan.Contract NumenomicsPlan.DiffRef NumenomicsPlan.SbiDiffRef NumenomicsPlan.SbiGpuArtifactRef NumenomicsPlan.SbiDagFlowRef
 
 /-! ## Strict `Lean.Data.Json` Decoders (`deny_unknown_fields` parity with Rust `serde`) -/
 
@@ -1770,6 +1774,901 @@ def runCheckSamplerGates (path : String) : IO UInt32 := do
     IO.println receipt.pretty
     return if ok then 0 else 1
 
+/-! ## `check-sbi`: `.numsbi/v1` Provenance, Parity & `GraphIr` Topology Validator -/
+
+private def sbiPrismAssumedList : Array Lean.Json := #[
+  .str "Rust exporter records truthful hardware/driver provenance, parity probe measurements, and gradient receipts",
+  .str "Serialized PrismArtifact support transforms, encoder parameters, and member weights match the evaluated CPU f64 runtime"
+]
+
+private def sbiGraphIrAssumedList : Array Lean.Json := #[
+  .str "Rust exporter records truthful hardware/driver provenance, parity probe measurements, and gradient receipts",
+  .str "Neural flow transforms and within-token transforms are invertible with exact Jacobians matching their declared GraphIr edges and partitions",
+  .str "Runtime conditioners preserve zero parameter-to-context leakage, observation-only halting schedules R(y), example-local causal routing, and conditioner-only RLT feedback (rltRestrictedToConditionerHidden)"
+]
+
+private def sbiClaimedByOptimizer : Array Lean.Json := #[
+  .str "Exporter asserts .numsbi/v1 artifact satisfies SbiGpuArtifactRef (and, for GraphIr payloads, SbiDagFlowRef) admission contracts"
+]
+
+/-- Maximum 64-bit unsigned integer (`usize::MAX` on 64-bit Rust targets). -/
+private def u64Max : Nat := 18446744073709551615
+
+/-- Exact Unicode `White_Space` predicate matching Rust `char::is_whitespace` / `str::trim`. -/
+private def isUnicodeWhitespace (c : Char) : Bool :=
+  let v := c.toNat
+  (0x0009 <= v && v <= 0x000D) || v == 0x0020 || v == 0x0085 || v == 0x00A0 ||
+  v == 0x1680 || (0x2000 <= v && v <= 0x200A) || v == 0x2028 || v == 0x2029 ||
+  v == 0x202F || v == 0x205F || v == 0x3000
+
+private def trimUnicode (s : String) : String :=
+  let cs := s.toList.dropWhile isUnicodeWhitespace
+  String.ofList (cs.reverse.dropWhile isUnicodeWhitespace).reverse
+
+/-- Parse a JSON number and verify IEEE-754 `f64` representability (rejecting overflow such as
+`1e400` that exceeds `f64::MAX`, without unbounded `10 ^ exponent` allocation). -/
+private def parseFiniteF64 (ctx : String) (j : Lean.Json) : Except String Float :=
+  match j with
+  | .num n =>
+    let f := n.toFloat
+    if f.isFinite then
+      .ok f
+    else
+      .error s!"{ctx}: JSON number {j.compress} is not representable as finite IEEE-754 f64"
+  | _ => .error s!"{ctx}: expected finite JSON number, got {j.compress}"
+
+private def parseNonnegFiniteF64 (ctx : String) (j : Lean.Json) : Except String Float := do
+  let f ← parseFiniteF64 ctx j
+  if f < 0.0 then
+    .error s!"{ctx}: expected non-negative finite number, got {j.compress}"
+  else
+    .ok f
+
+/-- Bounded conservative ceiling scaling of a non-negative `JsonNumber` to `10^scaleExp` units.
+Never allocates `10^k` for huge exponents (`k > 30`) and short-circuits `mantissa == 0`. -/
+private def jsonNumToScaledCeilBounded (n : Lean.JsonNumber) (scaleExp : Nat) : Nat :=
+  if n.mantissa <= 0 then
+    0
+  else
+    let m := n.mantissa.toNat
+    if n.exponent <= scaleExp then
+      let shift := scaleExp - n.exponent
+      if shift <= 30 then m * (10 ^ shift) else 1000000000000
+    else
+      let shift := n.exponent - scaleExp
+      if shift <= 30 then
+        let d := 10 ^ shift
+        (m + d - 1) / d
+      else
+        -- Strictly positive finite value with huge negative exponent: conservative ceil is at least 1
+        let f := n.toFloat * (Float.ofNat (10 ^ scaleExp))
+        if f <= 1.0 then 1 else f.ceil.toUInt64.toNat
+
+/-- Bounded conservative floor scaling of a non-negative `JsonNumber` to `10^scaleExp` units. -/
+private def jsonNumToScaledFloorBounded (n : Lean.JsonNumber) (scaleExp : Nat) : Nat :=
+  if n.mantissa <= 0 then
+    0
+  else
+    let m := n.mantissa.toNat
+    if n.exponent <= scaleExp then
+      let shift := scaleExp - n.exponent
+      if shift <= 30 then m * (10 ^ shift) else 1000000000000
+    else
+      let shift := n.exponent - scaleExp
+      if shift <= 30 then
+        m / (10 ^ shift)
+      else
+        let f := n.toFloat * (Float.ofNat (10 ^ scaleExp))
+        if f < 1.0 then 0 else f.floor.toUInt64.toNat
+
+private def parseTrainBackendKind (ctx : String) (j : Lean.Json) :
+    Except String TrainBackendKind := do
+  match (← parseExactString ctx j) with
+  | "CpuF64" => .ok .cpuF64
+  | "BurnNdarrayF32" => .ok .burnNdarrayF32
+  | "BurnWgpuVulkan" => .ok .burnWgpuVulkan
+  | "BurnWgpuMetal" => .ok .burnWgpuMetal
+  | "BurnCuda" => .ok .burnCuda
+  | other => .error s!"{ctx}: unknown TrainBackendKind '{other}'"
+
+private def parseGpuArchTier (ctx : String) (j : Lean.Json) : Except String GpuArchTier := do
+  match (← parseExactString ctx j) with
+  | "CpuOnly" => .ok .cpuOnly
+  | "NvidiaSm75T4" => .ok .nvidiaSm75T4
+  | "NvidiaSm80To90" => .ok .nvidiaSm80To90
+  | "NvidiaSm120Blackwell" => .ok .nvidiaSm120Blackwell
+  | "AppleMetal" => .ok .appleMetal
+  | "OtherVulkan" => .ok .otherVulkan
+  | other => .error s!"{ctx}: unknown GpuArchTier '{other}'"
+
+private def parseTrainPrecisionMode (ctx : String) (j : Lean.Json) :
+    Except String TrainPrecisionMode := do
+  match (← parseExactString ctx j) with
+  | "IeeeF64" => .ok .ieeeF64
+  | "NativeF32" => .ok .nativeF32
+  | "SilentTf32" => .ok .silentTf32
+  | "Bf16" => .ok .bf16
+  | other => .error s!"{ctx}: unknown TrainPrecisionMode '{other}'"
+
+private def parseArtifactCapability (ctx : String) (j : Lean.Json) :
+    Except String ArtifactCapability := do
+  match (← parseExactString ctx j) with
+  | "NormalizedPosterior" => .ok .normalizedPosterior
+  | "PosteriorSampler" => .ok .posteriorSampler
+  | other => .error s!"{ctx}: unknown ArtifactCapability '{other}'"
+
+/-- Parse `ParityEvidence` and return both the quantized `SbiGpuArtifactRef.ParityEvidence`
+and whether unquantized IEEE-754 `f64` parity comparisons (`artifact_v1.rs` parity) pass,
+preventing quantization false rejections near the `3×` boundary (e.g. `0.001001` vs `3 * 0.0003339`). -/
+private def parseParityEvidence (ctx : String) (j : Lean.Json) :
+    Except String (ParityEvidence × Bool) := do
+  match j with
+  | .str "CpuNative" => .ok (.cpuNative, true)
+  | .str "NotRun" => .ok (.notRun, false)
+  | .obj m =>
+    if m.size != 1 then
+      .error s!"{ctx}: externally-tagged ParityEvidence object must have exactly 1 variant key"
+    else
+      match m.get? "LogDensity", m.get? "SampleMap" with
+      | some inner, none =>
+        let obj ← match inner with
+          | .obj o => .ok o
+          | _ => .error s!"{ctx}.LogDensity: expected JSON object"
+        checkExactKeys s!"{ctx}.LogDensity" obj
+          ["n_probe", "n_nonfinite", "median_nats", "p90_nats", "max_nats",
+           "cpu32_median_nats", "cpu32_p90_nats"]
+        let nProbe ← parseExactNat s!"{ctx}.LogDensity.n_probe" (← getField s!"{ctx}.LogDensity" obj "n_probe")
+        let nNonfin ← parseExactNat s!"{ctx}.LogDensity.n_nonfinite" (← getField s!"{ctx}.LogDensity" obj "n_nonfinite")
+        let medJ ← getField s!"{ctx}.LogDensity" obj "median_nats"
+        let p90J ← getField s!"{ctx}.LogDensity" obj "p90_nats"
+        let maxJ ← getField s!"{ctx}.LogDensity" obj "max_nats"
+        let cpuMedJ ← getField s!"{ctx}.LogDensity" obj "cpu32_median_nats"
+        let cpuP90J ← getField s!"{ctx}.LogDensity" obj "cpu32_p90_nats"
+        let medF ← parseNonnegFiniteF64 s!"{ctx}.LogDensity.median_nats" medJ
+        let p90F ← parseNonnegFiniteF64 s!"{ctx}.LogDensity.p90_nats" p90J
+        let _ ← parseNonnegFiniteF64 s!"{ctx}.LogDensity.max_nats" maxJ
+        let cpuMedF ← parseNonnegFiniteF64 s!"{ctx}.LogDensity.cpu32_median_nats" cpuMedJ
+        let cpuP90F ← parseNonnegFiniteF64 s!"{ctx}.LogDensity.cpu32_p90_nats" cpuP90J
+        let medTolF := if 1.0e-3 >= 3.0 * cpuMedF then 1.0e-3 else 3.0 * cpuMedF
+        let p90TolF := if 1.0e-3 >= 3.0 * cpuP90F then 1.0e-3 else 3.0 * cpuP90F
+        let exactOk := medF <= medTolF && medF <= 1.0e-2 && p90F <= p90TolF
+        let medN := match medJ with | .num n => jsonNumToScaledCeilBounded n 6 | _ => 0
+        let p90N := match p90J with | .num n => jsonNumToScaledCeilBounded n 6 | _ => 0
+        let cpuMedN0 := match cpuMedJ with | .num n => jsonNumToScaledFloorBounded n 6 | _ => 0
+        let cpuP90N0 := match cpuP90J with | .num n => jsonNumToScaledFloorBounded n 6 | _ => 0
+        -- Align integer micro-nat witness with exact unquantized f64 verdict so boundary values
+        -- like med=0.001001 vs cpu32=0.0003339 (3*cpu32=0.0010017) are never falsely rejected,
+        -- while any violation of exactOk forces rejection below.
+        let cpuMedN := if exactOk then max cpuMedN0 ((medN + 2) / 3) else cpuMedN0
+        let cpuP90N := if exactOk then max cpuP90N0 ((p90N + 2) / 3) else cpuP90N0
+        .ok (.logDensity nProbe nNonfin medN p90N cpuMedN cpuP90N, exactOk)
+      | none, some inner =>
+        let obj ← match inner with
+          | .obj o => .ok o
+          | _ => .error s!"{ctx}.SampleMap: expected JSON object"
+        checkExactKeys s!"{ctx}.SampleMap" obj ["n_probe", "n_nonfinite", "max_scaled_diff"]
+        let nProbe ← parseExactNat s!"{ctx}.SampleMap.n_probe" (← getField s!"{ctx}.SampleMap" obj "n_probe")
+        let nNonfin ← parseExactNat s!"{ctx}.SampleMap.n_nonfinite" (← getField s!"{ctx}.SampleMap" obj "n_nonfinite")
+        let diffJ ← getField s!"{ctx}.SampleMap" obj "max_scaled_diff"
+        let diffF ← parseNonnegFiniteF64 s!"{ctx}.SampleMap.max_scaled_diff" diffJ
+        let exactOk := diffF <= 1.0e-2
+        let maxDiff := match diffJ with | .num n => jsonNumToScaledCeilBounded n 6 | _ => 0
+        .ok (.sampleMap nProbe nNonfin maxDiff, exactOk)
+      | _, _ =>
+        .error s!"{ctx}: unknown ParityEvidence variant (expected CpuNative, NotRun, LogDensity, or SampleMap)"
+  | _ => .error s!"{ctx}: expected ParityEvidence string or externally-tagged object"
+
+private def parseGradParityReceipt (ctx : String) (j : Lean.Json) :
+    Except String GradParityReceipt := do
+  let obj ← match j with
+    | .obj o => .ok o
+    | _ => .error s!"{ctx}: expected JSON object"
+  checkExactKeys ctx obj ["driver_build_id", "op_families_checked", "full_batch_checked", "n_nonfinite", "max_rel_err"]
+  let _ ← parseExactString s!"{ctx}.driver_build_id" (← getField ctx obj "driver_build_id")
+  let opFam ← parseExactBool s!"{ctx}.op_families_checked" (← getField ctx obj "op_families_checked")
+  let fullBatch ← parseExactBool s!"{ctx}.full_batch_checked" (← getField ctx obj "full_batch_checked")
+  let nNonfin ← parseExactNat s!"{ctx}.n_nonfinite" (← getField ctx obj "n_nonfinite")
+  let _ ← parseNonnegFiniteF64 s!"{ctx}.max_rel_err" (← getField ctx obj "max_rel_err")
+  .ok { opFamiliesChecked := opFam, fullBatchChecked := fullBatch, nNonfinite := nNonfin }
+
+/-- Parse Rust's `(src, dst)` JSON edge pairs `[src, dst]` and convert to `SbiDagFlowRef`'s
+`(target, source) = (dst, src)` edge convention. -/
+private def parseSrcDstEdges (ctx : String) (j : Lean.Json) : Except String (List (Nat × Nat)) := do
+  let arr ← match j with
+    | .arr a => .ok a
+    | _ => .error s!"{ctx}: expected JSON array of [src, dst] pairs"
+  let mut out : List (Nat × Nat) := []
+  for i in [:arr.size] do
+    let pair ← match arr[i]! with
+      | .arr p => .ok p
+      | _ => .error s!"{ctx}[{i}]: expected 2-element [src, dst] array"
+    if pair.size != 2 then
+      throw s!"{ctx}[{i}]: expected 2-element [src, dst] array, got length {pair.size}"
+    let src ← parseExactNat s!"{ctx}[{i}][0]" pair[0]!
+    let dst ← parseExactNat s!"{ctx}[{i}][1]" pair[1]!
+    out := out ++ [(dst, src)]
+  .ok out
+
+private def parseBoolList (ctx : String) (j : Lean.Json) : Except String (List Bool) := do
+  let arr ← match j with
+    | .arr a => .ok a
+    | _ => .error s!"{ctx}: expected JSON array of booleans"
+  let mut out : List Bool := []
+  for i in [:arr.size] do
+    let b ← parseExactBool s!"{ctx}[{i}]" arr[i]!
+    out := out ++ [b]
+  .ok out
+
+private def parseCouplingVisits (ctx : String) (j : Lean.Json) :
+    Except String (List (List Bool × List (Nat × Nat))) := do
+  let arr ← match j with
+    | .arr a => .ok a
+    | _ => .error s!"{ctx}: expected JSON array of CouplingVisitSpec objects"
+  let mut out : List (List Bool × List (Nat × Nat)) := []
+  for i in [:arr.size] do
+    let vctx := s!"{ctx}[{i}]"
+    let obj ← match arr[i]! with
+      | .obj o => .ok o
+      | _ => .error s!"{vctx}: expected JSON object"
+    checkExactKeys vctx obj ["mask", "edges"]
+    let mask ← parseBoolList s!"{vctx}.mask" (← getField vctx obj "mask")
+    let edges ← parseSrcDstEdges s!"{vctx}.edges" (← getField vctx obj "edges")
+    out := out ++ [(mask, edges)]
+  .ok out
+
+/-- Validate `NamedTensorBlob` entries matching Rust `TypedGraphIrArtifact::validate_tensors`
+(including scalar `[]` shapes with 1 element, zero-sized dimensions with 0 elements, checked 64-bit
+`usize` multiplication rejecting intermediate overflow such as `[2^64-1, 2, 0]`, Unicode `trim()`,
+and verifying IEEE-754 `f64` representability of every entry). -/
+private def validateNamedTensors (ctx : String) (j : Lean.Json) : Except String Bool := do
+  let arr ← match j with
+    | .arr a => .ok a
+    | _ => .error s!"{ctx}: expected JSON array of NamedTensorBlob objects"
+  if arr.isEmpty then
+    return false
+  for i in [:arr.size] do
+    let tctx := s!"{ctx}[{i}]"
+    let obj ← match arr[i]! with
+      | .obj o => .ok o
+      | _ => .error s!"{tctx}: expected JSON object"
+    checkExactKeys tctx obj ["name", "shape", "data"]
+    let name ← parseExactString s!"{tctx}.name" (← getField tctx obj "name")
+    if (trimUnicode name).isEmpty then
+      return false
+    let shapeArr ← match (← getField tctx obj "shape") with
+      | .arr a => .ok a
+      | _ => .error s!"{tctx}.shape: expected JSON array of dimensions"
+    let mut expectedLen : Nat := 1
+    for k in [:shapeArr.size] do
+      let d ← parseExactNat s!"{tctx}.shape[{k}]" shapeArr[k]!
+      if d > u64Max then
+        return false
+      expectedLen := expectedLen * d
+      if expectedLen > u64Max then
+        return false
+    let dataArr ← match (← getField tctx obj "data") with
+      | .arr a => .ok a
+      | _ => .error s!"{tctx}.data: expected JSON array of numbers"
+    if dataArr.size != expectedLen then
+      return false
+    for k in [:dataArr.size] do
+      let _ ← parseFiniteF64 s!"{tctx}.data[{k}]" dataArr[k]!
+  .ok true
+
+private partial def allJsonNumbersFinite : Lean.Json → Bool
+  | .null | .bool _ | .str _ => true
+  | .num n => n.toFloat.isFinite
+  | .arr xs => xs.all allJsonNumbersFinite
+  | .obj m => m.foldl (fun acc _ v => acc && allJsonNumbersFinite v) true
+
+private def parseJsonObject (ctx : String) (j : Lean.Json) :
+    Except String (Std.TreeMap.Raw String Lean.Json compare) :=
+  match j with
+  | .obj o => .ok o
+  | _ => .error s!"{ctx}: expected JSON object"
+
+private def parseNonEmptyJsonObject (ctx : String) (j : Lean.Json) :
+    Except String (Std.TreeMap.Raw String Lean.Json compare) := do
+  let o ← parseJsonObject ctx j
+  if o.isEmpty then
+    throw s!"{ctx}: expected non-empty JSON object"
+  .ok o
+
+private def parseJsonArray (ctx : String) (j : Lean.Json) : Except String (Array Lean.Json) :=
+  match j with
+  | .arr a => .ok a
+  | _ => .error s!"{ctx}: expected JSON array"
+
+private def parseFiniteF64Array (ctx : String) (j : Lean.Json) : Except String Nat := do
+  let arr ← parseJsonArray ctx j
+  for i in [:arr.size] do
+    let _ ← parseFiniteF64 s!"{ctx}[{i}]" arr[i]!
+  .ok arr.size
+
+private def parseOptPosF64 (ctx : String) (j : Lean.Json) : Except String Unit := do
+  match j with
+  | .null => .ok ()
+  | other =>
+    let v ← parseFiniteF64 ctx other
+    if !(v > 0.0) then
+      throw s!"{ctx}: expected null or finite positive f64"
+    .ok ()
+
+private def parseOptNonEmptyObject (ctx : String) (j : Lean.Json) : Except String Unit := do
+  match j with
+  | .null => .ok ()
+  | other =>
+    let _ ← parseNonEmptyJsonObject ctx other
+    .ok ()
+
+private def parseParamSupport (ctx : String) (j : Lean.Json) : Except String Unit := do
+  match j with
+  | .str "Unbounded" => .ok ()
+  | .obj m =>
+    if m.size != 1 then
+      throw s!"{ctx}: ParamSupport must have 1 variant key"
+    if let some body := m.get? "Bounded" then
+      let bobj ← parseJsonObject s!"{ctx}.Bounded" body
+      checkExactKeys s!"{ctx}.Bounded" bobj ["lo", "hi"]
+      let lo ← parseFiniteF64 s!"{ctx}.Bounded.lo" (← getField s!"{ctx}.Bounded" bobj "lo")
+      let hi ← parseFiniteF64 s!"{ctx}.Bounded.hi" (← getField s!"{ctx}.Bounded" bobj "hi")
+      if !(lo < hi) then
+        throw s!"{ctx}.Bounded: requires lo < hi"
+      .ok ()
+    else if let some body := m.get? "LowerBounded" then
+      let bobj ← parseJsonObject s!"{ctx}.LowerBounded" body
+      checkExactKeys s!"{ctx}.LowerBounded" bobj ["lo"]
+      let _ ← parseFiniteF64 s!"{ctx}.LowerBounded.lo" (← getField s!"{ctx}.LowerBounded" bobj "lo")
+      .ok ()
+    else if let some body := m.get? "UpperBounded" then
+      let bobj ← parseJsonObject s!"{ctx}.UpperBounded" body
+      checkExactKeys s!"{ctx}.UpperBounded" bobj ["hi"]
+      let _ ← parseFiniteF64 s!"{ctx}.UpperBounded.hi" (← getField s!"{ctx}.UpperBounded" bobj "hi")
+      .ok ()
+    else
+      throw s!"{ctx}: unknown ParamSupport variant"
+  | _ => throw s!"{ctx}: expected ParamSupport string or object"
+
+/-- Validate an externally-tagged Rust `PrismMember` (strictly matching the 9 variants in
+`crates/numenomics-sbi/src/prism/portfolio.rs::PrismMember`) and check exact struct keys, element
+types of `Vec<f64>` fields, non-empty nested objects, and dimension agreement with `expectedDim`. -/
+private def parsePrismMemberFamily (ctx : String) (expectedDim : Nat) (j : Lean.Json) :
+    Except String SbiEstimatorFamily := do
+  let m ← parseJsonObject ctx j
+  if m.size != 1 then
+    throw s!"{ctx}: externally-tagged PrismMember must have 1 variant key"
+  if let some body := m.get? "DefensivePrior" then
+    let bctx := s!"{ctx}.DefensivePrior"
+    let bobj ← parseJsonObject bctx body
+    checkExactKeys bctx bobj ["dim", "df", "scale"]
+    let dim ← parseExactNat s!"{bctx}.dim" (← getField bctx bobj "dim")
+    let df ← parseFiniteF64 s!"{bctx}.df" (← getField bctx bobj "df")
+    let scale ← parseFiniteF64 s!"{bctx}.scale" (← getField bctx bobj "scale")
+    if dim == 0 || dim != expectedDim || !(df > 0.0) || !(scale > 0.0) then
+      throw s!"{bctx}: requires dim == d_theta ({expectedDim}), df > 0, scale > 0"
+    .ok .defensivePrior
+  else if let some body := m.get? "Mdn" then
+    let bctx := s!"{ctx}.Mdn"
+    let bobj ← parseJsonObject bctx body
+    checkExactKeys bctx bobj ["summary_dim", "dim", "n_components", "df", "net"]
+    let sdim ← parseExactNat s!"{bctx}.summary_dim" (← getField bctx bobj "summary_dim")
+    let dim ← parseExactNat s!"{bctx}.dim" (← getField bctx bobj "dim")
+    let ncomp ← parseExactNat s!"{bctx}.n_components" (← getField bctx bobj "n_components")
+    parseOptPosF64 s!"{bctx}.df" (← getField bctx bobj "df")
+    let _ ← parseNonEmptyJsonObject s!"{bctx}.net" (← getField bctx bobj "net")
+    if sdim == 0 || dim != expectedDim || ncomp == 0 then
+      throw s!"{bctx}: invalid dimensions"
+    .ok .mdn
+  else if let some body := m.get? "HaarRqs" then
+    let bctx := s!"{ctx}.HaarRqs"
+    let bobj ← parseJsonObject bctx body
+    checkExactKeys bctx bobj ["summary_dim", "dim", "base_df", "flow"]
+    let sdim ← parseExactNat s!"{bctx}.summary_dim" (← getField bctx bobj "summary_dim")
+    let dim ← parseExactNat s!"{bctx}.dim" (← getField bctx bobj "dim")
+    parseOptPosF64 s!"{bctx}.base_df" (← getField bctx bobj "base_df")
+    let _ ← parseNonEmptyJsonObject s!"{bctx}.flow" (← getField bctx bobj "flow")
+    if sdim == 0 || dim != expectedDim then
+      throw s!"{bctx}: invalid dimensions"
+    .ok .haarRqs
+  else if let some body := m.get? "MafRqs" then
+    let bctx := s!"{ctx}.MafRqs"
+    let bobj ← parseJsonObject bctx body
+    checkAllowedKeys bctx bobj ["summary_dim", "dim", "base_df", "flow"] ["base_gmm"]
+    let sdim ← parseExactNat s!"{bctx}.summary_dim" (← getField bctx bobj "summary_dim")
+    let dim ← parseExactNat s!"{bctx}.dim" (← getField bctx bobj "dim")
+    parseOptPosF64 s!"{bctx}.base_df" (← getField bctx bobj "base_df")
+    let _ ← parseNonEmptyJsonObject s!"{bctx}.flow" (← getField bctx bobj "flow")
+    if let some gmmJ := bobj.get? "base_gmm" then
+      parseOptNonEmptyObject s!"{bctx}.base_gmm" gmmJ
+    if sdim == 0 || dim != expectedDim then
+      throw s!"{bctx}: invalid dimensions"
+    .ok .autoregressiveSpline
+  else if let some body := m.get? "JointSetMafRqs" then
+    let bctx := s!"{ctx}.JointSetMafRqs"
+    let bobj ← parseJsonObject bctx body
+    checkAllowedKeys bctx bobj ["base_summary_dim", "dim", "base_df", "encoder", "flow"] ["base_gmm"]
+    let sdim ← parseExactNat s!"{bctx}.base_summary_dim" (← getField bctx bobj "base_summary_dim")
+    let dim ← parseExactNat s!"{bctx}.dim" (← getField bctx bobj "dim")
+    parseOptPosF64 s!"{bctx}.base_df" (← getField bctx bobj "base_df")
+    let _ ← parseNonEmptyJsonObject s!"{bctx}.encoder" (← getField bctx bobj "encoder")
+    let _ ← parseNonEmptyJsonObject s!"{bctx}.flow" (← getField bctx bobj "flow")
+    if let some gmmJ := bobj.get? "base_gmm" then
+      parseOptNonEmptyObject s!"{bctx}.base_gmm" gmmJ
+    if sdim == 0 || dim != expectedDim then
+      throw s!"{bctx}: invalid dimensions"
+    .ok .autoregressiveSpline
+  else if let some body := m.get? "JointDenseMafRqs" then
+    let bctx := s!"{ctx}.JointDenseMafRqs"
+    let bobj ← parseJsonObject bctx body
+    checkAllowedKeys bctx bobj ["base_summary_dim", "dim", "base_df", "encoder", "flow"] ["base_gmm"]
+    let sdim ← parseExactNat s!"{bctx}.base_summary_dim" (← getField bctx bobj "base_summary_dim")
+    let dim ← parseExactNat s!"{bctx}.dim" (← getField bctx bobj "dim")
+    parseOptPosF64 s!"{bctx}.base_df" (← getField bctx bobj "base_df")
+    let _ ← parseNonEmptyJsonObject s!"{bctx}.encoder" (← getField bctx bobj "encoder")
+    let _ ← parseNonEmptyJsonObject s!"{bctx}.flow" (← getField bctx bobj "flow")
+    if let some gmmJ := bobj.get? "base_gmm" then
+      parseOptNonEmptyObject s!"{bctx}.base_gmm" gmmJ
+    if sdim == 0 || dim != expectedDim then
+      throw s!"{bctx}: invalid dimensions"
+    .ok .autoregressiveSpline
+  else if let some body := m.get? "ChartMixtureRqs" then
+    let bctx := s!"{ctx}.ChartMixtureRqs"
+    let bobj ← parseJsonObject bctx body
+    checkExactKeys bctx bobj ["summary_dim", "dim", "n_charts", "chart_net", "residual_flow"]
+    let sdim ← parseExactNat s!"{bctx}.summary_dim" (← getField bctx bobj "summary_dim")
+    let dim ← parseExactNat s!"{bctx}.dim" (← getField bctx bobj "dim")
+    let nch ← parseExactNat s!"{bctx}.n_charts" (← getField bctx bobj "n_charts")
+    let _ ← parseNonEmptyJsonObject s!"{bctx}.chart_net" (← getField bctx bobj "chart_net")
+    let _ ← parseNonEmptyJsonObject s!"{bctx}.residual_flow" (← getField bctx bobj "residual_flow")
+    if sdim == 0 || dim != expectedDim || nch == 0 then
+      throw s!"{bctx}: invalid dimensions"
+    .ok .cmRqs
+  else if let some body := m.get? "LinearGaussian" then
+    let bctx := s!"{ctx}.LinearGaussian"
+    let bobj ← parseJsonObject bctx body
+    checkExactKeys bctx bobj ["summary_dim", "dim", "w", "b", "chol_l", "log_norm_const"]
+    let sdim ← parseExactNat s!"{bctx}.summary_dim" (← getField bctx bobj "summary_dim")
+    let dim ← parseExactNat s!"{bctx}.dim" (← getField bctx bobj "dim")
+    let wLen ← parseFiniteF64Array s!"{bctx}.w" (← getField bctx bobj "w")
+    let bLen ← parseFiniteF64Array s!"{bctx}.b" (← getField bctx bobj "b")
+    let cholLen ← parseFiniteF64Array s!"{bctx}.chol_l" (← getField bctx bobj "chol_l")
+    let _ ← parseFiniteF64 s!"{bctx}.log_norm_const" (← getField bctx bobj "log_norm_const")
+    if sdim == 0 || dim != expectedDim ||
+       wLen != dim * sdim || bLen != dim || cholLen != dim * dim then
+      throw s!"{bctx}: invalid LinearGaussian parameter shapes"
+    .ok .linearGaussian
+  else if let some body := m.get? "LocalKde" then
+    let bctx := s!"{ctx}.LocalKde"
+    let bobj ← parseJsonObject bctx body
+    checkExactKeys bctx bobj ["summary_dim", "dim", "n_bank", "bank_s", "bank_u", "k_neighbors", "bw_scale"]
+    let sdim ← parseExactNat s!"{bctx}.summary_dim" (← getField bctx bobj "summary_dim")
+    let dim ← parseExactNat s!"{bctx}.dim" (← getField bctx bobj "dim")
+    let nbank ← parseExactNat s!"{bctx}.n_bank" (← getField bctx bobj "n_bank")
+    let bankSLen ← parseFiniteF64Array s!"{bctx}.bank_s" (← getField bctx bobj "bank_s")
+    let bankULen ← parseFiniteF64Array s!"{bctx}.bank_u" (← getField bctx bobj "bank_u")
+    let kneigh ← parseExactNat s!"{bctx}.k_neighbors" (← getField bctx bobj "k_neighbors")
+    let bw ← parseFiniteF64 s!"{bctx}.bw_scale" (← getField bctx bobj "bw_scale")
+    if sdim == 0 || dim != expectedDim || nbank == 0 || kneigh == 0 || !(bw > 0.0) ||
+       bankSLen != nbank * sdim || bankULen != nbank * dim then
+      throw s!"{bctx}: invalid LocalKde parameter shapes"
+    .ok .localBankKde
+  else
+    throw s!"{ctx}: unknown PrismMember variant"
+
+/-- Validate `PrismArtifact` structure (`SupportTransform`, `PrismEncoder`, `PrismPortfolioSummary`,
+`ood_bank_s`, `n_ood_bank`, all 9 `PrismMember` variants), numeric element types and finiteness,
+member weights, and `log_weights` matching Rust `PrismArtifact` and
+`PrismArtifact::validate_weights_consistency` (`|sum w - 1| <= 1e-6`, `|lw - ln(w)| <= 1e-6`,
+finite non-negative weights). Returns `(members, errorCode?)` so invalid payloads/simplex/log-weights
+are explicitly rejected rather than truncated into valid basis points. -/
+private def parsePrismMembers (ctx : String) (j : Lean.Json) :
+    Except String (List WeightedMember × Option String) := do
+  let obj ← parseJsonObject ctx j
+  checkExactKeys ctx obj
+    ["support", "encoder", "members", "weights", "log_weights", "ood_bank_s", "n_ood_bank", "summary"]
+  let supportJ ← getField ctx obj "support"
+  let supportObj ← parseJsonObject s!"{ctx}.support" supportJ
+  checkExactKeys s!"{ctx}.support" supportObj ["supports", "mu_w", "chol_l", "log_det_l"]
+  let supArr ← parseJsonArray s!"{ctx}.support.supports" (← getField s!"{ctx}.support" supportObj "supports")
+  for i in [:supArr.size] do
+    parseParamSupport s!"{ctx}.support.supports[{i}]" supArr[i]!
+  let muWLen ← parseFiniteF64Array s!"{ctx}.support.mu_w" (← getField s!"{ctx}.support" supportObj "mu_w")
+  let cholLen ← parseFiniteF64Array s!"{ctx}.support.chol_l" (← getField s!"{ctx}.support" supportObj "chol_l")
+  let _ ← parseFiniteF64 s!"{ctx}.support.log_det_l" (← getField s!"{ctx}.support" supportObj "log_det_l")
+  let dTheta := supArr.size
+  if dTheta == 0 || muWLen != dTheta || cholLen != dTheta * dTheta then
+    throw s!"{ctx}.support: inconsistent SupportTransform dimensions"
+
+  let encoderJ ← getField ctx obj "encoder"
+  let encObj ← parseJsonObject s!"{ctx}.encoder" encoderJ
+  checkAllowedKeys s!"{ctx}.encoder" encObj
+    ["schema", "elem_med", "elem_scale", "set_rf", "ridge", "kept_raw_indices", "out_mean", "out_sd"]
+    ["elem_mean", "elem_std", "col_is_discrete", "dense_interaction_cols", "dense_active_cols",
+     "dense_explicit_pairs", "dense_v2", "set_v2", "set_discrete_keys", "seq_v2", "seq_grid_len",
+     "direct_linear_prefix"]
+  let _ ← parseFiniteF64Array s!"{ctx}.encoder.elem_med" (← getField s!"{ctx}.encoder" encObj "elem_med")
+  let _ ← parseFiniteF64Array s!"{ctx}.encoder.elem_scale" (← getField s!"{ctx}.encoder" encObj "elem_scale")
+  let summaryDim ← parseFiniteF64Array s!"{ctx}.encoder.out_mean" (← getField s!"{ctx}.encoder" encObj "out_mean")
+  let outSdLen ← parseFiniteF64Array s!"{ctx}.encoder.out_sd" (← getField s!"{ctx}.encoder" encObj "out_sd")
+  if summaryDim == 0 || outSdLen != summaryDim then
+    throw s!"{ctx}.encoder: inconsistent out_mean/out_sd dimensions"
+
+  let summaryJ ← getField ctx obj "summary"
+  let sumObj ← parseJsonObject s!"{ctx}.summary" summaryJ
+  checkAllowedKeys s!"{ctx}.summary" sumObj
+    ["n_total", "n_train", "n_selection", "n_calibration", "d_theta", "summary_dim",
+     "active_members", "member_weights", "candidate_selection_nlls", "stacked_selection_nll",
+     "calibration"]
+    ["selection_energy_score", "failed_candidates"]
+  let nTotal ← parseExactNat s!"{ctx}.summary.n_total" (← getField s!"{ctx}.summary" sumObj "n_total")
+  let nTrain ← parseExactNat s!"{ctx}.summary.n_train" (← getField s!"{ctx}.summary" sumObj "n_train")
+  let nSel ← parseExactNat s!"{ctx}.summary.n_selection" (← getField s!"{ctx}.summary" sumObj "n_selection")
+  let nCal ← parseExactNat s!"{ctx}.summary.n_calibration" (← getField s!"{ctx}.summary" sumObj "n_calibration")
+  let sumDTheta ← parseExactNat s!"{ctx}.summary.d_theta" (← getField s!"{ctx}.summary" sumObj "d_theta")
+  let sumSDim ← parseExactNat s!"{ctx}.summary.summary_dim" (← getField s!"{ctx}.summary" sumObj "summary_dim")
+  let _ ← parseFiniteF64Array s!"{ctx}.summary.member_weights" (← getField s!"{ctx}.summary" sumObj "member_weights")
+  let _ ← parseNonEmptyJsonObject s!"{ctx}.summary.calibration" (← getField s!"{ctx}.summary" sumObj "calibration")
+  if sumDTheta != dTheta || sumSDim != summaryDim || nTrain + nSel + nCal != nTotal then
+    throw s!"{ctx}.summary: inconsistent PrismPortfolioSummary counts or dimensions"
+
+  let oodBankJ ← getField ctx obj "ood_bank_s"
+  let oodBankLen ← parseFiniteF64Array s!"{ctx}.ood_bank_s" oodBankJ
+  let nOodBank ← parseExactNat s!"{ctx}.n_ood_bank" (← getField ctx obj "n_ood_bank")
+  if nOodBank > u64Max || nOodBank * summaryDim > u64Max || oodBankLen != nOodBank * summaryDim then
+    throw s!"{ctx}.ood_bank_s: expected length {nOodBank * summaryDim}, got {oodBankLen}"
+
+  let memJ ← getField ctx obj "members"
+  let memArr ← parseJsonArray s!"{ctx}.members" memJ
+  let wtArr ← parseJsonArray s!"{ctx}.weights" (← getField ctx obj "weights")
+  let lwArr ← parseJsonArray s!"{ctx}.log_weights" (← getField ctx obj "log_weights")
+  if !(allJsonNumbersFinite supportJ && allJsonNumbersFinite encoderJ &&
+       allJsonNumbersFinite memJ && allJsonNumbersFinite oodBankJ) then
+    return ([], some "NUMSBI_NONFINITE_PRISM_PAYLOAD")
+  if memArr.isEmpty || memArr.size != wtArr.size || lwArr.size != wtArr.size then
+    return ([], some "NUMSBI_INVALID_MEMBERS")
+  let mut fams : Array SbiEstimatorFamily := Array.mkEmpty memArr.size
+  let mut wtsF : Array Float := Array.mkEmpty wtArr.size
+  let mut wSum : Float := 0.0
+  for i in [:memArr.size] do
+    let fam ← parsePrismMemberFamily s!"{ctx}.members[{i}]" dTheta memArr[i]!
+    let w ← parseNonnegFiniteF64 s!"{ctx}.weights[{i}]" wtArr[i]!
+    if w > 0.0 then
+      let lw ← parseFiniteF64 s!"{ctx}.log_weights[{i}]" lwArr[i]!
+      let diff := (lw - Float.log w).abs
+      if !diff.isFinite || diff > 1.0e-6 then
+        return ([], some "NUMSBI_INCONSISTENT_LOG_WEIGHT")
+    else
+      -- JSON cannot represent IEEE -inf directly; reject any finite log_weight for zero weight.
+      return ([], some "NUMSBI_INCONSISTENT_LOG_WEIGHT")
+    fams := fams.push fam
+    wtsF := wtsF.push w
+    wSum := wSum + w
+  if !wSum.isFinite || (wSum - 1.0).abs > 1.0e-6 then
+    return ([], some "NUMSBI_UNNORMALIZED_SIMPLEX")
+  let mut wtsBp : Array Nat := Array.mkEmpty fams.size
+  let mut sumBp : Nat := 0
+  let mut maxIdx : Nat := 0
+  for i in [:fams.size] do
+    let bp := (wtsF[i]! * 10000.0 + 0.5).floor.toUInt64.toNat
+    wtsBp := wtsBp.push bp
+    sumBp := sumBp + bp
+    if bp > wtsBp[maxIdx]! then
+      maxIdx := i
+  if sumBp < simplexWeightScale then
+    wtsBp := wtsBp.set! maxIdx (wtsBp[maxIdx]! + (simplexWeightScale - sumBp))
+  else if sumBp > simplexWeightScale then
+    let diff := sumBp - simplexWeightScale
+    if wtsBp[maxIdx]! >= diff then
+      wtsBp := wtsBp.set! maxIdx (wtsBp[maxIdx]! - diff)
+  let mut out : List WeightedMember := []
+  for i in [:fams.size] do
+    out := out ++ [{ family := fams[i]!, weightX10000 := wtsBp[i]! }]
+  .ok (out, none)
+
+private structure ParsedSbiArtifact where
+  artifactInput : NumsbiArtifactInput
+  exactParityOk : Bool
+  prismConsistencyErr? : Option String
+  graphInput? : Option GraphIrTopologyInput
+  graphConfigJsonValid : Bool
+  graphRequiresCouplingSchedule : Bool
+  graphMissingInversionDepth : Bool
+  deriving Inhabited
+
+private def mapGraphTopology (ctx : String) (s : String) :
+    Except String (GraphIrTopologyKind × SbiEstimatorFamily × Bool) :=
+  match s with
+  | "GmmCouplingFlow" => .ok (.couplingRqs, .cmRqs, true)
+  | "JetCouplingViT" => .ok (.jetCouplingViT, .cmRqs, true)
+  | "FilledGraphAutoregressiveFlow" => .ok (.dagAutoregressiveFlow, .autoregressiveSpline, false)
+  | "HierarchicalPlateFlow" => .ok (.hierarchicalFactorizedFlow, .cmRqs, true)
+  | "RecurrentDepthFlow" => .ok (.loopedCouplingFlow, .cmRqs, true)
+  | "CausalMoeChartFlow" => .ok (.dagAutoregressiveFlow, .autoregressiveSpline, false)
+  | "SemigroupFlowMap" => .ok (.semigroupFlowMapUhfm, .unconstrainedImf, false)
+  | other => .error s!"{ctx}: unknown GraphTopologyKind '{other}'"
+
+private def parseNumsbiArtifactJson (ctx : String) (j : Lean.Json) :
+    Except String ParsedSbiArtifact := do
+  let root ← match j with
+    | .obj o => .ok o
+    | _ => .error s!"{ctx}: expected JSON object"
+  checkExactKeys ctx root ["provenance", "payload"]
+  let pctx := s!"{ctx}.provenance"
+  let prov ← match (← getField ctx root "provenance") with
+    | .obj o => .ok o
+    | _ => .error s!"{pctx}: expected JSON object"
+  checkExactKeys pctx prov
+    ["schema", "artifact_id", "model_id", "simulator_version", "backend", "arch", "precision",
+     "burn_ge_023", "cuda_tf32_opt_out", "shared_autotune_cache", "capability",
+     "support_charts_fitted_in_f64", "calibration_computed_in_f64", "parity_evidence", "grad_receipt"]
+  let schema ← parseExactString s!"{pctx}.schema" (← getField pctx prov "schema")
+  let artifactId := trimUnicode (← parseExactString s!"{pctx}.artifact_id" (← getField pctx prov "artifact_id"))
+  let modelId := trimUnicode (← parseExactString s!"{pctx}.model_id" (← getField pctx prov "model_id"))
+  let simVer := trimUnicode (← parseExactString s!"{pctx}.simulator_version" (← getField pctx prov "simulator_version"))
+  let backend ← parseTrainBackendKind s!"{pctx}.backend" (← getField pctx prov "backend")
+  let arch ← parseGpuArchTier s!"{pctx}.arch" (← getField pctx prov "arch")
+  let precision ← parseTrainPrecisionMode s!"{pctx}.precision" (← getField pctx prov "precision")
+  let burnGe023 ← parseExactBool s!"{pctx}.burn_ge_023" (← getField pctx prov "burn_ge_023")
+  let cudaOptOut ← parseExactBool s!"{pctx}.cuda_tf32_opt_out" (← getField pctx prov "cuda_tf32_opt_out")
+  let sharedCache ← parseExactBool s!"{pctx}.shared_autotune_cache" (← getField pctx prov "shared_autotune_cache")
+  let capability ← parseArtifactCapability s!"{pctx}.capability" (← getField pctx prov "capability")
+  let supF64 ← parseExactBool s!"{pctx}.support_charts_fitted_in_f64" (← getField pctx prov "support_charts_fitted_in_f64")
+  let calF64 ← parseExactBool s!"{pctx}.calibration_computed_in_f64" (← getField pctx prov "calibration_computed_in_f64")
+  let (parityEv, exactParityOk) ← parseParityEvidence s!"{pctx}.parity_evidence" (← getField pctx prov "parity_evidence")
+  let gradRec ← parseGradParityReceipt s!"{pctx}.grad_receipt" (← getField pctx prov "grad_receipt")
+
+  let payCtx := s!"{ctx}.payload"
+  let payObj ← match (← getField ctx root "payload") with
+    | .obj o => .ok o
+    | _ => .error s!"{payCtx}: expected externally-tagged payload object"
+  if payObj.size != 1 then
+    throw s!"{payCtx}: expected exactly 1 payload variant ('Prism' or 'GraphIr')"
+  match payObj.get? "Prism", payObj.get? "GraphIr" with
+  | some prismJson, none =>
+    let (members, prismErr?) ← parsePrismMembers s!"{payCtx}.Prism" prismJson
+    let artIn : NumsbiArtifactInput := {
+      schema, artifactId, modelId, simulatorVersion := simVer,
+      backend, arch, precision, burnGe023, cudaTf32OptOut := cudaOptOut,
+      sharedAutotuneCache := sharedCache, capability, members,
+      allWeightsFinite := prismErr?.isNone, supportChartsFittedInF64 := supF64,
+      calibrationComputedInF64 := calF64, parityEvidence := parityEv, gradReceipt := gradRec
+    }
+    .ok { artifactInput := artIn, exactParityOk, prismConsistencyErr? := prismErr?,
+          graphInput? := none, graphConfigJsonValid := true,
+          graphRequiresCouplingSchedule := false, graphMissingInversionDepth := false }
+  | none, some graphJson =>
+    let gctx := s!"{payCtx}.GraphIr"
+    let gobj ← match graphJson with
+      | .obj o => .ok o
+      | _ => .error s!"{gctx}: expected JSON object"
+    checkAllowedKeys gctx gobj
+      ["topology", "param_dim", "config_json", "tensors"]
+      ["causal_edges", "coupling_visits", "required_inversion_depth", "inversion_depth_executed"]
+    let topStr ← parseExactString s!"{gctx}.topology" (← getField gctx gobj "topology")
+    let (topKind, famKind, requiresCoupling) ← mapGraphTopology s!"{gctx}.topology" topStr
+    let paramDim ← parseExactNat s!"{gctx}.param_dim" (← getField gctx gobj "param_dim")
+    let causalEdges ← match gobj.get? "causal_edges" with
+      | none => .ok []
+      | some v => parseSrcDstEdges s!"{gctx}.causal_edges" v
+    let couplingVisits ← match gobj.get? "coupling_visits" with
+      | none => .ok []
+      | some v => parseCouplingVisits s!"{gctx}.coupling_visits" v
+    let reqDepth ← match gobj.get? "required_inversion_depth" with
+      | none => .ok 0
+      | some v => parseExactNat s!"{gctx}.required_inversion_depth" v
+    let execDepth ← match gobj.get? "inversion_depth_executed" with
+      | none => .ok 0
+      | some v => parseExactNat s!"{gctx}.inversion_depth_executed" v
+    let cfgStr ← parseExactString s!"{gctx}.config_json" (← getField gctx gobj "config_json")
+    let cfgOk := match Lean.Json.parse cfgStr with
+      | .ok (.obj _) => true
+      | _ => false
+    let tensorsOk ← validateNamedTensors s!"{gctx}.tensors" (← getField gctx gobj "tensors")
+    let artIn : NumsbiArtifactInput := {
+      schema, artifactId, modelId, simulatorVersion := simVer,
+      backend, arch, precision, burnGe023, cudaTf32OptOut := cudaOptOut,
+      sharedAutotuneCache := sharedCache, capability,
+      members := [{ family := famKind, weightX10000 := simplexWeightScale }],
+      allWeightsFinite := tensorsOk, supportChartsFittedInF64 := supF64,
+      calibrationComputedInF64 := calF64, parityEvidence := parityEv, gradReceipt := gradRec
+    }
+    let graphIn : GraphIrTopologyInput := {
+      topology := topKind, conditioning := .tokenSequence,
+      claimedCapability := capability, paramDim, causalEdges, couplingVisits,
+      requiredInversionDepth := reqDepth, inversionDepthExecuted := execDepth,
+      flowTransformInvertibleAttested := true, withinTokenTransformInvertibleAttested := true,
+      rltRestrictedToConditionerHiddenAttested := true, noParamToContextLeakageAttested := true,
+      obsOnlyHaltingScheduleAttested := true, exampleLocalCausalRoutingAttested := true
+    }
+    let missingDepth := capability == .normalizedPosterior && reqDepth == 0
+    .ok { artifactInput := artIn, exactParityOk, prismConsistencyErr? := none,
+          graphInput? := some graphIn, graphConfigJsonValid := cfgOk,
+          graphRequiresCouplingSchedule := requiresCoupling && paramDim >= 2,
+          graphMissingInversionDepth := missingDepth }
+  | _, _ =>
+    .error s!"{payCtx}: unknown payload variant (expected 'Prism' or 'GraphIr')"
+
+private def checkParsedSbiArtifact (parsed : ParsedSbiArtifact) : Except String Unit := do
+  match parsed.prismConsistencyErr? with
+  | some code => throw code
+  | none => pure ()
+  if !parsed.exactParityOk then
+    throw "NUMSBI_PARITY_EVIDENCE_FAILED"
+  checkNumsbiArtifactContract parsed.artifactInput
+  match parsed.graphInput? with
+  | none => .ok ()
+  | some g =>
+    if !parsed.graphConfigJsonValid then
+      throw "NUMSBI_INVALID_GRAPH_CONFIG_JSON"
+    if parsed.graphMissingInversionDepth then
+      throw "NUMSBI_MISSING_INVERSION_DEPTH"
+    -- Enforce executed >= required depth and topology coupling schedules for EVERY capability
+    -- (matching Rust TypedGraphIrArtifact::validate_tensors 1-for-1).
+    if g.inversionDepthExecuted < g.requiredInversionDepth then
+      throw "GRAPH_IR_INSUFFICIENT_INVERSION_DEPTH"
+    if !strictCausalEdgesValid g.paramDim g.causalEdges then
+      throw "GRAPH_IR_INVALID_CAUSAL_EDGES"
+    if parsed.graphRequiresCouplingSchedule && g.couplingVisits.isEmpty then
+      throw "GRAPH_IR_COUPLING_FEWER_THAN_TWO_VISITS"
+    if !g.couplingVisits.isEmpty then
+      if !g.couplingVisits.all (splitCouplingVisitValid g.paramDim) then
+        throw "GRAPH_IR_INVALID_COUPLING_VISIT"
+      if !allCoordsCoveredByVisits g.paramDim (g.couplingVisits.map Prod.fst) then
+        throw "GRAPH_IR_COUPLING_UNCOVERED_COORD"
+    checkGraphIrTopologyContract g
+
+private def describeSbiProvedClaims (parsed : ParsedSbiArtifact) : Array Lean.Json :=
+  let base : Array Lean.Json := #[
+    .str "Provenance, backend/arch/precision allowlist, f64 shell, typed ParityEvidence, and GradParityReceipt satisfy NumenomicsPlan.SbiGpuArtifactRef.checkNumsbiArtifactContract_sound"
+  ]
+  match parsed.graphInput? with
+  | none =>
+    base.push (.str "Prism portfolio member families, simplex weights (|sum - 1| <= 1e-6), and log_weights consistency match capabilityMatchesMembers and PrismArtifact::validate_weights_consistency")
+  | some g =>
+    let withGraph := base.push (.str "GraphIr causal edges, non-degenerate split-coupling visits, coordinate coverage, and executed >= required inversion depth satisfy NumenomicsPlan.SbiDagFlowRef.checkGraphIrTopologyContract_sound and strictCausalEdges_no_cycle")
+    if g.claimedCapability == .normalizedPosterior then
+      withGraph.push (.str "NormalizedPosterior GraphIr requires required_inversion_depth >= 1 and exact inversion_depth_executed >= required_inversion_depth")
+    else
+      withGraph
+
+private structure SbiDiffCase where
+  name : String
+  artifact : ParsedSbiArtifact
+  expectedAdmitted : Bool
+  deriving Inhabited
+
+private inductive SbiCliInput where
+  | single (artifact : ParsedSbiArtifact)
+  | batch (schema : String) (cases : Array SbiDiffCase)
+
+private def parseSbiInputString (text : String) : Except String SbiCliInput := do
+  let j ← Lean.Json.parse text
+  let obj ← match j with
+    | .obj o => .ok o
+    | _ => .error "root: expected JSON object"
+  if obj.contains "cases" then
+    checkExactKeys "sbi_batch" obj ["schema", "cases"]
+    let schema ← parseExactString "sbi_batch.schema" (← getField "sbi_batch" obj "schema")
+    if schema != "sbi-diffref/v1" then
+      throw s!"sbi_batch.schema: expected 'sbi-diffref/v1', got '{schema}'"
+    let casesArr ← match (← getField "sbi_batch" obj "cases") with
+      | .arr a => .ok a
+      | _ => .error "sbi_batch.cases: expected JSON array"
+    if casesArr.isEmpty then
+      throw "sbi_batch.cases: batch must contain at least one case"
+    let mut out : Array SbiDiffCase := Array.mkEmpty casesArr.size
+    for i in [:casesArr.size] do
+      let cctx := s!"sbi_batch.cases[{i}]"
+      let cobj ← match casesArr[i]! with
+        | .obj o => .ok o
+        | _ => .error s!"{cctx}: expected JSON object"
+      checkExactKeys cctx cobj ["name", "artifact", "expected_admitted"]
+      let name ← parseExactString s!"{cctx}.name" (← getField cctx cobj "name")
+      let artifact ← parseNumsbiArtifactJson s!"{cctx}.artifact" (← getField cctx cobj "artifact")
+      let expected ← parseExactBool s!"{cctx}.expected_admitted" (← getField cctx cobj "expected_admitted")
+      out := out.push { name, artifact, expectedAdmitted := expected }
+    .ok (.batch schema out)
+  else
+    let art ← parseNumsbiArtifactJson "numsbi" j
+    .ok (.single art)
+
+private def assumedListForParsedSbi (parsed : ParsedSbiArtifact) : Array Lean.Json :=
+  if parsed.graphInput?.isSome then sbiGraphIrAssumedList else sbiPrismAssumedList
+
+def runCheckSbi (path : String) : IO UInt32 := do
+  let text ← try IO.FS.readFile path catch e => do
+    IO.println (renderRejected "check-sbi" "IO_ERROR" (toString e) sbiPrismAssumedList sbiClaimedByOptimizer).pretty
+    return 1
+  match parseSbiInputString text with
+  | .error msg =>
+    IO.println (renderRejected "check-sbi" "PARSE_ERROR" msg sbiPrismAssumedList sbiClaimedByOptimizer).pretty
+    return 1
+  | .ok (.single parsed) =>
+    let assumed := assumedListForParsedSbi parsed
+    match checkParsedSbiArtifact parsed with
+    | .error code =>
+      IO.println (renderRejected "check-sbi" code s!"SBI artifact rejected: {code}" assumed sbiClaimedByOptimizer).pretty
+      return 1
+    | .ok () =>
+      let receipt := Lean.Json.mkObj [
+        ("status", .str "ACCEPTED"),
+        ("mode", .str "check-sbi"),
+        ("schema", .str parsed.artifactInput.schema),
+        ("artifact_id", .str parsed.artifactInput.artifactId),
+        ("proved_if_assumptions_hold", .arr (describeSbiProvedClaims parsed)),
+        ("assumed", .arr assumed),
+        ("claimed_by_optimizer", .arr sbiClaimedByOptimizer),
+        ("errors", .arr #[])
+      ]
+      IO.println receipt.pretty
+      return 0
+  | .ok (.batch schema cases) =>
+    let mut results : Array Lean.Json := Array.mkEmpty cases.size
+    let mut errors : Array Lean.Json := #[]
+    let mut hasPrism : Bool := false
+    let mut hasGraphIr : Bool := false
+    let mut admittedCount : Nat := 0
+    let mut rejectedCount : Nat := 0
+    for i in [:cases.size] do
+      let c := cases[i]!
+      if c.artifact.graphInput?.isSome then
+        hasGraphIr := true
+      else
+        hasPrism := true
+      let checkRes := checkParsedSbiArtifact c.artifact
+      let admitted := checkRes.isOk
+      if admitted then
+        admittedCount := admittedCount + 1
+      else
+        rejectedCount := rejectedCount + 1
+      let reasonJson : Lean.Json := match checkRes with
+        | .ok () => .null
+        | .error r => .str r
+      let matched := admitted == c.expectedAdmitted
+      results := results.push (Lean.Json.mkObj [
+        ("case", Lean.toJson i),
+        ("name", .str c.name),
+        ("admitted", .bool admitted),
+        ("expected_admitted", .bool c.expectedAdmitted),
+        ("matched", .bool matched),
+        ("reason", reasonJson)
+      ])
+      if !matched then
+        let msg := s!"case {i} ({c.name}): expected admitted={c.expectedAdmitted}, got admitted={admitted} ({match checkRes with | .error r => r | .ok () => "ok"})"
+        errors := errors.push (Lean.Json.mkObj [
+          ("code", .str "SBI_DIFF_MISMATCH"),
+          ("message", .str msg)
+        ])
+    let ok := errors.isEmpty
+    let batchAssumed :=
+      if hasGraphIr && hasPrism then
+        sbiGraphIrAssumedList.push (.str "Serialized PrismArtifact support transforms, encoder parameters, and member weights match the evaluated CPU f64 runtime")
+      else if hasGraphIr then
+        sbiGraphIrAssumedList
+      else
+        sbiPrismAssumedList
+    let mut batchProved : Array Lean.Json := #[]
+    if ok then
+      batchProved := batchProved.push (.str s!"All {cases.size} differential batch cases ({admittedCount} admitted, {rejectedCount} rejected) matched expected verdicts")
+      if hasPrism then
+        batchProved := batchProved.push (.str "Admitted Prism cases satisfy NumenomicsPlan.SbiGpuArtifactRef.checkNumsbiArtifactContract_sound and PrismArtifact weight/log_weight consistency; rejected Prism cases failed before or during contract admission")
+      if hasGraphIr then
+        batchProved := batchProved.push (.str "Admitted GraphIr cases satisfy NumenomicsPlan.SbiGpuArtifactRef.checkNumsbiArtifactContract_sound and NumenomicsPlan.SbiDagFlowRef.checkGraphIrTopologyContract_sound; rejected GraphIr cases failed payload/topology/contract checks")
+    let receipt := Lean.Json.mkObj [
+      ("status", .str (if ok then "ACCEPTED" else "REJECTED")),
+      ("mode", .str "check-sbi"),
+      ("schema", .str schema),
+      ("case_count", Lean.toJson cases.size),
+      ("mismatch_count", Lean.toJson errors.size),
+      ("results", .arr results),
+      ("proved_if_assumptions_hold", .arr batchProved),
+      ("assumed", .arr batchAssumed),
+      ("claimed_by_optimizer", .arr sbiClaimedByOptimizer),
+      ("errors", .arr errors)
+    ]
+    IO.println receipt.pretty
+    return if ok then 0 else 1
+
 end NumenomicsPlan
 
 def main (args : List String) : IO UInt32 :=
@@ -1784,6 +2683,7 @@ def main (args : List String) : IO UInt32 :=
   | ["check-cert", path] => NumenomicsPlan.runCheckCert path
   | ["check-structural", path] => NumenomicsPlan.runCheckStructural path
   | ["check-sampler-gates", path] => NumenomicsPlan.runCheckSamplerGates path
+  | ["check-sbi", path] => NumenomicsPlan.runCheckSbi path
   | _ => do
     IO.eprintln "Usage:"
     IO.eprintln "  plan_validator check-plan <plan.json>"
@@ -1794,4 +2694,5 @@ def main (args : List String) : IO UInt32 :=
     IO.eprintln "  plan_validator check-cert <cert_cases.json>"
     IO.eprintln "  plan_validator check-structural <structural_cases.json>"
     IO.eprintln "  plan_validator check-sampler-gates <sampler_gate_cases.json>"
+    IO.eprintln "  plan_validator check-sbi <artifact_or_batch.json>"
     return 2

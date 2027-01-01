@@ -1,0 +1,121 @@
+{
+  "provenance": {
+    "schema": "numsbi/v1",
+    "artifact_id": "art-vulkan-jet-4d",
+    "model_id": "slcp-4d",
+    "simulator_version": "0.11.0",
+    "backend": "BurnWgpuVulkan",
+    "arch": "NvidiaSm120Blackwell",
+    "precision": "NativeF32",
+    "burn_ge_023": false,
+    "cuda_tf32_opt_out": false,
+    "shared_autotune_cache": false,
+    "capability": "NormalizedPosterior",
+    "support_charts_fitted_in_f64": true,
+    "calibration_computed_in_f64": true,
+    "parity_evidence": {
+      "LogDensity": {
+        "n_probe": 64,
+        "n_nonfinite": 0,
+        "median_nats": 0.001001,
+        "p90_nats": 0.001001,
+        "max_nats": 0.0012,
+        "cpu32_median_nats": 0.0003339,
+        "cpu32_p90_nats": 0.0003339
+      }
+    },
+    "grad_receipt": {
+      "driver_build_id": "vulkan-sm120-0.11.4",
+      "op_families_checked": true,
+      "full_batch_checked": true,
+      "n_nonfinite": 0,
+      "max_rel_err": 0.0026
+    }
+  },
+  "payload": {
+    "GraphIr": {
+      "topology": "JetCouplingViT",
+      "param_dim": 4,
+      "causal_edges": [],
+      "coupling_visits": [
+        {
+          "mask": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "edges": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "mask": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "edges": [
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ]
+        }
+      ],
+      "required_inversion_depth": 2,
+      "inversion_depth_executed": 2,
+      "config_json": "{\"width\": 256, \"heads\": 4}",
+      "tensors": [
+        {
+          "name": "blocks.0.q_proj.weight",
+          "shape": [
+            2,
+            2
+          ],
+          "data": [
+            0.1,
+            -0.2,
+            0.3,
+            0.4
+          ]
+        },
+        {
+          "name": "global.temp",
+          "shape": [],
+          "data": [
+            1.0
+          ]
+        }
+      ]
+    }
+  }
+}
