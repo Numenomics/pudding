@@ -1,0 +1,2430 @@
+{
+  "schema": "sbi-diffref/v1",
+  "cases": [
+    {
+      "name": "vulkan_jet_4d_ok",
+      "artifact": {
+        "provenance": {
+          "schema": "numsbi/v1",
+          "artifact_id": "art-vulkan-jet-4d",
+          "model_id": "slcp-4d",
+          "simulator_version": "0.11.0",
+          "backend": "BurnWgpuVulkan",
+          "arch": "NvidiaSm120Blackwell",
+          "precision": "NativeF32",
+          "burn_ge_023": false,
+          "cuda_tf32_opt_out": false,
+          "shared_autotune_cache": false,
+          "capability": "NormalizedPosterior",
+          "support_charts_fitted_in_f64": true,
+          "calibration_computed_in_f64": true,
+          "parity_evidence": {
+            "LogDensity": {
+              "n_probe": 64,
+              "n_nonfinite": 0,
+              "median_nats": 0.00018,
+              "p90_nats": 0.00042,
+              "max_nats": 0.00085,
+              "cpu32_median_nats": 1.2e-05,
+              "cpu32_p90_nats": 3.1e-05
+            }
+          },
+          "grad_receipt": {
+            "driver_build_id": "vulkan-sm120-0.11.4",
+            "op_families_checked": true,
+            "full_batch_checked": true,
+            "n_nonfinite": 0,
+            "max_rel_err": 0.0026
+          }
+        },
+        "payload": {
+          "GraphIr": {
+            "topology": "JetCouplingViT",
+            "param_dim": 4,
+            "causal_edges": [],
+            "coupling_visits": [
+              {
+                "mask": [
+                  false,
+                  false,
+                  true,
+                  true
+                ],
+                "edges": [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    3
+                  ]
+                ]
+              },
+              {
+                "mask": [
+                  true,
+                  true,
+                  false,
+                  false
+                ],
+                "edges": [
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    3,
+                    1
+                  ]
+                ]
+              }
+            ],
+            "required_inversion_depth": 2,
+            "inversion_depth_executed": 2,
+            "config_json": "{\"width\": 256, \"heads\": 4}",
+            "tensors": [
+              {
+                "name": "blocks.0.q_proj.weight",
+                "shape": [
+                  2,
+                  2
+                ],
+                "data": [
+                  0.1,
+                  -0.2,
+                  0.3,
+                  0.4
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "expected_admitted": true
+    },
+    {
+      "name": "cpu_prism_ok",
+      "artifact": {
+        "provenance": {
+          "schema": "numsbi/v1",
+          "artifact_id": "art-cpu-prism-linear-1d",
+          "model_id": "linear-gaussian-1d",
+          "simulator_version": "0.11.0",
+          "backend": "CpuF64",
+          "arch": "CpuOnly",
+          "precision": "IeeeF64",
+          "burn_ge_023": false,
+          "cuda_tf32_opt_out": false,
+          "shared_autotune_cache": false,
+          "capability": "NormalizedPosterior",
+          "support_charts_fitted_in_f64": true,
+          "calibration_computed_in_f64": true,
+          "parity_evidence": "CpuNative",
+          "grad_receipt": {
+            "driver_build_id": "cpu-f64",
+            "op_families_checked": false,
+            "full_batch_checked": false,
+            "n_nonfinite": 0,
+            "max_rel_err": 0.0
+          }
+        },
+        "payload": {
+          "Prism": {
+            "support": {
+              "supports": [
+                "Unbounded"
+              ],
+              "mu_w": [
+                -0.03611111111111109
+              ],
+              "chol_l": [
+                1.3836086968044885
+              ],
+              "log_det_l": 0.3246950836960516
+            },
+            "encoder": {
+              "schema": {
+                "DenseVector": {
+                  "dim": 2
+                }
+              },
+              "elem_med": [
+                0.0,
+                -1.3877787807814457e-17
+              ],
+              "elem_scale": [
+                1.6456884625412183,
+                0.9562784309361133
+              ],
+              "elem_mean": [
+                -0.03861111111111111,
+                0.018611111111111116
+              ],
+              "elem_std": [
+                1.3694131230520983,
+                0.7017331718284696
+              ],
+              "col_is_discrete": [
+                false,
+                false
+              ],
+              "dense_interaction_cols": [
+                0,
+                1
+              ],
+              "dense_active_cols": [],
+              "dense_explicit_pairs": [],
+              "dense_v2": true,
+              "set_v2": false,
+              "set_discrete_keys": [],
+              "seq_v2": false,
+              "seq_grid_len": 0,
+              "direct_linear_prefix": 2,
+              "set_rf": null,
+              "ridge": null,
+              "kept_raw_indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "out_mean": [
+                9.25185853854297e-18,
+                1.2335811384723961e-17,
+                -0.01140236392372679,
+                0.4529501561234908,
+                0.010598948526497058,
+                0.3776562153415178,
+                -0.9608068472772763
+              ],
+              "out_sd": [
+                1.0,
+                0.9999999999999999,
+                0.5734237186459634,
+                0.35241524404964547,
+                0.5227382630808362,
+                0.29857996298701095,
+                0.8516750146166081
+              ]
+            },
+            "members": [
+              {
+                "LinearGaussian": {
+                  "summary_dim": 7,
+                  "dim": 1,
+                  "w": [
+                    0.7874094218239727,
+                    -0.2101658912425733,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "b": [
+                    -7.870730209710427e-17
+                  ],
+                  "chol_l": [
+                    0.07167780992952676
+                  ],
+                  "log_norm_const": 1.716635531016077
+                }
+              },
+              {
+                "DefensivePrior": {
+                  "dim": 1,
+                  "df": 5.0,
+                  "scale": 1.5
+                }
+              }
+            ],
+            "weights": [
+              0.9999,
+              0.0001
+            ],
+            "log_weights": [
+              -0.00010000500033334732,
+              -9.210340371976182
+            ],
+            "ood_bank_s": [
+              1.2184862865868928,
+              -1.33043605260736,
+              1.2203394990626004,
+              0.654523617320302,
+              -1.3045284982244176,
+              0.9121144824912244,
+              -0.7753089226209561,
+              -0.9649307916254118,
+              1.2061406284720695,
+              -1.0305563745496595,
+              0.19179682338221413,
+              1.2121666766878234,
+              0.7374739676886893,
+              -0.2383953746221476,
+              -1.3738650938992885,
+              1.1633893360943262,
+              -1.3285044701218365,
+              1.1526182820427575,
+              1.1803933819141361,
+              0.6331354544778552,
+              -0.74856387854043,
+              0.6123872314309688,
+              -0.8174205440744414,
+              0.7107662254068379,
+              -0.6833355487756049,
+              -0.8957849076956053,
+              -0.2925558535942871,
+              0.5403809381256894,
+              0.4152224785489213,
+              -0.2616537431637801,
+              0.506760862003836,
+              -1.0052492669604622,
+              -0.32477936595943546,
+              -1.1665866054246556,
+              1.0005721864493347,
+              -0.3588317364694879,
+              0.208610472991395,
+              -0.46699144349895993,
+              -1.0052492669604622,
+              0.284227719848701,
+              -1.1665866054246554,
+              1.0402451331824902,
+              -0.5706012858613168,
+              0.5791216735985026,
+              -0.6851999176569054,
+              -0.6560096552280572,
+              0.6831653789977101,
+              -0.6611434924889079,
+              0.7401406226946518,
+              0.23266252217665495,
+              -0.0051459888973209795,
+              0.29389627634495435,
+              -1.204298328371201,
+              0.00949826940560412,
+              -1.2640171740017454,
+              1.1267320891799466,
+              -1.1620955445074594,
+              1.2773927824349747,
+              -1.1805700805577242,
+              0.654523617320302,
+              1.2639768521136834,
+              0.9121144824912244,
+              -0.6148420521789282,
+              -0.5852060823710981,
+              0.39386607329494877,
+              -0.6992882864635697,
+              -0.6282793808075243,
+              0.4940770663177046,
+              -0.9603844943141675,
+              0.8575031708241568,
+              1.0359263302146267,
+              -1.0739282983409009,
+              1.0818914274668474,
+              0.22570966525624198,
+              -1.111052821455624,
+              0.2898764253740052,
+              -0.17812399228940967,
+              -0.19087657660700288,
+              0.25136176536913823,
+              -0.2721455283990028,
+              -1.1925110858007821,
+              0.33473772709908156,
+              -1.1283943791690505,
+              1.0718029275810599,
+              -0.3880413294890505,
+              0.32261391933204353,
+              -0.4987620591150493,
+              -0.9637856213231742,
+              0.41606589422446927,
+              -1.0519171525624595,
+              0.9811480890796839,
+              -1.7974041926829465,
+              1.4198970903607855,
+              -1.5913323097329604,
+              2.109192620656447,
+              1.3635686277199108,
+              1.2621759846583707,
+              -1.868461688795542,
+              -0.1762717800972216,
+              -0.04789728127506417,
+              -0.2541268578400784,
+              -1.204298328371201,
+              -0.05004991551633865,
+              -1.2640171740017454,
+              1.1380512163383927,
+              1.4302558359787219,
+              -1.2164326062667112,
+              1.3682738886267127,
+              1.1526182820427575,
+              -1.2209450280248704,
+              0.6331354544778552,
+              -0.9146716453354823,
+              1.0213215337048454,
+              -1.2591838986444546,
+              1.0703257930545358,
+              0.19179682338221413,
+              -1.2527183227985577,
+              0.7374739676886893,
+              -0.3818648871003081,
+              -1.38846989040907,
+              1.4626483827385288,
+              -1.3382587632369851,
+              1.1866696577313707,
+              1.3924624564229162,
+              1.3669529121518682,
+              -1.2563904940811041,
+              1.4448606324885034,
+              -1.5156916529109135,
+              1.3780281817418614,
+              1.1866696577313707,
+              -1.4330141025336505,
+              1.3669529121518675,
+              -1.4432222759974365,
+              0.6269920279407502,
+              -0.6321649437708877,
+              0.7249693361617813,
+              -0.6560096552280572,
+              -0.7237170251084447,
+              -0.6611434924889079,
+              0.6627463028763486,
+              0.6415968244505315,
+              -0.44690934346733396,
+              0.7390577049684457,
+              -0.6282793808075243,
+              -0.5346287124284392,
+              -0.9603844943141675,
+              0.7914653126166961,
+              0.8387615773325792,
+              -1.0026761443779955,
+              0.918885701638224,
+              -0.22129562560633206,
+              -1.053645044240776,
+              0.12228696597139271,
+              0.1406647146024001,
+              1.2330910830966741,
+              -1.145180452303806,
+              1.2309547264372411,
+              0.6890079940785557,
+              -1.1667879090857414,
+              0.460436019513881,
+              -0.5299027789353705,
+              0.8241567808227976,
+              -0.703417097733793,
+              0.9061827394800068,
+              -0.2531592253074307,
+              -0.7917407101698973,
+              -0.5262699708807657,
+              0.4474486980281164,
+              0.4444320715684839,
+              -0.3756571895044286,
+              0.5385314776199253,
+              -0.9637856213231742,
+              -0.4566175403352038,
+              -1.0519171525624595,
+              0.9321075888360904,
+              -0.5559964893515353,
+              0.7643772739020563,
+              -0.6709968069019618,
+              -0.6833355487756049,
+              0.8552332615848707,
+              -0.2925558535942871,
+              0.6291317195548352,
+              0.21805772566687362,
+              -0.19040158920087474,
+              0.275689485467358,
+              -1.215316848272016,
+              -0.23751435550480113,
+              -1.216752239027661,
+              1.0793886094998384,
+              -1.3592602973895072,
+              1.3486449363978799,
+              -1.3186953108703028,
+              1.1185126189529317,
+              1.3144207655962565,
+              1.0871833472377967,
+              -1.02427880948986,
+              1.4156510394689406,
+              -1.401688206570265,
+              1.3584647293751788,
+              1.1185126189529317,
+              -1.354972411706991,
+              1.0871833472377967,
+              -1.201743037895755,
+              0.24726731868643623,
+              -0.30440503554152326,
+              0.3119149469038788,
+              -1.1925110858007821,
+              -0.3752893732098161,
+              -1.1283943791690505,
+              1.0397597853013334,
+              -1.5710298467813362,
+              1.7191561370049877,
+              -1.4557956596229737,
+              1.6066855079248843,
+              1.5572197649836166,
+              1.9877224201966963,
+              -2.043078316695909,
+              -1.1767003410172407,
+              1.0921371821314207,
+              -1.1911853079323649,
+              0.6890079940785557,
+              1.1262362629750071,
+              0.460436019513881,
+              -0.38079237010418515,
+              1.6420253853705506,
+              -1.5869438068738189,
+              1.5046345337979117,
+              1.6397665014876566,
+              -1.4802213447618775,
+              1.5409551973781372,
+              -1.9314822444411255,
+              -0.16166698358744028,
+              0.13735831902848966,
+              -0.235920066962482,
+              -1.215316848272016,
+              0.19696270939406668,
+              -1.216752239027661,
+              1.1020641982691268,
+              -0.7823708352531458,
+              0.9496328742056103,
+              -0.8791162831333479,
+              -0.22129562560633206,
+              1.0130933981300418,
+              0.12228696597139271,
+              0.2557804075058509,
+              -0.9795355881351934,
+              1.0208850281685158,
+              -1.0421220089619714,
+              0.22570966525624198,
+              1.0705011753448894,
+              0.2898764253740052,
+              -0.04601094142209197
+            ],
+            "n_ood_bank": 36,
+            "summary": {
+              "n_total": 48,
+              "n_train": 36,
+              "n_selection": 7,
+              "n_calibration": 5,
+              "d_theta": 1,
+              "summary_dim": 7,
+              "active_members": [
+                "prism_linear_gaussian",
+                "defensive_prior"
+              ],
+              "member_weights": [
+                0.9999,
+                0.0001
+              ],
+              "candidate_selection_nlls": [
+                [
+                  "prism_linear_gaussian",
+                  -1.0204204058383288
+                ],
+                [
+                  "prism_linear_gaussian",
+                  -1.2274199095723475
+                ],
+                [
+                  "defensive_prior",
+                  1.921226053154993
+                ]
+              ],
+              "stacked_selection_nll": -1.2273244106017347,
+              "selection_energy_score": "inf",
+              "failed_candidates": [],
+              "calibration": {
+                "n_calibration": 5,
+                "conformal_alpha": 0.1,
+                "conformal_hpd_threshold": "inf",
+                "cal_mean_log_prob": 1.0927345661649324,
+                "cal_energy_score": 0.054038313995554775,
+                "ood_median_dist": 0.5346581393553024,
+                "ood_q95_threshold": 0.5965859338453041
+              }
+            }
+          }
+        }
+      },
+      "expected_admitted": true
+    },
+    {
+      "name": "cuda_uhfm_sampler_ok",
+      "artifact": {
+        "provenance": {
+          "schema": "numsbi/v1",
+          "artifact_id": "art-cuda-uhfm-64d",
+          "model_id": "inverse-64d",
+          "simulator_version": "0.11.0",
+          "backend": "BurnCuda",
+          "arch": "NvidiaSm120Blackwell",
+          "precision": "NativeF32",
+          "burn_ge_023": true,
+          "cuda_tf32_opt_out": true,
+          "shared_autotune_cache": false,
+          "capability": "PosteriorSampler",
+          "support_charts_fitted_in_f64": true,
+          "calibration_computed_in_f64": true,
+          "parity_evidence": {
+            "SampleMap": {
+              "n_probe": 64,
+              "n_nonfinite": 0,
+              "max_scaled_diff": 0.0042
+            }
+          },
+          "grad_receipt": {
+            "driver_build_id": "cuda-13.5-sm120-0.23",
+            "op_families_checked": true,
+            "full_batch_checked": true,
+            "n_nonfinite": 0,
+            "max_rel_err": 0.0018
+          }
+        },
+        "payload": {
+          "GraphIr": {
+            "topology": "SemigroupFlowMap",
+            "param_dim": 64,
+            "causal_edges": [],
+            "coupling_visits": [],
+            "required_inversion_depth": 0,
+            "inversion_depth_executed": 0,
+            "config_json": "{\"nfe\": 4}",
+            "tensors": [
+              {
+                "name": "vel.0.weight",
+                "shape": [
+                  2,
+                  2
+                ],
+                "data": [
+                  0.5,
+                  0.0,
+                  0.0,
+                  0.5
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "expected_admitted": true
+    },
+    {
+      "name": "exact_3x_parity_boundary_ok",
+      "artifact": {
+        "provenance": {
+          "schema": "numsbi/v1",
+          "artifact_id": "art-vulkan-jet-4d",
+          "model_id": "slcp-4d",
+          "simulator_version": "0.11.0",
+          "backend": "BurnWgpuVulkan",
+          "arch": "NvidiaSm120Blackwell",
+          "precision": "NativeF32",
+          "burn_ge_023": false,
+          "cuda_tf32_opt_out": false,
+          "shared_autotune_cache": false,
+          "capability": "NormalizedPosterior",
+          "support_charts_fitted_in_f64": true,
+          "calibration_computed_in_f64": true,
+          "parity_evidence": {
+            "LogDensity": {
+              "n_probe": 64,
+              "n_nonfinite": 0,
+              "median_nats": 0.001001,
+              "p90_nats": 0.001001,
+              "max_nats": 0.0012,
+              "cpu32_median_nats": 0.0003339,
+              "cpu32_p90_nats": 0.0003339
+            }
+          },
+          "grad_receipt": {
+            "driver_build_id": "vulkan-sm120-0.11.4",
+            "op_families_checked": true,
+            "full_batch_checked": true,
+            "n_nonfinite": 0,
+            "max_rel_err": 0.0026
+          }
+        },
+        "payload": {
+          "GraphIr": {
+            "topology": "JetCouplingViT",
+            "param_dim": 4,
+            "causal_edges": [],
+            "coupling_visits": [
+              {
+                "mask": [
+                  false,
+                  false,
+                  true,
+                  true
+                ],
+                "edges": [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    3
+                  ]
+                ]
+              },
+              {
+                "mask": [
+                  true,
+                  true,
+                  false,
+                  false
+                ],
+                "edges": [
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    3,
+                    1
+                  ]
+                ]
+              }
+            ],
+            "required_inversion_depth": 2,
+            "inversion_depth_executed": 2,
+            "config_json": "{\"width\": 256, \"heads\": 4}",
+            "tensors": [
+              {
+                "name": "blocks.0.q_proj.weight",
+                "shape": [
+                  2,
+                  2
+                ],
+                "data": [
+                  0.1,
+                  -0.2,
+                  0.3,
+                  0.4
+                ]
+              },
+              {
+                "name": "global.temp",
+                "shape": [],
+                "data": [
+                  1.0
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "expected_admitted": true
+    },
+    {
+      "name": "sm120_silent_tf32_rejected",
+      "artifact": {
+        "provenance": {
+          "schema": "numsbi/v1",
+          "artifact_id": "art-vulkan-jet-4d",
+          "model_id": "slcp-4d",
+          "simulator_version": "0.11.0",
+          "backend": "BurnCuda",
+          "arch": "NvidiaSm120Blackwell",
+          "precision": "SilentTf32",
+          "burn_ge_023": false,
+          "cuda_tf32_opt_out": false,
+          "shared_autotune_cache": false,
+          "capability": "NormalizedPosterior",
+          "support_charts_fitted_in_f64": true,
+          "calibration_computed_in_f64": true,
+          "parity_evidence": {
+            "LogDensity": {
+              "n_probe": 64,
+              "n_nonfinite": 0,
+              "median_nats": 0.00018,
+              "p90_nats": 0.00042,
+              "max_nats": 0.00085,
+              "cpu32_median_nats": 1.2e-05,
+              "cpu32_p90_nats": 3.1e-05
+            }
+          },
+          "grad_receipt": {
+            "driver_build_id": "vulkan-sm120-0.11.4",
+            "op_families_checked": true,
+            "full_batch_checked": true,
+            "n_nonfinite": 0,
+            "max_rel_err": 0.0026
+          }
+        },
+        "payload": {
+          "GraphIr": {
+            "topology": "JetCouplingViT",
+            "param_dim": 4,
+            "causal_edges": [],
+            "coupling_visits": [
+              {
+                "mask": [
+                  false,
+                  false,
+                  true,
+                  true
+                ],
+                "edges": [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    3
+                  ]
+                ]
+              },
+              {
+                "mask": [
+                  true,
+                  true,
+                  false,
+                  false
+                ],
+                "edges": [
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    3,
+                    1
+                  ]
+                ]
+              }
+            ],
+            "required_inversion_depth": 2,
+            "inversion_depth_executed": 2,
+            "config_json": "{\"width\": 256, \"heads\": 4}",
+            "tensors": [
+              {
+                "name": "blocks.0.q_proj.weight",
+                "shape": [
+                  2,
+                  2
+                ],
+                "data": [
+                  0.1,
+                  -0.2,
+                  0.3,
+                  0.4
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "expected_admitted": true
+    },
+    {
+      "name": "sm120_shared_autotune_rejected",
+      "artifact": {
+        "provenance": {
+          "schema": "numsbi/v1",
+          "artifact_id": "art-vulkan-jet-4d",
+          "model_id": "slcp-4d",
+          "simulator_version": "0.11.0",
+          "backend": "BurnWgpuVulkan",
+          "arch": "NvidiaSm120Blackwell",
+          "precision": "NativeF32",
+          "burn_ge_023": false,
+          "cuda_tf32_opt_out": false,
+          "shared_autotune_cache": true,
+          "capability": "NormalizedPosterior",
+          "support_charts_fitted_in_f64": true,
+          "calibration_computed_in_f64": true,
+          "parity_evidence": {
+            "LogDensity": {
+              "n_probe": 64,
+              "n_nonfinite": 0,
+              "median_nats": 0.00018,
+              "p90_nats": 0.00042,
+              "max_nats": 0.00085,
+              "cpu32_median_nats": 1.2e-05,
+              "cpu32_p90_nats": 3.1e-05
+            }
+          },
+          "grad_receipt": {
+            "driver_build_id": "vulkan-sm120-0.11.4",
+            "op_families_checked": true,
+            "full_batch_checked": true,
+            "n_nonfinite": 0,
+            "max_rel_err": 0.0026
+          }
+        },
+        "payload": {
+          "GraphIr": {
+            "topology": "JetCouplingViT",
+            "param_dim": 4,
+            "causal_edges": [],
+            "coupling_visits": [
+              {
+                "mask": [
+                  false,
+                  false,
+                  true,
+                  true
+                ],
+                "edges": [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    3
+                  ]
+                ]
+              },
+              {
+                "mask": [
+                  true,
+                  true,
+                  false,
+                  false
+                ],
+                "edges": [
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    3,
+                    1
+                  ]
+                ]
+              }
+            ],
+            "required_inversion_depth": 2,
+            "inversion_depth_executed": 2,
+            "config_json": "{\"width\": 256, \"heads\": 4}",
+            "tensors": [
+              {
+                "name": "blocks.0.q_proj.weight",
+                "shape": [
+                  2,
+                  2
+                ],
+                "data": [
+                  0.1,
+                  -0.2,
+                  0.3,
+                  0.4
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "expected_admitted": false
+    },
+    {
+      "name": "uhfm_claims_normalized_rejected",
+      "artifact": {
+        "provenance": {
+          "schema": "numsbi/v1",
+          "artifact_id": "art-cuda-uhfm-64d",
+          "model_id": "inverse-64d",
+          "simulator_version": "0.11.0",
+          "backend": "BurnCuda",
+          "arch": "NvidiaSm120Blackwell",
+          "precision": "NativeF32",
+          "burn_ge_023": true,
+          "cuda_tf32_opt_out": true,
+          "shared_autotune_cache": false,
+          "capability": "NormalizedPosterior",
+          "support_charts_fitted_in_f64": true,
+          "calibration_computed_in_f64": true,
+          "parity_evidence": {
+            "LogDensity": {
+              "n_probe": 64,
+              "n_nonfinite": 0,
+              "median_nats": 0.00018,
+              "p90_nats": 0.00042,
+              "max_nats": 0.00085,
+              "cpu32_median_nats": 1.2e-05,
+              "cpu32_p90_nats": 3.1e-05
+            }
+          },
+          "grad_receipt": {
+            "driver_build_id": "cuda-13.5-sm120-0.23",
+            "op_families_checked": true,
+            "full_batch_checked": true,
+            "n_nonfinite": 0,
+            "max_rel_err": 0.0018
+          }
+        },
+        "payload": {
+          "GraphIr": {
+            "topology": "SemigroupFlowMap",
+            "param_dim": 64,
+            "causal_edges": [],
+            "coupling_visits": [],
+            "required_inversion_depth": 0,
+            "inversion_depth_executed": 0,
+            "config_json": "{\"nfe\": 4}",
+            "tensors": [
+              {
+                "name": "vel.0.weight",
+                "shape": [
+                  2,
+                  2
+                ],
+                "data": [
+                  0.5,
+                  0.0,
+                  0.0,
+                  0.5
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "expected_admitted": false
+    },
+    {
+      "name": "live_burn6140_parity_rejected",
+      "artifact": {
+        "provenance": {
+          "schema": "numsbi/v1",
+          "artifact_id": "art-vulkan-jet-4d",
+          "model_id": "slcp-4d",
+          "simulator_version": "0.11.0",
+          "backend": "BurnWgpuVulkan",
+          "arch": "NvidiaSm120Blackwell",
+          "precision": "NativeF32",
+          "burn_ge_023": false,
+          "cuda_tf32_opt_out": false,
+          "shared_autotune_cache": false,
+          "capability": "NormalizedPosterior",
+          "support_charts_fitted_in_f64": true,
+          "calibration_computed_in_f64": true,
+          "parity_evidence": {
+            "LogDensity": {
+              "n_probe": 64,
+              "n_nonfinite": 0,
+              "median_nats": 0.001143,
+              "p90_nats": 0.002606,
+              "max_nats": 0.00085,
+              "cpu32_median_nats": 1.64e-07,
+              "cpu32_p90_nats": 3.36e-07
+            }
+          },
+          "grad_receipt": {
+            "driver_build_id": "vulkan-sm120-0.11.4",
+            "op_families_checked": true,
+            "full_batch_checked": true,
+            "n_nonfinite": 0,
+            "max_rel_err": 0.0026
+          }
+        },
+        "payload": {
+          "GraphIr": {
+            "topology": "JetCouplingViT",
+            "param_dim": 4,
+            "causal_edges": [],
+            "coupling_visits": [
+              {
+                "mask": [
+                  false,
+                  false,
+                  true,
+                  true
+                ],
+                "edges": [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    3
+                  ]
+                ]
+              },
+              {
+                "mask": [
+                  true,
+                  true,
+                  false,
+                  false
+                ],
+                "edges": [
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    3,
+                    1
+                  ]
+                ]
+              }
+            ],
+            "required_inversion_depth": 2,
+            "inversion_depth_executed": 2,
+            "config_json": "{\"width\": 256, \"heads\": 4}",
+            "tensors": [
+              {
+                "name": "blocks.0.q_proj.weight",
+                "shape": [
+                  2,
+                  2
+                ],
+                "data": [
+                  0.1,
+                  -0.2,
+                  0.3,
+                  0.4
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "expected_admitted": false
+    },
+    {
+      "name": "causal_self_loop_rejected",
+      "artifact": {
+        "provenance": {
+          "schema": "numsbi/v1",
+          "artifact_id": "art-vulkan-jet-4d",
+          "model_id": "slcp-4d",
+          "simulator_version": "0.11.0",
+          "backend": "BurnWgpuVulkan",
+          "arch": "NvidiaSm120Blackwell",
+          "precision": "NativeF32",
+          "burn_ge_023": false,
+          "cuda_tf32_opt_out": false,
+          "shared_autotune_cache": false,
+          "capability": "NormalizedPosterior",
+          "support_charts_fitted_in_f64": true,
+          "calibration_computed_in_f64": true,
+          "parity_evidence": {
+            "LogDensity": {
+              "n_probe": 64,
+              "n_nonfinite": 0,
+              "median_nats": 0.00018,
+              "p90_nats": 0.00042,
+              "max_nats": 0.00085,
+              "cpu32_median_nats": 1.2e-05,
+              "cpu32_p90_nats": 3.1e-05
+            }
+          },
+          "grad_receipt": {
+            "driver_build_id": "vulkan-sm120-0.11.4",
+            "op_families_checked": true,
+            "full_batch_checked": true,
+            "n_nonfinite": 0,
+            "max_rel_err": 0.0026
+          }
+        },
+        "payload": {
+          "GraphIr": {
+            "topology": "FilledGraphAutoregressiveFlow",
+            "param_dim": 4,
+            "causal_edges": [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "coupling_visits": [],
+            "required_inversion_depth": 2,
+            "inversion_depth_executed": 2,
+            "config_json": "{\"width\": 256, \"heads\": 4}",
+            "tensors": [
+              {
+                "name": "blocks.0.q_proj.weight",
+                "shape": [
+                  2,
+                  2
+                ],
+                "data": [
+                  0.1,
+                  -0.2,
+                  0.3,
+                  0.4
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "expected_admitted": false
+    },
+    {
+      "name": "uncovered_coupling_rejected",
+      "artifact": {
+        "provenance": {
+          "schema": "numsbi/v1",
+          "artifact_id": "art-vulkan-jet-4d",
+          "model_id": "slcp-4d",
+          "simulator_version": "0.11.0",
+          "backend": "BurnWgpuVulkan",
+          "arch": "NvidiaSm120Blackwell",
+          "precision": "NativeF32",
+          "burn_ge_023": false,
+          "cuda_tf32_opt_out": false,
+          "shared_autotune_cache": false,
+          "capability": "NormalizedPosterior",
+          "support_charts_fitted_in_f64": true,
+          "calibration_computed_in_f64": true,
+          "parity_evidence": {
+            "LogDensity": {
+              "n_probe": 64,
+              "n_nonfinite": 0,
+              "median_nats": 0.00018,
+              "p90_nats": 0.00042,
+              "max_nats": 0.00085,
+              "cpu32_median_nats": 1.2e-05,
+              "cpu32_p90_nats": 3.1e-05
+            }
+          },
+          "grad_receipt": {
+            "driver_build_id": "vulkan-sm120-0.11.4",
+            "op_families_checked": true,
+            "full_batch_checked": true,
+            "n_nonfinite": 0,
+            "max_rel_err": 0.0026
+          }
+        },
+        "payload": {
+          "GraphIr": {
+            "topology": "JetCouplingViT",
+            "param_dim": 4,
+            "causal_edges": [],
+            "coupling_visits": [
+              {
+                "mask": [
+                  false,
+                  false,
+                  true,
+                  true
+                ],
+                "edges": [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ]
+                ]
+              },
+              {
+                "mask": [
+                  false,
+                  false,
+                  true,
+                  true
+                ],
+                "edges": [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ]
+                ]
+              }
+            ],
+            "required_inversion_depth": 2,
+            "inversion_depth_executed": 2,
+            "config_json": "{\"width\": 256, \"heads\": 4}",
+            "tensors": [
+              {
+                "name": "blocks.0.q_proj.weight",
+                "shape": [
+                  2,
+                  2
+                ],
+                "data": [
+                  0.1,
+                  -0.2,
+                  0.3,
+                  0.4
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "expected_admitted": false
+    },
+    {
+      "name": "insufficient_inversion_depth_rejected",
+      "artifact": {
+        "provenance": {
+          "schema": "numsbi/v1",
+          "artifact_id": "art-vulkan-jet-4d",
+          "model_id": "slcp-4d",
+          "simulator_version": "0.11.0",
+          "backend": "BurnWgpuVulkan",
+          "arch": "NvidiaSm120Blackwell",
+          "precision": "NativeF32",
+          "burn_ge_023": false,
+          "cuda_tf32_opt_out": false,
+          "shared_autotune_cache": false,
+          "capability": "NormalizedPosterior",
+          "support_charts_fitted_in_f64": true,
+          "calibration_computed_in_f64": true,
+          "parity_evidence": {
+            "LogDensity": {
+              "n_probe": 64,
+              "n_nonfinite": 0,
+              "median_nats": 0.00018,
+              "p90_nats": 0.00042,
+              "max_nats": 0.00085,
+              "cpu32_median_nats": 1.2e-05,
+              "cpu32_p90_nats": 3.1e-05
+            }
+          },
+          "grad_receipt": {
+            "driver_build_id": "vulkan-sm120-0.11.4",
+            "op_families_checked": true,
+            "full_batch_checked": true,
+            "n_nonfinite": 0,
+            "max_rel_err": 0.0026
+          }
+        },
+        "payload": {
+          "GraphIr": {
+            "topology": "JetCouplingViT",
+            "param_dim": 4,
+            "causal_edges": [],
+            "coupling_visits": [
+              {
+                "mask": [
+                  false,
+                  false,
+                  true,
+                  true
+                ],
+                "edges": [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    3
+                  ]
+                ]
+              },
+              {
+                "mask": [
+                  true,
+                  true,
+                  false,
+                  false
+                ],
+                "edges": [
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    3,
+                    1
+                  ]
+                ]
+              }
+            ],
+            "required_inversion_depth": 4,
+            "inversion_depth_executed": 2,
+            "config_json": "{\"width\": 256, \"heads\": 4}",
+            "tensors": [
+              {
+                "name": "blocks.0.q_proj.weight",
+                "shape": [
+                  2,
+                  2
+                ],
+                "data": [
+                  0.1,
+                  -0.2,
+                  0.3,
+                  0.4
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "expected_admitted": false
+    },
+    {
+      "name": "prism_inconsistent_log_weight_rejected",
+      "artifact": {
+        "provenance": {
+          "schema": "numsbi/v1",
+          "artifact_id": "art-bad-prism-log-weight",
+          "model_id": "linear-gaussian-1d",
+          "simulator_version": "0.11.0",
+          "backend": "CpuF64",
+          "arch": "CpuOnly",
+          "precision": "IeeeF64",
+          "burn_ge_023": false,
+          "cuda_tf32_opt_out": false,
+          "shared_autotune_cache": false,
+          "capability": "NormalizedPosterior",
+          "support_charts_fitted_in_f64": true,
+          "calibration_computed_in_f64": true,
+          "parity_evidence": "CpuNative",
+          "grad_receipt": {
+            "driver_build_id": "cpu-f64",
+            "op_families_checked": false,
+            "full_batch_checked": false,
+            "n_nonfinite": 0,
+            "max_rel_err": 0.0
+          }
+        },
+        "payload": {
+          "Prism": {
+            "support": {
+              "supports": [
+                "Unbounded"
+              ],
+              "mu_w": [
+                -0.03611111111111109
+              ],
+              "chol_l": [
+                1.3836086968044885
+              ],
+              "log_det_l": 0.3246950836960516
+            },
+            "encoder": {
+              "schema": {
+                "DenseVector": {
+                  "dim": 2
+                }
+              },
+              "elem_med": [
+                0.0,
+                -1.3877787807814457e-17
+              ],
+              "elem_scale": [
+                1.6456884625412183,
+                0.9562784309361133
+              ],
+              "elem_mean": [
+                -0.03861111111111111,
+                0.018611111111111116
+              ],
+              "elem_std": [
+                1.3694131230520983,
+                0.7017331718284696
+              ],
+              "col_is_discrete": [
+                false,
+                false
+              ],
+              "dense_interaction_cols": [
+                0,
+                1
+              ],
+              "dense_active_cols": [],
+              "dense_explicit_pairs": [],
+              "dense_v2": true,
+              "set_v2": false,
+              "set_discrete_keys": [],
+              "seq_v2": false,
+              "seq_grid_len": 0,
+              "direct_linear_prefix": 2,
+              "set_rf": null,
+              "ridge": null,
+              "kept_raw_indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "out_mean": [
+                9.25185853854297e-18,
+                1.2335811384723961e-17,
+                -0.01140236392372679,
+                0.4529501561234908,
+                0.010598948526497058,
+                0.3776562153415178,
+                -0.9608068472772763
+              ],
+              "out_sd": [
+                1.0,
+                0.9999999999999999,
+                0.5734237186459634,
+                0.35241524404964547,
+                0.5227382630808362,
+                0.29857996298701095,
+                0.8516750146166081
+              ]
+            },
+            "members": [
+              {
+                "LinearGaussian": {
+                  "summary_dim": 7,
+                  "dim": 1,
+                  "w": [
+                    0.7874094218239727,
+                    -0.2101658912425733,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "b": [
+                    -7.870730209710427e-17
+                  ],
+                  "chol_l": [
+                    0.07167780992952676
+                  ],
+                  "log_norm_const": 1.716635531016077
+                }
+              },
+              {
+                "DefensivePrior": {
+                  "dim": 1,
+                  "df": 5.0,
+                  "scale": 1.5
+                }
+              }
+            ],
+            "weights": [
+              0.9999,
+              0.0001
+            ],
+            "log_weights": [
+              -0.5,
+              -9.210340371976182
+            ],
+            "ood_bank_s": [
+              1.2184862865868928,
+              -1.33043605260736,
+              1.2203394990626004,
+              0.654523617320302,
+              -1.3045284982244176,
+              0.9121144824912244,
+              -0.7753089226209561,
+              -0.9649307916254118,
+              1.2061406284720695,
+              -1.0305563745496595,
+              0.19179682338221413,
+              1.2121666766878234,
+              0.7374739676886893,
+              -0.2383953746221476,
+              -1.3738650938992885,
+              1.1633893360943262,
+              -1.3285044701218365,
+              1.1526182820427575,
+              1.1803933819141361,
+              0.6331354544778552,
+              -0.74856387854043,
+              0.6123872314309688,
+              -0.8174205440744414,
+              0.7107662254068379,
+              -0.6833355487756049,
+              -0.8957849076956053,
+              -0.2925558535942871,
+              0.5403809381256894,
+              0.4152224785489213,
+              -0.2616537431637801,
+              0.506760862003836,
+              -1.0052492669604622,
+              -0.32477936595943546,
+              -1.1665866054246556,
+              1.0005721864493347,
+              -0.3588317364694879,
+              0.208610472991395,
+              -0.46699144349895993,
+              -1.0052492669604622,
+              0.284227719848701,
+              -1.1665866054246554,
+              1.0402451331824902,
+              -0.5706012858613168,
+              0.5791216735985026,
+              -0.6851999176569054,
+              -0.6560096552280572,
+              0.6831653789977101,
+              -0.6611434924889079,
+              0.7401406226946518,
+              0.23266252217665495,
+              -0.0051459888973209795,
+              0.29389627634495435,
+              -1.204298328371201,
+              0.00949826940560412,
+              -1.2640171740017454,
+              1.1267320891799466,
+              -1.1620955445074594,
+              1.2773927824349747,
+              -1.1805700805577242,
+              0.654523617320302,
+              1.2639768521136834,
+              0.9121144824912244,
+              -0.6148420521789282,
+              -0.5852060823710981,
+              0.39386607329494877,
+              -0.6992882864635697,
+              -0.6282793808075243,
+              0.4940770663177046,
+              -0.9603844943141675,
+              0.8575031708241568,
+              1.0359263302146267,
+              -1.0739282983409009,
+              1.0818914274668474,
+              0.22570966525624198,
+              -1.111052821455624,
+              0.2898764253740052,
+              -0.17812399228940967,
+              -0.19087657660700288,
+              0.25136176536913823,
+              -0.2721455283990028,
+              -1.1925110858007821,
+              0.33473772709908156,
+              -1.1283943791690505,
+              1.0718029275810599,
+              -0.3880413294890505,
+              0.32261391933204353,
+              -0.4987620591150493,
+              -0.9637856213231742,
+              0.41606589422446927,
+              -1.0519171525624595,
+              0.9811480890796839,
+              -1.7974041926829465,
+              1.4198970903607855,
+              -1.5913323097329604,
+              2.109192620656447,
+              1.3635686277199108,
+              1.2621759846583707,
+              -1.868461688795542,
+              -0.1762717800972216,
+              -0.04789728127506417,
+              -0.2541268578400784,
+              -1.204298328371201,
+              -0.05004991551633865,
+              -1.2640171740017454,
+              1.1380512163383927,
+              1.4302558359787219,
+              -1.2164326062667112,
+              1.3682738886267127,
+              1.1526182820427575,
+              -1.2209450280248704,
+              0.6331354544778552,
+              -0.9146716453354823,
+              1.0213215337048454,
+              -1.2591838986444546,
+              1.0703257930545358,
+              0.19179682338221413,
+              -1.2527183227985577,
+              0.7374739676886893,
+              -0.3818648871003081,
+              -1.38846989040907,
+              1.4626483827385288,
+              -1.3382587632369851,
+              1.1866696577313707,
+              1.3924624564229162,
+              1.3669529121518682,
+              -1.2563904940811041,
+              1.4448606324885034,
+              -1.5156916529109135,
+              1.3780281817418614,
+              1.1866696577313707,
+              -1.4330141025336505,
+              1.3669529121518675,
+              -1.4432222759974365,
+              0.6269920279407502,
+              -0.6321649437708877,
+              0.7249693361617813,
+              -0.6560096552280572,
+              -0.7237170251084447,
+              -0.6611434924889079,
+              0.6627463028763486,
+              0.6415968244505315,
+              -0.44690934346733396,
+              0.7390577049684457,
+              -0.6282793808075243,
+              -0.5346287124284392,
+              -0.9603844943141675,
+              0.7914653126166961,
+              0.8387615773325792,
+              -1.0026761443779955,
+              0.918885701638224,
+              -0.22129562560633206,
+              -1.053645044240776,
+              0.12228696597139271,
+              0.1406647146024001,
+              1.2330910830966741,
+              -1.145180452303806,
+              1.2309547264372411,
+              0.6890079940785557,
+              -1.1667879090857414,
+              0.460436019513881,
+              -0.5299027789353705,
+              0.8241567808227976,
+              -0.703417097733793,
+              0.9061827394800068,
+              -0.2531592253074307,
+              -0.7917407101698973,
+              -0.5262699708807657,
+              0.4474486980281164,
+              0.4444320715684839,
+              -0.3756571895044286,
+              0.5385314776199253,
+              -0.9637856213231742,
+              -0.4566175403352038,
+              -1.0519171525624595,
+              0.9321075888360904,
+              -0.5559964893515353,
+              0.7643772739020563,
+              -0.6709968069019618,
+              -0.6833355487756049,
+              0.8552332615848707,
+              -0.2925558535942871,
+              0.6291317195548352,
+              0.21805772566687362,
+              -0.19040158920087474,
+              0.275689485467358,
+              -1.215316848272016,
+              -0.23751435550480113,
+              -1.216752239027661,
+              1.0793886094998384,
+              -1.3592602973895072,
+              1.3486449363978799,
+              -1.3186953108703028,
+              1.1185126189529317,
+              1.3144207655962565,
+              1.0871833472377967,
+              -1.02427880948986,
+              1.4156510394689406,
+              -1.401688206570265,
+              1.3584647293751788,
+              1.1185126189529317,
+              -1.354972411706991,
+              1.0871833472377967,
+              -1.201743037895755,
+              0.24726731868643623,
+              -0.30440503554152326,
+              0.3119149469038788,
+              -1.1925110858007821,
+              -0.3752893732098161,
+              -1.1283943791690505,
+              1.0397597853013334,
+              -1.5710298467813362,
+              1.7191561370049877,
+              -1.4557956596229737,
+              1.6066855079248843,
+              1.5572197649836166,
+              1.9877224201966963,
+              -2.043078316695909,
+              -1.1767003410172407,
+              1.0921371821314207,
+              -1.1911853079323649,
+              0.6890079940785557,
+              1.1262362629750071,
+              0.460436019513881,
+              -0.38079237010418515,
+              1.6420253853705506,
+              -1.5869438068738189,
+              1.5046345337979117,
+              1.6397665014876566,
+              -1.4802213447618775,
+              1.5409551973781372,
+              -1.9314822444411255,
+              -0.16166698358744028,
+              0.13735831902848966,
+              -0.235920066962482,
+              -1.215316848272016,
+              0.19696270939406668,
+              -1.216752239027661,
+              1.1020641982691268,
+              -0.7823708352531458,
+              0.9496328742056103,
+              -0.8791162831333479,
+              -0.22129562560633206,
+              1.0130933981300418,
+              0.12228696597139271,
+              0.2557804075058509,
+              -0.9795355881351934,
+              1.0208850281685158,
+              -1.0421220089619714,
+              0.22570966525624198,
+              1.0705011753448894,
+              0.2898764253740052,
+              -0.04601094142209197
+            ],
+            "n_ood_bank": 36,
+            "summary": {
+              "n_total": 48,
+              "n_train": 36,
+              "n_selection": 7,
+              "n_calibration": 5,
+              "d_theta": 1,
+              "summary_dim": 7,
+              "active_members": [
+                "prism_linear_gaussian",
+                "defensive_prior"
+              ],
+              "member_weights": [
+                0.9999,
+                0.0001
+              ],
+              "candidate_selection_nlls": [
+                [
+                  "prism_linear_gaussian",
+                  -1.0204204058383288
+                ],
+                [
+                  "prism_linear_gaussian",
+                  -1.2274199095723475
+                ],
+                [
+                  "defensive_prior",
+                  1.921226053154993
+                ]
+              ],
+              "stacked_selection_nll": -1.2273244106017347,
+              "selection_energy_score": "inf",
+              "failed_candidates": [],
+              "calibration": {
+                "n_calibration": 5,
+                "conformal_alpha": 0.1,
+                "conformal_hpd_threshold": "inf",
+                "cal_mean_log_prob": 1.0927345661649324,
+                "cal_energy_score": 0.054038313995554775,
+                "ood_median_dist": 0.5346581393553024,
+                "ood_q95_threshold": 0.5965859338453041
+              }
+            }
+          }
+        }
+      },
+      "expected_admitted": false
+    },
+    {
+      "name": "prism_unnormalized_simplex_rejected",
+      "artifact": {
+        "provenance": {
+          "schema": "numsbi/v1",
+          "artifact_id": "art-bad-prism-unnormalized-simplex",
+          "model_id": "linear-gaussian-1d",
+          "simulator_version": "0.11.0",
+          "backend": "CpuF64",
+          "arch": "CpuOnly",
+          "precision": "IeeeF64",
+          "burn_ge_023": false,
+          "cuda_tf32_opt_out": false,
+          "shared_autotune_cache": false,
+          "capability": "NormalizedPosterior",
+          "support_charts_fitted_in_f64": true,
+          "calibration_computed_in_f64": true,
+          "parity_evidence": "CpuNative",
+          "grad_receipt": {
+            "driver_build_id": "cpu-f64",
+            "op_families_checked": false,
+            "full_batch_checked": false,
+            "n_nonfinite": 0,
+            "max_rel_err": 0.0
+          }
+        },
+        "payload": {
+          "Prism": {
+            "support": {
+              "supports": [
+                "Unbounded"
+              ],
+              "mu_w": [
+                -0.03611111111111109
+              ],
+              "chol_l": [
+                1.3836086968044885
+              ],
+              "log_det_l": 0.3246950836960516
+            },
+            "encoder": {
+              "schema": {
+                "DenseVector": {
+                  "dim": 2
+                }
+              },
+              "elem_med": [
+                0.0,
+                -1.3877787807814457e-17
+              ],
+              "elem_scale": [
+                1.6456884625412183,
+                0.9562784309361133
+              ],
+              "elem_mean": [
+                -0.03861111111111111,
+                0.018611111111111116
+              ],
+              "elem_std": [
+                1.3694131230520983,
+                0.7017331718284696
+              ],
+              "col_is_discrete": [
+                false,
+                false
+              ],
+              "dense_interaction_cols": [
+                0,
+                1
+              ],
+              "dense_active_cols": [],
+              "dense_explicit_pairs": [],
+              "dense_v2": true,
+              "set_v2": false,
+              "set_discrete_keys": [],
+              "seq_v2": false,
+              "seq_grid_len": 0,
+              "direct_linear_prefix": 2,
+              "set_rf": null,
+              "ridge": null,
+              "kept_raw_indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "out_mean": [
+                9.25185853854297e-18,
+                1.2335811384723961e-17,
+                -0.01140236392372679,
+                0.4529501561234908,
+                0.010598948526497058,
+                0.3776562153415178,
+                -0.9608068472772763
+              ],
+              "out_sd": [
+                1.0,
+                0.9999999999999999,
+                0.5734237186459634,
+                0.35241524404964547,
+                0.5227382630808362,
+                0.29857996298701095,
+                0.8516750146166081
+              ]
+            },
+            "members": [
+              {
+                "LinearGaussian": {
+                  "summary_dim": 7,
+                  "dim": 1,
+                  "w": [
+                    0.7874094218239727,
+                    -0.2101658912425733,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "b": [
+                    -7.870730209710427e-17
+                  ],
+                  "chol_l": [
+                    0.07167780992952676
+                  ],
+                  "log_norm_const": 1.716635531016077
+                }
+              },
+              {
+                "DefensivePrior": {
+                  "dim": 1,
+                  "df": 5.0,
+                  "scale": 1.5
+                }
+              }
+            ],
+            "weights": [
+              0.99999,
+              0.0001
+            ],
+            "log_weights": [
+              -1.0000050000287824e-05,
+              -9.210340371976182
+            ],
+            "ood_bank_s": [
+              1.2184862865868928,
+              -1.33043605260736,
+              1.2203394990626004,
+              0.654523617320302,
+              -1.3045284982244176,
+              0.9121144824912244,
+              -0.7753089226209561,
+              -0.9649307916254118,
+              1.2061406284720695,
+              -1.0305563745496595,
+              0.19179682338221413,
+              1.2121666766878234,
+              0.7374739676886893,
+              -0.2383953746221476,
+              -1.3738650938992885,
+              1.1633893360943262,
+              -1.3285044701218365,
+              1.1526182820427575,
+              1.1803933819141361,
+              0.6331354544778552,
+              -0.74856387854043,
+              0.6123872314309688,
+              -0.8174205440744414,
+              0.7107662254068379,
+              -0.6833355487756049,
+              -0.8957849076956053,
+              -0.2925558535942871,
+              0.5403809381256894,
+              0.4152224785489213,
+              -0.2616537431637801,
+              0.506760862003836,
+              -1.0052492669604622,
+              -0.32477936595943546,
+              -1.1665866054246556,
+              1.0005721864493347,
+              -0.3588317364694879,
+              0.208610472991395,
+              -0.46699144349895993,
+              -1.0052492669604622,
+              0.284227719848701,
+              -1.1665866054246554,
+              1.0402451331824902,
+              -0.5706012858613168,
+              0.5791216735985026,
+              -0.6851999176569054,
+              -0.6560096552280572,
+              0.6831653789977101,
+              -0.6611434924889079,
+              0.7401406226946518,
+              0.23266252217665495,
+              -0.0051459888973209795,
+              0.29389627634495435,
+              -1.204298328371201,
+              0.00949826940560412,
+              -1.2640171740017454,
+              1.1267320891799466,
+              -1.1620955445074594,
+              1.2773927824349747,
+              -1.1805700805577242,
+              0.654523617320302,
+              1.2639768521136834,
+              0.9121144824912244,
+              -0.6148420521789282,
+              -0.5852060823710981,
+              0.39386607329494877,
+              -0.6992882864635697,
+              -0.6282793808075243,
+              0.4940770663177046,
+              -0.9603844943141675,
+              0.8575031708241568,
+              1.0359263302146267,
+              -1.0739282983409009,
+              1.0818914274668474,
+              0.22570966525624198,
+              -1.111052821455624,
+              0.2898764253740052,
+              -0.17812399228940967,
+              -0.19087657660700288,
+              0.25136176536913823,
+              -0.2721455283990028,
+              -1.1925110858007821,
+              0.33473772709908156,
+              -1.1283943791690505,
+              1.0718029275810599,
+              -0.3880413294890505,
+              0.32261391933204353,
+              -0.4987620591150493,
+              -0.9637856213231742,
+              0.41606589422446927,
+              -1.0519171525624595,
+              0.9811480890796839,
+              -1.7974041926829465,
+              1.4198970903607855,
+              -1.5913323097329604,
+              2.109192620656447,
+              1.3635686277199108,
+              1.2621759846583707,
+              -1.868461688795542,
+              -0.1762717800972216,
+              -0.04789728127506417,
+              -0.2541268578400784,
+              -1.204298328371201,
+              -0.05004991551633865,
+              -1.2640171740017454,
+              1.1380512163383927,
+              1.4302558359787219,
+              -1.2164326062667112,
+              1.3682738886267127,
+              1.1526182820427575,
+              -1.2209450280248704,
+              0.6331354544778552,
+              -0.9146716453354823,
+              1.0213215337048454,
+              -1.2591838986444546,
+              1.0703257930545358,
+              0.19179682338221413,
+              -1.2527183227985577,
+              0.7374739676886893,
+              -0.3818648871003081,
+              -1.38846989040907,
+              1.4626483827385288,
+              -1.3382587632369851,
+              1.1866696577313707,
+              1.3924624564229162,
+              1.3669529121518682,
+              -1.2563904940811041,
+              1.4448606324885034,
+              -1.5156916529109135,
+              1.3780281817418614,
+              1.1866696577313707,
+              -1.4330141025336505,
+              1.3669529121518675,
+              -1.4432222759974365,
+              0.6269920279407502,
+              -0.6321649437708877,
+              0.7249693361617813,
+              -0.6560096552280572,
+              -0.7237170251084447,
+              -0.6611434924889079,
+              0.6627463028763486,
+              0.6415968244505315,
+              -0.44690934346733396,
+              0.7390577049684457,
+              -0.6282793808075243,
+              -0.5346287124284392,
+              -0.9603844943141675,
+              0.7914653126166961,
+              0.8387615773325792,
+              -1.0026761443779955,
+              0.918885701638224,
+              -0.22129562560633206,
+              -1.053645044240776,
+              0.12228696597139271,
+              0.1406647146024001,
+              1.2330910830966741,
+              -1.145180452303806,
+              1.2309547264372411,
+              0.6890079940785557,
+              -1.1667879090857414,
+              0.460436019513881,
+              -0.5299027789353705,
+              0.8241567808227976,
+              -0.703417097733793,
+              0.9061827394800068,
+              -0.2531592253074307,
+              -0.7917407101698973,
+              -0.5262699708807657,
+              0.4474486980281164,
+              0.4444320715684839,
+              -0.3756571895044286,
+              0.5385314776199253,
+              -0.9637856213231742,
+              -0.4566175403352038,
+              -1.0519171525624595,
+              0.9321075888360904,
+              -0.5559964893515353,
+              0.7643772739020563,
+              -0.6709968069019618,
+              -0.6833355487756049,
+              0.8552332615848707,
+              -0.2925558535942871,
+              0.6291317195548352,
+              0.21805772566687362,
+              -0.19040158920087474,
+              0.275689485467358,
+              -1.215316848272016,
+              -0.23751435550480113,
+              -1.216752239027661,
+              1.0793886094998384,
+              -1.3592602973895072,
+              1.3486449363978799,
+              -1.3186953108703028,
+              1.1185126189529317,
+              1.3144207655962565,
+              1.0871833472377967,
+              -1.02427880948986,
+              1.4156510394689406,
+              -1.401688206570265,
+              1.3584647293751788,
+              1.1185126189529317,
+              -1.354972411706991,
+              1.0871833472377967,
+              -1.201743037895755,
+              0.24726731868643623,
+              -0.30440503554152326,
+              0.3119149469038788,
+              -1.1925110858007821,
+              -0.3752893732098161,
+              -1.1283943791690505,
+              1.0397597853013334,
+              -1.5710298467813362,
+              1.7191561370049877,
+              -1.4557956596229737,
+              1.6066855079248843,
+              1.5572197649836166,
+              1.9877224201966963,
+              -2.043078316695909,
+              -1.1767003410172407,
+              1.0921371821314207,
+              -1.1911853079323649,
+              0.6890079940785557,
+              1.1262362629750071,
+              0.460436019513881,
+              -0.38079237010418515,
+              1.6420253853705506,
+              -1.5869438068738189,
+              1.5046345337979117,
+              1.6397665014876566,
+              -1.4802213447618775,
+              1.5409551973781372,
+              -1.9314822444411255,
+              -0.16166698358744028,
+              0.13735831902848966,
+              -0.235920066962482,
+              -1.215316848272016,
+              0.19696270939406668,
+              -1.216752239027661,
+              1.1020641982691268,
+              -0.7823708352531458,
+              0.9496328742056103,
+              -0.8791162831333479,
+              -0.22129562560633206,
+              1.0130933981300418,
+              0.12228696597139271,
+              0.2557804075058509,
+              -0.9795355881351934,
+              1.0208850281685158,
+              -1.0421220089619714,
+              0.22570966525624198,
+              1.0705011753448894,
+              0.2898764253740052,
+              -0.04601094142209197
+            ],
+            "n_ood_bank": 36,
+            "summary": {
+              "n_total": 48,
+              "n_train": 36,
+              "n_selection": 7,
+              "n_calibration": 5,
+              "d_theta": 1,
+              "summary_dim": 7,
+              "active_members": [
+                "prism_linear_gaussian",
+                "defensive_prior"
+              ],
+              "member_weights": [
+                0.9999,
+                0.0001
+              ],
+              "candidate_selection_nlls": [
+                [
+                  "prism_linear_gaussian",
+                  -1.0204204058383288
+                ],
+                [
+                  "prism_linear_gaussian",
+                  -1.2274199095723475
+                ],
+                [
+                  "defensive_prior",
+                  1.921226053154993
+                ]
+              ],
+              "stacked_selection_nll": -1.2273244106017347,
+              "selection_energy_score": "inf",
+              "failed_candidates": [],
+              "calibration": {
+                "n_calibration": 5,
+                "conformal_alpha": 0.1,
+                "conformal_hpd_threshold": "inf",
+                "cal_mean_log_prob": 1.0927345661649324,
+                "cal_energy_score": 0.054038313995554775,
+                "ood_median_dist": 0.5346581393553024,
+                "ood_q95_threshold": 0.5965859338453041
+              }
+            }
+          }
+        }
+      },
+      "expected_admitted": false
+    },
+    {
+      "name": "sampler_insufficient_depth_rejected",
+      "artifact": {
+        "provenance": {
+          "schema": "numsbi/v1",
+          "artifact_id": "art-cuda-uhfm-64d",
+          "model_id": "inverse-64d",
+          "simulator_version": "0.11.0",
+          "backend": "BurnCuda",
+          "arch": "NvidiaSm120Blackwell",
+          "precision": "NativeF32",
+          "burn_ge_023": true,
+          "cuda_tf32_opt_out": true,
+          "shared_autotune_cache": false,
+          "capability": "PosteriorSampler",
+          "support_charts_fitted_in_f64": true,
+          "calibration_computed_in_f64": true,
+          "parity_evidence": {
+            "SampleMap": {
+              "n_probe": 64,
+              "n_nonfinite": 0,
+              "max_scaled_diff": 0.0042
+            }
+          },
+          "grad_receipt": {
+            "driver_build_id": "cuda-13.5-sm120-0.23",
+            "op_families_checked": true,
+            "full_batch_checked": true,
+            "n_nonfinite": 0,
+            "max_rel_err": 0.0018
+          }
+        },
+        "payload": {
+          "GraphIr": {
+            "topology": "SemigroupFlowMap",
+            "param_dim": 64,
+            "causal_edges": [],
+            "coupling_visits": [],
+            "required_inversion_depth": 1,
+            "inversion_depth_executed": 0,
+            "config_json": "{\"nfe\": 4}",
+            "tensors": [
+              {
+                "name": "vel.0.weight",
+                "shape": [
+                  2,
+                  2
+                ],
+                "data": [
+                  0.5,
+                  0.0,
+                  0.0,
+                  0.5
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "expected_admitted": false
+    }
+  ]
+}

@@ -104,6 +104,28 @@ tests = [
     ("sampler-gates reject: strict deny_unknown_fields", ["check-sampler-gates", str(fix / "diffref/sampler_gates_bad_unknown_field.json")], 1, "PARSE_ERROR"),
     ("sampler-gates reject: empty batch", ["check-sampler-gates", str(fix / "diffref/sampler_gates_bad_empty_batch.json")], 1, "PARSE_ERROR"),
     ("sampler-gates reject: empty array", ["check-sampler-gates", str(fix / "diffref/bad_empty_array.json")], 1, "PARSE_ERROR"),
+    # 9. check-sbi (.numsbi/v1 & sbi-diffref/v1)
+    ("sbi: valid Vulkan JetCouplingViT", ["check-sbi", str(fix / "sbi/good_vulkan_jet_vit.json")], 0, None),
+    ("sbi: valid CPU f64 Prism portfolio", ["check-sbi", str(fix / "sbi/good_cpu_prism.json")], 0, None),
+    ("sbi: valid CUDA UHFM PosteriorSampler", ["check-sbi", str(fix / "sbi/good_cuda_uhfm_sampler.json")], 0, None),
+    ("sbi: valid exact 3x parity boundary + scalar tensor", ["check-sbi", str(fix / "sbi/good_exact_3x_parity_boundary.json")], 0, None),
+    ("sbi: 14-case differential batch", ["check-sbi", str(fix / "sbi/sbi_good_batch.json")], 0, None),
+    ("sbi reject: sm120 silent TF32", ["check-sbi", str(fix / "sbi/bad_sm120_silent_tf32.json")], 1, "NUMSBI_INADMISSIBLE_GPU_CONFIG"),
+    ("sbi reject: sm120 shared autotune", ["check-sbi", str(fix / "sbi/bad_sm120_shared_autotune.json")], 1, "NUMSBI_INADMISSIBLE_GPU_CONFIG"),
+    ("sbi reject: UHFM claims NormalizedPosterior", ["check-sbi", str(fix / "sbi/bad_uhfm_claims_normalized.json")], 1, "NUMSBI_CAPABILITY_MISMATCH"),
+    ("sbi reject: live burn#6140 parity failure", ["check-sbi", str(fix / "sbi/bad_parity_exceeds_floor.json")], 1, "NUMSBI_PARITY_EVIDENCE_FAILED"),
+    ("sbi reject: causal self-loop", ["check-sbi", str(fix / "sbi/bad_causal_self_loop.json")], 1, "GRAPH_IR_INVALID_CAUSAL_EDGES"),
+    ("sbi reject: uncovered coupling schedule", ["check-sbi", str(fix / "sbi/bad_uncovered_coupling.json")], 1, "GRAPH_IR_COUPLING_UNCOVERED_COORD"),
+    ("sbi reject: insufficient inversion depth", ["check-sbi", str(fix / "sbi/bad_insufficient_depth.json")], 1, "GRAPH_IR_INSUFFICIENT_INVERSION_DEPTH"),
+    ("sbi reject: Prism inconsistent log_weights", ["check-sbi", str(fix / "sbi/bad_prism_log_weight.json")], 1, "NUMSBI_INCONSISTENT_LOG_WEIGHT"),
+    ("sbi reject: Prism unnormalized simplex [1.00009]", ["check-sbi", str(fix / "sbi/bad_prism_unnormalized_simplex.json")], 1, "NUMSBI_UNNORMALIZED_SIMPLEX"),
+    ("sbi reject: Prism fabricated member body", ["check-sbi", str(fix / "sbi/bad_prism_fabricated_member.json")], 1, "PARSE_ERROR"),
+    ("sbi reject: Prism string inside Vec<f64> weight array", ["check-sbi", str(fix / "sbi/bad_prism_nonnumeric_vec.json")], 1, "PARSE_ERROR"),
+    ("sbi reject: GraphIr tensor shape u64 checked_mul overflow", ["check-sbi", str(fix / "sbi/bad_tensor_shape_overflow.json")], 1, "NUMSBI_NONFINITE_WEIGHTS"),
+    ("sbi reject: Unicode NBSP-only provenance artifact_id", ["check-sbi", str(fix / "sbi/bad_unicode_ws_id.json")], 1, "NUMSBI_MISSING_PROVENANCE"),
+    ("sbi reject: Sampler insufficient inversion depth", ["check-sbi", str(fix / "sbi/bad_sampler_insufficient_depth.json")], 1, "GRAPH_IR_INSUFFICIENT_INVERSION_DEPTH"),
+    ("sbi reject: batch verdict mismatch", ["check-sbi", str(fix / "sbi/sbi_bad_mismatch.json")], 1, "SBI_DIFF_MISMATCH"),
+    ("sbi reject: empty batch", ["check-sbi", str(fix / "sbi/sbi_bad_empty_batch.json")], 1, "PARSE_ERROR"),
 ]
 
 def run_one(case):
