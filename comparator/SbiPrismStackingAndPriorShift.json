@@ -1,0 +1,30 @@
+{
+  "challenge_module": "ComparatorChallenges.SbiPrismStackingAndPriorShift",
+  "solution_module": "Sbi.Prism.StackingAndPriorShift",
+  "theorem_names": [
+    "Prism.Stacking.mix_pos",
+    "Prism.Stacking.resp_simplex",
+    "Prism.Stacking.update_simplex",
+    "Prism.Stacking.gibbs",
+    "Prism.Stacking.row_bound",
+    "Prism.Stacking.em_monotone",
+    "Prism.Stacking.selection_counterexample",
+    "Prism.Stacking.prior_shift",
+    "Prism.Stacking.prior_witness",
+    "Prism.Stacking.support_gap",
+    "Prism.Stacking.bridge_bounds",
+    "Prism.Stacking.bridge_witness",
+    "Prism.Stacking.collapse_counterexample",
+    "Prism.Stacking.enforceFloor_simplex",
+    "Prism.Stacking.mixture_energyScore_expansion",
+    "Prism.Stacking.tempered_telescope",
+    "Prism.Stacking.mh_detailed_balance"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}
