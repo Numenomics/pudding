@@ -3,13 +3,22 @@ import NumenomicsPlan.ContractCore
 import NumenomicsPlan.DiffRef
 import NumenomicsPlan.InferencePlan
 import NumenomicsPlan.RewriteWitness
+import NumenomicsPlan.SbiDiffRef
+import NumenomicsPlan.SbiEncoderRef
+import NumenomicsPlan.SbiMafRqsRef
+import NumenomicsPlan.SbiAdvancedRef
+import NumenomicsPlan.SbiGpuArtifactRef
+import NumenomicsPlan.SbiSymmetryChartRef
+import NumenomicsPlan.SbiDagFlowRef
 
 /-!
 # `NumenomicsPlan.Audit` — Full Axiom Audit
 
 Verifies that EVERY public theorem across `NumenomicsPlan` (`Core`, `ContractCore`, `DiffRef`,
-`InferencePlan`, `RewriteWitness`) depends ONLY on standard Lean 4 / Mathlib axioms
-(`propext`, `Classical.choice`, `Quot.sound`) — zero custom or non-standard axioms.
+`InferencePlan`, `RewriteWitness`, `SbiDiffRef`, `SbiEncoderRef`, `SbiMafRqsRef`,
+`SbiAdvancedRef`, `SbiGpuArtifactRef`, `SbiSymmetryChartRef`, `SbiDagFlowRef`) depends ONLY on
+standard Lean 4 / Mathlib axioms (`propext`, `Classical.choice`, `Quot.sound`) — zero custom or
+non-standard axioms.
 -/
 
 -- 1. NumenomicsPlan.Core
@@ -145,3 +154,118 @@ Verifies that EVERY public theorem across `NumenomicsPlan` (`Core`, `ContractCor
 #print axioms NumenomicsPlan.RewriteWitness.trace_rewriteAfterLowering_rejected
 #print axioms NumenomicsPlan.RewriteWitness.trace_noopShear_rejected
 #print axioms NumenomicsPlan.RewriteWitness.trace_finalMismatch_rejected
+
+-- 6. NumenomicsPlan.SbiDiffRef (25 theorems)
+#print axioms NumenomicsPlan.SbiDiffRef.SbiEstimatorFamily.ofWire?_toWire
+#print axioms NumenomicsPlan.SbiDiffRef.unconstrainedImf_not_normalized
+#print axioms NumenomicsPlan.SbiDiffRef.learnedDivergenceF2d2_not_normalized
+#print axioms NumenomicsPlan.SbiDiffRef.consistencyModel_not_normalized
+#print axioms NumenomicsPlan.SbiDiffRef.ensembleNormalizedPosterior_iff
+#print axioms NumenomicsPlan.SbiDiffRef.ensembleNormalizedPosterior_rejects_nonNormalized
+#print axioms NumenomicsPlan.SbiDiffRef.nonInjectiveFold_fibre_mass_doubles
+#print axioms NumenomicsPlan.SbiDiffRef.allDistinctIds_eq_true_iff
+#print axioms NumenomicsPlan.SbiDiffRef.allDistinctIds_rejects_duplicate
+#print axioms NumenomicsPlan.SbiDiffRef.checkSbiSplit_sound
+#print axioms NumenomicsPlan.SbiDiffRef.checkSbiSplit_rejects_train_sel_leak
+#print axioms NumenomicsPlan.SbiDiffRef.checkSbiScoringContract_sound
+#print axioms NumenomicsPlan.SbiDiffRef.checkSbiScoringContract_rejects_fixed_mask_leak
+#print axioms NumenomicsPlan.SbiDiffRef.checkSbiScoringContract_rejects_saturation
+#print axioms NumenomicsPlan.SbiDiffRef.checkAdmissibleSbiElimination_sound
+#print axioms NumenomicsPlan.SbiDiffRef.checkAdmissibleSbiElimination_rejects_opaque_incident_factor
+#print axioms NumenomicsPlan.SbiDiffRef.exactReconstruction_fiber_l1_eq
+#print axioms NumenomicsPlan.SbiDiffRef.exactReconstruction_l1_eq
+#print axioms NumenomicsPlan.SbiDiffRef.defensiveClaim_finiteSecondMoment_iff
+#print axioms NumenomicsPlan.SbiDiffRef.defensiveClaim_rejects_weight_gt_one
+#print axioms NumenomicsPlan.SbiDiffRef.defensiveClaim_without_domination_not_finiteSecondMoment
+#print axioms NumenomicsPlan.SbiDiffRef.psisPolicy_accept_only_weightedIsWithDiagnostics
+#print axioms NumenomicsPlan.SbiDiffRef.psisPolicy_nonfinite_never_accepts
+#print axioms NumenomicsPlan.SbiDiffRef.psisPolicy_rejects_unnormalized_proposal
+#print axioms NumenomicsPlan.SbiDiffRef.psisPolicy_small_sample_escalates
+
+-- 7. NumenomicsPlan.SbiEncoderRef (17 theorems)
+#print axioms NumenomicsPlan.SbiEncoderRef.maxNat_append
+#print axioms NumenomicsPlan.SbiEncoderRef.maxNat_append_self
+#print axioms NumenomicsPlan.SbiEncoderRef.length_append_self_gt
+#print axioms NumenomicsPlan.SbiEncoderRef.maxNat_swap
+#print axioms NumenomicsPlan.SbiEncoderRef.sumNat_swap
+#print axioms NumenomicsPlan.SbiEncoderRef.checkPairedMemberAdmission_sound
+#print axioms NumenomicsPlan.SbiEncoderRef.checkPairedMemberAdmission_rejects_nonfinite
+#print axioms NumenomicsPlan.SbiEncoderRef.groupSoftThreshold_zero_iff
+#print axioms NumenomicsPlan.SbiEncoderRef.groupSoftThreshold_le
+#print axioms NumenomicsPlan.SbiEncoderRef.groupSoftThreshold_zero_thresh
+#print axioms NumenomicsPlan.SbiEncoderRef.checkAdamSkippedSteps_sound
+#print axioms NumenomicsPlan.SbiEncoderRef.checkPointChartSafe_sound
+#print axioms NumenomicsPlan.SbiEncoderRef.checkPointChartSafe_rejects_endpoint_rounding
+#print axioms NumenomicsPlan.SbiEncoderRef.nestedSumNat_swap_outer
+#print axioms NumenomicsPlan.SbiEncoderRef.nestedSumNat_swap_inner
+#print axioms NumenomicsPlan.SbiEncoderRef.prune_retains_defensivePrior
+#print axioms NumenomicsPlan.SbiEncoderRef.esRefineEligible_rejects_zero_nll_nonDefensive
+
+-- 8. NumenomicsPlan.SbiMafRqsRef (9 theorems)
+#print axioms NumenomicsPlan.SbiMafRqsRef.madePathActive_implies_strict_lt
+#print axioms NumenomicsPlan.SbiMafRqsRef.madePath_blocked_of_le
+#print axioms NumenomicsPlan.SbiMafRqsRef.madeAnyHiddenPath_false_of_le
+#print axioms NumenomicsPlan.SbiMafRqsRef.madeSkip_implies_strict_lt
+#print axioms NumenomicsPlan.SbiMafRqsRef.summaryConditioned_zero
+#print axioms NumenomicsPlan.SbiMafRqsRef.checkMafRqsGate_sound
+#print axioms NumenomicsPlan.SbiMafRqsRef.checkMafRqsGate_rejects_high_dim
+#print axioms NumenomicsPlan.SbiMafRqsRef.reverseIdx_lt
+#print axioms NumenomicsPlan.SbiMafRqsRef.reverseIdx_involutive
+
+-- 9. NumenomicsPlan.SbiAdvancedRef (9 theorems)
+#print axioms NumenomicsPlan.SbiAdvancedRef.checkMixtureBaseMafContract_sound
+#print axioms NumenomicsPlan.SbiAdvancedRef.checkMixtureBaseMafContract_rejects_bad_weight_sum
+#print axioms NumenomicsPlan.SbiAdvancedRef.checkHierFactorizedContract_sound
+#print axioms NumenomicsPlan.SbiAdvancedRef.checkHierFactorizedContract_rejects_scaled_scoring
+#print axioms NumenomicsPlan.SbiAdvancedRef.checkHierFactorizedContract_rejects_maf_high_local_dim
+#print axioms NumenomicsPlan.SbiAdvancedRef.hierLocalLogSum_perm
+#print axioms NumenomicsPlan.SbiAdvancedRef.evalModelComparisonDecision_eq_oodAbstain_iff
+#print axioms NumenomicsPlan.SbiAdvancedRef.evalModelComparisonDecision_eq_posteriorProbabilities_iff
+#print axioms NumenomicsPlan.SbiAdvancedRef.evalModelComparisonDecision_rejects_zero_prob
+
+-- 10. NumenomicsPlan.SbiGpuArtifactRef (11 theorems)
+#print axioms NumenomicsPlan.SbiGpuArtifactRef.gpuConfigAdmissible_iff
+#print axioms NumenomicsPlan.SbiGpuArtifactRef.gpuConfigAdmissible_rejects_silent_tf32
+#print axioms NumenomicsPlan.SbiGpuArtifactRef.gpuConfigAdmissible_rejects_bf16
+#print axioms NumenomicsPlan.SbiGpuArtifactRef.gpuConfigAdmissible_rejects_mismatched_cpu_blackwell
+#print axioms NumenomicsPlan.SbiGpuArtifactRef.gpuConfigAdmissible_rejects_cuda_022_blackwell
+#print axioms NumenomicsPlan.SbiGpuArtifactRef.gpuConfigAdmissible_rejects_sm120_shared_autotune
+#print axioms NumenomicsPlan.SbiGpuArtifactRef.checkNumsbiArtifactContract_sound
+#print axioms NumenomicsPlan.SbiGpuArtifactRef.checkNumsbiArtifactContract_rejects_capability_escalation
+#print axioms NumenomicsPlan.SbiGpuArtifactRef.checkNumsbiArtifactContract_rejects_nre_as_sampler
+#print axioms NumenomicsPlan.SbiGpuArtifactRef.checkNumsbiArtifactContract_rejects_unrun_parity
+#print axioms NumenomicsPlan.SbiGpuArtifactRef.checkNumsbiArtifactContract_rejects_f32_support_charts
+
+-- 11. NumenomicsPlan.SbiSymmetryChartRef (15 theorems)
+#print axioms NumenomicsPlan.SbiSymmetryChartRef.stickBreakCoords_length
+#print axioms NumenomicsPlan.SbiSymmetryChartRef.stickBreak_strictly_increasing
+#print axioms NumenomicsPlan.SbiSymmetryChartRef.stickBreak_strictly_in_open_interval
+#print axioms NumenomicsPlan.SbiSymmetryChartRef.equalGaps_frontier24d_witness
+#print axioms NumenomicsPlan.SbiSymmetryChartRef.unboundedOrderedDeltas_can_exceed_upper_bound
+#print axioms NumenomicsPlan.SbiSymmetryChartRef.checkSymmetryChartContract_sound
+#print axioms NumenomicsPlan.SbiSymmetryChartRef.checkSymmetryChartContract_rejects_partial_sort
+#print axioms NumenomicsPlan.SbiSymmetryChartRef.checkSymmetryChartContract_rejects_unbounded_softplus
+#print axioms NumenomicsPlan.SbiSymmetryChartRef.checkSymmetryChartContract_rejects_missing_factorial_correction
+#print axioms NumenomicsPlan.SbiSymmetryChartRef.checkSymmetryChartContract_rejects_mixed_measure_stacking
+#print axioms NumenomicsPlan.SbiSymmetryChartRef.fact_pos
+#print axioms NumenomicsPlan.SbiSymmetryChartRef.fact_ge_two
+#print axioms NumenomicsPlan.SbiSymmetryChartRef.wedge_replication_arithmetic
+#print axioms NumenomicsPlan.SbiSymmetryChartRef.omitting_factorial_inflates_replicated_mass
+#print axioms NumenomicsPlan.SbiSymmetryChartRef.frontierDampedSpectral24dChart_admissible
+
+-- 12. NumenomicsPlan.SbiDagFlowRef (15 theorems)
+#print axioms NumenomicsPlan.SbiDagFlowRef.strictCausalEdges_no_self_loop
+#print axioms NumenomicsPlan.SbiDagFlowRef.strictCausalEdges_no_cycle
+#print axioms NumenomicsPlan.SbiDagFlowRef.couplingEdges_no_self_loop
+#print axioms NumenomicsPlan.SbiDagFlowRef.couplingEdges_no_two_step_path
+#print axioms NumenomicsPlan.SbiDagFlowRef.splitCouplingVisitValid_rejects_degenerate
+#print axioms NumenomicsPlan.SbiDagFlowRef.complement_partition_covers_every_coord
+#print axioms NumenomicsPlan.SbiDagFlowRef.twoVisitComplementSchedule_covers_all
+#print axioms NumenomicsPlan.SbiDagFlowRef.checkGraphIrTopologyContract_sound
+#print axioms NumenomicsPlan.SbiDagFlowRef.checkGraphIrTopologyContract_rejects_sampler_topology_claiming_normalized
+#print axioms NumenomicsPlan.SbiDagFlowRef.checkGraphIrTopologyContract_rejects_insufficient_inversion_depth_on_normalized
+#print axioms NumenomicsPlan.SbiDagFlowRef.checkGraphIrTopologyContract_rejects_uncovered_coupling_schedule
+#print axioms NumenomicsPlan.SbiDagFlowRef.jet4dWitness_admissible
+#print axioms NumenomicsPlan.SbiDagFlowRef.reverseEliminateFillIn_strictCausal
+#print axioms NumenomicsPlan.SbiDagFlowRef.fillIn_ABC_order_ACB_adds_AC
+#print axioms NumenomicsPlan.SbiDagFlowRef.fillIn_ABC_order_BAC_preserves_indep
