@@ -126,6 +126,22 @@ tests = [
     ("sbi reject: Sampler insufficient inversion depth", ["check-sbi", str(fix / "sbi/bad_sampler_insufficient_depth.json")], 1, "GRAPH_IR_INSUFFICIENT_INVERSION_DEPTH"),
     ("sbi reject: batch verdict mismatch", ["check-sbi", str(fix / "sbi/sbi_bad_mismatch.json")], 1, "SBI_DIFF_MISMATCH"),
     ("sbi reject: empty batch", ["check-sbi", str(fix / "sbi/sbi_bad_empty_batch.json")], 1, "PARSE_ERROR"),
+    # 10. check-sbi-policy (sbi-policy/v1 & sbi-policy-diffref/v1)
+    ("sbi-policy: valid 64D High-D flow policy", ["check-sbi-policy", str(fix / "sbi_policy/good_highd_64d_flow.json")], 0, None),
+    ("sbi-policy: valid Huginn looped conditioner", ["check-sbi-policy", str(fix / "sbi_policy/good_huginn_loop.json")], 0, None),
+    ("sbi-policy: valid sequence_1d Abelian Gilbert RoPE", ["check-sbi-policy", str(fix / "sbi_policy/good_seq_abelian_gilbert_rope.json")], 0, None),
+    ("sbi-policy: valid Self-Consistency normalized flow", ["check-sbi-policy", str(fix / "sbi_policy/good_nonfm_self_consistency.json")], 0, None),
+    ("sbi-policy: 12-case differential batch", ["check-sbi-policy", str(fix / "sbi_policy/sbi_policy_good_batch.json")], 0, None),
+    ("sbi-policy reject: unmixed 64D coupling", ["check-sbi-policy", str(fix / "sbi_policy/bad_highd_unmixed_coupling.json")], 1, "HIGHD_MISSING_CROSS_BLOCK_MIXING"),
+    ("sbi-policy reject: saturated bounded tanh clamp", ["check-sbi-policy", str(fix / "sbi_policy/bad_highd_saturated_tanh.json")], 1, "HIGHD_SCALE_CLAMP_SATURATION"),
+    ("sbi-policy reject: Stage-0 evaluation split leakage", ["check-sbi-policy", str(fix / "sbi_policy/bad_highd_stage0_eval_leak.json")], 1, "HIGHD_STAGE0_SPLIT_LEAKAGE"),
+    ("sbi-policy reject: Huginn stochastic eval halting", ["check-sbi-policy", str(fix / "sbi_policy/bad_huginn_stochastic_eval.json")], 1, "HUGINN_STOCHASTIC_EVAL_HALTING"),
+    ("sbi-policy reject: positional RoPE on exchangeable_set", ["check-sbi-policy", str(fix / "sbi_policy/bad_modality_rope_on_set.json")], 1, "MODALITY_POSITIONAL_ON_EXCHANGEABLE_SET"),
+    ("sbi-policy reject: CMF claims normalized_posterior", ["check-sbi-policy", str(fix / "sbi_policy/bad_nonfm_cmf_normalized.json")], 1, "NONFM_CMF_MUST_BE_SAMPLER"),
+    ("sbi-policy reject: Hybrid Ratio base KL > ceiling", ["check-sbi-policy", str(fix / "sbi_policy/bad_nonfm_hybrid_high_kl.json")], 1, "NONFM_HYBRID_RATIO_HIGH_BASE_KL"),
+    ("sbi-policy reject: raw EqM on multimodal Bayesian target", ["check-sbi-policy", str(fix / "sbi_policy/bad_nonfm_raw_eqm_multimodal.json")], 1, "NONFM_RAW_EQM_FORBIDDEN_ON_MULTIMODAL_BAYESIAN"),
+    ("sbi-policy reject: strict deny_unknown_fields", ["check-sbi-policy", str(fix / "sbi_policy/bad_unknown_field.json")], 1, "PARSE_ERROR"),
+    ("sbi-policy reject: batch verdict mismatch", ["check-sbi-policy", str(fix / "sbi_policy/sbi_policy_bad_mismatch.json")], 1, "SBI_POLICY_DIFF_MISMATCH"),
 ]
 
 def run_one(case):

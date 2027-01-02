@@ -1,0 +1,11 @@
+{
+  "schema": "sbi-policy/v1",
+  "kind": "huginn_loop",
+  "r_bptt_fixed": 2,
+  "eval_depth": 6,
+  "anchor_from_prelude": true,
+  "eval_deterministic_halting": true,
+  "eval_halting_obs_only": true,
+  "trained_from_scratch": true,
+  "rlt_only_in_conditioner": true
+}

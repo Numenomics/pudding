@@ -1,0 +1,11 @@
+{
+  "schema": "sbi-policy/v1",
+  "kind": "non_fm",
+  "method": "raw_eqm_non_unit_schedule",
+  "claimed_capability": "posterior_sampler",
+  "base_head_normalized": true,
+  "psis_gate_enabled": false,
+  "base_kl_nats_x100": 0,
+  "max_hybrid_kl_nats_x100": 200,
+  "target_is_multimodal_bayesian": true
+}
