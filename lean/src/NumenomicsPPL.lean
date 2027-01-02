@@ -32,6 +32,7 @@ import NumenomicsPPL.DistributionsV010
 import NumenomicsPPL.V010StructuralPasses
 import NumenomicsPPL.KroneckerGpV010
 import NumenomicsPPL.V010OmelyanSymplectic
+import NumenomicsPPL.V011CirculantSkewT
 import NumenomicsPPL.VacuityWitnesses
 import NumenomicsPPL.V011TargetEssStopping
 import NumenomicsPPL.Audit

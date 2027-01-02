@@ -181,6 +181,12 @@
       "theorem_count": 55,
       "theorem_names_sha256": "6277f0d8351bf83bd16bc83803fa30a721c027a7cff5803f3028baa839b393b4"
     },
+    "PplV011CirculantSkewT.json": {
+      "module": "NumenomicsPPL.V011CirculantSkewT",
+      "challenge_ref": "local",
+      "theorem_count": 56,
+      "theorem_names_sha256": "5a56da5b00d8b2c014f90e7d64ab5763f19bb155831f114b52ded43bfcb034e6"
+    },
     "PplV011TargetEssStopping.json": {
       "module": "NumenomicsPPL.V011TargetEssStopping",
       "challenge_ref": "94ba77b393bb810821c816291a5bcc0a0d4f026a",

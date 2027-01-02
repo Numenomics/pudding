@@ -32,6 +32,7 @@ import NumenomicsPPL.DistributionsV010
 import NumenomicsPPL.V010StructuralPasses
 import NumenomicsPPL.KroneckerGpV010
 import NumenomicsPPL.V010OmelyanSymplectic
+import NumenomicsPPL.V011CirculantSkewT
 import NumenomicsPPL.VacuityWitnesses
 import NumenomicsPPL.V011TargetEssStopping
 
@@ -1145,3 +1146,61 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.nestedRhatSq_ge_one
 #print axioms NumenomicsPPL.nestedRhatSq_eq_one_iff
 #print axioms NumenomicsPPL.nestedRhatSq_gt_one_of_disagree
+
+-- V011CirculantSkewT (Circulant Spectral Whitening, Periodic FAHMC, and Skew-t Edgeworth Proposal)
+#print axioms NumenomicsPPL.circulantCov_symm
+#print axioms NumenomicsPPL.circulantCov_posDef
+#print axioms NumenomicsPPL.circulantCov_inv
+#print axioms NumenomicsPPL.circulantCov_det
+#print axioms NumenomicsPPL.circulantCov_logDet
+#print axioms NumenomicsPPL.circulantSqrtFactor_mul_transpose
+#print axioms NumenomicsPPL.circulantSqrtFactor_quadForm
+#print axioms NumenomicsPPL.circulantSqrtFactor_logPdf_jacobian
+#print axioms NumenomicsPPL.circulantWhiteningMap_mul_transpose
+#print axioms NumenomicsPPL.circulantWhiteningMap_cov_parity
+#print axioms NumenomicsPPL.circulantWhiteningMap_adjoint
+#print axioms NumenomicsPPL.circulantWhiteningMap_pullback_factor
+#print axioms NumenomicsPPL.gauss_linear_pushforward_of_gram
+#print axioms NumenomicsPPL.circulantWhitening_pushforward_gauss
+#print axioms NumenomicsPPL.circulantWhitening_posterior_soundRewrite
+#print axioms NumenomicsPPL.circulantEmbed2D_posDef
+#print axioms NumenomicsPPL.circulantWhitening2D_mul_transpose
+#print axioms NumenomicsPPL.circulantWhitening2D_cov_parity
+#print axioms NumenomicsPPL.circulantWhitening2D_adjoint
+#print axioms NumenomicsPPL.periodicWhitening_gram_diagonal
+#print axioms NumenomicsPPL.fahmcFourierMass_eq_diagonal
+#print axioms NumenomicsPPL.fahmcFourierMass_posDef
+#print axioms NumenomicsPPL.fahmcFourierMass_inv
+#print axioms NumenomicsPPL.fahmc_mass_congruence
+#print axioms NumenomicsPPL.fahmc_mass_quadForm
+#print axioms NumenomicsPPL.circulant_prefix_isToeplitz
+#print axioms NumenomicsPPL.nonToeplitz_not_circulant_embeddable
+#print axioms NumenomicsPPL.realDft4_orthogonal
+#print axioms NumenomicsPPL.paddedWhitening_gram_not_diagonal
+#print axioms NumenomicsPPL.skewSigmoid_pos
+#print axioms NumenomicsPPL.skewSigmoid_lt_one
+#print axioms NumenomicsPPL.skewSigmoid_zero
+#print axioms NumenomicsPPL.skewSigmoid_reflect
+#print axioms NumenomicsPPL.skewTilt_reflect
+#print axioms NumenomicsPPL.dampedCubicJet_odd
+#print axioms NumenomicsPPL.skewTilt_bounds
+#print axioms NumenomicsPPL.skewDensity_pos
+#print axioms NumenomicsPPL.skewDensity_envelope
+#print axioms NumenomicsPPL.skewDensity_integrable
+#print axioms NumenomicsPPL.skewDensity_integral_eq
+#print axioms NumenomicsPPL.skewDensity_integral_eq_one
+#print axioms NumenomicsPPL.skewDensity_lintegral_eq_one
+#print axioms NumenomicsPPL.skewImportanceWeight_le
+#print axioms NumenomicsPPL.skewImportanceWeight_sq_bound
+#print axioms NumenomicsPPL.skewSignFlipKeepProb_bounds_and_compl
+#print axioms NumenomicsPPL.skewSignFlip_expectation_eq
+#print axioms NumenomicsPPL.skewTilt1D_zero
+#print axioms NumenomicsPPL.hasDerivAt_log_skewTilt1D_zero
+#print axioms NumenomicsPPL.dampedCubic_log_skewTilt_second_deriv_zero
+#print axioms NumenomicsPPL.dampedCubic_log_skewTilt_third_deriv_eq
+#print axioms NumenomicsPPL.dampedCubic_log_skewTilt_isBigO_pow_five
+#print axioms NumenomicsPPL.dampedCubicJet_log_skewTilt_ray_isBigO_pow_five
+#print axioms NumenomicsPPL.naiveEdgeworth_negative_of_ne_zero
+#print axioms NumenomicsPPL.naiveEdgeworth_witness_neg
+#print axioms NumenomicsPPL.mvStudentTPdf_even_and_pos
+#print axioms NumenomicsPPL.mvStudentT_skewDensity_cauchy_witness
