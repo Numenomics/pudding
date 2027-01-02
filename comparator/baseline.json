@@ -207,7 +207,7 @@
     },
     "PplV011PfnV2SchurMesa.json": {
       "module": "NumenomicsPPL.V011PfnV2SchurMesa",
-      "challenge_ref": "local",
+      "challenge_ref": "8c07ab133b4adef654ac82e521616b663fce17ab",
       "theorem_count": 67,
       "theorem_names_sha256": "ca22537e4e9348c816c19d7e9b105c934193899ef3e00d76dd57731bb9a561c0"
     },
