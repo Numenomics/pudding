@@ -13,6 +13,7 @@ import NumenomicsPlan.SbiDagFlowRef
 import NumenomicsPlan.SbiHighDRef
 import NumenomicsPlan.SbiSpinorNonFmRef
 import NumenomicsPlan.SbiMaskCondRef
+import NumenomicsPlan.SbiEscalationRef
 
 /-!
 # `NumenomicsPlan.Audit` — Full Axiom Audit
@@ -20,8 +21,8 @@ import NumenomicsPlan.SbiMaskCondRef
 Verifies that EVERY public theorem across `NumenomicsPlan` (`Core`, `ContractCore`, `DiffRef`,
 `InferencePlan`, `RewriteWitness`, `SbiDiffRef`, `SbiEncoderRef`, `SbiMafRqsRef`,
 `SbiAdvancedRef`, `SbiGpuArtifactRef`, `SbiSymmetryChartRef`, `SbiDagFlowRef`, `SbiHighDRef`,
-`SbiSpinorNonFmRef`, `SbiMaskCondRef`) depends ONLY on standard Lean 4 / Mathlib axioms (`propext`,
-`Classical.choice`, `Quot.sound`) — zero custom or non-standard axioms.
+`SbiSpinorNonFmRef`, `SbiMaskCondRef`, `SbiEscalationRef`) depends ONLY on standard Lean 4 /
+Mathlib axioms (`propext`, `Classical.choice`, `Quot.sound`) — zero custom or non-standard axioms.
 -/
 
 -- 1. NumenomicsPlan.Core
@@ -337,3 +338,19 @@ Verifies that EVERY public theorem across `NumenomicsPlan` (`Core`, `ContractCor
 #print axioms NumenomicsPlan.SbiMaskCondRef.checkMaskCondContract_rejects_overlap
 #print axioms NumenomicsPlan.SbiMaskCondRef.checkMaskCondContract_rejects_empty_target
 #print axioms NumenomicsPlan.SbiMaskCondRef.checkMaskCondContract_rejects_simformer_normalized
+
+-- 16. NumenomicsPlan.SbiEscalationRef (14 theorems)
+#print axioms NumenomicsPlan.SbiEscalationRef.sc_zero_spread_implies_exact_posterior
+#print axioms NumenomicsPlan.SbiEscalationRef.sc_mode_miss_counterexample
+#print axioms NumenomicsPlan.SbiEscalationRef.tsnpe_mass_conservation
+#print axioms NumenomicsPlan.SbiEscalationRef.tsnpe_l1_exact
+#print axioms NumenomicsPlan.SbiEscalationRef.defensive_tsnpe_pos_support
+#print axioms NumenomicsPlan.SbiEscalationRef.defensive_tsnpe_weight_bound
+#print axioms NumenomicsPlan.SbiEscalationRef.nonfrozen_imh_breaks_stationarity
+#print axioms NumenomicsPlan.SbiEscalationRef.frozen_imh_preserves_stationarity
+#print axioms NumenomicsPlan.SbiEscalationRef.escalation_error_zero_when_escalated
+#print axioms NumenomicsPlan.SbiEscalationRef.checkSbiEscalationContract_sound
+#print axioms NumenomicsPlan.SbiEscalationRef.checkSbiEscalationContract_rejects_unfrozen_mcmc
+#print axioms NumenomicsPlan.SbiEscalationRef.checkSbiEscalationContract_rejects_gaussian_base_heavy_target
+#print axioms NumenomicsPlan.SbiEscalationRef.checkSbiEscalationContract_rejects_high_khat_psis
+#print axioms NumenomicsPlan.SbiEscalationRef.checkSbiEscalationContract_rejects_zero_beta_tsnpe
