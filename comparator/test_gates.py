@@ -2473,7 +2473,10 @@ class TestProofReport(unittest.TestCase):
     """Unit tests for `comparator/proofreport.py` TCB & doc-drift audit."""
 
     def test_live_report_and_json_mode(self) -> None:
-        report = proofreport.build_report(REPO_ROOT, check_docs=True)
+        # On a PR adding brand-new specs, `"challenge_ref": "local"` is permitted until merged;
+        # existing-spec local pins are already forbidden by test_repo_baseline_has_zero_local_pins_for_existing_specs.
+        is_pr = bool(os.environ.get("PR_BASE_SHA")) or os.environ.get("GITHUB_EVENT_NAME") == "pull_request"
+        report = proofreport.build_report(REPO_ROOT, check_docs=True, allow_local_pins=is_pr)
         self.assertTrue(report["ok"], report)
         self.assertEqual(len(report["audits"]["files"]), 6)
         self.assertGreater(report["audits"]["combined_total"], 5000)
@@ -2481,7 +2484,8 @@ class TestProofReport(unittest.TestCase):
             report["audits"]["combined_total"],
             report["audits"]["lean_src_total"] + report["audits"]["lean_plan_total"],
         )
-        self.assertEqual(report["comparator"]["local_pin_count"], 0)
+        if not is_pr:
+            self.assertEqual(report["comparator"]["local_pin_count"], 0)
         self.assertTrue(report["scan_tokens"]["ok"])
         self.assertTrue(report["scan_tokens"]["partial_banned"])
         self.assertEqual(report["scan_tokens"]["partial_hits"]["lean/src"], 0)
@@ -2490,9 +2494,10 @@ class TestProofReport(unittest.TestCase):
         self.assertGreaterEqual(report["plan_validator"]["fixture_count"], 91)
         self.assertTrue(report["doc_parity"]["ok"], report["doc_parity"]["errors"])
 
-        proc = _run(
-            [sys.executable, "-B", str(PROOFREPORT_PATH), "--root", str(REPO_ROOT), "--json", "--check-docs"]
-        )
+        cli_args = [sys.executable, "-B", str(PROOFREPORT_PATH), "--root", str(REPO_ROOT), "--json", "--check-docs"]
+        if is_pr:
+            cli_args.append("--allow-local-pins")
+        proc = _run(cli_args)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         payload = json.loads(proc.stdout)
         self.assertTrue(payload["ok"])

@@ -464,7 +464,7 @@ def check_docs_parity(root: pathlib.Path, report: dict[str, Any]) -> list[str]:
             "TRUSTED.md",
             "merged baseline specs count",
             r"all (?P<specs>[\d,]+) merged specs in `comparator/baseline\.json`",
-            {"specs": specs},
+            {"specs": specs - comp["local_pin_count"]},
         ),
         (
             "TRUSTED.md",
@@ -488,7 +488,7 @@ def check_docs_parity(root: pathlib.Path, report: dict[str, Any]) -> list[str]:
         (
             "comparator/README.md",
             "Sbi comparator count",
-            r"plus (?P<sbi_pinned>[\d,]+) across all standalone `Sbi` modules",
+            r"plus\s+(?P<sbi_pinned>[\d,]+)\s+across\s+all\s+standalone\s+`Sbi`\s+modules",
             {"sbi_pinned": sbi_pinned},
         ),
         (
@@ -556,6 +556,7 @@ def build_report(
     root: pathlib.Path,
     *,
     check_docs: bool = False,
+    allow_local_pins: bool = False,
     lean_linter_bin: str | None = None,
     lean_linter_checks: str = DEFAULT_LEAN_LINTER_CHECKS,
     lean_linter_modules: Sequence[str] = DEFAULT_LEAN_LINTER_MODULES,
@@ -595,7 +596,7 @@ def build_report(
         and scanner["partial_banned"]
         and all(v == 0 for v in scanner["partial_hits"].values())
         and not audits["duplicate_entries"]
-        and comparator["local_pin_count"] == 0
+        and (allow_local_pins or comparator["local_pin_count"] == 0)
         and (len(doc_errors) == 0 if check_docs else True)
     )
     report["ok"] = ok
@@ -696,6 +697,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Fail non-zero if README.md, TRUSTED.md, or comparator/README.md counts drift from live values",
     )
     parser.add_argument(
+        "--allow-local-pins",
+        action="store_true",
+        help="Permit brand-new PR specs with challenge_ref='local' during pre-merge checks",
+    )
+    parser.add_argument(
         "--with-lean-linter",
         metavar="BIN",
         default=None,
@@ -722,6 +728,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         report = build_report(
             args.root.resolve(),
             check_docs=args.check_docs,
+            allow_local_pins=args.allow_local_pins,
             lean_linter_bin=args.with_lean_linter,
             lean_linter_checks=args.lean_linter_checks,
             lean_linter_modules=modules,
