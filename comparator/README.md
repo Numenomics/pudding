@@ -20,7 +20,7 @@ across all standalone `Sbi` modules —
 `Calibration` (17), `Pfn.Core` (15), `Pfn.V2` (11), `Pfn.ArSufficientStats` (12),
 `Pfn.FastRuntimeIdentities` (6), `Prism.SupportBijection` (25),
 `Prism.ChartMixtureFlow` (46), `Prism.StructuredSummary` (16),
-`Prism.StackingAndPriorShift` (17), and `Prism.ExactRuntimeIdentities` (24)). Across the full `lean/src/` audit manifest, these 1,789 pinned theorems sit inside **5,322 audited `lean/src/` declarations** (`Cascade` 3,058, `Foundations` 690, `Sbi` 131 + 61, `NumenomicsPPL` 1,382; **3,533** outside comparator coverage); alongside `lean/src/`, [`../lean/plan/NumenomicsPlan/Audit.lean`](../lean/plan/NumenomicsPlan/Audit.lean) audits **324 declarations** (`37` `--require-decl`, `122` `plan_validator` fixture checks in `.github/workflows/verify-ppl.yml`, and 6-kernel replay in `.github/workflows/paranoid.yml`), for **5,646** combined audited declarations. Every
+`Prism.StackingAndPriorShift` (17), and `Prism.ExactRuntimeIdentities` (24)). Across the full `lean/src/` audit manifest, these 1,789 pinned theorems sit inside **5,322 audited `lean/src/` declarations** (`Cascade` 3,058, `Foundations` 690, `Sbi` 131 + 61, `NumenomicsPPL` 1,382; **3,533** outside comparator coverage); alongside `lean/src/`, [`../lean/plan/NumenomicsPlan/Audit.lean`](../lean/plan/NumenomicsPlan/Audit.lean) audits **346 declarations** (`39` `--require-decl`, `122` `plan_validator` fixture checks in `.github/workflows/verify-ppl.yml`, and 6-kernel replay in `.github/workflows/paranoid.yml`), for **5,668** combined audited declarations. Every
 spec pairs a separate statement-only challenge
 module (`ComparatorChallenges.<Name>` under
 [`../lean/challenges/ComparatorChallenges/`](../lean/challenges/ComparatorChallenges/))
