@@ -97,10 +97,12 @@ def collect_comparator_counts(root: pathlib.Path) -> dict[str, Any]:
     if not baseline_path.is_file():
         raise RuntimeError(f"Missing comparator baseline: {baseline_path}")
     baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+    if not isinstance(baseline, dict):
+        raise RuntimeError("comparator/baseline.json: top-level JSON must be an object")
     default_ref = baseline.get("challenge_ref", "")
-    specs = baseline.get("specs", {})
-    if not isinstance(specs, dict):
-        raise RuntimeError("comparator/baseline.json: `specs` must be an object")
+    specs = baseline.get("specs")
+    if not isinstance(specs, dict) or not specs:
+        raise RuntimeError("comparator/baseline.json: `specs` must be a non-empty object")
 
     spec_count = len(specs)
     pinned_theorem_count = 0
@@ -108,6 +110,10 @@ def collect_comparator_counts(root: pathlib.Path) -> dict[str, Any]:
     by_library: dict[str, dict[str, int]] = {}
 
     for spec_name, entry in sorted(specs.items()):
+        if not isinstance(entry, dict):
+            raise RuntimeError(
+                f"comparator/baseline.json: spec entry for {spec_name!r} must be an object"
+            )
         raw_tcount = entry.get("theorem_count")
         if isinstance(raw_tcount, bool) or not isinstance(raw_tcount, int) or raw_tcount < 0:
             raise RuntimeError(
@@ -512,17 +518,22 @@ def check_docs_parity(root: pathlib.Path, report: dict[str, Any]) -> list[str]:
     ]
 
     errors: list[str] = []
-    cache: dict[str, str] = {}
+    cache: dict[str, str | None] = {}
     for rel_doc, desc, pattern, expected in rules:
         if rel_doc not in cache:
             doc_path = root / rel_doc
             if not doc_path.is_file():
                 errors.append(f"{rel_doc}: file missing")
-                cache[rel_doc] = ""
+                cache[rel_doc] = None
                 continue
-            cache[rel_doc] = doc_path.read_text(encoding="utf-8")
+            content = doc_path.read_text(encoding="utf-8")
+            if not content.strip():
+                errors.append(f"{rel_doc}: file is empty")
+                cache[rel_doc] = None
+                continue
+            cache[rel_doc] = content
         text = cache[rel_doc]
-        if not text:
+        if text is None:
             continue
         matches = list(re.finditer(pattern, text))
         if not matches:

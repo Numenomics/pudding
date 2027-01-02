@@ -908,7 +908,7 @@ class TestForbiddenTokenScanner(unittest.TestCase):
         self.assertEqual(scan_tokens.scan_text(benign), [])
 
         # CLI positional scan rejects `partial`, nonexistent paths, and symlinked targets.
-        with tempfile.TemporaryDirectory(prefix="pudding-partial-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="pudding-tok-") as tmp:
             root = pathlib.Path(tmp)
             (root / "src").mkdir()
             (root / "src" / "Loop.lean").write_text(
@@ -918,7 +918,8 @@ class TestForbiddenTokenScanner(unittest.TestCase):
                 [sys.executable, "-I", "-B", str(SCAN_TOKENS_PATH), "scan", "--root", str(root), "src"]
             )
             self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-            self.assertIn("partial", proc.stderr)
+            self.assertIn("forbidden", proc.stderr.lower())
+            self.assertRegex(proc.stderr, r"Loop\.lean:.*partial")
 
             proc_missing = _run(
                 [sys.executable, "-I", "-B", str(SCAN_TOKENS_PATH), "scan", "--root", str(root), "does_not_exist"]
@@ -2533,6 +2534,26 @@ class TestProofReport(unittest.TestCase):
             self.assertIn(f"doc={combined - 17:,}, live={combined:,}", joined)
             self.assertIn("TRUSTED.md", joined)
             self.assertIn(f"doc={fixtures - 5:,}, live={fixtures:,}", joined)
+
+    def test_rejects_empty_specs_and_empty_docs(self) -> None:
+        report = proofreport.build_report(REPO_ROOT, check_docs=False)
+        with tempfile.TemporaryDirectory(prefix="pudding-empty-failclosed-") as tmp:
+            tmp_root = pathlib.Path(tmp)
+            (tmp_root / "comparator").mkdir()
+            # 1. Missing or empty `specs` in baseline.json must fail closed.
+            for payload in ("{}", '{"specs": {}}'):
+                (tmp_root / "comparator" / "baseline.json").write_text(payload, encoding="utf-8")
+                with self.assertRaisesRegex(RuntimeError, "non-empty object"):
+                    proofreport.collect_comparator_counts(tmp_root)
+
+            # 2. Empty documentation files must fail `--check-docs` explicitly.
+            for rel in ("README.md", "TRUSTED.md", "comparator/README.md"):
+                (tmp_root / rel).write_text("", encoding="utf-8")
+            errors = proofreport.check_docs_parity(tmp_root, report)
+            joined = "\n".join(errors)
+            self.assertIn("README.md: file is empty", joined)
+            self.assertIn("TRUSTED.md: file is empty", joined)
+            self.assertIn("comparator/README.md: file is empty", joined)
 
     def test_with_lean_linter_hook_parses_jsonl_and_fails_closed(self) -> None:
         with tempfile.TemporaryDirectory(prefix="pudding-mock-linter-") as tmp:
