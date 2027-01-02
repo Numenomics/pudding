@@ -13,6 +13,7 @@ import NumenomicsPlan.SbiDagFlowRef
 import NumenomicsPlan.SbiHighDRef
 import NumenomicsPlan.SbiSpinorNonFmRef
 import NumenomicsPlan.SbiMaskCondRef
+import NumenomicsPlan.SbiEscalationRef
 import NumenomicsPlan.Audit
 
 /-!
