@@ -32,6 +32,7 @@ import NumenomicsPPL.DistributionsV010
 import NumenomicsPPL.V010StructuralPasses
 import NumenomicsPPL.KroneckerGpV010
 import NumenomicsPPL.V010OmelyanSymplectic
+import NumenomicsPPL.VacuityWitnesses
 
 /-!
 # NumenomicsPPL axiom audit
@@ -1067,3 +1068,20 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.warmupSelectedKernel_soundRewrite
 #print axioms NumenomicsPPL.essAsisSharpnessGate_invariant
 #print axioms NumenomicsPPL.stateDependentKernelSwitch_breaks_invariance
+
+-- VacuityWitnesses (Concrete non-vacuity witnesses for flagship SoundRewrite / V010 theorems)
+#print axioms NumenomicsPPL.VacuityWitnesses.witness_logQuad_blockDiag_sound
+#print axioms NumenomicsPPL.VacuityWitnesses.witness_denseGp_sound
+#print axioms NumenomicsPPL.VacuityWitnesses.witness_denseGp_evidence_pos
+#print axioms NumenomicsPPL.VacuityWitnesses.witness_hmm_marginal_sound
+#print axioms NumenomicsPPL.VacuityWitnesses.witness_thinQ_orthonormal
+#print axioms NumenomicsPPL.VacuityWitnesses.witness_thinR_det_ne_zero
+#print axioms NumenomicsPPL.VacuityWitnesses.witness_thinQR_soundRewrite
+#print axioms NumenomicsPPL.VacuityWitnesses.witness_partialCenter_hierarchical_sound
+#print axioms NumenomicsPPL.VacuityWitnesses.witness_betaBinom_plate_fiberwise_sound
+#print axioms NumenomicsPPL.VacuityWitnesses.witness_gammaPoisson_prod_fiberwise_sound
+#print axioms NumenomicsPPL.VacuityWitnesses.witness_helmert_interceptMean_collapse_fiberwise
+#print axioms NumenomicsPPL.VacuityWitnesses.witness_kron_add_noise_posDef
+#print axioms NumenomicsPPL.VacuityWitnesses.witness_kron_add_noise_quadForm
+#print axioms NumenomicsPPL.VacuityWitnesses.witness_omelyanMn2Rollout_symGuard_integral_balance
+#print axioms NumenomicsPPL.VacuityWitnesses.witness_asisInterweaveKernel_soundRewrite
