@@ -11,6 +11,7 @@ import NumenomicsPlan.SbiGpuArtifactRef
 import NumenomicsPlan.SbiSymmetryChartRef
 import NumenomicsPlan.SbiDagFlowRef
 import NumenomicsPlan.SbiHighDRef
+import NumenomicsPlan.SbiSpinorNonFmRef
 import NumenomicsPlan.Audit
 
 /-!

@@ -335,7 +335,9 @@ jobs:
             --require-decl NumenomicsPlan.SbiSymmetryChartRef.stickBreak_strictly_in_open_interval \
             --require-decl NumenomicsPlan.SbiDagFlowRef.reverseEliminateFillIn_strictCausal \
             --require-decl NumenomicsPlan.SbiHighDRef.lowRankDiagQuadForm_strict_pos \
-            --require-decl NumenomicsPlan.SbiHighDRef.checkHighDFlowContract_sound
+            --require-decl NumenomicsPlan.SbiHighDRef.checkHighDFlowContract_sound \
+            --require-decl NumenomicsPlan.SbiSpinorNonFmRef.mobiusDenom_pos \
+            --require-decl NumenomicsPlan.SbiSpinorNonFmRef.checkNonFmContract_sound
 
       - name: Save slean build cache
         if: steps.resolve-slean.outputs.using_slean == 'true' && steps.cache-slean-build.outputs.cache-hit != 'true'
@@ -511,7 +513,9 @@ jobs:
             --require-decl NumenomicsPlan.SbiSymmetryChartRef.stickBreak_strictly_in_open_interval \
             --require-decl NumenomicsPlan.SbiDagFlowRef.reverseEliminateFillIn_strictCausal \
             --require-decl NumenomicsPlan.SbiHighDRef.lowRankDiagQuadForm_strict_pos \
-            --require-decl NumenomicsPlan.SbiHighDRef.checkHighDFlowContract_sound
+            --require-decl NumenomicsPlan.SbiHighDRef.checkHighDFlowContract_sound \
+            --require-decl NumenomicsPlan.SbiSpinorNonFmRef.mobiusDenom_pos \
+            --require-decl NumenomicsPlan.SbiSpinorNonFmRef.checkNonFmContract_sound
 
       - name: Save Lean build cache
         if: github.ref == 'refs/heads/main' && steps.cache-lean-build.outputs.cache-hit != 'true'
