@@ -1,0 +1,26 @@
+{
+  "schema": "sbi-policy/v1",
+  "kind": "mask_cond",
+  "total_dim": 6,
+  "target_mask": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "cond_mask": [
+    false,
+    false,
+    true,
+    false,
+    true,
+    true
+  ],
+  "stage0_joint_fit_split_is_train": true,
+  "stage0_shrinkage_pos": true,
+  "encoder_ignores_unobserved": true,
+  "method": "schur_residual_masked_flow",
+  "claimed_capability": "normalized_posterior"
+}
