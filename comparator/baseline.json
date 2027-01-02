@@ -189,9 +189,15 @@
     },
     "PplV011ConformalMobius.json": {
       "module": "NumenomicsPPL.V011ConformalMobius",
-      "challenge_ref": "local",
+      "challenge_ref": "5206b0850d43e2ef8caa3c58e450d7d9feb369fa",
       "theorem_count": 78,
       "theorem_names_sha256": "f09fac19d246e72a0fc5a756aa4371605b472ea9520499d0af6d95e6795443a9"
+    },
+    "PplV011NeuralMcmc.json": {
+      "module": "NumenomicsPPL.V011NeuralMcmc",
+      "challenge_ref": "local",
+      "theorem_count": 79,
+      "theorem_names_sha256": "d1084e5811c0893ef18bc6244b7827c70d47ecbc68e0dc555cc140b0791a1346"
     },
     "PplV011TargetEssStopping.json": {
       "module": "NumenomicsPPL.V011TargetEssStopping",
