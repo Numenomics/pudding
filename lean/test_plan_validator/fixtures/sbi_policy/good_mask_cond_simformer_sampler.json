@@ -1,0 +1,26 @@
+{
+  "schema": "sbi-policy/v1",
+  "kind": "mask_cond",
+  "total_dim": 6,
+  "target_mask": [
+    true,
+    false,
+    false,
+    true,
+    false,
+    false
+  ],
+  "cond_mask": [
+    false,
+    true,
+    true,
+    false,
+    true,
+    false
+  ],
+  "stage0_joint_fit_split_is_train": true,
+  "stage0_shrinkage_pos": true,
+  "encoder_ignores_unobserved": true,
+  "method": "token_diffusion_simformer",
+  "claimed_capability": "posterior_sampler"
+}
