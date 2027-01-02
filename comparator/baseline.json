@@ -210,6 +210,30 @@
       "theorem_count": 15,
       "theorem_names_sha256": "cb0a82d3342311515b7f2a5e4ef972cffc5f05be459473461867eb60cdfde989"
     },
+    "SbiPrismChartMixtureFlow.json": {
+      "module": "Sbi.Prism.ChartMixtureFlow",
+      "challenge_ref": "eb1966790040388cafbbafec2653083fdc224ca4",
+      "theorem_count": 46,
+      "theorem_names_sha256": "70a10752ab33a2a3a929d4d487778645a26bf844d0f414e40c20ce63b2a0984c"
+    },
+    "SbiPrismExactRuntimeIdentities.json": {
+      "module": "Sbi.Prism.ExactRuntimeIdentities",
+      "challenge_ref": "eb1966790040388cafbbafec2653083fdc224ca4",
+      "theorem_count": 24,
+      "theorem_names_sha256": "e27f5f0bf384fa69d6b829d38f7cfadc084669dd2363f0caca2517400e7ad84b"
+    },
+    "SbiPrismStackingAndPriorShift.json": {
+      "module": "Sbi.Prism.StackingAndPriorShift",
+      "challenge_ref": "eb1966790040388cafbbafec2653083fdc224ca4",
+      "theorem_count": 17,
+      "theorem_names_sha256": "34062b48ce24841a4d6ae60f5159101e02dbe34da62e4276f04410904410e3c3"
+    },
+    "SbiPrismStructuredSummary.json": {
+      "module": "Sbi.Prism.StructuredSummary",
+      "challenge_ref": "eb1966790040388cafbbafec2653083fdc224ca4",
+      "theorem_count": 16,
+      "theorem_names_sha256": "21ff1c66822cee65af657d8cbfd1c34ba40122b504198e64eec1ee9db7cac8c0"
+    },
     "SbiPrismSupportBijection.json": {
       "module": "Sbi.Prism.SupportBijection",
       "challenge_ref": "3927f28a719ebbf877404c5fee67767a0333f2a7",

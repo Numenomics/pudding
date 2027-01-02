@@ -1,0 +1,29 @@
+{
+  "challenge_module": "ComparatorChallenges.SbiPrismStructuredSummary",
+  "solution_module": "Sbi.Prism.StructuredSummary",
+  "theorem_names": [
+    "Prism.Summary.countFeatures_pos",
+    "Prism.Summary.mean_perm",
+    "Prism.Summary.variance_perm",
+    "Prism.Summary.std_perm",
+    "Prism.Summary.covariance_perm",
+    "Prism.Summary.variance_pos",
+    "Prism.Summary.pool_perm",
+    "Prism.Summary.scale_separation",
+    "Prism.Summary.two_moment_collision",
+    "Prism.Summary.pool_witness",
+    "Prism.Summary.gatedMass_pos",
+    "Prism.Summary.gateWeight_pos",
+    "Prism.Summary.gateWeight_sum",
+    "Prism.Summary.gatedMass_perm",
+    "Prism.Summary.gatedMean_perm",
+    "Prism.Summary.gated_choice_separation"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

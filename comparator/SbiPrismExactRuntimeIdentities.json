@@ -1,0 +1,37 @@
+{
+  "challenge_module": "ComparatorChallenges.SbiPrismExactRuntimeIdentities",
+  "solution_module": "Sbi.Prism.ExactRuntimeIdentities",
+  "theorem_names": [
+    "Prism.ExactRuntime.sigmoid_pos",
+    "Prism.ExactRuntime.sigmoid_zero",
+    "Prism.ExactRuntime.one_sub_sigmoid",
+    "Prism.ExactRuntime.hasDerivAt_sigmoid",
+    "Prism.ExactRuntime.hasDerivAt_silu",
+    "Prism.ExactRuntime.hasDerivAt_resMlp_entry",
+    "Prism.ExactRuntime.resMlp_divergence_eq_trace",
+    "Prism.ExactRuntime.resMlp_trace_bilinear",
+    "Prism.ExactRuntime.tailflow_silu_divergence_bilinear",
+    "Prism.ExactRuntime.smul_inv_eq",
+    "Prism.ExactRuntime.kde_bandwidth_whiten",
+    "Prism.ExactRuntime.kde_bandwidth_mahalanobis_sq",
+    "Prism.ExactRuntime.kde_bandwidth_log_abs_det",
+    "Prism.ExactRuntime.kde_bandwidth_component_log_density",
+    "Prism.ExactRuntime.pairSwapFn_involutive",
+    "Prism.ExactRuntime.permutePairs_gram",
+    "Prism.ExactRuntime.irls_iter0_fisher_weight",
+    "Prism.ExactRuntime.irls_iter0_hessian_eq",
+    "Prism.ExactRuntime.irls_iter0_permutation_invariant",
+    "Prism.ExactRuntime.irls_iter0_grad_eq",
+    "Prism.ExactRuntime.irls_iter0_hessian_posDef",
+    "Prism.ExactRuntime.linear_forward_transpose",
+    "Prism.ExactRuntime.linear_backward_gw_transpose",
+    "Prism.ExactRuntime.linear_backward_dx_transpose"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}
