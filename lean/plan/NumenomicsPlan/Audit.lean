@@ -15,6 +15,7 @@ import NumenomicsPlan.SbiSpinorNonFmRef
 import NumenomicsPlan.SbiMaskCondRef
 import NumenomicsPlan.SbiEscalationRef
 import NumenomicsPlan.SbiConformalMobiusRef
+import NumenomicsPlan.SbiUltraHighDRef
 
 /-!
 # `NumenomicsPlan.Audit` — Full Axiom Audit
@@ -22,9 +23,9 @@ import NumenomicsPlan.SbiConformalMobiusRef
 Verifies that EVERY public theorem across `NumenomicsPlan` (`Core`, `ContractCore`, `DiffRef`,
 `InferencePlan`, `RewriteWitness`, `SbiDiffRef`, `SbiEncoderRef`, `SbiMafRqsRef`,
 `SbiAdvancedRef`, `SbiGpuArtifactRef`, `SbiSymmetryChartRef`, `SbiDagFlowRef`, `SbiHighDRef`,
-`SbiSpinorNonFmRef`, `SbiMaskCondRef`, `SbiEscalationRef`, `SbiConformalMobiusRef`) depends ONLY
-on standard Lean 4 / Mathlib axioms (`propext`, `Classical.choice`, `Quot.sound`) — zero custom
-or non-standard axioms.
+`SbiSpinorNonFmRef`, `SbiMaskCondRef`, `SbiEscalationRef`, `SbiConformalMobiusRef`,
+`SbiUltraHighDRef`) depends ONLY on standard Lean 4 / Mathlib axioms (`propext`,
+`Classical.choice`, `Quot.sound`) — zero custom or non-standard axioms.
 -/
 
 -- 1. NumenomicsPlan.Core
@@ -384,3 +385,27 @@ or non-standard axioms.
 #print axioms NumenomicsPlan.SbiConformalMobiusRef.isotropic_scale_preserves_ratio
 #print axioms NumenomicsPlan.SbiConformalMobiusRef.isotropic_scale_preserves_order
 #print axioms NumenomicsPlan.SbiConformalMobiusRef.per_feature_norm_amplifies_noise_counterexample
+
+-- 18. NumenomicsPlan.SbiUltraHighDRef (22 theorems)
+#print axioms NumenomicsPlan.SbiUltraHighDRef.haar1dNorm_preserved
+#print axioms NumenomicsPlan.SbiUltraHighDRef.haar2dNorm_preserved
+#print axioms NumenomicsPlan.SbiUltraHighDRef.haar2d_inv_recover
+#print axioms NumenomicsPlan.SbiUltraHighDRef.haar2dBlocksEnergy_eq_four_mul
+#print axioms NumenomicsPlan.SbiUltraHighDRef.mobiusDoubleExp_two_zero
+#print axioms NumenomicsPlan.SbiUltraHighDRef.patchConformal_exp_pos
+#print axioms NumenomicsPlan.SbiUltraHighDRef.patchConformal_exp_bounded
+#print axioms NumenomicsPlan.SbiUltraHighDRef.patchConformal_exp_strict_lt_global
+#print axioms NumenomicsPlan.SbiUltraHighDRef.global_vs_patch_exp_512
+#print axioms NumenomicsPlan.SbiUltraHighDRef.energyScore_pairCount_zero_of_le_one
+#print axioms NumenomicsPlan.SbiUltraHighDRef.energyScore_pairCount_pos_of_ge_two
+#print axioms NumenomicsPlan.SbiUltraHighDRef.energyScore_pairCount_even
+#print axioms NumenomicsPlan.SbiUltraHighDRef.energyScore_twoDraw_1d_nonneg
+#print axioms NumenomicsPlan.SbiUltraHighDRef.checkUltraHighDContract_sound
+#print axioms NumenomicsPlan.SbiUltraHighDRef.checkUltraHighDContract_rejects_tarflow_nonzero_sigma
+#print axioms NumenomicsPlan.SbiUltraHighDRef.checkUltraHighDContract_rejects_global_mobius
+#print axioms NumenomicsPlan.SbiUltraHighDRef.checkUltraHighDContract_rejects_2d_mobius_patch
+#print axioms NumenomicsPlan.SbiUltraHighDRef.checkUltraHighDContract_rejects_meanflow_fd_jvp
+#print axioms NumenomicsPlan.SbiUltraHighDRef.checkUltraHighDContract_rejects_meanflow_normalized
+#print axioms NumenomicsPlan.SbiUltraHighDRef.checkUltraHighDContract_rejects_engression_single_draw
+#print axioms NumenomicsPlan.SbiUltraHighDRef.checkUltraHighDContract_rejects_engression_normalized
+#print axioms NumenomicsPlan.SbiUltraHighDRef.checkUltraHighDContract_rejects_stale_kl_soap
