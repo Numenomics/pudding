@@ -44,6 +44,7 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 COMPARATOR_DIR = REPO_ROOT / "comparator"
 SCAN_TOKENS_PATH = COMPARATOR_DIR / "scan_tokens.py"
 VERIFY_PATH = COMPARATOR_DIR / "verify.py"
+PROOFREPORT_PATH = COMPARATOR_DIR / "proofreport.py"
 OVERLAP_DIR = REPO_ROOT / "overlap"
 OVERLAP_RECEIPT_PATH = OVERLAP_DIR / "audit_receipt.py"
 OVERLAP_CHECK_PATH = OVERLAP_DIR / "check.py"
@@ -62,6 +63,7 @@ def _load_module(name: str, path: pathlib.Path) -> Any:
 
 scan_tokens = _load_module("_test_scan_tokens", SCAN_TOKENS_PATH)
 verify = _load_module("_test_verify", VERIFY_PATH)
+proofreport = _load_module("_test_proofreport", PROOFREPORT_PATH)
 
 
 def _sha256_names(names: list[str]) -> str:
@@ -885,6 +887,53 @@ class TestForbiddenTokenScanner(unittest.TestCase):
             "theorem tsum_like_prime (f : Nat → Nat) : f init = f 0 := rfl -- ∑' k, f k and arr[i]'h\n"
         )
         self.assertEqual(scan_tokens.scan_text(src), [])
+
+    def test_partial_definition_rejected(self) -> None:
+        """Negative control: `partial` definitions are banned in verified proof libraries."""
+        for src in (
+            "partial def loop (n : Nat) : Nat := loop n\n",
+            "private partial def f : Nat → Nat | n => f n\n",
+            "def «partial» : Nat := 0\n",
+        ):
+            with self.subTest(src=src.strip()):
+                self.assertIn("partial", scan_tokens.scan_text(src))
+                self.assertIn("partial", scan_tokens.scan_text(src, allow_sorry=True))
+
+        # Positive control: comments and compound identifiers containing `partial` pass.
+        benign = (
+            "/-- Exact partial derivative and partial centering witness. -/\n"
+            "def partialCenter (x : Nat) : Nat := x\n"
+            "theorem partial_sum_ok : partialCenter 1 = 1 := rfl\n"
+        )
+        self.assertEqual(scan_tokens.scan_text(benign), [])
+
+        # CLI positional scan rejects `partial`, nonexistent paths, and symlinked targets.
+        with tempfile.TemporaryDirectory(prefix="pudding-tok-") as tmp:
+            root = pathlib.Path(tmp)
+            (root / "src").mkdir()
+            (root / "src" / "Loop.lean").write_text(
+                "partial def loop (n : Nat) : Nat := loop n\n", encoding="utf-8"
+            )
+            proc = _run(
+                [sys.executable, "-I", "-B", str(SCAN_TOKENS_PATH), "scan", "--root", str(root), "src"]
+            )
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("forbidden", proc.stderr.lower())
+            self.assertRegex(proc.stderr, r"Loop\.lean:.*partial")
+
+            proc_missing = _run(
+                [sys.executable, "-I", "-B", str(SCAN_TOKENS_PATH), "scan", "--root", str(root), "does_not_exist"]
+            )
+            self.assertNotEqual(proc_missing.returncode, 0, proc_missing.stdout + proc_missing.stderr)
+            self.assertIn("does not exist", proc_missing.stderr.lower())
+
+            sym = root / "src_link"
+            sym.symlink_to(root / "src")
+            proc_sym = _run(
+                [sys.executable, "-I", "-B", str(SCAN_TOKENS_PATH), "scan", "--root", str(root), "src_link"]
+            )
+            self.assertNotEqual(proc_sym.returncode, 0, proc_sym.stdout + proc_sym.stderr)
+            self.assertIn("symlink", proc_sym.stderr.lower())
 
     def test_check_build_output_for_sorry(self) -> None:
         """Build-log checker catches both backtick-quoted (Lean >=4.37) and single-quoted sorry warnings."""
@@ -2418,6 +2467,149 @@ class TestComparatorPinAndManifestGates(unittest.TestCase):
             self.assertNotEqual(proc_shrink.returncode, 0, proc_shrink.stdout + proc_shrink.stderr)
             self.assertIn("audit shrinkage", proc_shrink.stderr)
             self.assertIn("NumenomicsPlan.plan_b", proc_shrink.stderr)
+
+
+class TestProofReport(unittest.TestCase):
+    """Unit tests for `comparator/proofreport.py` TCB & doc-drift audit."""
+
+    def test_live_report_and_json_mode(self) -> None:
+        report = proofreport.build_report(REPO_ROOT, check_docs=True)
+        self.assertTrue(report["ok"], report)
+        self.assertEqual(len(report["audits"]["files"]), 6)
+        self.assertGreater(report["audits"]["combined_total"], 5000)
+        self.assertEqual(
+            report["audits"]["combined_total"],
+            report["audits"]["lean_src_total"] + report["audits"]["lean_plan_total"],
+        )
+        self.assertEqual(report["comparator"]["local_pin_count"], 0)
+        self.assertTrue(report["scan_tokens"]["ok"])
+        self.assertTrue(report["scan_tokens"]["partial_banned"])
+        self.assertEqual(report["scan_tokens"]["partial_hits"]["lean/src"], 0)
+        self.assertEqual(report["scan_tokens"]["partial_hits"]["lean/plan"], 0)
+        self.assertEqual(report["scan_tokens"]["partial_hits"]["overlap"], 0)
+        self.assertGreaterEqual(report["plan_validator"]["fixture_count"], 91)
+        self.assertTrue(report["doc_parity"]["ok"], report["doc_parity"]["errors"])
+
+        proc = _run(
+            [sys.executable, "-B", str(PROOFREPORT_PATH), "--root", str(REPO_ROOT), "--json", "--check-docs"]
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        payload = json.loads(proc.stdout)
+        self.assertTrue(payload["ok"])
+        self.assertEqual(payload["audits"]["combined_total"], report["audits"]["combined_total"])
+
+    def test_check_docs_catches_count_drift(self) -> None:
+        report = proofreport.build_report(REPO_ROOT, check_docs=False)
+        with tempfile.TemporaryDirectory(prefix="pudding-doc-drift-") as tmp:
+            tmp_root = pathlib.Path(tmp)
+            (tmp_root / "comparator").mkdir()
+            for rel in ("README.md", "TRUSTED.md", "comparator/README.md"):
+                shutil.copy2(REPO_ROOT / rel, tmp_root / rel)
+
+            # Mutate the combined audited count in README.md and fixture count in TRUSTED.md.
+            combined = report["audits"]["combined_total"]
+            readme = (tmp_root / "README.md").read_text(encoding="utf-8")
+            drifted_readme = readme.replace(
+                f"**{combined:,} total audited declarations**",
+                f"**{combined - 17:,} total audited declarations**",
+                1,
+            )
+            self.assertNotEqual(readme, drifted_readme)
+            (tmp_root / "README.md").write_text(drifted_readme, encoding="utf-8")
+
+            fixtures = report["plan_validator"]["fixture_count"]
+            trusted = (tmp_root / "TRUSTED.md").read_text(encoding="utf-8")
+            drifted_trusted = trusted.replace(
+                f"offline fixture suite (`{fixtures}` checks)",
+                f"offline fixture suite (`{fixtures - 5}` checks)",
+                1,
+            )
+            self.assertNotEqual(trusted, drifted_trusted)
+            (tmp_root / "TRUSTED.md").write_text(drifted_trusted, encoding="utf-8")
+
+            errors = proofreport.check_docs_parity(tmp_root, report)
+            joined = "\n".join(errors)
+            self.assertTrue(errors, "Expected doc drift errors")
+            self.assertIn("README.md", joined)
+            self.assertIn(f"doc={combined - 17:,}, live={combined:,}", joined)
+            self.assertIn("TRUSTED.md", joined)
+            self.assertIn(f"doc={fixtures - 5:,}, live={fixtures:,}", joined)
+
+    def test_rejects_empty_specs_and_empty_docs(self) -> None:
+        report = proofreport.build_report(REPO_ROOT, check_docs=False)
+        with tempfile.TemporaryDirectory(prefix="pudding-empty-failclosed-") as tmp:
+            tmp_root = pathlib.Path(tmp)
+            (tmp_root / "comparator").mkdir()
+            # 1. Missing or empty `specs` in baseline.json must fail closed.
+            for payload in ("{}", '{"specs": {}}'):
+                (tmp_root / "comparator" / "baseline.json").write_text(payload, encoding="utf-8")
+                with self.assertRaisesRegex(RuntimeError, "non-empty object"):
+                    proofreport.collect_comparator_counts(tmp_root)
+
+            # 2. Empty documentation files must fail `--check-docs` explicitly.
+            for rel in ("README.md", "TRUSTED.md", "comparator/README.md"):
+                (tmp_root / rel).write_text("", encoding="utf-8")
+            errors = proofreport.check_docs_parity(tmp_root, report)
+            joined = "\n".join(errors)
+            self.assertIn("README.md: file is empty", joined)
+            self.assertIn("TRUSTED.md: file is empty", joined)
+            self.assertIn("comparator/README.md: file is empty", joined)
+
+    def test_with_lean_linter_hook_parses_jsonl_and_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="pudding-mock-linter-") as tmp:
+            tmp_dir = pathlib.Path(tmp)
+            (tmp_dir / "lean").mkdir()
+            fake_lake_dir = tmp_dir / "bin"
+            fake_lake_dir.mkdir()
+            fake_lake = fake_lake_dir / "lake"
+            fake_lake.write_text("#!/usr/bin/env bash\nshift\nexec \"$@\"\n", encoding="utf-8")
+            fake_lake.chmod(0o755)
+
+            orig_path = os.environ.get("PATH", "")
+            os.environ["PATH"] = f"{fake_lake_dir}{os.pathsep}{orig_path}"
+            try:
+                # 1. Exit 1 with valid JSONL finding parses cleanly.
+                fake_ok = tmp_dir / "fake-linter-ok"
+                fake_ok.write_text(
+                    "#!/usr/bin/env python3\n"
+                    "import json, sys\n"
+                    'print(json.dumps({"check": "vacuous", "declaration": "Demo.t", "line": 7, "message": "trivial", "module": "Demo"}))\n'
+                    "sys.exit(1)\n",
+                    encoding="utf-8",
+                )
+                fake_ok.chmod(0o755)
+                ll = proofreport.run_lean_linter(tmp_dir, str(fake_ok), modules=("Demo",))
+                self.assertEqual(ll["finding_count"], 1)
+                self.assertEqual(ll["counts_by_check"], {"vacuous": 1})
+
+                # 2. Exit 1 with empty stdout / stderr error MUST fail closed (never report 0 findings).
+                fake_err = tmp_dir / "fake-linter-err"
+                fake_err.write_text(
+                    "#!/usr/bin/env python3\n"
+                    "import sys\n"
+                    'print("error: unknown check bogus", file=sys.stderr)\n'
+                    "sys.exit(1)\n",
+                    encoding="utf-8",
+                )
+                fake_err.chmod(0o755)
+                with self.assertRaisesRegex(RuntimeError, "exited 1 with no JSONL findings"):
+                    proofreport.run_lean_linter(tmp_dir, str(fake_err), modules=("Demo",))
+
+                # 3. Non-object JSONL line and empty modules fail closed.
+                fake_bad_json = tmp_dir / "fake-linter-bad-json"
+                fake_bad_json.write_text(
+                    "#!/usr/bin/env python3\n"
+                    "print('[1, 2, 3]')\n",
+                    encoding="utf-8",
+                )
+                fake_bad_json.chmod(0o755)
+                with self.assertRaisesRegex(RuntimeError, "must be an object"):
+                    proofreport.run_lean_linter(tmp_dir, str(fake_bad_json), modules=("Demo",))
+
+                with self.assertRaisesRegex(RuntimeError, "at least one non-empty module"):
+                    proofreport.run_lean_linter(tmp_dir, str(fake_ok), modules=())
+            finally:
+                os.environ["PATH"] = orig_path
 
 
 class TestLiveLeanComparatorMutants(unittest.TestCase):
