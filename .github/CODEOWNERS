@@ -6,6 +6,7 @@
 /comparator/verify.py @sims1253
 /comparator/scan_tokens.py @sims1253
 /comparator/baseline.json @sims1253
+/comparator/ledger/migration_ledger.json @sims1253
 /comparator/test_gates.py @sims1253
 /overlap/audit_receipt.py @sims1253
 /overlap/check.py @sims1253
@@ -21,5 +22,6 @@
 /.github/workflows/verify.yml @sims1253
 /.github/workflows/verify-ppl.yml @sims1253
 /.github/workflows/paranoid.yml @sims1253
+/.github/actions/setup-lean/action.yml @sims1253
 /.github/CODEOWNERS @sims1253
 /TRUSTED.md @sims1253

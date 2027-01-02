@@ -1,0 +1,163 @@
+name: "Setup Lean"
+description: "Install elan for the pinned Lean toolchain, restore Lake/Mathlib/build caches, and optionally install bubblewrap."
+
+inputs:
+  install-bubblewrap:
+    description: "Install bubblewrap for sandboxed lake comparator / lake check replay."
+    required: false
+    default: "false"
+  save-caches:
+    description: "Save elan and Lake package caches on cache miss."
+    required: false
+    default: "false"
+  verify-toolchain:
+    description: "Run `lake --version` in `lean/` to materialize and verify the pinned toolchain."
+    required: false
+    default: "true"
+  restore-packages-cache:
+    description: "Restore `lean/.lake/packages` and run `lake exe cache get` on cache miss."
+    required: false
+    default: "true"
+  restore-floatlib-cache:
+    description: "Restore the pre-built `FloatLib` `.lake/build` cache."
+    required: false
+    default: "false"
+  restore-build-cache:
+    description: "Restore `lean/.lake/build` from the workflow build cache."
+    required: false
+    default: "true"
+  build-cache-prefix:
+    description: "Key prefix for the `lean/.lake/build` cache."
+    required: false
+    default: "lean-build"
+  extra-build-restore-keys:
+    description: "Optional newline-separated additional restore-keys for `lean/.lake/build`."
+    required: false
+    default: ""
+
+outputs:
+  elan-cache-hit:
+    description: "Whether the elan cache hit."
+    value: ${{ steps.cache-elan.outputs.cache-hit }}
+  packages-cache-hit:
+    description: "Whether the Lake packages cache hit."
+    value: ${{ steps.cache-lake-packages.outputs.cache-hit }}
+  floatlib-cache-hit:
+    description: "Whether the FloatLib build cache hit."
+    value: ${{ steps.cache-floatlib-build.outputs.cache-hit }}
+  build-cache-hit:
+    description: "Whether the Lean build cache hit."
+    value: ${{ steps.cache-lean-build.outputs.cache-hit }}
+  build-cache-key:
+    description: "Primary cache key used for `lean/.lake/build`."
+    value: ${{ steps.cache-keys.outputs.build-cache-key }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Compute Lean cache keys
+      id: cache-keys
+      shell: bash
+      env:
+        BUILD_PREFIX: ${{ inputs.build-cache-prefix }}
+        RUNNER_OS_NAME: ${{ runner.os }}
+        TC_MANIFEST_HASH: ${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+        COMMIT_SHA: ${{ github.sha }}
+        EXTRA_KEYS: ${{ inputs.extra-build-restore-keys }}
+      run: |
+        set -euo pipefail
+        primary_key="${BUILD_PREFIX}-${RUNNER_OS_NAME}-${TC_MANIFEST_HASH}-${COMMIT_SHA}"
+        base_restore="${BUILD_PREFIX}-${RUNNER_OS_NAME}-${TC_MANIFEST_HASH}-"
+        {
+          echo "build-cache-key=${primary_key}"
+          echo "build-restore-keys<<EOF"
+          echo "${base_restore}"
+          if [ -n "${EXTRA_KEYS}" ]; then
+            printf '%s\n' "${EXTRA_KEYS}"
+          fi
+          echo "EOF"
+        } >> "${GITHUB_OUTPUT}"
+
+    - name: Install bubblewrap
+      if: inputs.install-bubblewrap == 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        sudo apt-get update \
+          -o Acquire::Languages=none \
+          -o Acquire::IndexTargets::deb::DEP-11::DefaultEnabled=false \
+          -o Acquire::IndexTargets::deb::CNF::DefaultEnabled=false
+        sudo apt-get install -y --no-install-recommends bubblewrap
+
+    - name: Restore elan cache
+      id: cache-elan
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.elan
+        key: elan-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain') }}
+
+    - name: Install elan
+      shell: bash
+      env:
+        VERIFY_TOOLCHAIN: ${{ inputs.verify-toolchain }}
+      run: |
+        set -euo pipefail
+        if [ ! -x "${HOME}/.elan/bin/lake" ]; then
+          curl -fsSL \
+            -o "${RUNNER_TEMP}/elan-init.sh" \
+            "https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh"
+          sh "${RUNNER_TEMP}/elan-init.sh" -y --default-toolchain none
+        fi
+        echo "${HOME}/.elan/bin" >> "${GITHUB_PATH}"
+        if [ "${VERIFY_TOOLCHAIN}" = "true" ]; then
+          (cd lean && "${HOME}/.elan/bin/lake" --version)
+        else
+          "${HOME}/.elan/bin/elan" --version
+        fi
+
+    - name: Save elan cache
+      if: inputs.save-caches == 'true' && steps.cache-elan.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.elan
+        key: elan-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain') }}
+
+    - name: Restore Lake packages cache
+      if: inputs.restore-packages-cache == 'true'
+      id: cache-lake-packages
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: lean/.lake/packages
+        key: lake-packages-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+
+    - name: Fetch Mathlib cache
+      if: inputs.restore-packages-cache == 'true' && steps.cache-lake-packages.outputs.cache-hit != 'true'
+      shell: bash
+      working-directory: lean
+      run: |
+        set -euo pipefail
+        "${HOME}/.elan/bin/lake" exe cache get
+
+    - name: Save Lake packages cache
+      if: inputs.restore-packages-cache == 'true' && inputs.save-caches == 'true' && steps.cache-lake-packages.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: lean/.lake/packages
+        key: lake-packages-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+
+    - name: Restore FloatLib build cache
+      if: inputs.restore-floatlib-cache == 'true'
+      id: cache-floatlib-build
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: lean/.lake/packages/FloatLib/.lake/build
+        key: floatlib-build-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+
+    - name: Restore Lean build cache
+      if: inputs.restore-build-cache == 'true'
+      id: cache-lean-build
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: lean/.lake/build
+        key: ${{ steps.cache-keys.outputs.build-cache-key }}
+        restore-keys: ${{ steps.cache-keys.outputs.build-restore-keys }}

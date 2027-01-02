@@ -45,7 +45,7 @@ jobs:
             fi
             gate_edits="$(git diff --name-only "${PR_BASE_SHA}...HEAD" -- \
               comparator/verify.py comparator/scan_tokens.py comparator/baseline.json \
-              comparator/test_gates.py overlap/audit_receipt.py overlap/check.py \
+              comparator/ledger/migration_ledger.json comparator/test_gates.py overlap/audit_receipt.py overlap/check.py \
               'overlap/*.lean' 'overlap/audit/*' overlap/lean-toolchain \
               overlap/modules.txt overlap/reproduce.sh \
               lean/lean-toolchain lean/lakefile.toml lean/lake-manifest.json \
@@ -87,6 +87,8 @@ jobs:
           args=(--repo-root "${GITHUB_WORKSPACE}" --check-manifest-only)
           if [ -n "${PR_BASE_SHA}" ]; then
             args+=(--base-ref "${PR_BASE_SHA}")
+          else
+            args+=(--forbid-active-migration)
           fi
           python3 -I -B "${GATE_DIR}/verify.py" "${args[@]}"
 
@@ -322,7 +324,7 @@ jobs:
               echo "run_comparator=true" >> "${GITHUB_OUTPUT}"
             fi
           else
-            python3 -I -B "${GATE_DIR}/verify.py" --repo-root "${GITHUB_WORKSPACE}" --check-manifest-only
+            python3 -I -B "${GATE_DIR}/verify.py" --repo-root "${GITHUB_WORKSPACE}" --check-manifest-only --forbid-active-migration
             echo "run_comparator=true" >> "${GITHUB_OUTPUT}"
           fi
 
