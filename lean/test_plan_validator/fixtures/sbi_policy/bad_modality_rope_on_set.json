@@ -1,0 +1,6 @@
+{
+  "schema": "sbi-policy/v1",
+  "kind": "encoder_modality",
+  "modality": "exchangeable_set",
+  "positional_encoding": "abelian_gilbert_rope"
+}

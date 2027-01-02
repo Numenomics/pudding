@@ -5,6 +5,8 @@ import NumenomicsPlan.DiffRef
 import NumenomicsPlan.SbiDiffRef
 import NumenomicsPlan.SbiGpuArtifactRef
 import NumenomicsPlan.SbiDagFlowRef
+import NumenomicsPlan.SbiHighDRef
+import NumenomicsPlan.SbiSpinorNonFmRef
 
 /-!
 # `NumenomicsPlan.PlanValidator` — Offline CI Validator CLI (`plan_validator`)
@@ -22,6 +24,7 @@ Subcommands:
 * `plan_validator check-structural <file.json>`
 * `plan_validator check-sampler-gates <file.json>`
 * `plan_validator check-sbi <file.json>`
+* `plan_validator check-sbi-policy <file.json>`
 
 All receipts use the unified RFC verdict vocabulary: `status: "ACCEPTED" | "REJECTED"`
 (never `"VERIFIED"`), explicitly partitioned into `proved_if_assumptions_hold`, `assumed`,
@@ -30,7 +33,7 @@ and `claimed_by_optimizer`.
 
 namespace NumenomicsPlan
 
-open NumenomicsPlan.Contract NumenomicsPlan.DiffRef NumenomicsPlan.SbiDiffRef NumenomicsPlan.SbiGpuArtifactRef NumenomicsPlan.SbiDagFlowRef
+open NumenomicsPlan.Contract NumenomicsPlan.DiffRef NumenomicsPlan.SbiDiffRef NumenomicsPlan.SbiGpuArtifactRef NumenomicsPlan.SbiDagFlowRef NumenomicsPlan.SbiHighDRef NumenomicsPlan.SbiSpinorNonFmRef
 
 /-! ## Strict `Lean.Data.Json` Decoders (`deny_unknown_fields` parity with Rust `serde`) -/
 
@@ -2669,6 +2672,331 @@ def runCheckSbi (path : String) : IO UInt32 := do
     IO.println receipt.pretty
     return if ok then 0 else 1
 
+/-! ## `check-sbi-policy`: `SbiHighDRef` & `SbiSpinorNonFmRef` Declared-Policy Validator -/
+
+private def sbiPolicyAssumedList : Array Lean.Json := #[
+  .str "Declared JSON policy fields faithfully reflect the executed training, halting, encoder, and capability configuration",
+  .str "Continuous density, Riemannian geometry, and floating-point arithmetic properties outside the discrete Layer 2 checkers hold separately"
+]
+
+private def sbiPolicyClaimedByOptimizer : Array Lean.Json := #[
+  .str "Caller asserts SBI high-dimensional flow, looped-conditioner, encoder-modality, or non-FM capability policy satisfies SbiHighDRef / SbiSpinorNonFmRef admission contracts"
+]
+
+private inductive ParsedSbiPolicy where
+  | highDFlow (input : HighDFlowContractInput)
+  | huginnLoop (input : HuginnLoopInput)
+  | encoderModality (modality : ObsModalityKind) (posEnc : PositionalEncodingKind)
+  | nonFm (input : NonFmContractInput)
+  deriving Inhabited
+
+private def ParsedSbiPolicy.kindName : ParsedSbiPolicy → String
+  | .highDFlow _ => "highd_flow"
+  | .huginnLoop _ => "huginn_loop"
+  | .encoderModality _ _ => "encoder_modality"
+  | .nonFm _ => "non_fm"
+
+private def checkParsedSbiPolicy : ParsedSbiPolicy → Except String Unit
+  | .highDFlow input => checkHighDFlowContract input
+  | .huginnLoop input => checkHuginnLoopContract input
+  | .encoderModality modality posEnc => checkEncoderModality modality posEnc
+  | .nonFm input => checkNonFmContract input
+
+private def describeSbiPolicyProved : ParsedSbiPolicy → Array Lean.Json
+  | .highDFlow _ => #[
+      .str "Declared High-D flow policy satisfies NumenomicsPlan.SbiHighDRef.checkHighDFlowContract_sound (Stage-0 train-only split and positive Cholesky diagonal when enabled, cross-block mixing for d >= 2, admissible scale transform, ActNorm, zero-init heads, every-epoch early stopping)"
+    ]
+  | .huginnLoop _ => #[
+      .str "Declared looped flow-conditioner policy satisfies NumenomicsPlan.SbiSpinorNonFmRef.checkHuginnLoopContract_sound (positive BPTT and eval depth, prelude anchor, deterministic observation-only eval halting, from-scratch training, RLT restricted to conditioner)"
+    ]
+  | .encoderModality _ _ => #[
+      .str "Declared encoder modality and positional-encoding pair satisfies NumenomicsPlan.SbiSpinorNonFmRef.checkEncoderModality_sound (forbidding positional/RoPE/causal-Ewald encodings on unordered sets and dense vectors)"
+    ]
+  | .nonFm _ => #[
+      .str "Declared non-flow-matching SBI capability policy satisfies NumenomicsPlan.SbiSpinorNonFmRef.checkNonFmContract_sound (capability typing, normalized-base checks, PSIS gate and base-KL ceiling on Hybrid Ratio, multimodal guard on raw non-unit EqM)"
+    ]
+
+private def parseStage0FitSplit (ctx : String) (j : Lean.Json) : Except String Stage0FitSplit := do
+  let s ← parseExactString ctx j
+  match s with
+  | "train" => .ok .train
+  | "selection" => .ok .selection
+  | "calibration" => .ok .calibration
+  | "evaluation" => .ok .evaluation
+  | _ => .error s!"{ctx}: unknown stage0_fit_split '{s}' (expected train, selection, calibration, or evaluation)"
+
+private def parseScaleTransformKind (ctx : String) (j : Lean.Json) : Except String ScaleTransformKind :=
+  match j with
+  | .str "shifted_softplus_arcsinh" => .ok .shiftedSoftplusArcsinh
+  | .obj o => do
+    checkExactKeys ctx o ["bounded_tanh_clamp"]
+    let maxFactor ← parseExactNat s!"{ctx}.bounded_tanh_clamp" (← getField ctx o "bounded_tanh_clamp")
+    .ok (.boundedTanhClamp maxFactor)
+  | _ => .error s!"{ctx}: expected 'shifted_softplus_arcsinh' or bounded_tanh_clamp object, got {j.compress}"
+
+private def parseObsModalityKind (ctx : String) (j : Lean.Json) : Except String ObsModalityKind := do
+  let s ← parseExactString ctx j
+  match s with
+  | "dense" => .ok .dense
+  | "sequence_1d" => .ok .sequence1d
+  | "exchangeable_set" => .ok .exchangeableSet
+  | "nested_set" => .ok .nestedSet
+  | _ => .error s!"{ctx}: unknown modality '{s}' (expected dense, sequence_1d, exchangeable_set, or nested_set)"
+
+private def parsePositionalEncodingKind (ctx : String) (j : Lean.Json) : Except String PositionalEncodingKind := do
+  let s ← parseExactString ctx j
+  match s with
+  | "none" => .ok .none
+  | "standard_rope" => .ok .standardRope
+  | "abelian_gilbert_rope" => .ok .abelianGilbertRope
+  | "non_abelian_loxo_rel" => .ok .nonAbelianLoxoRel
+  | "causal_ewald" => .ok .causalEwald
+  | _ => .error s!"{ctx}: unknown positional_encoding '{s}' (expected none, standard_rope, abelian_gilbert_rope, non_abelian_loxo_rel, or causal_ewald)"
+
+private def parseNonFmMethodKind (ctx : String) (j : Lean.Json) : Except String NonFmMethodKind := do
+  let s ← parseExactString ctx j
+  match s with
+  | "self_consistency_flow" => .ok .selfConsistencyFlow
+  | "hybrid_flow_ratio_psis" => .ok .hybridFlowRatioPsis
+  | "ar_riemann_bar_lomax" => .ok .arRiemannBarLomax
+  | "conditional_mean_flow" => .ok .conditionalMeanFlow
+  | "compositional_score_smc" => .ok .compositionalScoreSmc
+  | "raw_eqm_non_unit_schedule" => .ok .rawEqmNonUnitSchedule
+  | _ => .error s!"{ctx}: unknown non-FM method '{s}'"
+
+private def parseNonFmCapability (ctx : String) (j : Lean.Json) : Except String NonFmCapability := do
+  let s ← parseExactString ctx j
+  match s with
+  | "normalized_posterior" => .ok .normalizedPosterior
+  | "unnormalized_ratio" => .ok .unnormalizedRatio
+  | "posterior_sampler" => .ok .posteriorSampler
+  | _ => .error s!"{ctx}: unknown claimed_capability '{s}' (expected normalized_posterior, unnormalized_ratio, or posterior_sampler)"
+
+private def parseSbiPolicyObj (ctx : String) (requireSchema : Bool) (j : Lean.Json) :
+    Except String ParsedSbiPolicy := do
+  let obj ← match j with
+    | .obj o => .ok o
+    | _ => .error s!"{ctx}: expected JSON object"
+  if requireSchema then
+    let schema ← parseExactString s!"{ctx}.schema" (← getField ctx obj "schema")
+    if schema != "sbi-policy/v1" then
+      throw s!"{ctx}.schema: expected 'sbi-policy/v1', got '{schema}'"
+  let kind ← parseExactString s!"{ctx}.kind" (← getField ctx obj "kind")
+  let prefixKeys := if requireSchema then ["schema", "kind"] else ["kind"]
+  match kind with
+  | "highd_flow" =>
+    checkExactKeys ctx obj (prefixKeys ++ [
+      "param_dim", "stage0_enabled", "stage0_fit_split", "stage0_all_diag_pos",
+      "has_cross_block_mixing", "scale_kind", "target_contraction_x100",
+      "act_norm_enabled", "zero_init_heads", "every_epoch_val_early_stop"
+    ])
+    let paramDim ← parseExactNat s!"{ctx}.param_dim" (← getField ctx obj "param_dim")
+    let stage0Enabled ← parseExactBool s!"{ctx}.stage0_enabled" (← getField ctx obj "stage0_enabled")
+    let stage0FitSplit ← parseStage0FitSplit s!"{ctx}.stage0_fit_split" (← getField ctx obj "stage0_fit_split")
+    let stage0AllDiagPos ← parseExactBool s!"{ctx}.stage0_all_diag_pos" (← getField ctx obj "stage0_all_diag_pos")
+    let hasCrossBlockMixing ← parseExactBool s!"{ctx}.has_cross_block_mixing" (← getField ctx obj "has_cross_block_mixing")
+    let scaleKind ← parseScaleTransformKind s!"{ctx}.scale_kind" (← getField ctx obj "scale_kind")
+    let targetContractionX100 ← parseExactNat s!"{ctx}.target_contraction_x100" (← getField ctx obj "target_contraction_x100")
+    let actNormEnabled ← parseExactBool s!"{ctx}.act_norm_enabled" (← getField ctx obj "act_norm_enabled")
+    let zeroInitHeads ← parseExactBool s!"{ctx}.zero_init_heads" (← getField ctx obj "zero_init_heads")
+    let everyEpochValEarlyStop ← parseExactBool s!"{ctx}.every_epoch_val_early_stop" (← getField ctx obj "every_epoch_val_early_stop")
+    .ok (.highDFlow {
+      paramDim, stage0Enabled, stage0FitSplit, stage0AllDiagPos,
+      hasCrossBlockMixing, scaleKind, targetContractionX100,
+      actNormEnabled, zeroInitHeads, everyEpochValEarlyStop
+    })
+  | "huginn_loop" =>
+    checkExactKeys ctx obj (prefixKeys ++ [
+      "r_bptt_fixed", "eval_depth", "anchor_from_prelude",
+      "eval_deterministic_halting", "eval_halting_obs_only",
+      "trained_from_scratch", "rlt_only_in_conditioner"
+    ])
+    let rBpttFixed ← parseExactNat s!"{ctx}.r_bptt_fixed" (← getField ctx obj "r_bptt_fixed")
+    let evalDepth ← parseExactNat s!"{ctx}.eval_depth" (← getField ctx obj "eval_depth")
+    let anchorFromPrelude ← parseExactBool s!"{ctx}.anchor_from_prelude" (← getField ctx obj "anchor_from_prelude")
+    let evalDeterministicHalting ← parseExactBool s!"{ctx}.eval_deterministic_halting" (← getField ctx obj "eval_deterministic_halting")
+    let evalHaltingObsOnly ← parseExactBool s!"{ctx}.eval_halting_obs_only" (← getField ctx obj "eval_halting_obs_only")
+    let trainedFromScratch ← parseExactBool s!"{ctx}.trained_from_scratch" (← getField ctx obj "trained_from_scratch")
+    let rltOnlyInConditioner ← parseExactBool s!"{ctx}.rlt_only_in_conditioner" (← getField ctx obj "rlt_only_in_conditioner")
+    .ok (.huginnLoop {
+      rBpttFixed, evalDepth, anchorFromPrelude,
+      evalDeterministicHalting, evalHaltingObsOnly,
+      trainedFromScratch, rltOnlyInConditioner
+    })
+  | "encoder_modality" =>
+    checkExactKeys ctx obj (prefixKeys ++ ["modality", "positional_encoding"])
+    let modality ← parseObsModalityKind s!"{ctx}.modality" (← getField ctx obj "modality")
+    let posEnc ← parsePositionalEncodingKind s!"{ctx}.positional_encoding" (← getField ctx obj "positional_encoding")
+    .ok (.encoderModality modality posEnc)
+  | "non_fm" =>
+    checkExactKeys ctx obj (prefixKeys ++ [
+      "method", "claimed_capability", "base_head_normalized",
+      "psis_gate_enabled", "base_kl_nats_x100", "max_hybrid_kl_nats_x100",
+      "target_is_multimodal_bayesian"
+    ])
+    let method ← parseNonFmMethodKind s!"{ctx}.method" (← getField ctx obj "method")
+    let claimedCapability ← parseNonFmCapability s!"{ctx}.claimed_capability" (← getField ctx obj "claimed_capability")
+    let baseHeadNormalized ← parseExactBool s!"{ctx}.base_head_normalized" (← getField ctx obj "base_head_normalized")
+    let psisGateEnabled ← parseExactBool s!"{ctx}.psis_gate_enabled" (← getField ctx obj "psis_gate_enabled")
+    let baseKlNatsX100 ← parseExactNat s!"{ctx}.base_kl_nats_x100" (← getField ctx obj "base_kl_nats_x100")
+    let maxHybridKlNatsX100 ← parseExactNat s!"{ctx}.max_hybrid_kl_nats_x100" (← getField ctx obj "max_hybrid_kl_nats_x100")
+    let targetIsMultimodalBayesian ← parseExactBool s!"{ctx}.target_is_multimodal_bayesian" (← getField ctx obj "target_is_multimodal_bayesian")
+    .ok (.nonFm {
+      method, claimedCapability, baseHeadNormalized,
+      psisGateEnabled, baseKlNatsX100, maxHybridKlNatsX100,
+      targetIsMultimodalBayesian
+    })
+  | _ => .error s!"{ctx}.kind: unknown policy kind '{kind}' (expected highd_flow, huginn_loop, encoder_modality, or non_fm)"
+
+private structure SbiPolicyDiffCase where
+  name : String
+  policy : ParsedSbiPolicy
+  expectedAdmitted : Bool
+  deriving Inhabited
+
+private inductive SbiPolicyInput where
+  | single (policy : ParsedSbiPolicy)
+  | batch (schema : String) (cases : Array SbiPolicyDiffCase)
+
+private def parseSbiPolicyInputString (text : String) : Except String SbiPolicyInput := do
+  let j ← Lean.Json.parse text
+  let obj ← match j with
+    | .obj o => .ok o
+    | _ => .error "sbi_policy: expected top-level JSON object"
+  if obj.contains "cases" then
+    checkExactKeys "sbi_policy_batch" obj ["schema", "cases"]
+    let schema ← parseExactString "sbi_policy_batch.schema" (← getField "sbi_policy_batch" obj "schema")
+    if schema != "sbi-policy-diffref/v1" then
+      throw s!"sbi_policy_batch.schema: expected 'sbi-policy-diffref/v1', got '{schema}'"
+    let casesArr ← match (← getField "sbi_policy_batch" obj "cases") with
+      | .arr a => .ok a
+      | _ => .error "sbi_policy_batch.cases: expected JSON array"
+    if casesArr.isEmpty then
+      throw "sbi_policy_batch.cases: batch must contain at least one case"
+    let mut out : Array SbiPolicyDiffCase := Array.mkEmpty casesArr.size
+    for i in [:casesArr.size] do
+      let cctx := s!"sbi_policy_batch.cases[{i}]"
+      let cobj ← match casesArr[i]! with
+        | .obj o => .ok o
+        | _ => .error s!"{cctx}: expected JSON object"
+      checkExactKeys cctx cobj ["name", "policy", "expected_admitted"]
+      let name ← parseExactString s!"{cctx}.name" (← getField cctx cobj "name")
+      let policy ← parseSbiPolicyObj s!"{cctx}.policy" false (← getField cctx cobj "policy")
+      let expected ← parseExactBool s!"{cctx}.expected_admitted" (← getField cctx cobj "expected_admitted")
+      out := out.push { name, policy, expectedAdmitted := expected }
+    .ok (.batch schema out)
+  else
+    let policy ← parseSbiPolicyObj "sbi_policy" true j
+    .ok (.single policy)
+
+def runCheckSbiPolicy (path : String) : IO UInt32 := do
+  let text ← try IO.FS.readFile path catch e => do
+    IO.println (renderRejected "check-sbi-policy" "IO_ERROR" (toString e) sbiPolicyAssumedList sbiPolicyClaimedByOptimizer).pretty
+    return 1
+  match parseSbiPolicyInputString text with
+  | .error msg =>
+    IO.println (renderRejected "check-sbi-policy" "PARSE_ERROR" msg sbiPolicyAssumedList sbiPolicyClaimedByOptimizer).pretty
+    return 1
+  | .ok (.single policy) =>
+    match checkParsedSbiPolicy policy with
+    | .error code =>
+      IO.println (renderRejected "check-sbi-policy" code s!"SBI policy rejected: {code}" sbiPolicyAssumedList sbiPolicyClaimedByOptimizer).pretty
+      return 1
+    | .ok () =>
+      let receipt := Lean.Json.mkObj [
+        ("status", .str "ACCEPTED"),
+        ("mode", .str "check-sbi-policy"),
+        ("schema", .str "sbi-policy/v1"),
+        ("kind", .str policy.kindName),
+        ("proved_if_assumptions_hold", .arr (describeSbiPolicyProved policy)),
+        ("assumed", .arr sbiPolicyAssumedList),
+        ("claimed_by_optimizer", .arr sbiPolicyClaimedByOptimizer),
+        ("errors", .arr #[])
+      ]
+      IO.println receipt.pretty
+      return 0
+  | .ok (.batch schema cases) =>
+    let mut results : Array Lean.Json := Array.mkEmpty cases.size
+    let mut errors : Array Lean.Json := #[]
+    let mut admittedCount : Nat := 0
+    let mut rejectedCount : Nat := 0
+    let mut highDAdm : Nat := 0
+    let mut highDRej : Nat := 0
+    let mut huginnAdm : Nat := 0
+    let mut huginnRej : Nat := 0
+    let mut modAdm : Nat := 0
+    let mut modRej : Nat := 0
+    let mut nonFmAdm : Nat := 0
+    let mut nonFmRej : Nat := 0
+    for i in [:cases.size] do
+      let c := cases[i]!
+      let checkRes := checkParsedSbiPolicy c.policy
+      let admitted := checkRes.isOk
+      if admitted then admittedCount := admittedCount + 1
+      else rejectedCount := rejectedCount + 1
+      match c.policy with
+      | .highDFlow _ =>
+        if admitted then highDAdm := highDAdm + 1 else highDRej := highDRej + 1
+      | .huginnLoop _ =>
+        if admitted then huginnAdm := huginnAdm + 1 else huginnRej := huginnRej + 1
+      | .encoderModality _ _ =>
+        if admitted then modAdm := modAdm + 1 else modRej := modRej + 1
+      | .nonFm _ =>
+        if admitted then nonFmAdm := nonFmAdm + 1 else nonFmRej := nonFmRej + 1
+      let reasonJson : Lean.Json := match checkRes with
+        | .ok () => .null
+        | .error r => .str r
+      let matched := admitted == c.expectedAdmitted
+      results := results.push (Lean.Json.mkObj [
+        ("case", Lean.toJson i),
+        ("name", .str c.name),
+        ("kind", .str c.policy.kindName),
+        ("admitted", .bool admitted),
+        ("expected_admitted", .bool c.expectedAdmitted),
+        ("matched", .bool matched),
+        ("reason", reasonJson)
+      ])
+      if !matched then
+        let msg := s!"case {i} ({c.name}): expected admitted={c.expectedAdmitted}, got admitted={admitted} ({match checkRes with | .error r => r | .ok () => "ok"})"
+        errors := errors.push (Lean.Json.mkObj [
+          ("code", .str "SBI_POLICY_DIFF_MISMATCH"),
+          ("message", .str msg)
+        ])
+    let ok := errors.isEmpty
+    let mut batchProved : Array Lean.Json := #[]
+    if ok then
+      batchProved := batchProved.push (.str s!"All {cases.size} SBI policy differential cases ({admittedCount} admitted, {rejectedCount} rejected) matched expected verdicts")
+      if highDAdm > 0 then
+        batchProved := batchProved.push (.str s!"{highDAdm} admitted High-D flow policy case(s) satisfy NumenomicsPlan.SbiHighDRef.checkHighDFlowContract_sound")
+      if highDRej > 0 then
+        batchProved := batchProved.push (.str s!"{highDRej} rejected High-D flow policy case(s) failed NumenomicsPlan.SbiHighDRef.checkHighDFlowContract admission")
+      if huginnAdm > 0 then
+        batchProved := batchProved.push (.str s!"{huginnAdm} admitted looped-conditioner policy case(s) satisfy NumenomicsPlan.SbiSpinorNonFmRef.checkHuginnLoopContract_sound")
+      if huginnRej > 0 then
+        batchProved := batchProved.push (.str s!"{huginnRej} rejected looped-conditioner policy case(s) failed NumenomicsPlan.SbiSpinorNonFmRef.checkHuginnLoopContract admission")
+      if modAdm > 0 then
+        batchProved := batchProved.push (.str s!"{modAdm} admitted encoder-modality policy case(s) satisfy NumenomicsPlan.SbiSpinorNonFmRef.checkEncoderModality_sound")
+      if modRej > 0 then
+        batchProved := batchProved.push (.str s!"{modRej} rejected encoder-modality policy case(s) failed NumenomicsPlan.SbiSpinorNonFmRef.checkEncoderModality admission")
+      if nonFmAdm > 0 then
+        batchProved := batchProved.push (.str s!"{nonFmAdm} admitted non-FM capability policy case(s) satisfy NumenomicsPlan.SbiSpinorNonFmRef.checkNonFmContract_sound")
+      if nonFmRej > 0 then
+        batchProved := batchProved.push (.str s!"{nonFmRej} rejected non-FM capability policy case(s) failed NumenomicsPlan.SbiSpinorNonFmRef.checkNonFmContract admission")
+    let receipt := Lean.Json.mkObj [
+      ("status", .str (if ok then "ACCEPTED" else "REJECTED")),
+      ("mode", .str "check-sbi-policy"),
+      ("schema", .str schema),
+      ("case_count", Lean.toJson cases.size),
+      ("mismatch_count", Lean.toJson errors.size),
+      ("results", .arr results),
+      ("proved_if_assumptions_hold", .arr batchProved),
+      ("assumed", .arr sbiPolicyAssumedList),
+      ("claimed_by_optimizer", .arr sbiPolicyClaimedByOptimizer),
+      ("errors", .arr errors)
+    ]
+    IO.println receipt.pretty
+    return if ok then 0 else 1
+
 end NumenomicsPlan
 
 def main (args : List String) : IO UInt32 :=
@@ -2684,6 +3012,7 @@ def main (args : List String) : IO UInt32 :=
   | ["check-structural", path] => NumenomicsPlan.runCheckStructural path
   | ["check-sampler-gates", path] => NumenomicsPlan.runCheckSamplerGates path
   | ["check-sbi", path] => NumenomicsPlan.runCheckSbi path
+  | ["check-sbi-policy", path] => NumenomicsPlan.runCheckSbiPolicy path
   | _ => do
     IO.eprintln "Usage:"
     IO.eprintln "  plan_validator check-plan <plan.json>"
@@ -2695,4 +3024,5 @@ def main (args : List String) : IO UInt32 :=
     IO.eprintln "  plan_validator check-structural <structural_cases.json>"
     IO.eprintln "  plan_validator check-sampler-gates <sampler_gate_cases.json>"
     IO.eprintln "  plan_validator check-sbi <artifact_or_batch.json>"
+    IO.eprintln "  plan_validator check-sbi-policy <policy_or_batch.json>"
     return 2

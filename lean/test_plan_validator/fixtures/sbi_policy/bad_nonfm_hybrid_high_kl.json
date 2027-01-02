@@ -1,0 +1,11 @@
+{
+  "schema": "sbi-policy/v1",
+  "kind": "non_fm",
+  "method": "hybrid_flow_ratio_psis",
+  "claimed_capability": "unnormalized_ratio",
+  "base_head_normalized": true,
+  "psis_gate_enabled": true,
+  "base_kl_nats_x100": 527,
+  "max_hybrid_kl_nats_x100": 200,
+  "target_is_multimodal_bayesian": true
+}

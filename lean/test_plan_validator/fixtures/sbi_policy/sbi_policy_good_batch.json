@@ -1,0 +1,172 @@
+{
+  "schema": "sbi-policy-diffref/v1",
+  "cases": [
+    {
+      "name": "highd_64d_valid",
+      "policy": {
+        "kind": "highd_flow",
+        "param_dim": 64,
+        "stage0_enabled": true,
+        "stage0_fit_split": "train",
+        "stage0_all_diag_pos": true,
+        "has_cross_block_mixing": true,
+        "scale_kind": "shifted_softplus_arcsinh",
+        "target_contraction_x100": 10000,
+        "act_norm_enabled": true,
+        "zero_init_heads": true,
+        "every_epoch_val_early_stop": true
+      },
+      "expected_admitted": true
+    },
+    {
+      "name": "highd_unmixed_reject",
+      "policy": {
+        "kind": "highd_flow",
+        "param_dim": 64,
+        "stage0_enabled": true,
+        "stage0_fit_split": "train",
+        "stage0_all_diag_pos": true,
+        "has_cross_block_mixing": false,
+        "scale_kind": "shifted_softplus_arcsinh",
+        "target_contraction_x100": 10000,
+        "act_norm_enabled": true,
+        "zero_init_heads": true,
+        "every_epoch_val_early_stop": true
+      },
+      "expected_admitted": false
+    },
+    {
+      "name": "highd_stage0_disabled_ok",
+      "policy": {
+        "kind": "highd_flow",
+        "param_dim": 64,
+        "stage0_enabled": false,
+        "stage0_fit_split": "evaluation",
+        "stage0_all_diag_pos": false,
+        "has_cross_block_mixing": true,
+        "scale_kind": "shifted_softplus_arcsinh",
+        "target_contraction_x100": 10000,
+        "act_norm_enabled": true,
+        "zero_init_heads": true,
+        "every_epoch_val_early_stop": true
+      },
+      "expected_admitted": true
+    },
+    {
+      "name": "huginn_valid",
+      "policy": {
+        "kind": "huginn_loop",
+        "r_bptt_fixed": 2,
+        "eval_depth": 6,
+        "anchor_from_prelude": true,
+        "eval_deterministic_halting": true,
+        "eval_halting_obs_only": true,
+        "trained_from_scratch": true,
+        "rlt_only_in_conditioner": true
+      },
+      "expected_admitted": true
+    },
+    {
+      "name": "huginn_param_halting_reject",
+      "policy": {
+        "kind": "huginn_loop",
+        "r_bptt_fixed": 2,
+        "eval_depth": 6,
+        "anchor_from_prelude": true,
+        "eval_deterministic_halting": true,
+        "eval_halting_obs_only": false,
+        "trained_from_scratch": true,
+        "rlt_only_in_conditioner": true
+      },
+      "expected_admitted": false
+    },
+    {
+      "name": "seq_gilbert_rope_valid",
+      "policy": {
+        "kind": "encoder_modality",
+        "modality": "sequence_1d",
+        "positional_encoding": "abelian_gilbert_rope"
+      },
+      "expected_admitted": true
+    },
+    {
+      "name": "nested_set_ewald_reject",
+      "policy": {
+        "kind": "encoder_modality",
+        "modality": "nested_set",
+        "positional_encoding": "causal_ewald"
+      },
+      "expected_admitted": false
+    },
+    {
+      "name": "nonfm_ar_bar_valid",
+      "policy": {
+        "kind": "non_fm",
+        "method": "ar_riemann_bar_lomax",
+        "claimed_capability": "normalized_posterior",
+        "base_head_normalized": true,
+        "psis_gate_enabled": false,
+        "base_kl_nats_x100": 0,
+        "max_hybrid_kl_nats_x100": 200,
+        "target_is_multimodal_bayesian": true
+      },
+      "expected_admitted": true
+    },
+    {
+      "name": "nonfm_ar_bar_unnorm_reject",
+      "policy": {
+        "kind": "non_fm",
+        "method": "ar_riemann_bar_lomax",
+        "claimed_capability": "normalized_posterior",
+        "base_head_normalized": false,
+        "psis_gate_enabled": false,
+        "base_kl_nats_x100": 0,
+        "max_hybrid_kl_nats_x100": 200,
+        "target_is_multimodal_bayesian": true
+      },
+      "expected_admitted": false
+    },
+    {
+      "name": "nonfm_hybrid_low_kl_valid",
+      "policy": {
+        "kind": "non_fm",
+        "method": "hybrid_flow_ratio_psis",
+        "claimed_capability": "unnormalized_ratio",
+        "base_head_normalized": true,
+        "psis_gate_enabled": true,
+        "base_kl_nats_x100": 150,
+        "max_hybrid_kl_nats_x100": 200,
+        "target_is_multimodal_bayesian": true
+      },
+      "expected_admitted": true
+    },
+    {
+      "name": "nonfm_hybrid_normalized_reject",
+      "policy": {
+        "kind": "non_fm",
+        "method": "hybrid_flow_ratio_psis",
+        "claimed_capability": "normalized_posterior",
+        "base_head_normalized": true,
+        "psis_gate_enabled": true,
+        "base_kl_nats_x100": 100,
+        "max_hybrid_kl_nats_x100": 200,
+        "target_is_multimodal_bayesian": true
+      },
+      "expected_admitted": false
+    },
+    {
+      "name": "nonfm_csm_sampler_valid",
+      "policy": {
+        "kind": "non_fm",
+        "method": "compositional_score_smc",
+        "claimed_capability": "posterior_sampler",
+        "base_head_normalized": true,
+        "psis_gate_enabled": false,
+        "base_kl_nats_x100": 0,
+        "max_hybrid_kl_nats_x100": 200,
+        "target_is_multimodal_bayesian": true
+      },
+      "expected_admitted": true
+    }
+  ]
+}

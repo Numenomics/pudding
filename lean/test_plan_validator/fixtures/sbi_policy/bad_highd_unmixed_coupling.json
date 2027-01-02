@@ -1,0 +1,14 @@
+{
+  "schema": "sbi-policy/v1",
+  "kind": "highd_flow",
+  "param_dim": 64,
+  "stage0_enabled": true,
+  "stage0_fit_split": "train",
+  "stage0_all_diag_pos": true,
+  "has_cross_block_mixing": false,
+  "scale_kind": "shifted_softplus_arcsinh",
+  "target_contraction_x100": 10000,
+  "act_norm_enabled": true,
+  "zero_init_heads": true,
+  "every_epoch_val_early_stop": true
+}

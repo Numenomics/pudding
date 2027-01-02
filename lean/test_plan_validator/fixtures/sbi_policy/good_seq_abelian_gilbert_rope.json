@@ -1,0 +1,6 @@
+{
+  "schema": "sbi-policy/v1",
+  "kind": "encoder_modality",
+  "modality": "sequence_1d",
+  "positional_encoding": "abelian_gilbert_rope"
+}
