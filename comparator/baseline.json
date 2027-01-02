@@ -195,7 +195,7 @@
     },
     "PplV011IftOtsu.json": {
       "module": "NumenomicsPPL.V011IftOtsu",
-      "challenge_ref": "local",
+      "challenge_ref": "3200d8a2580aeee4ffa3361d22a8701a73271bdc",
       "theorem_count": 70,
       "theorem_names_sha256": "a9f224d2a44404d6776d74a888e982bce34fcce4e2a9699bf0b4d4ee2cc1658c"
     },
@@ -204,6 +204,12 @@
       "challenge_ref": "08158660b96c49238f4d8cbb1b8de6d9237be92c",
       "theorem_count": 79,
       "theorem_names_sha256": "d1084e5811c0893ef18bc6244b7827c70d47ecbc68e0dc555cc140b0791a1346"
+    },
+    "PplV011PfnV2SchurMesa.json": {
+      "module": "NumenomicsPPL.V011PfnV2SchurMesa",
+      "challenge_ref": "local",
+      "theorem_count": 67,
+      "theorem_names_sha256": "ca22537e4e9348c816c19d7e9b105c934193899ef3e00d76dd57731bb9a561c0"
     },
     "PplV011TargetEssStopping.json": {
       "module": "NumenomicsPPL.V011TargetEssStopping",

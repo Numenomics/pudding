@@ -38,6 +38,7 @@ import NumenomicsPPL.VacuityWitnesses
 import NumenomicsPPL.V011TargetEssStopping
 import NumenomicsPPL.V011NeuralMcmc
 import NumenomicsPPL.V011IftOtsu
+import NumenomicsPPL.V011PfnV2SchurMesa
 
 /-!
 # NumenomicsPPL axiom audit
@@ -1440,3 +1441,72 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.witness_bdf2_vs_bdf3_stability
 #print axioms NumenomicsPPL.witness_otsu_unimodal_vs_bimodal
 #print axioms NumenomicsPPL.witness_rank1_batch_syrk
+
+-- V011PfnV2SchurMesa (v0.11 PFN v2: Mesa-Newton, asinh-bounded coupling, Schur Student-t & conformal rank)
+#print axioms NumenomicsPPL.mesaCauchyWeight_pos
+#print axioms NumenomicsPPL.mesaCauchyWeight_le_one
+#print axioms NumenomicsPPL.mesaRobustScaleStep_pos
+#print axioms NumenomicsPPL.mesaRobustScale_pos
+#print axioms NumenomicsPPL.mesaRobustScaleStep_perm_invariant
+#print axioms NumenomicsPPL.mesaRobustScale_perm_invariant
+#print axioms NumenomicsPPL.mesaPrecision_perm_invariant
+#print axioms NumenomicsPPL.mesaScoreGrad_perm_invariant
+#print axioms NumenomicsPPL.mesaStep_perm_invariant
+#print axioms NumenomicsPPL.mesaIterate_perm_invariant
+#print axioms NumenomicsPPL.mesaPrecision_mask_invariance
+#print axioms NumenomicsPPL.mesaScoreGrad_mask_invariance
+#print axioms NumenomicsPPL.priorPrecision_posDef
+#print axioms NumenomicsPPL.mesaPrecision_posDef
+#print axioms NumenomicsPPL.cholesky_lower_det_pos
+#print axioms NumenomicsPPL.cholesky_posDef_of_factor
+#print axioms NumenomicsPPL.cholesky_whitening_exact
+#print axioms NumenomicsPPL.cholesky_det_and_logDet
+#print axioms NumenomicsPPL.posWeightedScore_breaks_perm_invariance
+#print axioms NumenomicsPPL.boundedTanh_abs_lt
+#print axioms NumenomicsPPL.hasDerivAt_boundedTanh
+#print axioms NumenomicsPPL.maskedAsinh_eq_arsinh_mul_mask
+#print axioms NumenomicsPPL.maskedAsinh_hasFDerivAt
+#print axioms NumenomicsPPL.boundedCouplingFwd_preserves_masked
+#print axioms NumenomicsPPL.boundedCouplingInv_boundedCouplingFwd
+#print axioms NumenomicsPPL.boundedCouplingFwd_boundedCouplingInv
+#print axioms NumenomicsPPL.couplingLayerInv_couplingLayerFwd
+#print axioms NumenomicsPPL.couplingLayerFwd_couplingLayerInv
+#print axioms NumenomicsPPL.flowInv_flowFwd
+#print axioms NumenomicsPPL.flowFwd_flowInv
+#print axioms NumenomicsPPL.boundedCouplingFwd_hasFDerivAt
+#print axioms NumenomicsPPL.boundedCouplingJac_det
+#print axioms NumenomicsPPL.couplingLayerFwd_hasFDerivAt
+#print axioms NumenomicsPPL.couplingLayerJac_abs_det_and_log
+#print axioms NumenomicsPPL.couplingLayer_logDet_inv_cancel
+#print axioms NumenomicsPPL.flow_logDet_inv_cancel
+#print axioms NumenomicsPPL.couplingLayer_change_of_variables
+#print axioms NumenomicsPPL.couplingLayer_pushforward_density_norm
+#print axioms NumenomicsPPL.couplingLayer_soundRewrite
+#print axioms NumenomicsPPL.couplingScale_and_shift_abs_lt
+#print axioms NumenomicsPPL.couplingLayer_logDet_uniform_bound
+#print axioms NumenomicsPPL.boundedCoupling_coord_linear_bounds
+#print axioms NumenomicsPPL.couplingLayer_norm_envelope
+#print axioms NumenomicsPPL.flow_norm_envelope
+#print axioms NumenomicsPPL.unboundedCoupling2_blowup
+#print axioms NumenomicsPPL.schur_ldu_congruence
+#print axioms NumenomicsPPL.symBlockMat_posDef_of_schur
+#print axioms NumenomicsPPL.symBlockMat_det_eq_schur
+#print axioms NumenomicsPPL.woodbury_rankK_inv
+#print axioms NumenomicsPPL.woodbury_rankK_det
+#print axioms NumenomicsPPL.sherman_morrison_rank1_denom_pos
+#print axioms NumenomicsPPL.sherman_morrison_rank1_inv
+#print axioms NumenomicsPPL.sherman_morrison_rank1_det
+#print axioms NumenomicsPPL.schurCompCov_posDef
+#print axioms NumenomicsPPL.schurMixturePdf_lintegral_eq_one
+#print axioms NumenomicsPPL.schurMarginalVar_eq_diag_and_pos
+#print axioms NumenomicsPPL.schurMarginalMixPdf_integral_eq_one
+#print axioms NumenomicsPPL.schurMarginalMixPdf_mean_eq
+#print axioms NumenomicsPPL.schurMarginalMixPdf_var_eq
+#print axioms NumenomicsPPL.conformalRank_pos
+#print axioms NumenomicsPPL.conformalRank_ceil_ge
+#print axioms NumenomicsPPL.conformalRank_ceil_lt
+#print axioms NumenomicsPPL.conformalRank_coverage_bound
+#print axioms NumenomicsPPL.conformalRank_le_iff_sufficient
+#print axioms NumenomicsPPL.witness_mesa_perm_invariant_and_spd
+#print axioms NumenomicsPPL.witness_bounded_coupling_invertible_and_bounded
+#print axioms NumenomicsPPL.witness_schur_mixture_and_conformal_rank
