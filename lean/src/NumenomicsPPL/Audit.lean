@@ -33,6 +33,7 @@ import NumenomicsPPL.V010StructuralPasses
 import NumenomicsPPL.KroneckerGpV010
 import NumenomicsPPL.V010OmelyanSymplectic
 import NumenomicsPPL.V011CirculantSkewT
+import NumenomicsPPL.V011ConformalMobius
 import NumenomicsPPL.VacuityWitnesses
 import NumenomicsPPL.V011TargetEssStopping
 
@@ -1204,3 +1205,83 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.naiveEdgeworth_witness_neg
 #print axioms NumenomicsPPL.mvStudentTPdf_even_and_pos
 #print axioms NumenomicsPPL.mvStudentT_skewDensity_cauchy_witness
+
+-- V011ConformalMobius (Spin+(D, 1) Conformal Möbius Bijection & Stereographic Conformal MAMS)
+#print axioms NumenomicsPPL.poincarePhi_normSq
+#print axioms NumenomicsPPL.poincarePhi_normSq_lt_one
+#print axioms NumenomicsPPL.poincarePhi_one_sub_normSq
+#print axioms NumenomicsPPL.poincarePhiInv_poincarePhi
+#print axioms NumenomicsPPL.poincarePhi_poincarePhiInv
+#print axioms NumenomicsPPL.mobiusDenom_bounds
+#print axioms NumenomicsPPL.mobiusDenom_pos
+#print axioms NumenomicsPPL.mobiusAdd_one_sub_normSq
+#print axioms NumenomicsPPL.mobiusAdd_normSq_lt_one
+#print axioms NumenomicsPPL.mobiusAdd_zero_left
+#print axioms NumenomicsPPL.mobiusDenom_neg_mobiusAdd_mul
+#print axioms NumenomicsPPL.mobiusAdd_neg_left_cancel
+#print axioms NumenomicsPPL.mobiusAdd_neg_right_cancel
+#print axioms NumenomicsPPL.conformalMobius_eq_conj
+#print axioms NumenomicsPPL.conformalMobius_zero
+#print axioms NumenomicsPPL.conformalMobius_left_inv
+#print axioms NumenomicsPPL.conformalMobius_right_inv
+#print axioms NumenomicsPPL.det_one_add_smul_outer
+#print axioms NumenomicsPPL.poincarePhi_hasFDerivAt
+#print axioms NumenomicsPPL.poincarePhiJac_det
+#print axioms NumenomicsPPL.poincarePhiInv_hasFDerivAt
+#print axioms NumenomicsPPL.poincarePhiInvJac_det
+#print axioms NumenomicsPPL.mobiusAddOrthMat_orthogonal
+#print axioms NumenomicsPPL.mobiusAdd_hasFDerivAt
+#print axioms NumenomicsPPL.mobiusAddJac_abs_det
+#print axioms NumenomicsPPL.mobiusAddJac_det_pos
+#print axioms NumenomicsPPL.conformalMobius_hasFDerivAt
+#print axioms NumenomicsPPL.conformalMobiusJac_det
+#print axioms NumenomicsPPL.conformalMobiusJac_abs_det
+#print axioms NumenomicsPPL.conformalMobiusJac_log_abs_det
+#print axioms NumenomicsPPL.conformalMobius_dim2_volume_preserving
+#print axioms NumenomicsPPL.conformalMobius_logAbsDet_inv_cancel
+#print axioms NumenomicsPPL.conformalMobius_logAbsDet_uniform_bound
+#print axioms NumenomicsPPL.conformalMobiusBallVec_normSq_lt
+#print axioms NumenomicsPPL.conformalMobius_change_of_variables
+#print axioms NumenomicsPPL.conformalMobius_pushforward_density_norm
+#print axioms NumenomicsPPL.conformalMobius_soundRewrite
+#print axioms NumenomicsPPL.stereoInv_unit_sphere
+#print axioms NumenomicsPPL.stereoInv_one_sub_last
+#print axioms NumenomicsPPL.stereoInv_last_lt_one
+#print axioms NumenomicsPPL.stereoFwd_stereoInv
+#print axioms NumenomicsPPL.stereoInv_stereoFwd
+#print axioms NumenomicsPPL.stereoInv_hasFDerivAt
+#print axioms NumenomicsPPL.stereoInv_conformal_metric
+#print axioms NumenomicsPPL.stereoInv_jacobian_factor_eq
+#print axioms NumenomicsPPL.stereoPushforwardLogDensity_eq
+#print axioms NumenomicsPPL.stereo_studentT_pushforward_eq
+#print axioms NumenomicsPPL.stereoStudentTProfile_uniform_bound
+#print axioms NumenomicsPPL.stereoStudentTProfile_tendsto_zero_of_gt
+#print axioms NumenomicsPPL.stereoStudentTProfile_tendsto_const_of_eq
+#print axioms NumenomicsPPL.stereoStudentTProfile_tendsto_atTop_of_lt
+#print axioms NumenomicsPPL.geodesicDrift_onUnitTangentSphere
+#print axioms NumenomicsPPL.geodesicDrift_zero
+#print axioms NumenomicsPPL.geodesicDrift_add
+#print axioms NumenomicsPPL.geodesicDrift_reversible
+#print axioms NumenomicsPPL.sphereMobiusDenom_pos
+#print axioms NumenomicsPPL.sphereMobiusKick_unit_norm
+#print axioms NumenomicsPPL.sphereMobiusKick_orthogonal
+#print axioms NumenomicsPPL.rapidityBallParam_normSq_lt_one
+#print axioms NumenomicsPPL.rapidityBallParam_neg
+#print axioms NumenomicsPPL.sphereMobiusDenom_neg_mul
+#print axioms NumenomicsPPL.sphereMobiusKick_inv
+#print axioms NumenomicsPPL.sphereMobiusKick_flip_conj
+#print axioms NumenomicsPPL.sphereMobiusKick_reversible
+#print axioms NumenomicsPPL.sphereMobiusLogJac_rev_neg_param
+#print axioms NumenomicsPPL.sphereMobiusLogJac_rev_flip
+#print axioms NumenomicsPPL.sphereMn2Step_onUnitTangentSphere
+#print axioms NumenomicsPPL.sphereMn2Rollout_onUnitTangentSphere
+#print axioms NumenomicsPPL.sphereMn2Step_reversible
+#print axioms NumenomicsPPL.sphereMn2StepLogJac_rev
+#print axioms NumenomicsPPL.sphereMn2Rollout_reversible
+#print axioms NumenomicsPPL.sphereMn2RolloutLogJac_rev
+#print axioms NumenomicsPPL.sphereMn2RolloutDeltaH_rev
+#print axioms NumenomicsPPL.sphereMn2Rollout_mh_detailed_balance
+#print axioms NumenomicsPPL.sphereMn2Rollout_symGuard_detailed_balance
+#print axioms NumenomicsPPL.witness_conformalMobius_D2_volume_preserving
+#print axioms NumenomicsPPL.witness_conformalMobius_D3_roundtrip
+#print axioms NumenomicsPPL.witness_stereographic_studentT_threshold

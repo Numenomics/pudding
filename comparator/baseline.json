@@ -187,6 +187,12 @@
       "theorem_count": 56,
       "theorem_names_sha256": "5a56da5b00d8b2c014f90e7d64ab5763f19bb155831f114b52ded43bfcb034e6"
     },
+    "PplV011ConformalMobius.json": {
+      "module": "NumenomicsPPL.V011ConformalMobius",
+      "challenge_ref": "local",
+      "theorem_count": 78,
+      "theorem_names_sha256": "f09fac19d246e72a0fc5a756aa4371605b472ea9520499d0af6d95e6795443a9"
+    },
     "PplV011TargetEssStopping.json": {
       "module": "NumenomicsPPL.V011TargetEssStopping",
       "challenge_ref": "94ba77b393bb810821c816291a5bcc0a0d4f026a",
