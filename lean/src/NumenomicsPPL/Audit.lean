@@ -32,7 +32,11 @@ import NumenomicsPPL.DistributionsV010
 import NumenomicsPPL.V010StructuralPasses
 import NumenomicsPPL.KroneckerGpV010
 import NumenomicsPPL.V010OmelyanSymplectic
+<<<<<<< HEAD
 import NumenomicsPPL.VacuityWitnesses
+=======
+import NumenomicsPPL.V011TargetEssStopping
+>>>>>>> 0e9bd98 (feat(NumenomicsPPL,comparator): add v0.11.0 target_ess optional-stopping, W=4 lockstep, MN2 MAMS & nested-Rhat proofs (57 theorems))
 
 /-!
 # NumenomicsPPL axiom audit
@@ -1085,3 +1089,62 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.VacuityWitnesses.witness_kron_add_noise_quadForm
 #print axioms NumenomicsPPL.VacuityWitnesses.witness_omelyanMn2Rollout_symGuard_integral_balance
 #print axioms NumenomicsPPL.VacuityWitnesses.witness_asisInterweaveKernel_soundRewrite
+
+-- V011TargetEssStopping (v0.11.0: Optional Stopping, Adaptive-Horizon target_ess, AutoTopology, DiscardAndDouble, W=4 Lockstep, MN2 MAMS Rollout & Nested-Rhat)
+#print axioms NumenomicsPPL.radVal_mean_zero
+#print axioms NumenomicsPPL.naiveStop_sum_mean_zero
+#print axioms NumenomicsPPL.naiveStop_sampleMean_eq_quarter
+#print axioms NumenomicsPPL.naiveStop_sampleMean_biased
+#print axioms NumenomicsPPL.skewProb_sum_one
+#print axioms NumenomicsPPL.skewVal_mean_zero
+#print axioms NumenomicsPPL.variancePeek_sampleMean_eq
+#print axioms NumenomicsPPL.variancePeek_sampleMean_biased
+#print axioms NumenomicsPPL.pilotSizedHorizon_bounds
+#print axioms NumenomicsPPL.pilotSizedHorizon_pos
+#print axioms NumenomicsPPL.pilotSizedHorizon_meets_target
+#print axioms NumenomicsPPL.pathStepKernel_isMarkov
+#print axioms NumenomicsPPL.markovChainLaw_isProbability
+#print axioms NumenomicsPPL.markovChainLaw_marginal_eq
+#print axioms NumenomicsPPL.markovChainLaw_pathSampleMean_unbiased
+#print axioms NumenomicsPPL.twoPhase_marginal_invariant
+#print axioms NumenomicsPPL.twoPhase_conditional_unbiased
+#print axioms NumenomicsPPL.twoPhase_unconditional_unbiased
+#print axioms NumenomicsPPL.autoTopologyKernel_isMarkov
+#print axioms NumenomicsPPL.autoTopologyKernel_invariant
+#print axioms NumenomicsPPL.autoTopologyKernel_soundRewrite
+#print axioms NumenomicsPPL.autoTopologyKernel_twoPhase_unbiased
+#print axioms NumenomicsPPL.midProductionTopologySwitch_breaks_invariance
+#print axioms NumenomicsPPL.doublingHorizon_pos
+#print axioms NumenomicsPPL.doublingHorizon_mono
+#print axioms NumenomicsPPL.discardAndDouble_conditional_unbiased
+#print axioms NumenomicsPPL.discardAndDouble_unconditional_unbiased
+#print axioms NumenomicsPPL.stopped_process_telescope
+#print axioms NumenomicsPPL.finite_martingale_optional_stopping
+#print axioms NumenomicsPPL.martingale_diff_stopped_sum_zero
+#print axioms NumenomicsPPL.stopped_ratio_bias_covariance_identity
+#print axioms NumenomicsPPL.lockstepProductKernel_isMarkov
+#print axioms NumenomicsPPL.lockstepProductKernel_apply
+#print axioms NumenomicsPPL.lockstepProductKernel_invariant
+#print axioms NumenomicsPPL.lockstepProductKernel_iter_invariant
+#print axioms NumenomicsPPL.lockstepProductKernel_soundRewrite
+#print axioms NumenomicsPPL.lockstepW4_sharedWarmup_invariant
+#print axioms NumenomicsPPL.mamsMn2_stage_weights
+#print axioms NumenomicsPPL.mamsMn2Step_unit_norm
+#print axioms NumenomicsPPL.mamsMn2Step_reversible
+#print axioms NumenomicsPPL.mamsMn2StepLogJac_rev
+#print axioms NumenomicsPPL.mamsMn2StepDeltaH_rev
+#print axioms NumenomicsPPL.mamsMn2Rollout_unit_norm
+#print axioms NumenomicsPPL.mamsMn2Rollout_reversible
+#print axioms NumenomicsPPL.mamsMn2Rollout_lambdaC_reversible
+#print axioms NumenomicsPPL.mamsMn2RolloutLogJac_rev
+#print axioms NumenomicsPPL.mamsMn2RolloutDeltaH_rev
+#print axioms NumenomicsPPL.mamsMn2Rollout_mh_detailed_balance
+#print axioms NumenomicsPPL.mamsMn2Rollout_symGuard_detailed_balance
+#print axioms NumenomicsPPL.withinSuperSS_decomp
+#print axioms NumenomicsPPL.nestedAnova_ss_decomp
+#print axioms NumenomicsPPL.nestedAnova_three_level_ss_decomp
+#print axioms NumenomicsPPL.nestedBSuper_nonneg
+#print axioms NumenomicsPPL.nestedWSuper_nonneg
+#print axioms NumenomicsPPL.nestedRhatSq_ge_one
+#print axioms NumenomicsPPL.nestedRhatSq_eq_one_iff
+#print axioms NumenomicsPPL.nestedRhatSq_gt_one_of_disagree

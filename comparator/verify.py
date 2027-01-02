@@ -1444,6 +1444,7 @@ SPEC_RUNTIME_WEIGHTS: dict[str, int] = {
     "PplV010StructuralPasses.json": 166,
     "PplTridiagonalSsm.json": 135,
     "PplV010OmelyanSymplectic.json": 131,
+    "PplV011TargetEssStopping.json": 120,
     "PplDenseGp.json": 117,
     "SbiPrismSupportBijection.json": 112,
     "SbiPrismChartMixtureFlow.json": 120,

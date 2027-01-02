@@ -181,6 +181,12 @@
       "theorem_count": 55,
       "theorem_names_sha256": "6277f0d8351bf83bd16bc83803fa30a721c027a7cff5803f3028baa839b393b4"
     },
+    "PplV011TargetEssStopping.json": {
+      "module": "NumenomicsPPL.V011TargetEssStopping",
+      "challenge_ref": "local",
+      "theorem_count": 57,
+      "theorem_names_sha256": "b51cc07b0813fc4683e29d346cccf1ddadf292280d611cb7602ccdbd36371763"
+    },
     "PplWoodburyMatVecDot.json": {
       "module": "NumenomicsPPL.WoodburyMatVecDot",
       "challenge_ref": "78f247b7beb690513d7e676e2d596b9e54d38fbb",
