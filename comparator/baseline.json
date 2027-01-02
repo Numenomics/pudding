@@ -183,7 +183,7 @@
     },
     "PplV011TargetEssStopping.json": {
       "module": "NumenomicsPPL.V011TargetEssStopping",
-      "challenge_ref": "local",
+      "challenge_ref": "94ba77b393bb810821c816291a5bcc0a0d4f026a",
       "theorem_count": 57,
       "theorem_names_sha256": "b51cc07b0813fc4683e29d346cccf1ddadf292280d611cb7602ccdbd36371763"
     },
