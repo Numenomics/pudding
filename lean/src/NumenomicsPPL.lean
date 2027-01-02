@@ -36,6 +36,7 @@ import NumenomicsPPL.V011CirculantSkewT
 import NumenomicsPPL.V011ConformalMobius
 import NumenomicsPPL.VacuityWitnesses
 import NumenomicsPPL.V011TargetEssStopping
+import NumenomicsPPL.V011NeuralMcmc
 import NumenomicsPPL.Audit
 
 /-!

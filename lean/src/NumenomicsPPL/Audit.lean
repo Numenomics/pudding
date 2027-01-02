@@ -36,6 +36,7 @@ import NumenomicsPPL.V011CirculantSkewT
 import NumenomicsPPL.V011ConformalMobius
 import NumenomicsPPL.VacuityWitnesses
 import NumenomicsPPL.V011TargetEssStopping
+import NumenomicsPPL.V011NeuralMcmc
 
 /-!
 # NumenomicsPPL axiom audit
@@ -1285,3 +1286,84 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.witness_conformalMobius_D2_volume_preserving
 #print axioms NumenomicsPPL.witness_conformalMobius_D3_roundtrip
 #print axioms NumenomicsPPL.witness_stereographic_studentT_threshold
+
+-- V011NeuralMcmc (H1 EpistemicBarker1NFE, H5a Indep-MTM K-Try Reuse, H4 FreezeGuard & Rotated Householder-HMC)
+#print axioms NumenomicsPPL.householderMat_mulVec
+#print axioms NumenomicsPPL.householderApply_involutive
+#print axioms NumenomicsPPL.householderApply_dotProduct
+#print axioms NumenomicsPPL.householderApply_norm_sq
+#print axioms NumenomicsPPL.householderMat_symm
+#print axioms NumenomicsPPL.householderMat_mul_self
+#print axioms NumenomicsPPL.householderMat_orthogonal
+#print axioms NumenomicsPPL.householderMat_det
+#print axioms NumenomicsPPL.householderMat_abs_det
+#print axioms NumenomicsPPL.householderProdMat_mulVec
+#print axioms NumenomicsPPL.householderProdMat_append
+#print axioms NumenomicsPPL.householderProdMat_transpose
+#print axioms NumenomicsPPL.householderProdMat_orthogonal
+#print axioms NumenomicsPPL.householderProdApply_reverse_inv
+#print axioms NumenomicsPPL.householderProdMat_det
+#print axioms NumenomicsPPL.householderProdMat_abs_det
+#print axioms NumenomicsPPL.householderPrecond_mul_inv
+#print axioms NumenomicsPPL.householderPrecond_inv_mulVec
+#print axioms NumenomicsPPL.householderPrecond_transpose_mulVec
+#print axioms NumenomicsPPL.householderPrecond_cov_eq_and_posDef
+#print axioms NumenomicsPPL.householderPrecond_abs_det_and_logAbsDet
+#print axioms NumenomicsPPL.barker1DPdf_pos
+#print axioms NumenomicsPPL.barker_sigmoid_reflect
+#print axioms NumenomicsPPL.barker1DPdf_integral_eq_one
+#print axioms NumenomicsPPL.barker1DPdf_log_eq
+#print axioms NumenomicsPPL.barker1D_signFlip_expectation
+#print axioms NumenomicsPPL.barkerLocalPdf_pos
+#print axioms NumenomicsPPL.barkerLocalPdf_integral_eq_one
+#print axioms NumenomicsPPL.epistemicGateWeight_bounds
+#print axioms NumenomicsPPL.epistemicMixturePdf_pos
+#print axioms NumenomicsPPL.epistemicMixturePdf_defensive_floor
+#print axioms NumenomicsPPL.epistemicMixturePdf_integral_eq_one
+#print axioms NumenomicsPPL.epistemicMixturePdf_fin_sum_eq_one
+#print axioms NumenomicsPPL.epistemicMixture_mh_detailed_balance
+#print axioms NumenomicsPPL.mhKernel_isMarkov
+#print axioms NumenomicsPPL.mhKernel_integral_detailed_balance
+#print axioms NumenomicsPPL.mhKernel_stationary
+#print axioms NumenomicsPPL.epistemicMixture_mh_soundRewrite
+#print axioms NumenomicsPPL.epistemicMixture_finMhKernel_balance_and_stationary
+#print axioms NumenomicsPPL.epistemicMixture_asymmetric_eps_breaks_balance
+#print axioms NumenomicsPPL.imtm_slot_replacement_sum
+#print axioms NumenomicsPPL.imtm_slot_replacement_pos
+#print axioms NumenomicsPPL.imtm_log_accept_eq
+#print axioms NumenomicsPPL.imtm_selectProb_sum_one
+#print axioms NumenomicsPPL.imtm_accept_bounds
+#print axioms NumenomicsPPL.imtm_swapped_pool_detailed_balance
+#print axioms NumenomicsPPL.imtmFinAcceptFlow_detailed_balance
+#print axioms NumenomicsPPL.imtmFinKernel_balance_and_stationary
+#print axioms NumenomicsPPL.imtmKernel_isMarkov
+#print axioms NumenomicsPPL.imtmKernel_integral_detailed_balance
+#print axioms NumenomicsPPL.imtmKernel_stationary
+#print axioms NumenomicsPPL.imtmKernel_soundRewrite
+#print axioms NumenomicsPPL.imtmAccept_one_eq_imh
+#print axioms NumenomicsPPL.imtmAccept_ge_imh_of_le
+#print axioms NumenomicsPPL.imtm_wrong_reverse_denom_breaks_balance
+#print axioms NumenomicsPPL.rotLeapfrogStep_reversible
+#print axioms NumenomicsPPL.rotLeapfrogRollout_reversible
+#print axioms NumenomicsPPL.rotLeapfrogStep_measurePreserving
+#print axioms NumenomicsPPL.rotLeapfrogRollout_measurePreserving
+#print axioms NumenomicsPPL.rotLeapfrogStep_whitened_conjugacy
+#print axioms NumenomicsPPL.rotLeapfrogRollout_whitened_conjugacy
+#print axioms NumenomicsPPL.rotLeapfrogRollout_whitened_hasFDerivAt_symplectic
+#print axioms NumenomicsPPL.rotLeapfrogRollout_adapted_hasFDerivAt_symplectic
+#print axioms NumenomicsPPL.rotHamiltonian_momFlip
+#print axioms NumenomicsPPL.rotDeltaH_rev
+#print axioms NumenomicsPPL.rotHmc_mh_detailed_balance
+#print axioms NumenomicsPPL.rotHmc_integral_detailed_balance
+#print axioms NumenomicsPPL.rotHmcKernel_isMarkov
+#print axioms NumenomicsPPL.rotHmcKernel_pi_invariant
+#print axioms NumenomicsPPL.rotHmcKernel_soundRewrite
+#print axioms NumenomicsPPL.freezeGuard_conditional_iter_invariant
+#print axioms NumenomicsPPL.freezeGuard_soundRewrite
+#print axioms NumenomicsPPL.freezeGuard_unconditional_invariant
+#print axioms NumenomicsPPL.freezeGuard_observable_unbiased
+#print axioms NumenomicsPPL.freezeGuard_householderHmc_invariant
+#print axioms NumenomicsPPL.postFreezeAdaptationLeakage_breaks_stationarity
+#print axioms NumenomicsPPL.witness_h1_householder_barker_epistemic_mixture
+#print axioms NumenomicsPPL.witness_h5a_indep_mtm
+#print axioms NumenomicsPPL.witness_h4_freezeGuard_rotated_hmc
