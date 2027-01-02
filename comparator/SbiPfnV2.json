@@ -1,0 +1,24 @@
+{
+  "challenge_module": "ComparatorChallenges.SbiPfnV2",
+  "solution_module": "Sbi.Pfn.V2",
+  "theorem_names": [
+    "Cascade.PriorFittedNetworkV2.predictive_mixture_moments_and_affine",
+    "Cascade.PriorFittedNetworkV2.antithetic_orthonormal_cubature_moments",
+    "Cascade.PriorFittedNetworkV2.variance_split_discarded_covariance_bound",
+    "Cascade.PriorFittedNetworkV2.duplicate_latent_independent_emission_gap",
+    "Cascade.PriorFittedNetworkV2.scale_mixture_second_and_fourth_moments",
+    "Cascade.PriorFittedNetworkV2.gaussian_schur_projectivity",
+    "Cascade.PriorFittedNetworkV2.ar1_whitening_and_conditional_covariance",
+    "Cascade.PriorFittedNetworkV2.continuous_rank_coupling_preserves_marginals",
+    "Cascade.PriorFittedNetworkV2.protected_mixture_log_regret_bound",
+    "Cascade.PriorFittedNetworkV2.ar1_covariance_spectral_floor",
+    "Cascade.PriorFittedNetworkV2.polynomial_kernel_psd"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

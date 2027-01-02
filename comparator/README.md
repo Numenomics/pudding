@@ -1,6 +1,6 @@
 # Comparator checks for Cascade, NumenomicsPPL, Sbi, and the referee
 
-The 49 JSON files list 1,353 proved theorem names (104 original Cascade and
+The 52 JSON files list 1,382 proved theorem names (104 original Cascade and
 Referee v2 theorems, 196 Cascade v0.6/v0.6.3 theorems, 27 Cascade v0.7.0
 theorems, 42 on basin evidence, 24 on coordinate symmetries, 2 on windows
 that the draws chose, 23 on children with a scale each, 12 on
@@ -13,10 +13,11 @@ general-metric SPD and palindromic `OmelyanMn2` skipping WALNUTS, 583 across
 `V010MixtureImhSuwaTodo` (22), `V010MamsGuard` (26), `V010EllipticalAsis`
 (34), `BijectorsV010` (83), `TruncCensSoundness` (39), `DistributionsV010`
 (45), `V010StructuralPasses` (55), `KroneckerGpV010` (32), and
-`V010OmelyanSymplectic` (32) — plus 160 across `Sbi` modules —
-`Calibration` (17), `Pfn.Core` (15), `Prism.SupportBijection` (25),
+`V010OmelyanSymplectic` (32) — plus 189 across all standalone `Sbi` modules —
+`Calibration` (17), `Pfn.Core` (15), `Pfn.V2` (11), `Pfn.ArSufficientStats` (12),
+`Pfn.FastRuntimeIdentities` (6), `Prism.SupportBijection` (25),
 `Prism.ChartMixtureFlow` (46), `Prism.StructuredSummary` (16),
-`Prism.StackingAndPriorShift` (17), and `Prism.ExactRuntimeIdentities` (24)). Across the full `lean/src/` audit manifest, these 1,353 pinned theorems sit inside **4,900 audited `lean/src/` declarations** (`Cascade` 3,058, `Foundations` 690, `Sbi` 131 + 61, `NumenomicsPPL` 960; **3,547** outside comparator coverage); alongside `lean/src/`, [`../lean/plan/NumenomicsPlan/Audit.lean`](../lean/plan/NumenomicsPlan/Audit.lean) audits **225 declarations** (`27` `--require-decl`, `91` `plan_validator` fixture checks in `.github/workflows/verify-ppl.yml`, and 6-kernel replay in `.github/workflows/paranoid.yml`), for **5,125** combined audited declarations. Every
+`Prism.StackingAndPriorShift` (17), and `Prism.ExactRuntimeIdentities` (24)). Across the full `lean/src/` audit manifest, these 1,382 pinned theorems sit inside **4,900 audited `lean/src/` declarations** (`Cascade` 3,058, `Foundations` 690, `Sbi` 131 + 61, `NumenomicsPPL` 960; **3,518** outside comparator coverage); alongside `lean/src/`, [`../lean/plan/NumenomicsPlan/Audit.lean`](../lean/plan/NumenomicsPlan/Audit.lean) audits **225 declarations** (`27` `--require-decl`, `91` `plan_validator` fixture checks in `.github/workflows/verify-ppl.yml`, and 6-kernel replay in `.github/workflows/paranoid.yml`), for **5,125** combined audited declarations. Every
 spec pairs a separate statement-only challenge
 module (`ComparatorChallenges.<Name>` under
 [`../lean/challenges/ComparatorChallenges/`](../lean/challenges/ComparatorChallenges/))
@@ -37,16 +38,16 @@ with its proved `solution_module` under `lean/src/`:
 
 In Lean `v4.37.0`:
 
-- **8 of 49** challenge files (`DiscoveryScreen`, `IntraLogSumExpAndTreeV06`,
+- **8 of 52** challenge files (`DiscoveryScreen`, `IntraLogSumExpAndTreeV06`,
   `RefereeRisk`, `SbiPrismChartMixtureFlow`, `SbiPrismExactRuntimeIdentities`,
   `SbiPrismStackingAndPriorShift`, `SbiPrismStructuredSummary`,
   `SbiPrismSupportBijection`) use `module` + `public import` +
   `@[expose] public section`.
-- **5 of 49** (`MultiChartTailBridge`, `MultiDriverCgtt`, `SbiCalibration`,
+- **5 of 52** (`MultiChartTailBridge`, `MultiDriverCgtt`, `SbiCalibration`,
   `SplitHarmonicWindow`, `WalnutsNutsBridge`) use legacy `import` because
   `Cascade.Specs.*` are not yet Lean `module` files (`cannot import non-module
   ... from module`).
-- **36 of 49** (`AdaptiveWalnutsV06`, `AntitheticDefensiveV06`, `BasinEvidence`,
+- **39 of 52** (`AdaptiveWalnutsV06`, `AntitheticDefensiveV06`, `BasinEvidence`,
   `CascadeV070`, `ChildFunnels`, `CoordinateSymmetry`,
   `FactorizedLiftAndFrozenIsV06`, `HiddenMarkov`, `MultiParentFunnelAndBasinV06`,
   `PplAlgRewrite`, `PplBijectorsV010`, `PplDenseGp`, `PplDistributionsV010`,
@@ -55,7 +56,8 @@ In Lean `v4.37.0`:
   `PplTridiagonalSsm`, `PplTruncCensSoundness`, `PplV010EllipticalAsis`,
   `PplV010MamsGuard`, `PplV010MixtureImhSuwaTodo`, `PplV010OmelyanSymplectic`,
   `PplV010StructuralPasses`, `PplWoodburyMatVecDot`, `PrincipledFixesV063`,
-  `SbiPfnCore`, `SchurCollapseV06`, `SelectedWindow`, `SharpTruncatedTvV06`,
+  `SbiPfnArSufficientStats`, `SbiPfnCore`, `SbiPfnFastRuntimeIdentities`,
+  `SbiPfnV2`, `SchurCollapseV06`, `SelectedWindow`, `SharpTruncatedTvV06`,
   `SkippingWalnuts`, `SkippingWalnutsGeneralMetric`, `StraightLine`,
   `StructuralPassAndContractV06`) use
   legacy `import`, either because Lean `v4.37.0` computes a different
@@ -66,7 +68,7 @@ In Lean `v4.37.0`:
   `NumenomicsPPL.*`, `Sbi.*`, or Mathlib modules.
 - **Direct `lake comparator` note for `MultiDriverCgtt.json`, `PplDenseGp.json`,
   `PplHmmMarginal.json`, `PplHoistedGramHsgp.json`, `PplTridiagonalSsm.json`,
-  and `PplWoodburyMatVecDot.json`**: `43/49` specs pass direct comparison against
+  and `PplWoodburyMatVecDot.json`**: `46/52` specs pass direct comparison against
   `ComparatorChallenges.*`. These six specs pass pinned base-ref verification
   (`verify.py`), while direct comparison against `ComparatorChallenges.*` fails
   solely because a `def`'s `Prop` field or theorem statement calls a `private lemma`
@@ -232,6 +234,9 @@ from `"solution_module"`) and is pinned in [`baseline.json`](baseline.json).
 | [`PplV010OmelyanSymplectic.json`](PplV010OmelyanSymplectic.json) | `NumenomicsPPL.V010OmelyanSymplectic` ([source](../lean/src/NumenomicsPPL/V010OmelyanSymplectic.lean)) | 32 | Palindromic 5-stage Omelyan–Mryglod–Folk (`MN2`) integrator momentum-flip time-reversibility, Lebesgue volume preservation, canonical symplectic 2-form preservation (`HasFDerivAt`), and pointwise + phase-space integral Boltzmann skew detailed balance under the symmetric `|ΔH| ≤ B` divergence guard; warmup-only sharpness-gate (`ESS + ASIS` vs `WALNUTS`) stationarity preservation vs state-dependent switching counterexample |
 | [`SbiCalibration.json`](SbiCalibration.json) | `Sbi.Calibration` ([source](../lean/src/Sbi/Calibration.lean)) | 17 | Split conformal calibration order-statistic equivalence, rank bounds, and exchangeable finite-sample coverage; CAP defensive importance sampling weight bounds, unbiased evidence estimation, and second-moment bound; exact square-root allocation law and integer step optimality |
 | [`SbiPfnCore.json`](SbiPfnCore.json) | `Sbi.Pfn.Core` ([source](../lean/src/Sbi/Pfn/Core.lean)) | 15 | Prior-fitted network conditional log-score optimality, set-prediction equivariance, epistemic projectivity and covariance sum, bar-distribution density/CDF/quantile law, partition log-regret, CRPS linear/Lomax wings, positive-affine predictive invariance, dyadic anchor simplex/ticket/rank, integer TV, omitted-family TV, and balanced coupling marginal preservation |
+| [`SbiPfnV2.json`](SbiPfnV2.json) | `Sbi.Pfn.V2` ([source](../lean/src/Sbi/Pfn/V2.lean)) | 11 | Predictive mixture moments and affine equivariance, antithetic orthonormal cubature moments, variance-split discarded covariance bound, duplicate-latent independent emission gap, scale-mixture second/fourth moments, Gaussian Schur projectivity, AR(1) whitening and conditional forecast covariance, continuous rank-coupling marginal preservation, protected mixture log-regret bound, AR(1) covariance spectral floor, and degree-two polynomial kernel PSD |
+| [`SbiPfnArSufficientStats.json`](SbiPfnArSufficientStats.json) | `Sbi.Pfn.ArSufficientStats` ([source](../lean/src/Sbi/Pfn/ArSufficientStats.lean)) | 12 | Stationary AR(1) energy sufficient-statistic telescoping (`Q₀ - 2 ρ Q₁ + ρ² Q₂`) and non-negativity, symmetric Gram/lag-1/interior/combined matrices, exact `O(d²)` quadratic-form expansions of `Q₀`/`Q₁`/`Q₂`/combined AR(1) energy in regression coefficients `β`, and cached diagonal multivariate Student-t log-density equivalence |
+| [`SbiPfnFastRuntimeIdentities.json`](SbiPfnFastRuntimeIdentities.json) | `Sbi.Pfn.FastRuntimeIdentities` ([source](../lean/src/Sbi/Pfn/FastRuntimeIdentities.lean)) | 6 | Closed-form Student-t(`ν = 3`) CDF derivative, symmetry, strict monotonicity, and far-tail `arctan(1/t)` identity; Cauchy (`ν = 1`) CDF derivative and properties; CAP Block CSIR context-masking & caching soundness; and factorized bilinear-input layer forward/backward identities for `TailFlowSbi` |
 | [`SbiPrismSupportBijection.json`](SbiPrismSupportBijection.json) | `Sbi.Prism.SupportBijection` ([source](../lean/src/Sbi/Prism/SupportBijection.lean)) | 25 | Smooth support coordinate `Chart` monotonicity, bijectivity, inverse derivative, and normalized density pushforward; logistic-box, exp-shift, upper-shift, and affine charts with log-Jacobians and stable softplus; clamping non-injectivity, unnormalized truncation bias, raw evidence bias, common-factor cancellation, and Gaussian/chart witnesses |
 | [`SbiPrismChartMixtureFlow.json`](SbiPrismChartMixtureFlow.json) | `Sbi.Prism.ChartMixtureFlow` ([source](../lean/src/Sbi/Prism/ChartMixtureFlow.lean)) | 46 | Gregory–Delbourgo rational-quadratic spline `Bin` positivity, `C¹` smoothness, strict monotonicity, exact quadratic inverse (including `b < 0` root), `C¹` linear tails and wrong-slope counterexample; `logSumExp` shift invariance, softmax gate simplex, normalized mixtures; regularized shrinkage covariance strict SPD, Cholesky determinant, and affine Cholesky whitening bijectivity and log-determinant |
 | [`SbiPrismStructuredSummary.json`](SbiPrismStructuredSummary.json) | `Sbi.Prism.StructuredSummary` ([source](../lean/src/Sbi/Prism/StructuredSummary.lean)) | 16 | Coordinatewise DeepSet++ `countFeatures` positivity, permutation invariance of sample `mean`, `variance`, `std`, `covariance`, and `pool`, variance strict positivity, scale separation and two-moment collision counterexample; positive-gated subpopulation mass, normalized weights, permutation-invariant `gatedMean`, and mirrored choice-conditioned RT separation |

@@ -1,0 +1,19 @@
+{
+  "challenge_module": "ComparatorChallenges.SbiPfnFastRuntimeIdentities",
+  "solution_module": "Sbi.Pfn.FastRuntimeIdentities",
+  "theorem_names": [
+    "Cascade.SbiFastRuntime.student_t3_cdf_deriv",
+    "Cascade.SbiFastRuntime.student_t3_cdf_properties",
+    "Cascade.SbiFastRuntime.student_t3_tail_inv_formula",
+    "Cascade.SbiFastRuntime.student_t1_cdf_properties",
+    "Cascade.SbiFastRuntime.cap_block_csir_context_caching",
+    "Cascade.SbiFastRuntime.tailflow_factorized_ratio_layer"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}
