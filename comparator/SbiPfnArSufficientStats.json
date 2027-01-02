@@ -1,0 +1,25 @@
+{
+  "challenge_module": "ComparatorChallenges.SbiPfnArSufficientStats",
+  "solution_module": "Sbi.Pfn.ArSufficientStats",
+  "theorem_names": [
+    "Cascade.ArSufficientStats.ar1_Q2_eq_sub",
+    "Cascade.ArSufficientStats.ar1_energy_sufficient_stats",
+    "Cascade.ArSufficientStats.ar1_energy_nonneg",
+    "Cascade.ArSufficientStats.gramMat_isSymm",
+    "Cascade.ArSufficientStats.lag1SymMat_isSymm",
+    "Cascade.ArSufficientStats.innerGramMat_isSymm",
+    "Cascade.ArSufficientStats.ar1_Q0_quadratic_expansion",
+    "Cascade.ArSufficientStats.ar1_Q1_quadratic_expansion",
+    "Cascade.ArSufficientStats.ar1_Q2_quadratic_expansion",
+    "Cascade.ArSufficientStats.ar1CombinedMat_isSymm",
+    "Cascade.ArSufficientStats.ar1_energy_quadratic_form",
+    "Cascade.ArSufficientStats.student_t_cached_log_prob_eq"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}
