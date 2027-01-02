@@ -71,17 +71,21 @@ COMPARATOR_DIR = ROOT / "comparator"
 LEAN_DIR = ROOT / "lean"
 CHALLENGES_DIR = LEAN_DIR / "challenges" / "ComparatorChallenges"
 BASELINE_PATH = COMPARATOR_DIR / "baseline.json"
+MIGRATION_LEDGER_PATH = COMPARATOR_DIR / "ledger" / "migration_ledger.json"
 AUDIT_PATH = LEAN_DIR / "src" / "Cascade" / "Audit.lean"
+
+NON_SPEC_JSON_FILES = frozenset({"baseline.json"})
 
 
 def configure_paths(root: pathlib.Path) -> None:
     """Point module-level repo paths at ``root`` (supports trusted-gate execution and tests)."""
-    global ROOT, COMPARATOR_DIR, LEAN_DIR, CHALLENGES_DIR, BASELINE_PATH, AUDIT_PATH
+    global ROOT, COMPARATOR_DIR, LEAN_DIR, CHALLENGES_DIR, BASELINE_PATH, MIGRATION_LEDGER_PATH, AUDIT_PATH
     ROOT = root.resolve()
     COMPARATOR_DIR = ROOT / "comparator"
     LEAN_DIR = ROOT / "lean"
     CHALLENGES_DIR = LEAN_DIR / "challenges" / "ComparatorChallenges"
     BASELINE_PATH = COMPARATOR_DIR / "baseline.json"
+    MIGRATION_LEDGER_PATH = COMPARATOR_DIR / "ledger" / "migration_ledger.json"
     AUDIT_PATH = LEAN_DIR / "src" / "Cascade" / "Audit.lean"
 
 
@@ -107,6 +111,25 @@ AUDIT_REPLAY_TARGETS: dict[str, tuple[list[str], list[str]]] = {
     "NumenomicsPPL": (["NumenomicsPPL"], ["lean/src/NumenomicsPPL/Audit.lean"]),
     "NumenomicsPlan": (["NumenomicsPlan"], ["lean/plan/NumenomicsPlan/Audit.lean"]),
 }
+
+# Domain sub-targets partitioning `lean/src/Cascade/Audit.lean` (zero overlap, zero omission).
+CASCADE_AUDIT_NAMED_DOMAINS: tuple[str, ...] = (
+    "Kernels",
+    "Transforms",
+    "Bridges",
+    "Certificates",
+    "Metrics",
+)
+CASCADE_AUDIT_OTHER_DOMAINS: tuple[str, ...] = (
+    "Shells",
+    "Specs",
+)
+CASCADE_AUDIT_SUBTARGETS: tuple[str, ...] = tuple(
+    f"Cascade.{domain}" for domain in (*CASCADE_AUDIT_NAMED_DOMAINS, "Other")
+)
+ALL_AUDIT_REPLAY_TARGETS: tuple[str, ...] = tuple(
+    sorted((*AUDIT_REPLAY_TARGETS.keys(), *CASCADE_AUDIT_SUBTARGETS))
+)
 
 # Source directory under `lean/` for each audited library target.
 AUDIT_TARGET_SRC_DIRS: dict[str, str] = {
@@ -1041,28 +1064,522 @@ def _git_show_text_strict(ref: str, rel_path: str) -> str | None:
     return show_proc.stdout
 
 
-def validate_audit_shrinkage(base_sha: str) -> None:
-    """Fail closed if any `#print axioms` declaration in any `*Audit.lean` was dropped vs ``base_sha``."""
+def _known_audit_rel_paths() -> frozenset[str]:
+    return frozenset(
+        rel_path
+        for _, (_, audit_rel_paths) in AUDIT_REPLAY_TARGETS.items()
+        for rel_path in audit_rel_paths
+    )
+
+
+def _is_valid_spec_filename(name: Any) -> bool:
+    return (
+        isinstance(name, str)
+        and bool(name)
+        and name.endswith(".json")
+        and "/" not in name
+        and "\\" not in name
+        and ".." not in name
+        and pathlib.Path(name).name == name
+        and name not in NON_SPEC_JSON_FILES
+    )
+
+
+def _is_valid_dotted_module(mod: Any) -> bool:
+    if not isinstance(mod, str) or not mod:
+        return False
+    parts = mod.split(".")
+    return all(_is_plain_lean_ident_segment(part) for part in parts)
+
+
+def empty_migration_ledger() -> dict[str, Any]:
+    return {
+        "schema_version": 1,
+        "base_sha": "",
+        "module_moves": [],
+        "audit_moves": [],
+        "authorized_prunes": [],
+        "authorized_spec_prunes": [],
+    }
+
+
+def ledger_is_active(ledger: dict[str, Any]) -> bool:
+    return bool(
+        ledger.get("module_moves")
+        or ledger.get("audit_moves")
+        or ledger.get("authorized_prunes")
+        or ledger.get("authorized_spec_prunes")
+    )
+
+
+def validate_migration_ledger_schema(
+    raw: Any, source: str = "comparator/ledger/migration_ledger.json"
+) -> dict[str, Any]:
+    """Validate and normalize ``comparator/ledger/migration_ledger.json`` strictly (fail closed)."""
+    if not isinstance(raw, dict):
+        raise RuntimeError(f"{source}: top-level JSON must be an object")
+
+    required_keys = {
+        "schema_version",
+        "base_sha",
+        "module_moves",
+        "audit_moves",
+        "authorized_prunes",
+    }
+    allowed_keys = required_keys | {"authorized_spec_prunes"}
+    missing_keys = sorted(required_keys - set(raw.keys()))
+    if missing_keys:
+        raise RuntimeError(f"{source}: missing required key(s): {missing_keys}")
+    extra_keys = sorted(set(raw.keys()) - allowed_keys)
+    if extra_keys:
+        raise RuntimeError(f"{source}: unexpected key(s): {extra_keys}")
+
+    schema_ver = raw.get("schema_version")
+    if isinstance(schema_ver, bool) or schema_ver != 1:
+        raise RuntimeError(f"{source}: unsupported schema_version {schema_ver!r}")
+
+    base_sha = raw.get("base_sha")
+    if not isinstance(base_sha, str):
+        raise RuntimeError(f"{source}: base_sha must be a string, got {type(base_sha).__name__}")
+
+    module_moves = raw.get("module_moves")
+    audit_moves = raw.get("audit_moves")
+    authorized_prunes = raw.get("authorized_prunes")
+    authorized_spec_prunes = raw.get("authorized_spec_prunes", [])
+
+    for field_name, val in (
+        ("module_moves", module_moves),
+        ("audit_moves", audit_moves),
+        ("authorized_prunes", authorized_prunes),
+        ("authorized_spec_prunes", authorized_spec_prunes),
+    ):
+        if not isinstance(val, list):
+            raise RuntimeError(f"{source}: '{field_name}' must be a list")
+
+    known_audits = _known_audit_rel_paths()
+
+    seen_old_specs: set[str] = set()
+    seen_new_specs: set[str] = set()
+    norm_module_moves: list[dict[str, Any]] = []
+    for idx, entry in enumerate(module_moves):
+        if not isinstance(entry, dict):
+            raise RuntimeError(f"{source}: module_moves[{idx}] must be an object")
+        req = {"old_spec", "new_spec", "old_module", "new_module"}
+        allowed = req | {"theorem_renames"}
+        if not req.issubset(entry.keys()):
+            raise RuntimeError(
+                f"{source}: module_moves[{idx}] missing key(s): {sorted(req - set(entry.keys()))}"
+            )
+        if not set(entry.keys()).issubset(allowed):
+            raise RuntimeError(
+                f"{source}: module_moves[{idx}] unexpected key(s): {sorted(set(entry.keys()) - allowed)}"
+            )
+        old_spec = entry["old_spec"]
+        new_spec = entry["new_spec"]
+        old_module = entry["old_module"]
+        new_module = entry["new_module"]
+        if not _is_valid_spec_filename(old_spec):
+            raise RuntimeError(f"{source}: module_moves[{idx}].old_spec invalid: {old_spec!r}")
+        if not _is_valid_spec_filename(new_spec):
+            raise RuntimeError(f"{source}: module_moves[{idx}].new_spec invalid: {new_spec!r}")
+        if not _is_valid_dotted_module(old_module):
+            raise RuntimeError(f"{source}: module_moves[{idx}].old_module invalid: {old_module!r}")
+        if not _is_valid_dotted_module(new_module):
+            raise RuntimeError(f"{source}: module_moves[{idx}].new_module invalid: {new_module!r}")
+        if old_spec in seen_old_specs:
+            raise RuntimeError(f"{source}: duplicate module_moves old_spec {old_spec!r}")
+        if new_spec in seen_new_specs:
+            raise RuntimeError(f"{source}: duplicate module_moves new_spec {new_spec!r}")
+        seen_old_specs.add(old_spec)
+        seen_new_specs.add(new_spec)
+
+        raw_renames = entry.get("theorem_renames", {})
+        if not isinstance(raw_renames, dict):
+            raise RuntimeError(f"{source}: module_moves[{idx}].theorem_renames must be an object")
+        renames: dict[str, str] = {}
+        seen_targets: set[str] = set()
+        for k, v in raw_renames.items():
+            if not isinstance(k, str) or not k.strip() or not isinstance(v, str) or not v.strip():
+                raise RuntimeError(
+                    f"{source}: module_moves[{idx}].theorem_renames entries must map non-empty strings"
+                )
+            if v in seen_targets:
+                raise RuntimeError(
+                    f"{source}: module_moves[{idx}].theorem_renames maps multiple theorems to {v!r}"
+                )
+            seen_targets.add(v)
+            renames[k] = v
+
+        norm_module_moves.append(
+            {
+                "old_spec": old_spec,
+                "new_spec": new_spec,
+                "old_module": old_module,
+                "new_module": new_module,
+                "theorem_renames": renames,
+            }
+        )
+
+    claimed_audit_decls: dict[str, set[str]] = {}
+    norm_audit_moves: list[dict[str, Any]] = []
+    for idx, entry in enumerate(audit_moves):
+        if not isinstance(entry, dict):
+            raise RuntimeError(f"{source}: audit_moves[{idx}] must be an object")
+        req = {"old_audit", "new_audit", "decls"}
+        if set(entry.keys()) != req:
+            raise RuntimeError(
+                f"{source}: audit_moves[{idx}] must have exact keys {sorted(req)}, got {sorted(entry.keys())}"
+            )
+        old_audit = entry["old_audit"]
+        new_audit = entry["new_audit"]
+        decls = entry["decls"]
+        if not isinstance(old_audit, str) or old_audit not in known_audits:
+            raise RuntimeError(
+                f"{source}: audit_moves[{idx}].old_audit unknown: {old_audit!r}"
+            )
+        if not isinstance(new_audit, str) or new_audit not in known_audits:
+            raise RuntimeError(
+                f"{source}: audit_moves[{idx}].new_audit unknown: {new_audit!r}"
+            )
+        if old_audit == new_audit:
+            raise RuntimeError(
+                f"{source}: audit_moves[{idx}] old_audit and new_audit must differ ({old_audit!r})"
+            )
+        if not isinstance(decls, list) or not decls or not all(isinstance(d, str) and d.strip() for d in decls):
+            raise RuntimeError(
+                f"{source}: audit_moves[{idx}].decls must be a non-empty list of non-empty strings"
+            )
+        if len(decls) != len(set(decls)):
+            raise RuntimeError(f"{source}: audit_moves[{idx}].decls contains duplicate entries")
+        claimed = claimed_audit_decls.setdefault(old_audit, set())
+        overlap = sorted(claimed & set(decls))
+        if overlap:
+            raise RuntimeError(
+                f"{source}: audit_moves[{idx}] duplicates decl(s) from {old_audit}: {overlap}"
+            )
+        claimed.update(decls)
+        norm_audit_moves.append(
+            {"old_audit": old_audit, "new_audit": new_audit, "decls": list(decls)}
+        )
+
+    norm_prunes: list[dict[str, Any]] = []
+    for idx, entry in enumerate(authorized_prunes):
+        if not isinstance(entry, dict):
+            raise RuntimeError(f"{source}: authorized_prunes[{idx}] must be an object")
+        req = {"audit", "decls", "reason"}
+        if set(entry.keys()) != req:
+            raise RuntimeError(
+                f"{source}: authorized_prunes[{idx}] must have exact keys {sorted(req)}, got {sorted(entry.keys())}"
+            )
+        audit = entry["audit"]
+        decls = entry["decls"]
+        reason = entry["reason"]
+        if not isinstance(audit, str) or audit not in known_audits:
+            raise RuntimeError(
+                f"{source}: authorized_prunes[{idx}].audit unknown: {audit!r}"
+            )
+        if not isinstance(decls, list) or not decls or not all(isinstance(d, str) and d.strip() for d in decls):
+            raise RuntimeError(
+                f"{source}: authorized_prunes[{idx}].decls must be a non-empty list of non-empty strings"
+            )
+        if len(decls) != len(set(decls)):
+            raise RuntimeError(
+                f"{source}: authorized_prunes[{idx}].decls contains duplicate entries"
+            )
+        if not isinstance(reason, str) or not reason.strip():
+            raise RuntimeError(
+                f"{source}: authorized_prunes[{idx}].reason must be a non-empty string"
+            )
+        claimed = claimed_audit_decls.setdefault(audit, set())
+        overlap = sorted(claimed & set(decls))
+        if overlap:
+            raise RuntimeError(
+                f"{source}: authorized_prunes[{idx}] overlaps previously claimed decl(s) in {audit}: {overlap}"
+            )
+        claimed.update(decls)
+        norm_prunes.append({"audit": audit, "decls": list(decls), "reason": reason})
+
+    seen_pruned_specs: set[str] = set()
+    norm_spec_prunes: list[dict[str, Any]] = []
+    for idx, entry in enumerate(authorized_spec_prunes):
+        if not isinstance(entry, dict):
+            raise RuntimeError(f"{source}: authorized_spec_prunes[{idx}] must be an object")
+        req = {"spec", "reason"}
+        if set(entry.keys()) != req:
+            raise RuntimeError(
+                f"{source}: authorized_spec_prunes[{idx}] must have exact keys {sorted(req)}, got {sorted(entry.keys())}"
+            )
+        spec_name = entry["spec"]
+        reason = entry["reason"]
+        if not _is_valid_spec_filename(spec_name):
+            raise RuntimeError(
+                f"{source}: authorized_spec_prunes[{idx}].spec invalid: {spec_name!r}"
+            )
+        if not isinstance(reason, str) or not reason.strip():
+            raise RuntimeError(
+                f"{source}: authorized_spec_prunes[{idx}].reason must be a non-empty string"
+            )
+        if spec_name in seen_pruned_specs:
+            raise RuntimeError(
+                f"{source}: duplicate authorized_spec_prunes entry for {spec_name!r}"
+            )
+        if spec_name in seen_old_specs or spec_name in seen_new_specs:
+            raise RuntimeError(
+                f"{source}: spec {spec_name!r} cannot appear in both module_moves and authorized_spec_prunes"
+            )
+        seen_pruned_specs.add(spec_name)
+        norm_spec_prunes.append({"spec": spec_name, "reason": reason})
+
+    return {
+        "schema_version": 1,
+        "base_sha": base_sha,
+        "module_moves": norm_module_moves,
+        "audit_moves": norm_audit_moves,
+        "authorized_prunes": norm_prunes,
+        "authorized_spec_prunes": norm_spec_prunes,
+    }
+
+
+def load_migration_ledger(path: pathlib.Path | None = None) -> dict[str, Any]:
+    """Load and schema-validate ``comparator/ledger/migration_ledger.json`` (returns empty ledger if absent)."""
+    ledger_path = path if path is not None else MIGRATION_LEDGER_PATH
+    if ledger_path.parent.is_symlink() or ledger_path.is_symlink():
+        raise RuntimeError(
+            f"Symlink migration ledger is forbidden: {ledger_path}"
+        )
+    if not ledger_path.is_file():
+        return empty_migration_ledger()
+    try:
+        raw = json.loads(ledger_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"comparator/ledger/migration_ledger.json: invalid JSON ({exc})") from exc
+    return validate_migration_ledger_schema(raw, source="comparator/ledger/migration_ledger.json")
+
+
+def validate_migration_ledger(
+    ledger: dict[str, Any],
+    *,
+    base_sha: str | None,
+    explicit_base_ref: bool,
+    forbid_active_migration: bool = False,
+) -> dict[str, Any]:
+    """Enforce single-use ``base_sha`` binding and ``--forbid-active-migration`` on the ledger."""
+    norm = validate_migration_ledger_schema(ledger)
+    active = ledger_is_active(norm)
+    if forbid_active_migration and active:
+        raise RuntimeError(
+            "comparator/ledger/migration_ledger.json: active migration entries are forbidden "
+            "(--forbid-active-migration)"
+        )
+    if active:
+        if not explicit_base_ref or not base_sha:
+            raise RuntimeError(
+                "comparator/ledger/migration_ledger.json: active migration entries require an explicit "
+                "--base-ref whose resolved commit SHA matches ledger base_sha"
+            )
+        if not norm["base_sha"] or norm["base_sha"] != base_sha:
+            raise RuntimeError(
+                f"comparator/ledger/migration_ledger.json: base_sha mismatch "
+                f"(ledger={norm['base_sha']!r}, resolved --base-ref={base_sha!r})"
+            )
+    return norm
+
+
+def resolve_module_move_overrides(
+    migration_ledger: dict[str, Any] | None,
+    trusted_baseline: dict[str, Any],
+    base_sha: str,
+) -> dict[str, tuple[str, dict[str, Any]]]:
+    """Map ``new_spec -> (old_spec, base_old_spec_json)`` for validated ``module_moves`` entries."""
+    if not migration_ledger or not migration_ledger.get("module_moves"):
+        return {}
+    overrides: dict[str, tuple[str, dict[str, Any]]] = {}
+    baseline_specs: dict[str, dict[str, Any]] = trusted_baseline["specs"]
+    for move in migration_ledger["module_moves"]:
+        old_spec = move["old_spec"]
+        new_spec = move["new_spec"]
+        old_module = move["old_module"]
+        if old_spec not in baseline_specs:
+            raise RuntimeError(
+                f"module_moves: old_spec {old_spec!r} is not pinned in trusted baseline"
+            )
+        pin = baseline_specs[old_spec]
+        if pin["module"] != old_module:
+            raise RuntimeError(
+                f"module_moves: old_module {old_module!r} for {old_spec!r} does not match "
+                f"pinned baseline module {pin['module']!r}"
+            )
+        base_old_spec = git_show_json(base_sha, f"comparator/{old_spec}")
+        if not isinstance(base_old_spec, dict):
+            raise RuntimeError(
+                f"module_moves: unable to load comparator/{old_spec} at {base_sha[:12]}"
+            )
+        old_thms = base_old_spec.get("theorem_names")
+        if (
+            base_old_spec.get("solution_module") != old_module
+            or not isinstance(old_thms, list)
+            or len(old_thms) != pin["theorem_count"]
+            or sha256_names(old_thms) != pin["theorem_names_sha256"]
+        ):
+            raise RuntimeError(
+                f"module_moves: comparator/{old_spec} at {base_sha[:12]} does not match trusted baseline pin"
+            )
+        overrides[new_spec] = (old_spec, base_old_spec)
+    return overrides
+
+
+def validate_audit_shrinkage(
+    base_sha: str,
+    *,
+    migration_ledger: dict[str, Any] | None = None,
+) -> None:
+    """Fail closed if any `#print axioms` declaration in any `*Audit.lean` was dropped vs ``base_sha``.
+
+    When an active, ``base_sha``-bound ``migration_ledger`` is provided:
+    - ``audit_moves`` permits moving enumerated declarations from ``old_audit`` to ``new_audit``
+      only if every moved declaration is present in ``new_audit`` at HEAD.
+    - ``authorized_prunes`` permits dropping only the exact enumerated declarations from
+      ``audit`` when ``reason`` is non-empty; any unlisted drop still fails closed.
+    - ``module_moves[].theorem_renames`` permits retiring an old theorem name from its source
+      library audit only when the renamed target theorem is present in the destination library
+      audit at HEAD.
+    """
+    ledger = (
+        validate_migration_ledger(
+            migration_ledger,
+            base_sha=base_sha,
+            explicit_base_ref=True,
+        )
+        if migration_ledger is not None
+        else empty_migration_ledger()
+    )
+
     errors: list[str] = []
+    base_decls_by_audit: dict[str, set[str] | None] = {}
+    head_decls_by_audit: dict[str, set[str] | None] = {}
+
     for _, (_, audit_rel_paths) in AUDIT_REPLAY_TARGETS.items():
         for rel_path in audit_rel_paths:
             base_text = _git_show_text_strict(base_sha, rel_path)
-            if base_text is None:
-                continue
-            base_decls = set(_parse_print_axioms_from_tokens(base_text))
+            base_decls_by_audit[rel_path] = (
+                set(_parse_print_axioms_from_tokens(base_text))
+                if base_text is not None
+                else None
+            )
             head_path = ROOT / rel_path
-            if not head_path.is_file():
+            if head_path.is_file():
+                head_decls_by_audit[rel_path] = load_audited_theorems(head_path)
+            else:
+                head_decls_by_audit[rel_path] = None
+
+    exempt_from_audit: dict[str, set[str]] = {rel: set() for rel in base_decls_by_audit}
+
+    # 1. Cross-audit conservation for `audit_moves`.
+    for move in ledger["audit_moves"]:
+        old_audit = move["old_audit"]
+        new_audit = move["new_audit"]
+        decls = move["decls"]
+        old_base = base_decls_by_audit.get(old_audit)
+        if old_base is None:
+            errors.append(
+                f"audit_moves: old_audit {old_audit} did not exist at {base_sha[:12]}"
+            )
+            continue
+        not_in_base = sorted(set(decls) - old_base)
+        if not_in_base:
+            errors.append(
+                f"audit_moves: declaration(s) not present in {old_audit} at {base_sha[:12]}: "
+                f"{not_in_base[:20]}"
+            )
+        new_head = head_decls_by_audit.get(new_audit)
+        if new_head is None:
+            errors.append(
+                f"audit_moves: destination audit {new_audit} does not exist at HEAD"
+            )
+            continue
+        missing_in_new = sorted(set(decls) - new_head)
+        if missing_in_new:
+            errors.append(
+                f"audit_moves: {len(missing_in_new)} moved declaration(s) missing from "
+                f"{new_audit} at HEAD (1-for-1 conservation violated): {missing_in_new[:20]}"
+            )
+            continue
+        if not not_in_base:
+            exempt_from_audit[old_audit].update(decls)
+
+    # 2. Explicit `authorized_prunes` (SHA-bound + non-empty reason already verified).
+    for prune in ledger["authorized_prunes"]:
+        audit = prune["audit"]
+        decls = prune["decls"]
+        audit_base = base_decls_by_audit.get(audit)
+        if audit_base is None:
+            errors.append(
+                f"authorized_prunes: audit {audit} did not exist at {base_sha[:12]}"
+            )
+            continue
+        not_in_base = sorted(set(decls) - audit_base)
+        if not_in_base:
+            errors.append(
+                f"authorized_prunes: declaration(s) not present in {audit} at {base_sha[:12]}: "
+                f"{not_in_base[:20]}"
+            )
+            continue
+        exempt_from_audit[audit].update(decls)
+
+    # 3. 1-for-1 conservation for `module_moves[].theorem_renames`.
+    for move in ledger["module_moves"]:
+        renames = move.get("theorem_renames") or {}
+        if not renames:
+            continue
+        old_lib = move["old_module"].split(".", 1)[0]
+        new_lib = move["new_module"].split(".", 1)[0]
+        if old_lib not in AUDIT_REPLAY_TARGETS:
+            errors.append(
+                f"module_moves ({move['old_spec']} -> {move['new_spec']}): old_module library "
+                f"{old_lib!r} is not in AUDIT_REPLAY_TARGETS ({sorted(AUDIT_REPLAY_TARGETS)})"
+            )
+            continue
+        if new_lib not in AUDIT_REPLAY_TARGETS:
+            errors.append(
+                f"module_moves ({move['old_spec']} -> {move['new_spec']}): new_module library "
+                f"{new_lib!r} is not in AUDIT_REPLAY_TARGETS ({sorted(AUDIT_REPLAY_TARGETS)})"
+            )
+            continue
+        new_lib_head: set[str] = set()
+        for rel in AUDIT_REPLAY_TARGETS[new_lib][1]:
+            if head_decls_by_audit.get(rel):
+                new_lib_head.update(head_decls_by_audit[rel] or set())
+        for old_thm, new_thm in sorted(renames.items()):
+            if new_thm not in new_lib_head:
                 errors.append(
-                    f"{rel_path}: audit file deleted (had {len(base_decls)} declarations at {base_sha[:12]})"
+                    f"module_moves ({move['old_spec']} -> {move['new_spec']}): renamed theorem "
+                    f"{new_thm!r} missing from {new_lib} audit at HEAD"
                 )
                 continue
-            head_decls = load_audited_theorems(head_path)
-            dropped = sorted(base_decls - head_decls)
-            if dropped:
+            for old_rel in AUDIT_REPLAY_TARGETS[old_lib][1]:
+                old_base = base_decls_by_audit.get(old_rel)
+                if old_base is not None and old_thm in old_base:
+                    exempt_from_audit[old_rel].add(old_thm)
+
+    for rel_path, base_decls in base_decls_by_audit.items():
+        if base_decls is None:
+            continue
+        head_decls = head_decls_by_audit[rel_path]
+        exempt = exempt_from_audit[rel_path]
+        if head_decls is None:
+            unaccounted = sorted(base_decls - exempt)
+            if unaccounted:
                 errors.append(
-                    f"{rel_path}: audit shrinkage — {len(dropped)} `#print axioms` declaration(s) "
-                    f"dropped vs {base_sha[:12]}: {dropped[:20]}"
+                    f"{rel_path}: audit file deleted (had {len(unaccounted)} unaccounted "
+                    f"declaration(s) at {base_sha[:12]})"
                 )
+            continue
+        dropped = sorted(base_decls - head_decls - exempt)
+        if dropped:
+            errors.append(
+                f"{rel_path}: audit shrinkage — {len(dropped)} `#print axioms` declaration(s) "
+                f"dropped vs {base_sha[:12]}: {dropped[:20]}"
+            )
     if errors:
         msg = "\n".join(f"  - {e}" for e in errors)
         raise RuntimeError(f"Audit shrinkage check failed:\n{msg}")
@@ -1071,7 +1588,7 @@ def validate_audit_shrinkage(base_sha: str) -> None:
 def load_local_specs() -> dict[str, dict[str, Any]]:
     specs: dict[str, dict[str, Any]] = {}
     for path in sorted(COMPARATOR_DIR.glob("*.json")):
-        if path.name == "baseline.json":
+        if path.name in NON_SPEC_JSON_FILES:
             continue
         specs[path.name] = json.loads(path.read_text(encoding="utf-8"))
     if not specs:
@@ -1131,18 +1648,25 @@ def effective_spec_challenge_ref(
     local_baseline: dict[str, Any],
     base_sha: str,
     explicit_base_ref: bool,
+    *,
+    move_by_new_spec: dict[str, Any] | None = None,
 ) -> str:
     """Resolve the challenge source for ``name`` (a git commit SHA or ``"local"``).
 
-    - When ``--base-ref`` is given and ``name`` is already in ``trusted_baseline``
-      OR its challenge/spec file already exists at ``base_sha``, ALWAYS export
-      from ``base_sha`` (even if a legacy baseline entry said ``"local"``), so a
-      PR can never co-edit a pinned challenge statement and its proof.
+    - When ``--base-ref`` is given and ``name`` is already in ``trusted_baseline``,
+      is the destination of a ``module_moves`` entry, OR its challenge/spec file
+      already exists at ``base_sha``, ALWAYS export from ``base_sha`` (even if a
+      legacy baseline entry said ``"local"``), so a PR can never co-edit a pinned
+      challenge statement and its proof.
     - ``"local"`` is only permitted for brand-new specs that do not yet exist at
       ``--base-ref`` (or local pre-merge runs without ``--base-ref``).
     """
     if explicit_base_ref:
-        if name in trusted_baseline["specs"] or challenge_exists_at_ref(base_sha, name):
+        if (
+            name in trusted_baseline["specs"]
+            or (move_by_new_spec is not None and name in move_by_new_spec)
+            or challenge_exists_at_ref(base_sha, name)
+        ):
             return base_sha
 
     pin = local_baseline["specs"].get(name, {})
@@ -1161,13 +1685,121 @@ def validate_specs(
     *,
     explicit_base_ref: bool = False,
     forbid_local_pins: bool = False,
+    migration_ledger: dict[str, Any] | None = None,
+    forbid_active_migration: bool = False,
 ) -> None:
     errors: list[str] = []
+
+    ledger = (
+        validate_migration_ledger(
+            migration_ledger,
+            base_sha=base_sha,
+            explicit_base_ref=explicit_base_ref,
+            forbid_active_migration=forbid_active_migration,
+        )
+        if migration_ledger is not None
+        else empty_migration_ledger()
+    )
 
     baseline_specs: dict[str, dict[str, Any]] = trusted_baseline["specs"]
     local_baseline_specs: dict[str, dict[str, Any]] = local_baseline["specs"]
 
+    moves_by_old: dict[str, dict[str, Any]] = {}
+    moves_by_new: dict[str, dict[str, Any]] = {}
+    move_base_old_specs: dict[str, dict[str, Any]] = {}
+    for move in ledger["module_moves"]:
+        old_spec = move["old_spec"]
+        new_spec = move["new_spec"]
+        old_module = move["old_module"]
+        new_module = move["new_module"]
+        moves_by_old[old_spec] = move
+        moves_by_new[new_spec] = move
+
+        if old_spec not in baseline_specs:
+            errors.append(
+                f"module_moves: old_spec {old_spec!r} is not pinned in trusted baseline"
+            )
+            continue
+        pin = baseline_specs[old_spec]
+        if pin["module"] != old_module:
+            errors.append(
+                f"module_moves: old_module {old_module!r} for {old_spec!r} does not match "
+                f"pinned baseline module {pin['module']!r}"
+            )
+        base_old_spec = git_show_json(base_sha, f"comparator/{old_spec}")
+        if not isinstance(base_old_spec, dict):
+            errors.append(
+                f"module_moves: unable to load comparator/{old_spec} at {base_sha[:12]}"
+            )
+            continue
+        old_thms = base_old_spec.get("theorem_names")
+        if (
+            base_old_spec.get("solution_module") != old_module
+            or not isinstance(old_thms, list)
+            or len(old_thms) != pin["theorem_count"]
+            or sha256_names(old_thms) != pin["theorem_names_sha256"]
+        ):
+            errors.append(
+                f"module_moves: comparator/{old_spec} at {base_sha[:12]} does not match trusted baseline pin"
+            )
+            continue
+        move_base_old_specs[new_spec] = base_old_spec
+
+        if new_spec != old_spec:
+            if new_spec in baseline_specs:
+                errors.append(
+                    f"module_moves: new_spec {new_spec!r} already exists in trusted baseline"
+                )
+            if old_spec in specs:
+                errors.append(
+                    f"module_moves: old_spec {old_spec!r} still exists in comparator/ after move to {new_spec!r}"
+                )
+            if old_spec in local_baseline_specs:
+                errors.append(
+                    f"module_moves: old_spec {old_spec!r} still exists in comparator/baseline.json after move to {new_spec!r}"
+                )
+            old_chal = CHALLENGES_DIR / f"{pathlib.Path(old_spec).stem}.lean"
+            if old_chal.exists():
+                errors.append(
+                    f"module_moves: old challenge file {old_chal.relative_to(ROOT)} still exists after move to {new_spec!r}"
+                )
+        if new_spec not in specs:
+            errors.append(
+                f"module_moves: new_spec {new_spec!r} is missing from comparator/"
+            )
+        if new_spec not in local_baseline_specs:
+            errors.append(
+                f"module_moves: new_spec {new_spec!r} is missing from comparator/baseline.json"
+            )
+
+    authorized_pruned_specs: set[str] = set()
+    for prune in ledger["authorized_spec_prunes"]:
+        spec_name = prune["spec"]
+        if spec_name not in baseline_specs:
+            errors.append(
+                f"authorized_spec_prunes: {spec_name!r} is not pinned in trusted baseline"
+            )
+            continue
+        authorized_pruned_specs.add(spec_name)
+        if spec_name in specs:
+            errors.append(
+                f"authorized_spec_prunes: {spec_name!r} still exists in comparator/"
+            )
+        if spec_name in local_baseline_specs:
+            errors.append(
+                f"authorized_spec_prunes: {spec_name!r} still exists in comparator/baseline.json"
+            )
+        pruned_chal = CHALLENGES_DIR / f"{pathlib.Path(spec_name).stem}.lean"
+        if pruned_chal.exists():
+            errors.append(
+                f"authorized_spec_prunes: challenge file {pruned_chal.relative_to(ROOT)} still exists"
+            )
+
     for name in sorted(baseline_specs):
+        if name in authorized_pruned_specs:
+            continue
+        if name in moves_by_old and moves_by_old[name]["new_spec"] != name:
+            continue
         if name not in specs:
             errors.append(f"{name}: missing from comparator/ (pinned by trusted baseline)")
         if name not in local_baseline_specs:
@@ -1289,7 +1921,57 @@ def validate_specs(
         if missing_audit:
             errors.append(f"{name}: theorems missing from {audit_label}: {missing_audit}")
 
-        if name in baseline_specs:
+        if name in moves_by_new:
+            move = moves_by_new[name]
+            old_spec = move["old_spec"]
+            if sol != move["new_module"]:
+                errors.append(
+                    f"{name}: solution_module {sol!r} does not match module_moves.new_module {move['new_module']!r}"
+                )
+            base_old_spec = move_base_old_specs.get(name)
+            if base_old_spec is not None:
+                old_thms: list[str] = base_old_spec["theorem_names"]
+                renames: dict[str, str] = move.get("theorem_renames", {})
+                unknown_rename_keys = sorted(set(renames.keys()) - set(old_thms))
+                if unknown_rename_keys:
+                    errors.append(
+                        f"{name}: module_moves.theorem_renames contains key(s) absent from {old_spec}: {unknown_rename_keys}"
+                    )
+                expected_thms = [renames.get(t, t) for t in old_thms]
+                if len(set(expected_thms)) != len(expected_thms):
+                    errors.append(
+                        f"{name}: module_moves.theorem_renames collapses distinct theorems from {old_spec}"
+                    )
+                missing_moved = sorted(set(expected_thms) - set(thms))
+                if missing_moved:
+                    errors.append(
+                        f"{name}: module_moves from {old_spec} dropped theorem(s): {missing_moved}"
+                    )
+            if name in local_baseline_specs:
+                local_pin = local_baseline_specs[name]
+                if sol != local_pin["module"]:
+                    errors.append(
+                        f"{name}: solution_module {sol!r} does not match baseline.json {local_pin['module']!r}"
+                    )
+                if len(thms) != local_pin["theorem_count"]:
+                    errors.append(
+                        f"{name}: theorem count {len(thms)} does not match baseline.json {local_pin['theorem_count']}"
+                    )
+                digest = sha256_names(thms)
+                if digest != local_pin["theorem_names_sha256"]:
+                    errors.append(
+                        f"{name}: theorem_names hash {digest} does not match baseline.json {local_pin['theorem_names_sha256']}"
+                    )
+                old_pin = baseline_specs.get(old_spec, {})
+                if forbid_local_pins and local_pin.get("challenge_ref") == "local":
+                    errors.append(
+                        f"{name}: 'local' challenge_ref is forbidden; pin to a merged commit SHA"
+                    )
+                elif old_pin.get("challenge_ref") != "local" and local_pin.get("challenge_ref") == "local":
+                    errors.append(
+                        f"{name}: cannot downgrade pinned challenge_ref to 'local' via module_moves"
+                    )
+        elif name in baseline_specs:
             pin = baseline_specs[name]
             if sol != pin["module"]:
                 errors.append(
@@ -1407,6 +2089,39 @@ def parse_shard(raw: str) -> tuple[int, int]:
     return index, total
 
 
+def _module_olean_path(module: str) -> pathlib.Path | None:
+    """Locate the compiled `.olean` artifact for ``module`` under ``LEAN_DIR/.lake/build`` if present."""
+    rel = pathlib.Path(*module.split(".")).with_suffix(".olean")
+    for base in (LEAN_DIR / ".lake" / "build" / "lib" / "lean", LEAN_DIR / ".lake" / "build" / "lib"):
+        candidate = base / rel
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def estimate_spec_weight(name: str, spec: dict[str, Any]) -> int:
+    """Return replay runtime weight (seconds) for LPT shard balancing.
+
+    Uses empirical CI durations from ``SPEC_RUNTIME_WEIGHTS`` when recorded.
+    For unrecorded or newly renamed specs, calibrates weight from the compiled
+    ``.olean`` size and theorem count (``max(20, int(45 * olean_mb + 1.2 * n_thms))``),
+    falling back to a theorem-count estimate when ``.olean`` files are absent.
+    """
+    if name in SPEC_RUNTIME_WEIGHTS:
+        return SPEC_RUNTIME_WEIGHTS[name]
+    n_thms = len(spec["theorem_names"])
+    sol_mod = spec.get("solution_module")
+    if isinstance(sol_mod, str) and sol_mod:
+        olean_path = _module_olean_path(sol_mod)
+        if olean_path is not None:
+            try:
+                olean_mb = olean_path.stat().st_size / (1024.0 * 1024.0)
+                return max(20, int(45.0 * olean_mb + 1.2 * n_thms))
+            except OSError:
+                pass
+    return max(20, int(2.0 * n_thms))
+
+
 def select_shard(
     selected: list[tuple[str, dict[str, Any]]],
     shard_index: int,
@@ -1414,27 +2129,23 @@ def select_shard(
 ) -> list[tuple[str, dict[str, Any]]]:
     """Deterministically partition specs into balanced shards via greedy LPT.
 
-    Uses measured CI replay weights (in seconds) when known so heavy specs like
-    CoordinateSymmetry, FactorizedLiftAndFrozenIsV06, ChildFunnels, and
-    BasinEvidence are spread evenly across shards; unknown specs fall back to a
-    theorem-count heuristic.
+    Uses measured CI replay weights (in seconds) when known so heavy specs are
+    spread evenly across shards; unknown or renamed specs use ``.olean`` size
+    plus theorem count when build artifacts exist, falling back cleanly offline.
     """
     if shard_total < 1 or shard_index < 1 or shard_index > shard_total:
         raise ValueError(
             f"Invalid shard {shard_index}/{shard_total}: require 1 <= INDEX <= TOTAL"
         )
 
-    def spec_weight(item: tuple[str, dict[str, Any]]) -> int:
-        name, spec = item
-        return SPEC_RUNTIME_WEIGHTS.get(name, max(20, 2 * len(spec["theorem_names"])))
-
-    ordered = sorted(selected, key=lambda item: (-spec_weight(item), item[0]))
+    weights = {name: estimate_spec_weight(name, spec) for name, spec in selected}
+    ordered = sorted(selected, key=lambda item: (-weights[item[0]], item[0]))
     loads = [0] * shard_total
     buckets: list[list[tuple[str, dict[str, Any]]]] = [[] for _ in range(shard_total)]
     for name, spec in ordered:
         idx = min(range(shard_total), key=lambda i: (loads[i], len(buckets[i]), i))
         buckets[idx].append((name, spec))
-        loads[idx] += spec_weight((name, spec))
+        loads[idx] += weights[name]
     return sorted(buckets[shard_index - 1], key=lambda item: item[0])
 
 
@@ -1529,6 +2240,8 @@ def compute_base_export_key(
     local_baseline: dict[str, Any],
     base_sha: str,
     explicit_base_ref: bool,
+    *,
+    challenge_overrides: dict[str, tuple[str, dict[str, Any]]] | None = None,
 ) -> str:
     """Compute a content-addressed SHA-256 key for commit-pinned challenge exports.
 
@@ -1543,18 +2256,28 @@ def compute_base_export_key(
     h.update(f"primitives:{','.join(PRIMITIVE_TARGETS)}\n".encode("utf-8"))
     h.update(f"quot:{','.join(QUOT_BUILTINS)}\n".encode("utf-8"))
 
+    overrides = challenge_overrides or {}
+
     # Group commit-pinned specs by their resolved challenge ref. Only commit-pinned
     # specs produce .ndjson files in /tmp/comparator-exports; local specs are
     # deferred to `lake comparator` and do not affect exported base files.
     by_ref: dict[str, list[tuple[str, dict[str, Any]]]] = {}
     for name, spec in sorted(specs.items()):
         ref = effective_spec_challenge_ref(
-            name, trusted_baseline, local_baseline, base_sha, explicit_base_ref
+            name,
+            trusted_baseline,
+            local_baseline,
+            base_sha,
+            explicit_base_ref,
+            move_by_new_spec=overrides,
         )
         if ref != "local":
-            by_ref.setdefault(ref, []).append((name, spec))
-            targets = export_targets(spec)
-            h.update(f"pinned-spec:{name}:{spec['solution_module']}:{sha256_names(targets)}\n".encode("utf-8"))
+            export_spec = overrides[name][1] if name in overrides else spec
+            by_ref.setdefault(ref, []).append((name, export_spec))
+            targets = export_targets(export_spec)
+            h.update(
+                f"pinned-spec:{name}:{export_spec['solution_module']}:{sha256_names(targets)}\n".encode("utf-8")
+            )
 
     for ref, group in sorted(by_ref.items()):
         # Include Lean build configuration files at `ref`.
@@ -1701,16 +2424,28 @@ def _local_export_cache_dir() -> pathlib.Path:
     return (base / "pudding" / "comparator-exports").resolve()
 
 
-def _challenge_cache_key(base_sha: str, name: str, spec: dict[str, Any]) -> str:
+def _challenge_cache_key(
+    base_sha: str,
+    name: str,
+    spec: dict[str, Any],
+    *,
+    override: tuple[str, dict[str, Any]] | None = None,
+) -> str:
+    export_spec = override[1] if override is not None else spec
+    old_name = override[0] if override is not None else name
     h = hashlib.sha256()
-    h.update(f"schema=1\nbase_sha={base_sha}\nname={name}\nsol={spec['solution_module']}\n".encode("utf-8"))
+    h.update(
+        f"schema=1\nbase_sha={base_sha}\nname={name}\nold_name={old_name}\nsol={export_spec['solution_module']}\n".encode(
+            "utf-8"
+        )
+    )
     for rel in ("lean-toolchain", "lake-manifest.json"):
         p = LEAN_DIR / rel
         if p.is_file():
             h.update(f"{rel}\n".encode("utf-8"))
             h.update(p.read_bytes())
             h.update(b"\n")
-    h.update("\n".join(export_targets(spec)).encode("utf-8"))
+    h.update("\n".join(export_targets(export_spec)).encode("utf-8"))
     return h.hexdigest()[:24]
 
 
@@ -1722,6 +2457,7 @@ def build_and_export_challenges(
     keep_worktree: bool,
     timeout: int,
     jobs: int | None = None,
+    challenge_overrides: dict[str, tuple[str, dict[str, Any]]] | None = None,
 ) -> tuple[dict[str, pathlib.Path], pathlib.Path | None]:
     export_dir.mkdir(parents=True, exist_ok=True)
     wt_dir = pathlib.Path(tempfile.mkdtemp(prefix="pudding-comparator-wt-"))
@@ -1730,8 +2466,15 @@ def build_and_export_challenges(
     if proc.returncode != 0:
         raise RuntimeError(f"git worktree add failed:\n{proc.stderr}")
 
+    overrides = challenge_overrides or {}
+
     try:
-        modules = list(dict.fromkeys(spec["solution_module"] for _, spec in selected))
+        modules = list(
+            dict.fromkeys(
+                (overrides[name][1] if name in overrides else spec)["solution_module"]
+                for name, spec in selected
+            )
+        )
         for mod in modules:
             if not (wt_dir / module_rel_path(mod)).is_file():
                 raise RuntimeError(
@@ -1771,9 +2514,10 @@ def build_and_export_challenges(
 
         def _export_one(item: tuple[str, dict[str, Any]]) -> tuple[str, pathlib.Path]:
             name, spec = item
-            mod = spec["solution_module"]
+            export_spec = overrides[name][1] if name in overrides else spec
+            mod = export_spec["solution_module"]
             out_path = export_dir / f"{pathlib.Path(name).stem}.ndjson"
-            targets = export_targets(spec)
+            targets = export_targets(export_spec)
             t_exp = time.monotonic()
             with out_path.open("w", encoding="utf-8") as fh:
                 exp_proc = subprocess.run(
@@ -1790,7 +2534,7 @@ def build_and_export_challenges(
                 )
             with print_lock:
                 print(
-                    f"  Exported {out_path.name} ({mod}, {len(spec['theorem_names'])} theorems, "
+                    f"  Exported {out_path.name} ({mod}, {len(export_spec['theorem_names'])} theorems, "
                     f"{out_path.stat().st_size} bytes, {time.monotonic() - t_exp:.1f}s)"
                 )
             return name, out_path
@@ -1904,11 +2648,238 @@ def run_comparator(
     return False, reason
 
 
+_NON_THEOREM_DECL_KEYWORDS: frozenset[str] = frozenset(
+    {"def", "abbrev", "opaque", "structure", "inductive", "coinductive", "class", "instance"}
+)
+
+
+def _parse_public_non_theorem_decls(text: str, *, source_label: str = "<lean>") -> list[str]:
+    """Extract top-level public non-theorem declaration FQNs for domain attribution."""
+    toks = _tokenize_lean(text)
+    stack: list[tuple[str, list[str]]] = []
+    decls: list[str] = []
+    pending_mods: list[str] = []
+    depth = 0
+    i, n = 0, len(toks)
+
+    while i < n:
+        kind, val, s, _ = toks[i]
+        if (
+            depth == 0
+            and kind == "SYM"
+            and val == "@"
+            and i + 1 < n
+            and toks[i + 1][0] == "SYM"
+            and toks[i + 1][1] == "["
+        ):
+            bdepth = 1
+            i += 2
+            while i < n and bdepth > 0:
+                if toks[i][0] == "SYM":
+                    if toks[i][1] == "[":
+                        bdepth += 1
+                    elif toks[i][1] == "]":
+                        bdepth -= 1
+                i += 1
+            continue
+
+        if kind == "SYM":
+            if val in "([{⦃":
+                depth += 1
+            elif val in ")]}⦄":
+                depth = max(0, depth - 1)
+            if depth == 0:
+                pending_mods = []
+            i += 1
+            continue
+
+        is_dot_proj = i > 0 and toks[i - 1][0] == "DOT" and toks[i - 1][3] == s
+        if depth > 0 or is_dot_proj:
+            i += 1
+            continue
+
+        if kind == "ID":
+            if val in _LEAN_DECL_MODIFIERS:
+                pending_mods.append(val)
+                i += 1
+                continue
+            if val == "namespace":
+                parts, next_i = _read_dotted_name(toks, i + 1)
+                if parts:
+                    stack.append(("ns", parts))
+                    i = next_i
+                else:
+                    i += 1
+                pending_mods = []
+                continue
+            if val == "section":
+                nxt = toks[i + 1] if i + 1 < n else None
+                if nxt is not None and (
+                    nxt[0] == "GUILL"
+                    or (nxt[0] == "ID" and nxt[1] not in _LEAN_COMMAND_OR_MOD_KEYWORDS)
+                ):
+                    parts, next_i = _read_dotted_name(toks, i + 1)
+                    stack.append(("sec", parts or []))
+                    i = next_i if parts else i + 1
+                else:
+                    stack.append(("sec", []))
+                    i += 1
+                pending_mods = []
+                continue
+            if val == "mutual":
+                stack.append(("mutual", []))
+                pending_mods = []
+                i += 1
+                continue
+            if val == "end":
+                nxt = toks[i + 1] if i + 1 < n else None
+                if nxt is not None and (
+                    nxt[0] == "GUILL"
+                    or (nxt[0] == "ID" and nxt[1] not in _LEAN_COMMAND_OR_MOD_KEYWORDS)
+                ):
+                    end_parts, next_i = _read_dotted_name(toks, i + 1)
+                    remaining = list(end_parts or [])
+                    while remaining and stack:
+                        skind, sparts = stack[-1]
+                        if sparts == remaining[-len(sparts) :]:
+                            stack.pop()
+                            remaining = remaining[: -len(sparts)]
+                        elif len(sparts) > len(remaining) and sparts[-len(remaining) :] == remaining:
+                            stack[-1] = (skind, sparts[: -len(remaining)])
+                            remaining = []
+                        else:
+                            break
+                    i = next_i if end_parts else i + 1
+                else:
+                    if stack:
+                        stack.pop()
+                    i += 1
+                pending_mods = []
+                continue
+            if val in _NON_THEOREM_DECL_KEYWORDS:
+                parts, next_i = _read_dotted_name(toks, i + 1)
+                is_priv = "private" in pending_mods
+                pending_mods = []
+                if parts and not is_priv:
+                    if parts[0] == "_root_":
+                        if len(parts) >= 2:
+                            decls.append(".".join(parts[1:]))
+                    else:
+                        ns_parts = [pt for skind, sparts in stack if skind == "ns" for pt in sparts]
+                        decls.append(".".join(ns_parts + parts))
+                i = next_i if parts else i + 1
+                continue
+
+        pending_mods = []
+        i += 1
+
+    return decls
+
+
+def partition_cascade_audit_decls() -> dict[str, tuple[list[str], list[str]]]:
+    """Partition ``lean/src/Cascade/Audit.lean`` across ``CASCADE_AUDIT_SUBTARGETS``.
+
+    Maps every audited declaration in ``Cascade/Audit.lean`` to the domain
+    directory under ``lean/src/Cascade/<Domain>/`` that defines it
+    (``Cascade.Kernels``, ``Cascade.Transforms``, ``Cascade.Bridges``,
+    ``Cascade.Certificates``, ``Cascade.Metrics``, and ``Cascade.Other`` for
+    explicitly registered secondary directories ``Shells`` and ``Specs`` plus
+    root ``Cascade`` modules). Fails closed on any unrecognized subdirectory
+    under ``lean/src/Cascade/`` and enforces strict disjointness and complete
+    coverage (zero overlap, zero omission).
+    """
+    audit_path = ROOT / "lean" / "src" / "Cascade" / "Audit.lean"
+    if not audit_path.is_file():
+        raise RuntimeError(f"Missing audit file for Cascade: {audit_path}")
+    raw_decls = _parse_print_axioms_from_tokens(_SCAN_TOKENS.read_lean_source(audit_path))
+    if not raw_decls:
+        raise RuntimeError(f"No `#print axioms` declarations found in {audit_path}")
+    ordered_decls = list(dict.fromkeys(raw_decls))
+    audited_set = set(ordered_decls)
+
+    src_root = LEAN_DIR / "src"
+    local_mods = _collect_local_lean_modules(src_root)
+
+    decl_owner: dict[str, tuple[str, str]] = {}
+    for mod, (path, _) in sorted(local_mods.items()):
+        if mod == "Cascade.Audit":
+            continue
+        if mod == "Cascade":
+            bucket = "Cascade.Other"
+        elif mod.startswith("Cascade."):
+            parts = mod.split(".")
+            if len(parts) == 2:
+                bucket = "Cascade.Other"
+            else:
+                subdir = parts[1]
+                if subdir in CASCADE_AUDIT_NAMED_DOMAINS:
+                    bucket = f"Cascade.{subdir}"
+                elif subdir in CASCADE_AUDIT_OTHER_DOMAINS:
+                    bucket = "Cascade.Other"
+                else:
+                    raise RuntimeError(
+                        f"Unrecognized Cascade domain subdirectory {subdir!r} in module {mod!r}; "
+                        f"expected one of {sorted((*CASCADE_AUDIT_NAMED_DOMAINS, *CASCADE_AUDIT_OTHER_DOMAINS))}"
+                    )
+        else:
+            continue
+        src = _SCAN_TOKENS.read_lean_source(path)
+        pub_thms = parse_public_lean_theorems(src, source_label=mod)
+        pub_others = _parse_public_non_theorem_decls(src, source_label=mod)
+        for fqn in (*pub_thms, *pub_others):
+            if fqn not in audited_set:
+                continue
+            prev = decl_owner.get(fqn)
+            if prev is not None and prev[0] != bucket:
+                raise RuntimeError(
+                    f"Cascade audit partition ambiguity: {fqn!r} declared in both "
+                    f"{prev[1]} ({prev[0]}) and {mod} ({bucket})"
+                )
+            decl_owner.setdefault(fqn, (bucket, mod))
+
+    bucket_decls: dict[str, list[str]] = {sub: [] for sub in CASCADE_AUDIT_SUBTARGETS}
+    bucket_mods: dict[str, set[str]] = {sub: set() for sub in CASCADE_AUDIT_SUBTARGETS}
+    fallback_other_root = False
+
+    for decl in ordered_decls:
+        owner = decl_owner.get(decl)
+        if owner is None:
+            bucket_decls["Cascade.Other"].append(decl)
+            fallback_other_root = True
+        else:
+            bucket, mod = owner
+            bucket_decls[bucket].append(decl)
+            bucket_mods[bucket].add(mod)
+
+    # Verify exact partition invariant (zero overlap, zero omission).
+    seen: set[str] = set()
+    for sub in CASCADE_AUDIT_SUBTARGETS:
+        sub_set = set(bucket_decls[sub])
+        overlap = sorted(seen & sub_set)
+        if overlap:
+            raise RuntimeError(f"Cascade audit partition overlap in {sub}: {overlap[:20]}")
+        seen.update(sub_set)
+    if seen != audited_set:
+        missing = sorted(audited_set - seen)
+        extra = sorted(seen - audited_set)
+        raise RuntimeError(
+            f"Cascade audit partition mismatch (missing={missing[:10]}, extra={extra[:10]})"
+        )
+
+    result: dict[str, tuple[list[str], list[str]]] = {}
+    for sub in CASCADE_AUDIT_SUBTARGETS:
+        mods = ["Cascade"] if (sub == "Cascade.Other" and fallback_other_root) else sorted(bucket_mods[sub])
+        result[sub] = (mods, bucket_decls[sub])
+    return result
+
+
 def load_audit_target_decls(target_name: str) -> tuple[list[str], list[str]]:
     """Return ``(lake_modules, declaration_names)`` for an audit replay target."""
+    if target_name in CASCADE_AUDIT_SUBTARGETS:
+        return partition_cascade_audit_decls()[target_name]
     if target_name not in AUDIT_REPLAY_TARGETS:
         raise RuntimeError(
-            f"Unknown audit target {target_name!r}; expected one of {sorted(AUDIT_REPLAY_TARGETS)}"
+            f"Unknown audit target {target_name!r}; expected one of {list(ALL_AUDIT_REPLAY_TARGETS)}"
         )
     modules, audit_rel_paths = AUDIT_REPLAY_TARGETS[target_name]
     decls: list[str] = []
@@ -1916,7 +2887,7 @@ def load_audit_target_decls(target_name: str) -> tuple[list[str], list[str]]:
         audit_path = ROOT / rel_path
         if not audit_path.is_file():
             raise RuntimeError(f"Missing audit file for {target_name}: {audit_path}")
-        found = _SCAN_TOKENS.parse_print_axioms_decls(audit_path.read_text(encoding="utf-8"))
+        found = _parse_print_axioms_from_tokens(_SCAN_TOKENS.read_lean_source(audit_path))
         if not found:
             raise RuntimeError(f"No `#print axioms` declarations found in {audit_path}")
         decls.extend(found)
@@ -1932,6 +2903,8 @@ def run_audit_replay(
 ) -> tuple[bool, str]:
     """Export all audited declarations for ``target_name`` and replay via `lake check --from-export`."""
     modules, decls = load_audit_target_decls(target_name)
+    if not decls:
+        return True, f"accepted 0 audited decls (empty sub-target {target_name})"
     if not skip_build:
         t_build = time.monotonic()
         print(f"Building {target_name} ({', '.join(modules)}) for audit replay...")
@@ -2011,6 +2984,7 @@ CORE_COMPARATOR_PATHS = frozenset(
         "comparator/verify.py",
         "comparator/scan_tokens.py",
         "comparator/baseline.json",
+        "comparator/ledger/migration_ledger.json",
         ".github/workflows/verify.yml",
         ".github/workflows/paranoid.yml",
     }
@@ -2098,6 +3072,11 @@ def parse_args() -> argparse.Namespace:
         help="Reject any 'local' challenge_ref entries in comparator/baseline.json",
     )
     parser.add_argument(
+        "--forbid-active-migration",
+        action="store_true",
+        help="Fail closed if comparator/ledger/migration_ledger.json contains any active migration entries",
+    )
+    parser.add_argument(
         "--paranoid",
         action="store_true",
         help="Enable Lean 4.37 independent multi-kernel replay (leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron)",
@@ -2110,9 +3089,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--audit-target",
         action="append",
-        choices=sorted(AUDIT_REPLAY_TARGETS),
+        choices=list(ALL_AUDIT_REPLAY_TARGETS),
         default=None,
-        help="Restrict --replay-audits to the named library target (repeatable; default: all)",
+        help="Restrict --replay-audits to the named library or Cascade.<Domain> sub-target (repeatable; default: all top-level libraries)",
     )
     parser.add_argument(
         "--skip-build",
@@ -2271,6 +3250,14 @@ def main() -> int:
     if args.repo_root is not None:
         configure_paths(args.repo_root)
 
+    if args.forbid_active_migration:
+        validate_migration_ledger(
+            load_migration_ledger(),
+            base_sha=None,
+            explicit_base_ref=False,
+            forbid_active_migration=True,
+        )
+
     if args.replay_audits:
         targets = args.audit_target or sorted(AUDIT_REPLAY_TARGETS)
         failures = 0
@@ -2298,6 +3285,12 @@ def main() -> int:
     specs = load_local_specs()
     audited = load_audited_theorems_by_library()
     trusted_baseline, local_baseline, base_sha = load_trusted_baseline(args.base_ref)
+    migration_ledger = validate_migration_ledger(
+        load_migration_ledger(),
+        base_sha=base_sha,
+        explicit_base_ref=(args.base_ref is not None),
+        forbid_active_migration=args.forbid_active_migration,
+    )
     validate_specs(
         specs,
         trusted_baseline,
@@ -2306,10 +3299,18 @@ def main() -> int:
         audited,
         explicit_base_ref=(args.base_ref is not None),
         forbid_local_pins=args.forbid_local_pins,
+        migration_ledger=migration_ledger,
+        forbid_active_migration=args.forbid_active_migration,
     )
     audit_counts = validate_audit_completeness()
     if args.base_ref is not None:
-        validate_audit_shrinkage(base_sha)
+        validate_audit_shrinkage(base_sha, migration_ledger=migration_ledger)
+
+    challenge_overrides = (
+        resolve_module_move_overrides(migration_ledger, trusted_baseline, base_sha)
+        if args.base_ref is not None and migration_ledger.get("module_moves")
+        else {}
+    )
 
     if args.print_base_export_key:
         print(
@@ -2319,6 +3320,7 @@ def main() -> int:
                 local_baseline,
                 base_sha,
                 explicit_base_ref=(args.base_ref is not None),
+                challenge_overrides=challenge_overrides,
             )
         )
         return 0
@@ -2409,6 +3411,7 @@ def main() -> int:
                     local_baseline,
                     base_sha,
                     explicit_base_ref=(args.base_ref is not None),
+                    move_by_new_spec=challenge_overrides,
                 )
                 spec_refs[name] = ref
                 if ref == "local":
@@ -2444,13 +3447,14 @@ def main() -> int:
                     local_baseline,
                     base_sha,
                     explicit_base_ref=(args.base_ref is not None),
+                    move_by_new_spec=challenge_overrides,
                 )
                 spec_refs[name] = ref
                 if ref == "local":
                     exports[name] = None
                 else:
                     if cache_dir is not None:
-                        cache_path = cache_dir / f"{pathlib.Path(name).stem}-{_challenge_cache_key(ref, name, spec)}.ndjson"
+                        cache_path = cache_dir / f"{pathlib.Path(name).stem}-{_challenge_cache_key(ref, name, spec, override=challenge_overrides.get(name))}.ndjson"
                         if cache_path.is_file() and cache_path.stat().st_size > 0:
                             exports[name] = cache_path
                             cached_hits += 1
@@ -2466,10 +3470,11 @@ def main() -> int:
                     keep_worktree=args.keep_worktree,
                     timeout=args.timeout,
                     jobs=args.jobs,
+                    challenge_overrides=challenge_overrides,
                 )
                 for name, out_path in group_exports.items():
                     if cache_dir is not None:
-                        cache_path = cache_dir / f"{pathlib.Path(name).stem}-{_challenge_cache_key(ref, name, specs[name])}.ndjson"
+                        cache_path = cache_dir / f"{pathlib.Path(name).stem}-{_challenge_cache_key(ref, name, specs[name], override=challenge_overrides.get(name))}.ndjson"
                         tmp_cache = cache_path.with_suffix(f".tmp.{os.getpid()}")
                         shutil.copy2(out_path, tmp_cache)
                         os.replace(tmp_cache, cache_path)

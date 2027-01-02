@@ -38,6 +38,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from typing import Any
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -85,6 +86,18 @@ def _run(
         capture_output=True,
         timeout=timeout,
     )
+
+
+def _pr_base_ref() -> str | None:
+    """Return the PR base ref when running under a pull request, or None on main/local pushes."""
+    if os.environ.get("PR_BASE_SHA"):
+        return os.environ["PR_BASE_SHA"]
+    if os.environ.get("GITHUB_EVENT_NAME") == "pull_request":
+        gh_base = os.environ.get("GITHUB_BASE_REF")
+        if not gh_base:
+            raise RuntimeError("pull_request event must set GITHUB_BASE_REF")
+        return f"origin/{gh_base}"
+    return None
 
 
 def _git(repo: pathlib.Path, *args: str) -> str:
@@ -1321,17 +1334,19 @@ class TestComparatorPinAndManifestGates(unittest.TestCase):
             shutil.copy2(OVERLAP_RECEIPT_PATH, gate_dir / "audit_receipt.py")
             shutil.copy2(OVERLAP_CHECK_PATH, gate_dir / "check.py")
 
-            proc_v = _run(
-                [
-                    sys.executable,
-                    "-I",
-                    "-B",
-                    str(gate_dir / "verify.py"),
-                    "--repo-root",
-                    str(REPO_ROOT),
-                    "--check-manifest-only",
-                ]
-            )
+            cmd_v = [
+                sys.executable,
+                "-I",
+                "-B",
+                str(gate_dir / "verify.py"),
+                "--repo-root",
+                str(REPO_ROOT),
+                "--check-manifest-only",
+            ]
+            pr_base = _pr_base_ref()
+            if pr_base is not None:
+                cmd_v.extend(["--base-ref", pr_base])
+            proc_v = _run(cmd_v)
             self.assertEqual(proc_v.returncode, 0, proc_v.stderr + proc_v.stdout)
 
             proc_s = _run(
@@ -2615,6 +2630,1305 @@ class TestProofReport(unittest.TestCase):
                     proofreport.run_lean_linter(tmp_dir, str(fake_ok), modules=())
             finally:
                 os.environ["PATH"] = orig_path
+
+
+class TestMigrationLedgerAndShardingGates(unittest.TestCase):
+    """Negative controls for migration_ledger.json, .olean shard calibration, and Cascade.* audit sub-targets."""
+
+    def tearDown(self) -> None:
+        verify.configure_paths(REPO_ROOT)
+
+    def _ledger_path(self, root: pathlib.Path) -> pathlib.Path:
+        p = root / "comparator" / "ledger" / "migration_ledger.json"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        return p
+
+    def test_repo_committed_migration_ledger_is_empty_and_strict_check_passes(self) -> None:
+        ledger_path = COMPARATOR_DIR / "ledger" / "migration_ledger.json"
+        self.assertTrue(ledger_path.is_file(), "Missing comparator/ledger/migration_ledger.json")
+        verify.configure_paths(REPO_ROOT)
+        ledger = verify.load_migration_ledger(ledger_path)
+        self.assertEqual(ledger["schema_version"], 1)
+
+        pr_base = _pr_base_ref()
+        if pr_base is None:
+            self.assertFalse(verify.ledger_is_active(ledger))
+            self.assertEqual(ledger["base_sha"], "")
+            proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(REPO_ROOT),
+                    "--check-manifest-only",
+                    "--forbid-local-pins",
+                    "--forbid-active-migration",
+                ]
+            )
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        else:
+            proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(REPO_ROOT),
+                    "--check-manifest-only",
+                    "--base-ref",
+                    pr_base,
+                ]
+            )
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+    def test_pr_mode_active_ledger_passes_repo_and_trusted_gate_checks(self) -> None:
+        """PRs carrying a valid base_sha-bound active migration ledger pass both repo-level gate tests."""
+        wt_dir = pathlib.Path(tempfile.mkdtemp(prefix="pudding-pr-ledger-wt-"))
+        try:
+            _git(REPO_ROOT, "worktree", "add", "--detach", str(wt_dir), "HEAD")
+            _git(wt_dir, "config", "user.email", "test@numenomics.local")
+            _git(wt_dir, "config", "user.name", "Gate Test")
+
+            # Add an unpinned helper module at the simulated PR base commit.
+            extra_mod = wt_dir / "lean" / "src" / "Cascade" / "Transforms" / "TempPruneDemo.lean"
+            extra_mod.write_text(
+                "namespace Cascade.Transforms.TempPruneDemo\n"
+                "theorem temp_demo_thm : True := trivial\n"
+                "end Cascade.Transforms.TempPruneDemo\n",
+                encoding="utf-8",
+            )
+            cascade_root = wt_dir / "lean" / "src" / "Cascade.lean"
+            orig_cascade_root = cascade_root.read_text(encoding="utf-8")
+            cascade_root.write_text(
+                orig_cascade_root + "import Cascade.Transforms.TempPruneDemo\n",
+                encoding="utf-8",
+            )
+            cascade_audit = wt_dir / "lean" / "src" / "Cascade" / "Audit.lean"
+            orig_cascade_audit = cascade_audit.read_text(encoding="utf-8")
+            cascade_audit.write_text(
+                "import Cascade.Transforms.TempPruneDemo\n"
+                + orig_cascade_audit
+                + "#print axioms Cascade.Transforms.TempPruneDemo.temp_demo_thm\n",
+                encoding="utf-8",
+            )
+            _git(wt_dir, "add", ".")
+            _git(wt_dir, "-c", "core.hooksPath=/dev/null", "commit", "-m", "base commit with temp module")
+            base_sha = _git(wt_dir, "rev-parse", "HEAD")
+
+            # Simulate a PR removing TempPruneDemo with an active base_sha-bound migration ledger.
+            extra_mod.unlink()
+            cascade_root.write_text(orig_cascade_root, encoding="utf-8")
+            cascade_audit.write_text(orig_cascade_audit, encoding="utf-8")
+            self._ledger_path(wt_dir).write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "base_sha": base_sha,
+                        "module_moves": [],
+                        "audit_moves": [],
+                        "authorized_prunes": [
+                            {
+                                "audit": "lean/src/Cascade/Audit.lean",
+                                "decls": ["Cascade.Transforms.TempPruneDemo.temp_demo_thm"],
+                                "reason": "Remove temporary helper module in PR",
+                            }
+                        ],
+                        "authorized_spec_prunes": [],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+
+            with (
+                mock.patch.dict(os.environ, {"PR_BASE_SHA": base_sha}, clear=False),
+                mock.patch.object(sys.modules[__name__], "REPO_ROOT", wt_dir),
+                mock.patch.object(sys.modules[__name__], "COMPARATOR_DIR", wt_dir / "comparator"),
+                mock.patch.object(sys.modules[__name__], "OVERLAP_DIR", wt_dir / "overlap"),
+            ):
+                self.test_repo_committed_migration_ledger_is_empty_and_strict_check_passes()
+                TestComparatorPinAndManifestGates(
+                    "test_trusted_gate_isolated_execution_outside_repo"
+                ).test_trusted_gate_isolated_execution_outside_repo()
+        finally:
+            verify.configure_paths(REPO_ROOT)
+            _run(["git", "-C", str(REPO_ROOT), "worktree", "remove", "--force", str(wt_dir)])
+            if wt_dir.exists():
+                shutil.rmtree(wt_dir, ignore_errors=True)
+
+    def test_authorized_prunes_exact_passes_and_unlisted_drop_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="pudding-ledger-prune-") as tmp:
+            root = pathlib.Path(tmp)
+            _init_synthetic_repo(root)
+
+            # Add an unpinned module with 3 audited declarations at base_sha.
+            extra_mod = root / "lean" / "src" / "Cascade" / "Transforms" / "Extra.lean"
+            extra_mod.write_text(
+                "namespace Cascade.Transforms.Extra\n"
+                "theorem u1 : True := trivial\n"
+                "theorem u2 : True := trivial\n"
+                "theorem u3 : True := trivial\n"
+                "end Cascade.Transforms.Extra\n",
+                encoding="utf-8",
+            )
+            (root / "lean" / "src" / "Cascade.lean").write_text(
+                "import Cascade.Audit\nimport Cascade.Transforms.Toy\nimport Cascade.Transforms.Extra\n",
+                encoding="utf-8",
+            )
+            audit_path = root / "lean" / "src" / "Cascade" / "Audit.lean"
+            audit_path.write_text(
+                "import Cascade.Transforms.Toy\n"
+                "import Cascade.Transforms.Extra\n"
+                "#print axioms Cascade.Transforms.Toy.t1\n"
+                "#print axioms Cascade.Transforms.Toy.t2\n"
+                "#print axioms Cascade.Transforms.Extra.u1\n"
+                "#print axioms Cascade.Transforms.Extra.u2\n"
+                "#print axioms Cascade.Transforms.Extra.u3\n",
+                encoding="utf-8",
+            )
+            _git(root, "add", ".")
+            _git(root, "commit", "-m", "add extra unpinned decls")
+            base_sha = _git(root, "rev-parse", "HEAD")
+
+            # 1. Drop u1 cleanly with exact SHA-bound authorized_prunes entry -> PASSES.
+            extra_mod.write_text(
+                "namespace Cascade.Transforms.Extra\n"
+                "theorem u2 : True := trivial\n"
+                "theorem u3 : True := trivial\n"
+                "end Cascade.Transforms.Extra\n",
+                encoding="utf-8",
+            )
+            audit_path.write_text(
+                "import Cascade.Transforms.Toy\n"
+                "import Cascade.Transforms.Extra\n"
+                "#print axioms Cascade.Transforms.Toy.t1\n"
+                "#print axioms Cascade.Transforms.Toy.t2\n"
+                "#print axioms Cascade.Transforms.Extra.u2\n"
+                "#print axioms Cascade.Transforms.Extra.u3\n",
+                encoding="utf-8",
+            )
+            ledger_path = self._ledger_path(root)
+            ledger_path.write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "base_sha": base_sha,
+                        "module_moves": [],
+                        "audit_moves": [],
+                        "authorized_prunes": [
+                            {
+                                "audit": "lean/src/Cascade/Audit.lean",
+                                "decls": ["Cascade.Transforms.Extra.u1"],
+                                "reason": "Remove superseded helper theorem u1",
+                            }
+                        ],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            proc_ok = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertEqual(proc_ok.returncode, 0, proc_ok.stdout + proc_ok.stderr)
+
+            # 2. Drop 1 extra unlisted declaration u2 -> FAILS CLOSED.
+            extra_mod.write_text(
+                "namespace Cascade.Transforms.Extra\n"
+                "theorem u3 : True := trivial\n"
+                "end Cascade.Transforms.Extra\n",
+                encoding="utf-8",
+            )
+            audit_path.write_text(
+                "import Cascade.Transforms.Toy\n"
+                "import Cascade.Transforms.Extra\n"
+                "#print axioms Cascade.Transforms.Toy.t1\n"
+                "#print axioms Cascade.Transforms.Toy.t2\n"
+                "#print axioms Cascade.Transforms.Extra.u3\n",
+                encoding="utf-8",
+            )
+            proc_extra = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc_extra.returncode, 0, proc_extra.stdout + proc_extra.stderr)
+            self.assertIn("audit shrinkage", proc_extra.stderr)
+            self.assertIn("Cascade.Transforms.Extra.u2", proc_extra.stderr)
+
+            # 3. Empty reason in authorized_prunes -> FAILS CLOSED.
+            ledger_path.write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "base_sha": base_sha,
+                        "module_moves": [],
+                        "audit_moves": [],
+                        "authorized_prunes": [
+                            {
+                                "audit": "lean/src/Cascade/Audit.lean",
+                                "decls": [
+                                    "Cascade.Transforms.Extra.u1",
+                                    "Cascade.Transforms.Extra.u2",
+                                ],
+                                "reason": "   ",
+                            }
+                        ],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            proc_blank_reason = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc_blank_reason.returncode, 0)
+            self.assertIn("reason must be a non-empty string", proc_blank_reason.stderr)
+
+    def test_authorized_spec_prunes_passes_exact_and_unlisted_spec_drop_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="pudding-ledger-spec-prune-") as tmp:
+            root = pathlib.Path(tmp)
+            _init_synthetic_repo(root)
+
+            # Commit a second pinned comparator spec `ExtraSpec.json`.
+            extra_thm = ["Cascade.Transforms.ExtraSpec.e1"]
+            (root / "lean" / "challenges" / "ComparatorChallenges" / "ExtraSpec.lean").write_text(
+                "namespace Cascade.Transforms.ExtraSpec\ntheorem e1 : True := by sorry\nend Cascade.Transforms.ExtraSpec\n",
+                encoding="utf-8",
+            )
+            (root / "lean" / "src" / "Cascade" / "Transforms" / "ExtraSpec.lean").write_text(
+                "namespace Cascade.Transforms.ExtraSpec\ntheorem e1 : True := trivial\nend Cascade.Transforms.ExtraSpec\n",
+                encoding="utf-8",
+            )
+            (root / "lean" / "src" / "Cascade.lean").write_text(
+                "import Cascade.Audit\nimport Cascade.Transforms.Toy\nimport Cascade.Transforms.ExtraSpec\n",
+                encoding="utf-8",
+            )
+            (root / "lean" / "src" / "Cascade" / "Audit.lean").write_text(
+                "import Cascade.Transforms.Toy\n"
+                "import Cascade.Transforms.ExtraSpec\n"
+                "#print axioms Cascade.Transforms.Toy.t1\n"
+                "#print axioms Cascade.Transforms.Toy.t2\n"
+                "#print axioms Cascade.Transforms.ExtraSpec.e1\n",
+                encoding="utf-8",
+            )
+            (root / "comparator" / "ExtraSpec.json").write_text(
+                json.dumps(
+                    {
+                        "challenge_module": "ComparatorChallenges.ExtraSpec",
+                        "solution_module": "Cascade.Transforms.ExtraSpec",
+                        "theorem_names": extra_thm,
+                        "definition_names": [],
+                        "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+                        "enable_nanoda": False,
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            baseline_path = root / "comparator" / "baseline.json"
+            baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+            baseline["specs"]["ExtraSpec.json"] = {
+                "module": "Cascade.Transforms.ExtraSpec",
+                "theorem_count": 1,
+                "theorem_names_sha256": _sha256_names(extra_thm),
+            }
+            baseline_path.write_text(json.dumps(baseline, indent=2) + "\n", encoding="utf-8")
+            _git(root, "add", ".")
+            _git(root, "commit", "-m", "add ExtraSpec")
+            base_sha = _git(root, "rev-parse", "HEAD")
+
+            # Remove ExtraSpec cleanly and authorize in migration_ledger.json.
+            (root / "comparator" / "ExtraSpec.json").unlink()
+            (root / "lean" / "challenges" / "ComparatorChallenges" / "ExtraSpec.lean").unlink()
+            (root / "lean" / "src" / "Cascade" / "Transforms" / "ExtraSpec.lean").unlink()
+            (root / "lean" / "src" / "Cascade.lean").write_text(
+                "import Cascade.Audit\nimport Cascade.Transforms.Toy\n",
+                encoding="utf-8",
+            )
+            (root / "lean" / "src" / "Cascade" / "Audit.lean").write_text(
+                "import Cascade.Transforms.Toy\n"
+                "#print axioms Cascade.Transforms.Toy.t1\n"
+                "#print axioms Cascade.Transforms.Toy.t2\n",
+                encoding="utf-8",
+            )
+            del baseline["specs"]["ExtraSpec.json"]
+            baseline_path.write_text(json.dumps(baseline, indent=2) + "\n", encoding="utf-8")
+
+            ledger_path = self._ledger_path(root)
+            ledger_path.write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "base_sha": base_sha,
+                        "module_moves": [],
+                        "audit_moves": [],
+                        "authorized_prunes": [
+                            {
+                                "audit": "lean/src/Cascade/Audit.lean",
+                                "decls": extra_thm,
+                                "reason": "Retire redundant ExtraSpec module",
+                            }
+                        ],
+                        "authorized_spec_prunes": [
+                            {
+                                "spec": "ExtraSpec.json",
+                                "reason": "Retire redundant ExtraSpec comparator spec",
+                            }
+                        ],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            proc_ok = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertEqual(proc_ok.returncode, 0, proc_ok.stdout + proc_ok.stderr)
+
+            # Removing authorized_spec_prunes entry while ExtraSpec.json is deleted -> FAILS CLOSED.
+            ledger_data = json.loads(ledger_path.read_text(encoding="utf-8"))
+            ledger_data["authorized_spec_prunes"] = []
+            ledger_path.write_text(json.dumps(ledger_data, indent=2) + "\n", encoding="utf-8")
+            proc_fail = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc_fail.returncode, 0)
+            self.assertIn("ExtraSpec.json: missing from comparator/", proc_fail.stderr)
+
+    def test_mismatched_base_sha_missing_base_ref_and_malformed_schema_fail_closed(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="pudding-ledger-sha-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+            ledger_path = self._ledger_path(root)
+
+            # 1. Mismatched base_sha -> FAILS CLOSED.
+            ledger_path.write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "base_sha": "0" * 40,
+                        "module_moves": [],
+                        "audit_moves": [],
+                        "authorized_prunes": [
+                            {
+                                "audit": "lean/src/Cascade/Audit.lean",
+                                "decls": ["Cascade.Transforms.Toy.t1"],
+                                "reason": "Test wrong base_sha",
+                            }
+                        ],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            proc_bad_sha = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc_bad_sha.returncode, 0)
+            self.assertIn("base_sha mismatch", proc_bad_sha.stderr)
+
+            # 2. Matching base_sha but missing --base-ref CLI flag -> FAILS CLOSED.
+            ledger_path.write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "base_sha": base_sha,
+                        "module_moves": [],
+                        "audit_moves": [],
+                        "authorized_prunes": [
+                            {
+                                "audit": "lean/src/Cascade/Audit.lean",
+                                "decls": ["Cascade.Transforms.Toy.t1"],
+                                "reason": "Test missing --base-ref",
+                            }
+                        ],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            proc_no_ref = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc_no_ref.returncode, 0)
+            self.assertIn("require an explicit --base-ref", proc_no_ref.stderr)
+
+            # 3. Malformed schema (unexpected key / wrong schema_version) -> FAILS CLOSED.
+            for payload, expected_err in [
+                (
+                    {
+                        "schema_version": 2,
+                        "base_sha": "",
+                        "module_moves": [],
+                        "audit_moves": [],
+                        "authorized_prunes": [],
+                    },
+                    "unsupported schema_version",
+                ),
+                (
+                    {
+                        "schema_version": 1,
+                        "base_sha": "",
+                        "module_moves": [],
+                        "audit_moves": [],
+                        "authorized_prunes": [],
+                        "extra_field": True,
+                    },
+                    "unexpected key",
+                ),
+            ]:
+                ledger_path.write_text(json.dumps(payload) + "\n", encoding="utf-8")
+                proc_bad = _run(
+                    [
+                        sys.executable,
+                        "-I",
+                        "-B",
+                        str(VERIFY_PATH),
+                        "--repo-root",
+                        str(root),
+                        "--base-ref",
+                        base_sha,
+                        "--check-manifest-only",
+                    ]
+                )
+                self.assertNotEqual(proc_bad.returncode, 0)
+                self.assertIn(expected_err, proc_bad.stderr)
+
+    def test_forbid_active_migration_rejects_nonempty_and_accepts_empty(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="pudding-ledger-forbid-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+            ledger_path = self._ledger_path(root)
+
+            # 1. Empty ledger passes --forbid-active-migration.
+            ledger_path.write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "base_sha": "",
+                        "module_moves": [],
+                        "audit_moves": [],
+                        "authorized_prunes": [],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            proc_empty = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                    "--forbid-active-migration",
+                ]
+            )
+            self.assertEqual(proc_empty.returncode, 0, proc_empty.stdout + proc_empty.stderr)
+
+            # 2. Active ledger is rejected by --forbid-active-migration even with matching base_sha.
+            for field, entry in [
+                (
+                    "authorized_prunes",
+                    {
+                        "audit": "lean/src/Cascade/Audit.lean",
+                        "decls": ["Cascade.Transforms.Toy.t1"],
+                        "reason": "Active prune",
+                    },
+                ),
+                (
+                    "authorized_spec_prunes",
+                    {"spec": "Toy.json", "reason": "Active spec prune"},
+                ),
+                (
+                    "audit_moves",
+                    {
+                        "old_audit": "lean/src/Cascade/Audit.lean",
+                        "new_audit": "lean/src/Foundations/Audit.lean",
+                        "decls": ["Cascade.Transforms.Toy.t1"],
+                    },
+                ),
+                (
+                    "module_moves",
+                    {
+                        "old_spec": "Toy.json",
+                        "new_spec": "Toy.json",
+                        "old_module": "Cascade.Transforms.Toy",
+                        "new_module": "Cascade.Kernels.Toy",
+                    },
+                ),
+            ]:
+                payload = {
+                    "schema_version": 1,
+                    "base_sha": base_sha,
+                    "module_moves": [],
+                    "audit_moves": [],
+                    "authorized_prunes": [],
+                    "authorized_spec_prunes": [],
+                }
+                payload[field] = [entry]
+                ledger_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+                proc_active = _run(
+                    [
+                        sys.executable,
+                        "-I",
+                        "-B",
+                        str(VERIFY_PATH),
+                        "--repo-root",
+                        str(root),
+                        "--base-ref",
+                        base_sha,
+                        "--check-manifest-only",
+                        "--forbid-active-migration",
+                    ]
+                )
+                self.assertNotEqual(proc_active.returncode, 0, f"Expected failure for active {field}")
+                self.assertIn("--forbid-active-migration", proc_active.stderr)
+
+    def test_audit_moves_conservation_passes_and_missing_target_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="pudding-ledger-audit-move-") as tmp:
+            root = pathlib.Path(tmp)
+            _init_synthetic_repo(root)
+
+            # Add an unpinned Cascade helper module + Foundations library at base_sha.
+            (root / "lean" / "src" / "Cascade" / "Transforms" / "Movable.lean").write_text(
+                "namespace SharedHelper\n"
+                "theorem m1 : True := trivial\n"
+                "theorem m2 : True := trivial\n"
+                "end SharedHelper\n",
+                encoding="utf-8",
+            )
+            (root / "lean" / "src" / "Cascade.lean").write_text(
+                "import Cascade.Audit\nimport Cascade.Transforms.Toy\nimport Cascade.Transforms.Movable\n",
+                encoding="utf-8",
+            )
+            (root / "lean" / "src" / "Cascade" / "Audit.lean").write_text(
+                "import Cascade.Transforms.Toy\n"
+                "import Cascade.Transforms.Movable\n"
+                "#print axioms Cascade.Transforms.Toy.t1\n"
+                "#print axioms Cascade.Transforms.Toy.t2\n"
+                "#print axioms SharedHelper.m1\n"
+                "#print axioms SharedHelper.m2\n",
+                encoding="utf-8",
+            )
+            (root / "lean" / "src" / "Foundations").mkdir(parents=True)
+            (root / "lean" / "src" / "Foundations.lean").write_text(
+                "import Foundations.Base\nimport Foundations.Audit\n",
+                encoding="utf-8",
+            )
+            (root / "lean" / "src" / "Foundations" / "Base.lean").write_text(
+                "namespace Foundations\ntheorem f0 : True := trivial\nend Foundations\n",
+                encoding="utf-8",
+            )
+            (root / "lean" / "src" / "Foundations" / "Audit.lean").write_text(
+                "import Foundations.Base\n#print axioms Foundations.f0\n",
+                encoding="utf-8",
+            )
+            _git(root, "add", ".")
+            _git(root, "commit", "-m", "add Movable and Foundations")
+            base_sha = _git(root, "rev-parse", "HEAD")
+
+            # 1. Move SharedHelper.{m1, m2} from Cascade to Foundations with 1-for-1 conservation -> PASSES.
+            (root / "lean" / "src" / "Cascade" / "Transforms" / "Movable.lean").unlink()
+            (root / "lean" / "src" / "Cascade.lean").write_text(
+                "import Cascade.Audit\nimport Cascade.Transforms.Toy\n",
+                encoding="utf-8",
+            )
+            (root / "lean" / "src" / "Cascade" / "Audit.lean").write_text(
+                "import Cascade.Transforms.Toy\n"
+                "#print axioms Cascade.Transforms.Toy.t1\n"
+                "#print axioms Cascade.Transforms.Toy.t2\n",
+                encoding="utf-8",
+            )
+            (root / "lean" / "src" / "Foundations" / "Movable.lean").write_text(
+                "namespace SharedHelper\n"
+                "theorem m1 : True := trivial\n"
+                "theorem m2 : True := trivial\n"
+                "end SharedHelper\n",
+                encoding="utf-8",
+            )
+            (root / "lean" / "src" / "Foundations.lean").write_text(
+                "import Foundations.Base\nimport Foundations.Movable\nimport Foundations.Audit\n",
+                encoding="utf-8",
+            )
+            found_audit = root / "lean" / "src" / "Foundations" / "Audit.lean"
+            found_audit.write_text(
+                "import Foundations.Base\n"
+                "import Foundations.Movable\n"
+                "#print axioms Foundations.f0\n"
+                "#print axioms SharedHelper.m1\n"
+                "#print axioms SharedHelper.m2\n",
+                encoding="utf-8",
+            )
+            self._ledger_path(root).write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "base_sha": base_sha,
+                        "module_moves": [],
+                        "audit_moves": [
+                            {
+                                "old_audit": "lean/src/Cascade/Audit.lean",
+                                "new_audit": "lean/src/Foundations/Audit.lean",
+                                "decls": ["SharedHelper.m1", "SharedHelper.m2"],
+                            }
+                        ],
+                        "authorized_prunes": [],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            proc_ok = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertEqual(proc_ok.returncode, 0, proc_ok.stdout + proc_ok.stderr)
+
+            # 2. Drop SharedHelper.m2 from destination Foundations/Audit.lean -> FAILS CLOSED.
+            (root / "lean" / "src" / "Foundations" / "Movable.lean").write_text(
+                "namespace SharedHelper\ntheorem m1 : True := trivial\nend SharedHelper\n",
+                encoding="utf-8",
+            )
+            found_audit.write_text(
+                "import Foundations.Base\n"
+                "import Foundations.Movable\n"
+                "#print axioms Foundations.f0\n"
+                "#print axioms SharedHelper.m1\n",
+                encoding="utf-8",
+            )
+            proc_missing = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc_missing.returncode, 0)
+            self.assertIn("1-for-1 conservation violated", proc_missing.stderr)
+            self.assertIn("SharedHelper.m2", proc_missing.stderr)
+
+    def test_module_moves_accepts_valid_move_and_rejects_theorem_drop(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="pudding-ledger-mod-move-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+
+            # Move Toy.json (Cascade.Transforms.Toy) -> MovedToy.json (Cascade.Kernels.MovedToy)
+            # preserving both theorem names.
+            (root / "comparator" / "Toy.json").unlink()
+            (root / "lean" / "challenges" / "ComparatorChallenges" / "Toy.lean").unlink()
+            (root / "lean" / "src" / "Cascade" / "Transforms" / "Toy.lean").unlink()
+
+            (root / "lean" / "src" / "Cascade" / "Kernels").mkdir(parents=True)
+            (root / "lean" / "src" / "Cascade" / "Kernels" / "MovedToy.lean").write_text(
+                "namespace Cascade.Transforms.Toy\n"
+                "theorem t1 : True := trivial\n"
+                "theorem t2 : True := trivial\n"
+                "end Cascade.Transforms.Toy\n",
+                encoding="utf-8",
+            )
+            (root / "lean" / "src" / "Cascade.lean").write_text(
+                "import Cascade.Audit\nimport Cascade.Kernels.MovedToy\n",
+                encoding="utf-8",
+            )
+            (root / "lean" / "src" / "Cascade" / "Audit.lean").write_text(
+                "import Cascade.Kernels.MovedToy\n"
+                "#print axioms Cascade.Transforms.Toy.t1\n"
+                "#print axioms Cascade.Transforms.Toy.t2\n",
+                encoding="utf-8",
+            )
+            (root / "lean" / "challenges" / "ComparatorChallenges" / "MovedToy.lean").write_text(
+                "namespace Cascade.Transforms.Toy\n"
+                "theorem t1 : True := by sorry\n"
+                "theorem t2 : True := by sorry\n"
+                "end Cascade.Transforms.Toy\n",
+                encoding="utf-8",
+            )
+            moved_thms = ["Cascade.Transforms.Toy.t1", "Cascade.Transforms.Toy.t2"]
+            moved_spec_path = root / "comparator" / "MovedToy.json"
+            moved_spec_path.write_text(
+                json.dumps(
+                    {
+                        "challenge_module": "ComparatorChallenges.MovedToy",
+                        "solution_module": "Cascade.Kernels.MovedToy",
+                        "theorem_names": moved_thms,
+                        "definition_names": [],
+                        "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+                        "enable_nanoda": False,
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            baseline_path = root / "comparator" / "baseline.json"
+            baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+            baseline["specs"] = {
+                "MovedToy.json": {
+                    "module": "Cascade.Kernels.MovedToy",
+                    "theorem_count": 2,
+                    "theorem_names_sha256": _sha256_names(moved_thms),
+                }
+            }
+            baseline_path.write_text(json.dumps(baseline, indent=2) + "\n", encoding="utf-8")
+
+            ledger_path = self._ledger_path(root)
+            ledger_path.write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "base_sha": base_sha,
+                        "module_moves": [
+                            {
+                                "old_spec": "Toy.json",
+                                "new_spec": "MovedToy.json",
+                                "old_module": "Cascade.Transforms.Toy",
+                                "new_module": "Cascade.Kernels.MovedToy",
+                            }
+                        ],
+                        "audit_moves": [],
+                        "authorized_prunes": [],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+
+            # 1. Valid move passes manifest validation and resolves base export from old_spec/old_module.
+            proc_ok = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertEqual(proc_ok.returncode, 0, proc_ok.stdout + proc_ok.stderr)
+
+            verify.configure_paths(root)
+            trusted, local, resolved = verify.load_trusted_baseline(base_sha)
+            ledger = verify.validate_migration_ledger(
+                verify.load_migration_ledger(), base_sha=resolved, explicit_base_ref=True
+            )
+            overrides = verify.resolve_module_move_overrides(ledger, trusted, resolved)
+            self.assertIn("MovedToy.json", overrides)
+            self.assertEqual(overrides["MovedToy.json"][0], "Toy.json")
+            self.assertEqual(overrides["MovedToy.json"][1]["solution_module"], "Cascade.Transforms.Toy")
+            eff_ref = verify.effective_spec_challenge_ref(
+                "MovedToy.json", trusted, local, resolved, True, move_by_new_spec=overrides
+            )
+            self.assertEqual(eff_ref, resolved)
+            export_key = verify.compute_base_export_key(
+                verify.load_local_specs(),
+                trusted,
+                local,
+                resolved,
+                True,
+                challenge_overrides=overrides,
+            )
+            self.assertEqual(len(export_key), 64)
+
+            # 2. Dropping a theorem during the move (even with updated baseline.json) -> FAILS CLOSED.
+            dropped_thms = ["Cascade.Transforms.Toy.t1"]
+            moved_spec_path.write_text(
+                json.dumps(
+                    {
+                        "challenge_module": "ComparatorChallenges.MovedToy",
+                        "solution_module": "Cascade.Kernels.MovedToy",
+                        "theorem_names": dropped_thms,
+                        "definition_names": [],
+                        "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+                        "enable_nanoda": False,
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            baseline["specs"]["MovedToy.json"] = {
+                "module": "Cascade.Kernels.MovedToy",
+                "theorem_count": 1,
+                "theorem_names_sha256": _sha256_names(dropped_thms),
+            }
+            baseline_path.write_text(json.dumps(baseline, indent=2) + "\n", encoding="utf-8")
+            proc_drop = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc_drop.returncode, 0)
+            self.assertIn("dropped theorem(s)", proc_drop.stderr)
+            self.assertIn("Cascade.Transforms.Toy.t2", proc_drop.stderr)
+
+    def test_module_moves_theorem_renames_valid_and_noninjective_rejected(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="pudding-ledger-rename-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+
+            (root / "comparator" / "Toy.json").unlink()
+            (root / "lean" / "challenges" / "ComparatorChallenges" / "Toy.lean").unlink()
+            (root / "lean" / "src" / "Cascade" / "Transforms" / "Toy.lean").unlink()
+
+            (root / "lean" / "src" / "Cascade" / "Kernels").mkdir(parents=True)
+            (root / "lean" / "src" / "Cascade" / "Kernels" / "RenamedToy.lean").write_text(
+                "namespace Cascade.Kernels.RenamedToy\n"
+                "theorem t1 : True := trivial\n"
+                "theorem t2 : True := trivial\n"
+                "end Cascade.Kernels.RenamedToy\n",
+                encoding="utf-8",
+            )
+            (root / "lean" / "src" / "Cascade.lean").write_text(
+                "import Cascade.Audit\nimport Cascade.Kernels.RenamedToy\n",
+                encoding="utf-8",
+            )
+            (root / "lean" / "src" / "Cascade" / "Audit.lean").write_text(
+                "import Cascade.Kernels.RenamedToy\n"
+                "#print axioms Cascade.Kernels.RenamedToy.t1\n"
+                "#print axioms Cascade.Kernels.RenamedToy.t2\n",
+                encoding="utf-8",
+            )
+            (root / "lean" / "challenges" / "ComparatorChallenges" / "RenamedToy.lean").write_text(
+                "namespace Cascade.Kernels.RenamedToy\n"
+                "theorem t1 : True := by sorry\n"
+                "theorem t2 : True := by sorry\n"
+                "end Cascade.Kernels.RenamedToy\n",
+                encoding="utf-8",
+            )
+            new_thms = ["Cascade.Kernels.RenamedToy.t1", "Cascade.Kernels.RenamedToy.t2"]
+            (root / "comparator" / "RenamedToy.json").write_text(
+                json.dumps(
+                    {
+                        "challenge_module": "ComparatorChallenges.RenamedToy",
+                        "solution_module": "Cascade.Kernels.RenamedToy",
+                        "theorem_names": new_thms,
+                        "definition_names": [],
+                        "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+                        "enable_nanoda": False,
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            baseline_path = root / "comparator" / "baseline.json"
+            baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+            baseline["specs"] = {
+                "RenamedToy.json": {
+                    "module": "Cascade.Kernels.RenamedToy",
+                    "theorem_count": 2,
+                    "theorem_names_sha256": _sha256_names(new_thms),
+                }
+            }
+            baseline_path.write_text(json.dumps(baseline, indent=2) + "\n", encoding="utf-8")
+
+            ledger_path = self._ledger_path(root)
+            ledger_path.write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "base_sha": base_sha,
+                        "module_moves": [
+                            {
+                                "old_spec": "Toy.json",
+                                "new_spec": "RenamedToy.json",
+                                "old_module": "Cascade.Transforms.Toy",
+                                "new_module": "Cascade.Kernels.RenamedToy",
+                                "theorem_renames": {
+                                    "Cascade.Transforms.Toy.t1": "Cascade.Kernels.RenamedToy.t1",
+                                    "Cascade.Transforms.Toy.t2": "Cascade.Kernels.RenamedToy.t2",
+                                },
+                            }
+                        ],
+                        "audit_moves": [],
+                        "authorized_prunes": [],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            proc_ok = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertEqual(proc_ok.returncode, 0, proc_ok.stdout + proc_ok.stderr)
+
+            # Non-injective theorem_renames collapsing two theorems into one -> FAILS CLOSED.
+            ledger_path.write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "base_sha": base_sha,
+                        "module_moves": [
+                            {
+                                "old_spec": "Toy.json",
+                                "new_spec": "RenamedToy.json",
+                                "old_module": "Cascade.Transforms.Toy",
+                                "new_module": "Cascade.Kernels.RenamedToy",
+                                "theorem_renames": {
+                                    "Cascade.Transforms.Toy.t1": "Cascade.Kernels.RenamedToy.t1",
+                                    "Cascade.Transforms.Toy.t2": "Cascade.Kernels.RenamedToy.t1",
+                                },
+                            }
+                        ],
+                        "audit_moves": [],
+                        "authorized_prunes": [],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            proc_dup = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--base-ref",
+                    base_sha,
+                    "--check-manifest-only",
+                ]
+            )
+            self.assertNotEqual(proc_dup.returncode, 0)
+            self.assertIn("maps multiple theorems to", proc_dup.stderr)
+
+    def test_olean_calibrated_shard_weights_and_offline_fallback(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="pudding-olean-weight-") as tmp:
+            root = pathlib.Path(tmp)
+            verify.configure_paths(root)
+
+            spec_a = {
+                "solution_module": "Cascade.Kernels.UnrecordedHeavy",
+                "theorem_names": [f"t{i}" for i in range(10)],
+            }
+            spec_b = {
+                "solution_module": "Cascade.Kernels.UnrecordedHeavy2",
+                "theorem_names": [f"u{i}" for i in range(10)],
+            }
+            spec_small = {
+                "solution_module": "Cascade.Kernels.UnrecordedSmall",
+                "theorem_names": ["s1", "s2"],
+            }
+
+            # 1. Offline fallback (no .olean files present): max(20, int(2 * n_thms)).
+            self.assertEqual(verify.estimate_spec_weight("UnrecordedHeavy.json", spec_a), 20)
+            self.assertEqual(
+                verify.estimate_spec_weight(
+                    "UnrecordedMedium.json",
+                    {"solution_module": "Cascade.Kernels.M", "theorem_names": [f"m{i}" for i in range(25)]},
+                ),
+                50,
+            )
+
+            # 2. Known empirical spec weight is preserved unchanged.
+            self.assertEqual(
+                verify.estimate_spec_weight("PplKroneckerGpV010.json", spec_a),
+                verify.SPEC_RUNTIME_WEIGHTS["PplKroneckerGpV010.json"],
+            )
+
+            # 3. With 2.0 MiB .olean artifacts present: max(20, int(45 * 2.0 + 1.2 * 10)) = 102.
+            olean_dir = root / "lean" / ".lake" / "build" / "lib" / "lean" / "Cascade" / "Kernels"
+            olean_dir.mkdir(parents=True)
+            two_mb = b"\x00" * (2 * 1024 * 1024)
+            (olean_dir / "UnrecordedHeavy.olean").write_bytes(two_mb)
+            (olean_dir / "UnrecordedHeavy2.olean").write_bytes(two_mb)
+            (olean_dir / "UnrecordedSmall.olean").write_bytes(b"\x00" * 1024)
+
+            self.assertEqual(verify.estimate_spec_weight("UnrecordedHeavy.json", spec_a), 102)
+            self.assertEqual(verify.estimate_spec_weight("UnrecordedSmall.json", spec_small), 20)
+
+            # 4. LPT sharding separates the two 2 MiB heavy unknown specs onto different shards.
+            items = [
+                ("UnrecordedHeavy.json", spec_a),
+                ("UnrecordedHeavy2.json", spec_b),
+                ("UnrecordedSmall.json", spec_small),
+            ]
+            s1 = [n for n, _ in verify.select_shard(items, 1, 2)]
+            s2 = [n for n, _ in verify.select_shard(items, 2, 2)]
+            self.assertNotEqual(
+                "UnrecordedHeavy.json" in s1,
+                "UnrecordedHeavy2.json" in s1,
+                f"Heavy .olean specs should split across shards: s1={s1}, s2={s2}",
+            )
+            self.assertEqual(sorted(s1 + s2), sorted(n for n, _ in items))
+
+    def test_cascade_subtargets_partition_live_audit_zero_overlap_zero_omission(self) -> None:
+        verify.configure_paths(REPO_ROOT)
+        full_mods, full_decls = verify.load_audit_target_decls("Cascade")
+        self.assertEqual(full_mods, ["Cascade"])
+        self.assertGreater(len(full_decls), 0)
+
+        parts = verify.partition_cascade_audit_decls()
+        self.assertEqual(tuple(parts.keys()), verify.CASCADE_AUDIT_SUBTARGETS)
+
+        seen: set[str] = set()
+        total_count = 0
+        for subtarget in verify.CASCADE_AUDIT_SUBTARGETS:
+            mods, decls = verify.load_audit_target_decls(subtarget)
+            self.assertGreater(len(decls), 0, f"Expected non-empty sub-target {subtarget}")
+            self.assertGreater(len(mods), 0, f"Expected non-empty module list for {subtarget}")
+            self.assertEqual(len(decls), len(set(decls)), f"Duplicate decls inside {subtarget}")
+            overlap = seen & set(decls)
+            self.assertEqual(overlap, set(), f"Overlap detected in {subtarget}: {sorted(overlap)[:10]}")
+            seen.update(decls)
+            total_count += len(decls)
+
+        self.assertEqual(total_count, len(full_decls))
+        self.assertEqual(seen, set(full_decls))
+
+        # FloatLib dependency must be isolated to Cascade.Certificates.
+        self.assertIn("Cascade.Certificates.FloatLibLogAddExp", parts["Cascade.Certificates"][0])
+        for sub in ("Cascade.Kernels", "Cascade.Transforms", "Cascade.Bridges", "Cascade.Metrics", "Cascade.Other"):
+            self.assertNotIn("Cascade.Certificates.FloatLibLogAddExp", parts[sub][0])
+            self.assertNotIn("Cascade", parts[sub][0])
+
+        # Existing top-level targets remain 100% backwards-compatible.
+        for lib in ("Cascade", "Foundations", "Sbi", "NumenomicsPPL", "NumenomicsPlan"):
+            mods, decls = verify.load_audit_target_decls(lib)
+            self.assertEqual(mods, [lib])
+            self.assertGreater(len(decls), 0)
+
+    def test_single_line_multi_print_axioms_not_dropped_by_audit_target_loader(self) -> None:
+        """Token-stream audit target loading must not drop a second `#print axioms` on the same line."""
+        with tempfile.TemporaryDirectory(prefix="pudding-multiline-audit-") as tmp:
+            root = pathlib.Path(tmp)
+            (root / "lean" / "src" / "Cascade" / "Kernels").mkdir(parents=True)
+            (root / "lean" / "src" / "Cascade" / "Kernels" / "A.lean").write_text(
+                "namespace Cascade.Kernels.A\n"
+                "theorem t1 : True := trivial\n"
+                "theorem t2 : True := trivial\n"
+                "end Cascade.Kernels.A\n",
+                encoding="utf-8",
+            )
+            (root / "lean" / "src" / "Cascade" / "Audit.lean").write_text(
+                "import Cascade.Kernels.A\n"
+                "#print axioms Cascade.Kernels.A.t1 #print axioms Cascade.Kernels.A.t2\n",
+                encoding="utf-8",
+            )
+            verify.configure_paths(root)
+            _, full_decls = verify.load_audit_target_decls("Cascade")
+            self.assertEqual(full_decls, ["Cascade.Kernels.A.t1", "Cascade.Kernels.A.t2"])
+            kern_mods, kern_decls = verify.load_audit_target_decls("Cascade.Kernels")
+            self.assertEqual(kern_mods, ["Cascade.Kernels.A"])
+            self.assertEqual(kern_decls, ["Cascade.Kernels.A.t1", "Cascade.Kernels.A.t2"])
+
+    def test_unknown_cascade_domain_subdir_fails_closed(self) -> None:
+        """Unrecognized `lean/src/Cascade/<NewDir>/` subdirectory must fail closed in partitioning."""
+        with tempfile.TemporaryDirectory(prefix="pudding-unknown-subdir-") as tmp:
+            root = pathlib.Path(tmp)
+            (root / "lean" / "src" / "Cascade" / "Kernels").mkdir(parents=True)
+            (root / "lean" / "src" / "Cascade" / "Unregistered").mkdir(parents=True)
+            (root / "lean" / "src" / "Cascade" / "Kernels" / "A.lean").write_text(
+                "namespace Cascade.Kernels.A\ntheorem t1 : True := trivial\nend Cascade.Kernels.A\n",
+                encoding="utf-8",
+            )
+            (root / "lean" / "src" / "Cascade" / "Unregistered" / "B.lean").write_text(
+                "namespace Cascade.Unregistered.B\ntheorem u1 : True := trivial\nend Cascade.Unregistered.B\n",
+                encoding="utf-8",
+            )
+            (root / "lean" / "src" / "Cascade" / "Audit.lean").write_text(
+                "import Cascade.Kernels.A\n"
+                "import Cascade.Unregistered.B\n"
+                "#print axioms Cascade.Kernels.A.t1\n"
+                "#print axioms Cascade.Unregistered.B.u1\n",
+                encoding="utf-8",
+            )
+            verify.configure_paths(root)
+            with self.assertRaisesRegex(RuntimeError, "Unrecognized Cascade domain subdirectory 'Unregistered'"):
+                verify.partition_cascade_audit_decls()
+
+    def test_forbid_active_migration_enforced_with_replay_audits(self) -> None:
+        """`--forbid-active-migration` must fail closed before `--replay-audits` early return."""
+        with tempfile.TemporaryDirectory(prefix="pudding-replay-forbid-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+            self._ledger_path(root).write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "base_sha": base_sha,
+                        "module_moves": [],
+                        "audit_moves": [],
+                        "authorized_prunes": [
+                            {
+                                "audit": "lean/src/Cascade/Audit.lean",
+                                "decls": ["Cascade.Transforms.Toy.t1"],
+                                "reason": "Active migration during replay",
+                            }
+                        ],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            proc = _run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(VERIFY_PATH),
+                    "--repo-root",
+                    str(root),
+                    "--replay-audits",
+                    "--audit-target",
+                    "Cascade",
+                    "--forbid-active-migration",
+                ]
+            )
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("--forbid-active-migration", proc.stderr)
+
+    def test_module_moves_theorem_renames_unknown_library_fails_closed(self) -> None:
+        """`validate_audit_shrinkage` must fail closed if `module_moves.theorem_renames` references an unknown library."""
+        with tempfile.TemporaryDirectory(prefix="pudding-unknown-lib-rename-") as tmp:
+            root = pathlib.Path(tmp)
+            base_sha = _init_synthetic_repo(root)
+            verify.configure_paths(root)
+            bad_ledger = {
+                "schema_version": 1,
+                "base_sha": base_sha,
+                "module_moves": [
+                    {
+                        "old_spec": "Toy.json",
+                        "new_spec": "MovedToy.json",
+                        "old_module": "Cascade.Transforms.Toy",
+                        "new_module": "UnknownLib.MovedToy",
+                        "theorem_renames": {
+                            "Cascade.Transforms.Toy.t1": "UnknownLib.MovedToy.t1",
+                        },
+                    }
+                ],
+                "audit_moves": [],
+                "authorized_prunes": [],
+                "authorized_spec_prunes": [],
+            }
+            with self.assertRaisesRegex(RuntimeError, "not in AUDIT_REPLAY_TARGETS"):
+                verify.validate_audit_shrinkage(base_sha, migration_ledger=bad_ledger)
 
 
 class TestLiveLeanComparatorMutants(unittest.TestCase):

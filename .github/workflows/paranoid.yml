@@ -31,7 +31,7 @@ jobs:
           persist-credentials: false
 
       - name: Validate comparator manifest and strict baseline pins
-        run: python3 -I -B comparator/verify.py --repo-root "${GITHUB_WORKSPACE}" --check-manifest-only --forbid-local-pins
+        run: python3 -I -B comparator/verify.py --repo-root "${GITHUB_WORKSPACE}" --check-manifest-only --forbid-local-pins --forbid-active-migration
 
       - name: Compute base export cache key
         id: export-key
