@@ -38,6 +38,7 @@ import NumenomicsPPL.VacuityWitnesses
 import NumenomicsPPL.V011TargetEssStopping
 import NumenomicsPPL.V011NeuralMcmc
 import NumenomicsPPL.V011IftOtsu
+import NumenomicsPPL.V011PfnV2SchurMesa
 import NumenomicsPPL.Audit
 
 /-!

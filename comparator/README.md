@@ -1,12 +1,12 @@
 # Comparator checks for Cascade, NumenomicsPPL, Sbi, and the referee
 
-The 57 JSON files list 1,722 proved theorem names (104 original Cascade and
+The 58 JSON files list 1,789 proved theorem names (104 original Cascade and
 Referee v2 theorems, 196 Cascade v0.6/v0.6.3 theorems, 27 Cascade v0.7.0
 theorems, 42 on basin evidence, 24 on coordinate symmetries, 2 on windows
 that the draws chose, 23 on children with a scale each, 12 on
 straight-line programs in batches, 14 on hidden Markov chains, 120 on
 skipping randomized WALNUTS and variable-depth stopped doubling trees, 46 on
-general-metric SPD and palindromic `OmelyanMn2` skipping WALNUTS, 923 across
+general-metric SPD and palindromic `OmelyanMn2` skipping WALNUTS, 990 across
 `NumenomicsPPL` modules — `LogQuad` (25), `DenseGp` (8), `AlgRewrite` (39),
 `HmmMarginal` (16), `HoistedGramHsgp` (24), `WoodburyMatVecDot` (17),
 `TridiagonalSsm` (33), `HmmTimeVarying` (10), `LoweringAlgebraV09` (43),
@@ -15,12 +15,12 @@ general-metric SPD and palindromic `OmelyanMn2` skipping WALNUTS, 923 across
 (45), `V010StructuralPasses` (55), `KroneckerGpV010` (32),
 `V010OmelyanSymplectic` (32), `V011TargetEssStopping` (57),
 `V011CirculantSkewT` (56), `V011ConformalMobius` (78), `V011NeuralMcmc` (79),
-and `V011IftOtsu` (70) — plus 189
+`V011IftOtsu` (70), and `V011PfnV2SchurMesa` (67) — plus 189
 across all standalone `Sbi` modules —
 `Calibration` (17), `Pfn.Core` (15), `Pfn.V2` (11), `Pfn.ArSufficientStats` (12),
 `Pfn.FastRuntimeIdentities` (6), `Prism.SupportBijection` (25),
 `Prism.ChartMixtureFlow` (46), `Prism.StructuredSummary` (16),
-`Prism.StackingAndPriorShift` (17), and `Prism.ExactRuntimeIdentities` (24)). Across the full `lean/src/` audit manifest, these 1,722 pinned theorems sit inside **5,255 audited `lean/src/` declarations** (`Cascade` 3,058, `Foundations` 690, `Sbi` 131 + 61, `NumenomicsPPL` 1,315; **3,533** outside comparator coverage); alongside `lean/src/`, [`../lean/plan/NumenomicsPlan/Audit.lean`](../lean/plan/NumenomicsPlan/Audit.lean) audits **324 declarations** (`37` `--require-decl`, `122` `plan_validator` fixture checks in `.github/workflows/verify-ppl.yml`, and 6-kernel replay in `.github/workflows/paranoid.yml`), for **5,579** combined audited declarations. Every
+`Prism.StackingAndPriorShift` (17), and `Prism.ExactRuntimeIdentities` (24)). Across the full `lean/src/` audit manifest, these 1,789 pinned theorems sit inside **5,322 audited `lean/src/` declarations** (`Cascade` 3,058, `Foundations` 690, `Sbi` 131 + 61, `NumenomicsPPL` 1,382; **3,533** outside comparator coverage); alongside `lean/src/`, [`../lean/plan/NumenomicsPlan/Audit.lean`](../lean/plan/NumenomicsPlan/Audit.lean) audits **324 declarations** (`37` `--require-decl`, `122` `plan_validator` fixture checks in `.github/workflows/verify-ppl.yml`, and 6-kernel replay in `.github/workflows/paranoid.yml`), for **5,646** combined audited declarations. Every
 spec pairs a separate statement-only challenge
 module (`ComparatorChallenges.<Name>` under
 [`../lean/challenges/ComparatorChallenges/`](../lean/challenges/ComparatorChallenges/))
@@ -41,16 +41,16 @@ with its proved `solution_module` under `lean/src/`:
 
 In Lean `v4.37.0`:
 
-- **8 of 57** challenge files (`DiscoveryScreen`, `IntraLogSumExpAndTreeV06`,
+- **8 of 58** challenge files (`DiscoveryScreen`, `IntraLogSumExpAndTreeV06`,
   `RefereeRisk`, `SbiPrismChartMixtureFlow`, `SbiPrismExactRuntimeIdentities`,
   `SbiPrismStackingAndPriorShift`, `SbiPrismStructuredSummary`,
   `SbiPrismSupportBijection`) use `module` + `public import` +
   `@[expose] public section`.
-- **5 of 57** (`MultiChartTailBridge`, `MultiDriverCgtt`, `SbiCalibration`,
+- **5 of 58** (`MultiChartTailBridge`, `MultiDriverCgtt`, `SbiCalibration`,
   `SplitHarmonicWindow`, `WalnutsNutsBridge`) use legacy `import` because
   `Cascade.Specs.*` are not yet Lean `module` files (`cannot import non-module
   ... from module`).
-- **44 of 57** (`AdaptiveWalnutsV06`, `AntitheticDefensiveV06`, `BasinEvidence`,
+- **45 of 58** (`AdaptiveWalnutsV06`, `AntitheticDefensiveV06`, `BasinEvidence`,
   `CascadeV070`, `ChildFunnels`, `CoordinateSymmetry`,
   `FactorizedLiftAndFrozenIsV06`, `HiddenMarkov`, `MultiParentFunnelAndBasinV06`,
   `PplAlgRewrite`, `PplBijectorsV010`, `PplDenseGp`, `PplDistributionsV010`,
@@ -59,7 +59,7 @@ In Lean `v4.37.0`:
   `PplTridiagonalSsm`, `PplTruncCensSoundness`, `PplV010EllipticalAsis`,
   `PplV010MamsGuard`, `PplV010MixtureImhSuwaTodo`, `PplV010OmelyanSymplectic`,
   `PplV010StructuralPasses`, `PplV011CirculantSkewT`, `PplV011ConformalMobius`,
-  `PplV011IftOtsu`, `PplV011NeuralMcmc`, `PplV011TargetEssStopping`,
+  `PplV011IftOtsu`, `PplV011NeuralMcmc`, `PplV011PfnV2SchurMesa`, `PplV011TargetEssStopping`,
   `PplWoodburyMatVecDot`, `PrincipledFixesV063`,
   `SbiPfnArSufficientStats`, `SbiPfnCore`, `SbiPfnFastRuntimeIdentities`,
   `SbiPfnV2`, `SchurCollapseV06`, `SelectedWindow`, `SharpTruncatedTvV06`,
@@ -73,7 +73,7 @@ In Lean `v4.37.0`:
   `NumenomicsPPL.*`, `Sbi.*`, or Mathlib modules.
 - **Direct `lake comparator` note for `MultiDriverCgtt.json`, `PplDenseGp.json`,
   `PplHmmMarginal.json`, `PplHoistedGramHsgp.json`, `PplTridiagonalSsm.json`,
-  and `PplWoodburyMatVecDot.json`**: `51/57` specs pass direct comparison against
+  and `PplWoodburyMatVecDot.json`**: `52/58` specs pass direct comparison against
   `ComparatorChallenges.*`. These six specs pass pinned base-ref verification
   (`verify.py`), while direct comparison against `ComparatorChallenges.*` fails
   solely because a `def`'s `Prop` field or theorem statement calls a `private lemma`
@@ -242,6 +242,7 @@ from `"solution_module"`) and is pinned in [`baseline.json`](baseline.json).
 | [`PplV011ConformalMobius.json`](PplV011ConformalMobius.json) | `NumenomicsPPL.V011ConformalMobius` ([source](../lean/src/NumenomicsPPL/V011ConformalMobius.lean)) | 78 | Exact `O(D)` cancellation-free `Spin+(D, 1)` conformal Möbius bijection (`poincarePhi`/`poincarePhiInv`, Poincaré-ball Möbius addition hyperbolic identity, Cauchy–Schwarz denominator bounds, reciprocal denominator identity `Δ(-a, a ⊕ x) Δ(a, x) = (1 - ‖a‖²)²`, exact analytical inverse, rank-1 determinant lemma, genuine `HasFDerivAt` for `φ`, `φ⁻¹`, `a ⊕ ·`, and `T_a`, orthogonal factor `Qᵀ Q = 1` with `det Q = 1`, closed-form `log |det DT_a(u)| = ((D - 2) / 2)(log(1 - ‖a‖²) - log Δ(a, φ(u)))`, exact `D = 2` volume preservation, inverse log-Jacobian cancellation, sharp uniform regularity bound, strict `ballVector` parameterization, Lebesgue change of variables, pushforward normalization, and `SoundRewrite`); stereographic `Spin+(D, 1)` conformal MAMS (`ℝ^D ↔ S^D \ {N}` bijection, genuine `HasFDerivAt` conformal metric, Student-`t_ν` North-Pole `ν ≥ D` uniform bound and exact limits `0` / `D^D` vs `0 < ν < D` divergence to `+∞`, great-circle geodesic drift + rational spherical Möbius kick + palindromic 5-stage `MN2` rollout unit-tangent-bundle preservation, velocity-flip time-reversibility, log-Jacobian/`ΔH` antisymmetry, and unguarded/`symGuardAccept` MH detailed balance), plus `D = 2`/`D = 3`/Student-t concrete witnesses |
 | [`PplV011NeuralMcmc.json`](PplV011NeuralMcmc.json) | `NumenomicsPPL.V011NeuralMcmc` ([source](../lean/src/NumenomicsPPL/V011NeuralMcmc.lean)) | 79 | `H1` `EpistemicBarker1NFE`: exact Householder-rotated preconditioner `L = Q(V) diag(d)` (single/product involution, orthogonality, `det = -1` / `(-1)^r`, inverse, transpose, SPD `L Lᵀ`, `log |det L| = ∑ log d_j`), 1D & `D`-D Barker normalization, log-density, and sign-flip sampling law, marginalized `M`-member ensemble + global mixture + state-dependent epistemic gate `ε(θ) ∈ (0, 1)` uniform OOD defensive floor, pointwise/integral detailed balance, `mhKernel` `π`-stationarity and `SoundRewrite`, and asymmetric-`ε(θ)` / unmarginalized negative controls; `H5a` `Indep-MTM` `K`-try reuse: slot-replacement sum & log-sum-exp identity, exact pointwise swapped-pool detailed balance, finite-state & general measure-theoretic `imtmKernel` `π`-stationarity and `SoundRewrite` for all `K ≥ 1`, `K = 1` IMH reduction, conditional auxiliary-pool acceptance dominance, and `K w(x)` negative control; `H4` `FreezeGuard` & Householder-rotated HMC: leapfrog reversibility, volume preservation, whitened conjugacy, canonical & `L`-adapted symplecticity, full `rotHmcKernel` `π`-marginal invariance, conditional/unconditional `FreezeGuard` `T`-step stationarity and unbiasedness, post-freeze adaptation-leakage counterexample, and concrete `H1`/`H5a`/`H4` non-vacuity witnesses |
 | [`PplV011IftOtsu.json`](PplV011IftOtsu.json) | `NumenomicsPPL.V011IftOtsu` ([source](../lean/src/NumenomicsPPL/V011IftOtsu.lean)) | 70 | Implicit Function Theorem (IFT) forward tangent (`J_y D_y* + J_θ = 0`), inverse Jacobian, reverse-mode VJP (`D_y*ᵀ g_y = -J_θᵀ (J_yᵀ)⁻¹ g_y` and adjoint-solve form), JVP–VJP duality, zero initial-guess sensitivity, and genuine `HasFDerivAt` Newton–Armijo strict descent (`⟨∇φ, d⟩ = -‖F‖² < 0`); BDF harmonic coefficients `γ_1..γ_5`/`α_1..α_5`, BDF1 & BDF2 A-stability, strict left-half-plane damping, Dahlquist zero-stability roots (`{1, 1/3}`), L-stability at infinity, order-1/order-2 polynomial consistency and exact truncation constants (`-h²/2`, `-h³/3`, `-2h³/9`), plus Forward Euler (`z = -3`) and BDF3 (`w = 1/2 + (17/20) i`) non-A-stability negative controls; exact 1D Otsu Law of Total Variance (`σ_B² + σ_W² = σ_T²`), `η² ∈ [0, 1]` and `η² = 1` characterization, affine/sign-flip invariance of `η²` and positive-affine invariance of valley gap `Δ_gap`, universal equispaced bound `η² ≤ 3 n² / (4(n² - 1))`, and `n = 20` unimodal vs bimodal witnesses matching `#455` (`0.85`, `0.80`); `HoistedMultiGroup` packed `Rank1Batch` SYRK/GEMM Gram PSD, energy, coordinate-scaled congruence, `HasFDerivAt` gradient, `BatchPrec::ExpAffine` `gemv_t` chain-rule/gradient, and `SoundRewrite` equivalence, plus concrete non-vacuity witnesses |
+| [`PplV011PfnV2SchurMesa.json`](PplV011PfnV2SchurMesa.json) | `NumenomicsPPL.V011PfnV2SchurMesa` ([source](../lean/src/NumenomicsPPL/V011PfnV2SchurMesa.lean)) | 67 | PFN v2 (`numenomics#448`): row-permutation-invariant Mesa-Newton operator (`mesaRobustScale`, `mesaPrecision`, `mesaScoreGrad`, damped `mesaStep`, `mesaIterate K`), exact row-masking semantics for precision/score, strict SPD of prior/Mesa precision, Cholesky whitening `L⁻¹ P L⁻ᵀ = 1` / `log det P = 2 ∑ log L_ii`, and position-weighted negative control; `asinh`-bounded bijective affine coupling layers (`boundedCouplingFwd`/`Inv`, orthogonal `Q`, multi-layer `List` composition), genuine `HasFDerivAt`, two-block triangular determinant `det J = exp(∑ s_j) > 0`, inverse log-det cancellation, Lebesgue change of variables, pushforward normalization, `SoundRewrite`, uniform `|log |det J|| ≤ D s_max`, two-sided coordinate/norm linear growth envelopes, and unbounded linear-scale blowup counterexample; Schur-complement LDU congruence, `PosDef`, block determinant, rank-`k`/rank-1 Sherman–Morrison–Woodbury inverse & determinant lemma, `SchurStudentTLaw` finite scale-mixture MVN normalization (`∫⁻ = 1`) and 1D coordinate marginal-mixture properties (integral `1`, mean `μ_j`, exact positive variance), exact dyadic split-conformal rank ceiling, finite-sample rank-ratio bound, and `InsufficientData` boundary, plus concrete Mesa/coupling/Schur+conformal witnesses |
 | [`SbiCalibration.json`](SbiCalibration.json) | `Sbi.Calibration` ([source](../lean/src/Sbi/Calibration.lean)) | 17 | Split conformal calibration order-statistic equivalence, rank bounds, and exchangeable finite-sample coverage; CAP defensive importance sampling weight bounds, unbiased evidence estimation, and second-moment bound; exact square-root allocation law and integer step optimality |
 | [`SbiPfnCore.json`](SbiPfnCore.json) | `Sbi.Pfn.Core` ([source](../lean/src/Sbi/Pfn/Core.lean)) | 15 | Prior-fitted network conditional log-score optimality, set-prediction equivariance, epistemic projectivity and covariance sum, bar-distribution density/CDF/quantile law, partition log-regret, CRPS linear/Lomax wings, positive-affine predictive invariance, dyadic anchor simplex/ticket/rank, integer TV, omitted-family TV, and balanced coupling marginal preservation |
 | [`SbiPfnV2.json`](SbiPfnV2.json) | `Sbi.Pfn.V2` ([source](../lean/src/Sbi/Pfn/V2.lean)) | 11 | Predictive mixture moments and affine equivariance, antithetic orthonormal cubature moments, variance-split discarded covariance bound, duplicate-latent independent emission gap, scale-mixture second/fourth moments, Gaussian Schur projectivity, AR(1) whitening and conditional forecast covariance, continuous rank-coupling marginal preservation, protected mixture log-regret bound, AR(1) covariance spectral floor, and degree-two polynomial kernel PSD |
