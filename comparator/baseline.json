@@ -195,7 +195,7 @@
     },
     "PplV011NeuralMcmc.json": {
       "module": "NumenomicsPPL.V011NeuralMcmc",
-      "challenge_ref": "local",
+      "challenge_ref": "08158660b96c49238f4d8cbb1b8de6d9237be92c",
       "theorem_count": 79,
       "theorem_names_sha256": "d1084e5811c0893ef18bc6244b7827c70d47ecbc68e0dc555cc140b0791a1346"
     },
