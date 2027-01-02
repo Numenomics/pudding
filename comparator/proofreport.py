@@ -108,7 +108,12 @@ def collect_comparator_counts(root: pathlib.Path) -> dict[str, Any]:
     by_library: dict[str, dict[str, int]] = {}
 
     for spec_name, entry in sorted(specs.items()):
-        tcount = int(entry["theorem_count"])
+        raw_tcount = entry.get("theorem_count")
+        if isinstance(raw_tcount, bool) or not isinstance(raw_tcount, int) or raw_tcount < 0:
+            raise RuntimeError(
+                f"comparator/baseline.json: invalid theorem_count for {spec_name!r}: {raw_tcount!r}"
+            )
+        tcount = raw_tcount
         pinned_theorem_count += tcount
         ref = entry.get("challenge_ref", default_ref)
         if ref == "local":
@@ -136,6 +141,7 @@ def collect_scan_tokens_status(root: pathlib.Path, scan_tokens: Any) -> dict[str
     total_files = 0
     partial_code_hits: dict[str, list[str]] = {}
 
+    partial_banned = "partial" in scan_tokens.FORBIDDEN_TOKENS
     for rel_dir in ("lean/src", "lean/plan", "overlap"):
         d = root / rel_dir
         if not d.is_dir():
@@ -143,21 +149,24 @@ def collect_scan_tokens_status(root: pathlib.Path, scan_tokens: Any) -> dict[str
         paths = scan_tokens._collect_scan_files(root, [rel_dir], [], [])
         bad = scan_tokens.scan_files(paths, allow_sorry=False)
         dir_bad: list[dict[str, Any]] = []
+        dir_partial: list[str] = []
         for path, hits in bad:
             disp = path.relative_to(root.resolve()).as_posix()
             entry = {"file": disp, "hits": hits}
             dir_bad.append(entry)
             all_bad.append(entry)
+            if partial_banned and any(h == "partial" for h in hits):
+                dir_partial.append(disp)
 
-        dir_partial: list[str] = []
-        for path in paths:
-            src = scan_tokens.read_lean_source(path)
-            try:
-                clean = scan_tokens.strip_lean_comments(src)
-            except scan_tokens.LeanLexError:
-                clean = src
-            if partial_re.search(clean):
-                dir_partial.append(path.relative_to(root.resolve()).as_posix())
+        if not partial_banned:
+            for path in paths:
+                src = scan_tokens.read_lean_source(path)
+                try:
+                    clean = scan_tokens.strip_lean_comments(src)
+                except scan_tokens.LeanLexError:
+                    clean = src
+                if partial_re.search(clean):
+                    dir_partial.append(path.relative_to(root.resolve()).as_posix())
         partial_code_hits[rel_dir] = dir_partial
         per_dir[rel_dir] = {
             "files": len(paths),
@@ -192,6 +201,8 @@ def collect_plan_validator_fixture_count(root: pathlib.Path) -> dict[str, Any]:
                 if isinstance(target, ast.Name) and target.id == "tests":
                     if not isinstance(node.value, ast.List):
                         raise RuntimeError("`tests` in run_tests.sh is not a list literal")
+                    if any(isinstance(el, ast.Starred) for el in node.value.elts):
+                        raise RuntimeError("`tests` in run_tests.sh must not contain starred unpacking")
                     return {
                         "script": "lean/test_plan_validator/run_tests.sh",
                         "fixture_count": len(node.value.elts),
@@ -209,11 +220,14 @@ def run_lean_linter(
     bin_path = pathlib.Path(linter_bin).expanduser().resolve()
     if not bin_path.is_file():
         raise RuntimeError(f"lean-linter binary not found: {bin_path}")
+    module_list = [m for m in modules if m]
+    if not module_list:
+        raise RuntimeError("lean-linter requires at least one non-empty module name")
     lean_dir = root / "lean"
     cmd = ["lake", "env", str(bin_path), "--json"]
     if checks and checks.lower() != "all":
         cmd.extend(["--checks", checks])
-    cmd.extend(modules)
+    cmd.extend(module_list)
     env = os.environ.copy()
     elan_bin = str(pathlib.Path.home() / ".elan" / "bin")
     if elan_bin not in env.get("PATH", "").split(os.pathsep):
@@ -236,14 +250,23 @@ def run_lean_linter(
         line = line.strip()
         if not line:
             continue
-        item = json.loads(line)
+        try:
+            item = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise RuntimeError(f"lean-linter emitted invalid JSONL: {line!r}") from exc
+        if not isinstance(item, dict):
+            raise RuntimeError(f"lean-linter JSONL entry must be an object, got {type(item).__name__}")
         findings.append(item)
         chk = str(item.get("check", "unknown"))
         counts_by_check[chk] = counts_by_check.get(chk, 0) + 1
+    if proc.returncode == 1 and not findings:
+        raise RuntimeError(
+            f"lean-linter exited 1 with no JSONL findings: {proc.stderr.strip() or proc.stdout.strip()}"
+        )
     return {
         "binary": str(bin_path),
         "checks": checks,
-        "modules": list(modules),
+        "modules": module_list,
         "exit_code": proc.returncode,
         "finding_count": len(findings),
         "counts_by_check": counts_by_check,

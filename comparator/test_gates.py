@@ -907,7 +907,7 @@ class TestForbiddenTokenScanner(unittest.TestCase):
         )
         self.assertEqual(scan_tokens.scan_text(benign), [])
 
-        # CLI positional scan rejects a file containing `partial`.
+        # CLI positional scan rejects `partial`, nonexistent paths, and symlinked targets.
         with tempfile.TemporaryDirectory(prefix="pudding-partial-") as tmp:
             root = pathlib.Path(tmp)
             (root / "src").mkdir()
@@ -919,6 +919,20 @@ class TestForbiddenTokenScanner(unittest.TestCase):
             )
             self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
             self.assertIn("partial", proc.stderr)
+
+            proc_missing = _run(
+                [sys.executable, "-I", "-B", str(SCAN_TOKENS_PATH), "scan", "--root", str(root), "does_not_exist"]
+            )
+            self.assertNotEqual(proc_missing.returncode, 0, proc_missing.stdout + proc_missing.stderr)
+            self.assertIn("does not exist", proc_missing.stderr.lower())
+
+            sym = root / "src_link"
+            sym.symlink_to(root / "src")
+            proc_sym = _run(
+                [sys.executable, "-I", "-B", str(SCAN_TOKENS_PATH), "scan", "--root", str(root), "src_link"]
+            )
+            self.assertNotEqual(proc_sym.returncode, 0, proc_sym.stdout + proc_sym.stderr)
+            self.assertIn("symlink", proc_sym.stderr.lower())
 
     def test_check_build_output_for_sorry(self) -> None:
         """Build-log checker catches both backtick-quoted (Lean >=4.37) and single-quoted sorry warnings."""
@@ -2520,49 +2534,61 @@ class TestProofReport(unittest.TestCase):
             self.assertIn("TRUSTED.md", joined)
             self.assertIn(f"doc={fixtures - 5:,}, live={fixtures:,}", joined)
 
-    def test_with_lean_linter_hook_parses_jsonl(self) -> None:
+    def test_with_lean_linter_hook_parses_jsonl_and_fails_closed(self) -> None:
         with tempfile.TemporaryDirectory(prefix="pudding-mock-linter-") as tmp:
             tmp_dir = pathlib.Path(tmp)
-            fake_bin = tmp_dir / "fake-lean-linter"
-            fake_bin.write_text(
-                "#!/usr/bin/env python3\n"
-                "import json, sys\n"
-                'print(json.dumps({"check": "vacuous", "declaration": "Demo.t", "line": 7, "message": "trivial", "module": "Demo"}))\n'
-                "sys.exit(1)\n",
-                encoding="utf-8",
-            )
-            fake_bin.chmod(0o755)
-            # Invoke via mock `lake` wrapper on PATH so test stays 100% offline.
+            (tmp_dir / "lean").mkdir()
             fake_lake_dir = tmp_dir / "bin"
             fake_lake_dir.mkdir()
             fake_lake = fake_lake_dir / "lake"
-            fake_lake.write_text(
-                "#!/usr/bin/env bash\n"
-                "shift\n"
-                'exec "$@"\n',
-                encoding="utf-8",
-            )
+            fake_lake.write_text("#!/usr/bin/env bash\nshift\nexec \"$@\"\n", encoding="utf-8")
             fake_lake.chmod(0o755)
-            env = os.environ.copy()
-            env["PATH"] = f"{fake_lake_dir}{os.pathsep}{env.get('PATH', '')}"
-            proc = _run(
-                [
-                    sys.executable,
-                    "-B",
-                    str(PROOFREPORT_PATH),
-                    "--root",
-                    str(REPO_ROOT),
-                    "--json",
-                    "--with-lean-linter",
-                    str(fake_bin),
-                ],
-                env=env,
-            )
-            self.assertEqual(proc.returncode, 0, proc.stderr)
-            payload = json.loads(proc.stdout)
-            ll = payload["lean_linter"]
-            self.assertEqual(ll["finding_count"], 1)
-            self.assertEqual(ll["counts_by_check"], {"vacuous": 1})
+
+            orig_path = os.environ.get("PATH", "")
+            os.environ["PATH"] = f"{fake_lake_dir}{os.pathsep}{orig_path}"
+            try:
+                # 1. Exit 1 with valid JSONL finding parses cleanly.
+                fake_ok = tmp_dir / "fake-linter-ok"
+                fake_ok.write_text(
+                    "#!/usr/bin/env python3\n"
+                    "import json, sys\n"
+                    'print(json.dumps({"check": "vacuous", "declaration": "Demo.t", "line": 7, "message": "trivial", "module": "Demo"}))\n'
+                    "sys.exit(1)\n",
+                    encoding="utf-8",
+                )
+                fake_ok.chmod(0o755)
+                ll = proofreport.run_lean_linter(tmp_dir, str(fake_ok), modules=("Demo",))
+                self.assertEqual(ll["finding_count"], 1)
+                self.assertEqual(ll["counts_by_check"], {"vacuous": 1})
+
+                # 2. Exit 1 with empty stdout / stderr error MUST fail closed (never report 0 findings).
+                fake_err = tmp_dir / "fake-linter-err"
+                fake_err.write_text(
+                    "#!/usr/bin/env python3\n"
+                    "import sys\n"
+                    'print("error: unknown check bogus", file=sys.stderr)\n'
+                    "sys.exit(1)\n",
+                    encoding="utf-8",
+                )
+                fake_err.chmod(0o755)
+                with self.assertRaisesRegex(RuntimeError, "exited 1 with no JSONL findings"):
+                    proofreport.run_lean_linter(tmp_dir, str(fake_err), modules=("Demo",))
+
+                # 3. Non-object JSONL line and empty modules fail closed.
+                fake_bad_json = tmp_dir / "fake-linter-bad-json"
+                fake_bad_json.write_text(
+                    "#!/usr/bin/env python3\n"
+                    "print('[1, 2, 3]')\n",
+                    encoding="utf-8",
+                )
+                fake_bad_json.chmod(0o755)
+                with self.assertRaisesRegex(RuntimeError, "must be an object"):
+                    proofreport.run_lean_linter(tmp_dir, str(fake_bad_json), modules=("Demo",))
+
+                with self.assertRaisesRegex(RuntimeError, "at least one non-empty module"):
+                    proofreport.run_lean_linter(tmp_dir, str(fake_ok), modules=())
+            finally:
+                os.environ["PATH"] = orig_path
 
 
 class TestLiveLeanComparatorMutants(unittest.TestCase):
