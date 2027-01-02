@@ -183,7 +183,7 @@
     },
     "PplV011CirculantSkewT.json": {
       "module": "NumenomicsPPL.V011CirculantSkewT",
-      "challenge_ref": "local",
+      "challenge_ref": "550a93f98873dd11d4c4dcfcdeb3de34a3aa693c",
       "theorem_count": 56,
       "theorem_names_sha256": "5a56da5b00d8b2c014f90e7d64ab5763f19bb155831f114b52ded43bfcb034e6"
     },
