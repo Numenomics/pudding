@@ -1,0 +1,13 @@
+{
+  "schema": "sbi-policy/v1",
+  "kind": "escalation",
+  "ood_rejected": false,
+  "psis_k_hat_x100": 75,
+  "has_explicit_likelihood": true,
+  "transport_frozen_before_sampling": true,
+  "target_is_heavy_tailed": true,
+  "base_is_heavy_tailed": true,
+  "bridge_cross_fitted": true,
+  "tsnpe_defensive_beta_x100": 10,
+  "route": "psis_reweight"
+}

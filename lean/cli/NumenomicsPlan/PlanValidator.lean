@@ -8,6 +8,7 @@ import NumenomicsPlan.SbiDagFlowRef
 import NumenomicsPlan.SbiHighDRef
 import NumenomicsPlan.SbiSpinorNonFmRef
 import NumenomicsPlan.SbiMaskCondRef
+import NumenomicsPlan.SbiEscalationRef
 
 /-!
 # `NumenomicsPlan.PlanValidator` — Offline CI Validator CLI (`plan_validator`)
@@ -34,7 +35,7 @@ and `claimed_by_optimizer`.
 
 namespace NumenomicsPlan
 
-open NumenomicsPlan.Contract NumenomicsPlan.DiffRef NumenomicsPlan.SbiDiffRef NumenomicsPlan.SbiGpuArtifactRef NumenomicsPlan.SbiDagFlowRef NumenomicsPlan.SbiHighDRef NumenomicsPlan.SbiSpinorNonFmRef NumenomicsPlan.SbiMaskCondRef
+open NumenomicsPlan.Contract NumenomicsPlan.DiffRef NumenomicsPlan.SbiDiffRef NumenomicsPlan.SbiGpuArtifactRef NumenomicsPlan.SbiDagFlowRef NumenomicsPlan.SbiHighDRef NumenomicsPlan.SbiSpinorNonFmRef NumenomicsPlan.SbiMaskCondRef NumenomicsPlan.SbiEscalationRef
 
 /-! ## Strict `Lean.Data.Json` Decoders (`deny_unknown_fields` parity with Rust `serde`) -/
 
@@ -2681,7 +2682,7 @@ private def sbiPolicyAssumedList : Array Lean.Json := #[
 ]
 
 private def sbiPolicyClaimedByOptimizer : Array Lean.Json := #[
-  .str "Caller asserts SBI high-dimensional flow, looped-conditioner, encoder-modality, non-FM capability, or masked-conditioning policy satisfies SbiHighDRef / SbiSpinorNonFmRef / SbiMaskCondRef admission contracts"
+  .str "Caller asserts SBI high-dimensional flow, looped-conditioner, encoder-modality, non-FM capability, masked-conditioning, or escalation policy satisfies SbiHighDRef / SbiSpinorNonFmRef / SbiMaskCondRef / SbiEscalationRef admission contracts"
 ]
 
 private inductive ParsedSbiPolicy where
@@ -2690,6 +2691,7 @@ private inductive ParsedSbiPolicy where
   | encoderModality (modality : ObsModalityKind) (posEnc : PositionalEncodingKind)
   | nonFm (input : NonFmContractInput)
   | maskCond (input : MaskCondContractInput)
+  | escalation (input : SbiEscalationInput)
   deriving Inhabited
 
 private def ParsedSbiPolicy.kindName : ParsedSbiPolicy → String
@@ -2698,6 +2700,7 @@ private def ParsedSbiPolicy.kindName : ParsedSbiPolicy → String
   | .encoderModality _ _ => "encoder_modality"
   | .nonFm _ => "non_fm"
   | .maskCond _ => "mask_cond"
+  | .escalation _ => "escalation"
 
 private def checkParsedSbiPolicy : ParsedSbiPolicy → Except String Unit
   | .highDFlow input => checkHighDFlowContract input
@@ -2705,6 +2708,7 @@ private def checkParsedSbiPolicy : ParsedSbiPolicy → Except String Unit
   | .encoderModality modality posEnc => checkEncoderModality modality posEnc
   | .nonFm input => checkNonFmContract input
   | .maskCond input => checkMaskCondContract input
+  | .escalation input => checkSbiEscalationContract input
 
 private def describeSbiPolicyProved : ParsedSbiPolicy → Array Lean.Json
   | .highDFlow _ => #[
@@ -2721,6 +2725,9 @@ private def describeSbiPolicyProved : ParsedSbiPolicy → Array Lean.Json
     ]
   | .maskCond _ => #[
       .str "Declared arbitrary-conditioning and missingness policy satisfies NumenomicsPlan.SbiMaskCondRef.checkMaskCondContract_sound (disjoint target/cond masks, non-empty target, Train-only positive-shrinkage Stage-0 joint fit, observed-only encoder masking, capability discipline)"
+    ]
+  | .escalation _ => #[
+      .str "Declared SBI escalation policy satisfies NumenomicsPlan.SbiEscalationRef.checkSbiEscalationContract_sound (OOD/PSIS gating, frozen transport typestate, heavy-tail base dominance, cross-fitted bridge proposals, positive defensive TSNPE mixing)"
     ]
 
 private def parseStage0FitSplit (ctx : String) (j : Lean.Json) : Except String Stage0FitSplit := do
@@ -2793,6 +2800,15 @@ private def parseMaskCondCapability (ctx : String) (j : Lean.Json) : Except Stri
   | "normalized_posterior" => .ok .normalizedPosterior
   | "posterior_sampler" => .ok .posteriorSampler
   | _ => .error s!"{ctx}: unknown mask_cond claimed_capability '{s}' (expected normalized_posterior or posterior_sampler)"
+
+private def parseEscalationRoute (ctx : String) (j : Lean.Json) : Except String EscalationRoute := do
+  let s ← parseExactString ctx j
+  match s with
+  | "accept_amortized" => .ok .acceptAmortized
+  | "psis_reweight" => .ok .psisReweight
+  | "escalate_mcmc_smc" => .ok .escalateMcmcSmc
+  | "tsnpe_defensive_round" => .ok .tsnpeDefensiveRound
+  | _ => .error s!"{ctx}: unknown escalation route '{s}' (expected accept_amortized, psis_reweight, escalate_mcmc_smc, or tsnpe_defensive_round)"
 
 private def parseSbiPolicyObj (ctx : String) (requireSchema : Bool) (j : Lean.Json) :
     Except String ParsedSbiPolicy := do
@@ -2887,7 +2903,29 @@ private def parseSbiPolicyObj (ctx : String) (requireSchema : Bool) (j : Lean.Js
       stage0JointFitSplitIsTrain, stage0ShrinkagePos,
       encoderIgnoresUnobserved, method, claimedCapability
     })
-  | _ => .error s!"{ctx}.kind: unknown policy kind '{kind}' (expected highd_flow, huginn_loop, encoder_modality, non_fm, or mask_cond)"
+  | "escalation" =>
+    checkExactKeys ctx obj (prefixKeys ++ [
+      "ood_rejected", "psis_k_hat_x100", "has_explicit_likelihood",
+      "transport_frozen_before_sampling", "target_is_heavy_tailed",
+      "base_is_heavy_tailed", "bridge_cross_fitted",
+      "tsnpe_defensive_beta_x100", "route"
+    ])
+    let oodRejected ← parseExactBool s!"{ctx}.ood_rejected" (← getField ctx obj "ood_rejected")
+    let psisKHatX100 ← parseExactNat s!"{ctx}.psis_k_hat_x100" (← getField ctx obj "psis_k_hat_x100")
+    let hasExplicitLikelihood ← parseExactBool s!"{ctx}.has_explicit_likelihood" (← getField ctx obj "has_explicit_likelihood")
+    let transportFrozenBeforeSampling ← parseExactBool s!"{ctx}.transport_frozen_before_sampling" (← getField ctx obj "transport_frozen_before_sampling")
+    let targetIsHeavyTailed ← parseExactBool s!"{ctx}.target_is_heavy_tailed" (← getField ctx obj "target_is_heavy_tailed")
+    let baseIsHeavyTailed ← parseExactBool s!"{ctx}.base_is_heavy_tailed" (← getField ctx obj "base_is_heavy_tailed")
+    let bridgeCrossFitted ← parseExactBool s!"{ctx}.bridge_cross_fitted" (← getField ctx obj "bridge_cross_fitted")
+    let tsnpeDefensiveBetaX100 ← parseExactNat s!"{ctx}.tsnpe_defensive_beta_x100" (← getField ctx obj "tsnpe_defensive_beta_x100")
+    let route ← parseEscalationRoute s!"{ctx}.route" (← getField ctx obj "route")
+    .ok (.escalation {
+      oodRejected, psisKHatX100, hasExplicitLikelihood,
+      transportFrozenBeforeSampling, targetIsHeavyTailed,
+      baseIsHeavyTailed, bridgeCrossFitted,
+      tsnpeDefensiveBetaX100, route
+    })
+  | _ => .error s!"{ctx}.kind: unknown policy kind '{kind}' (expected highd_flow, huginn_loop, encoder_modality, non_fm, mask_cond, or escalation)"
 
 private structure SbiPolicyDiffCase where
   name : String
@@ -2971,6 +3009,8 @@ def runCheckSbiPolicy (path : String) : IO UInt32 := do
     let mut nonFmRej : Nat := 0
     let mut maskCondAdm : Nat := 0
     let mut maskCondRej : Nat := 0
+    let mut escAdm : Nat := 0
+    let mut escRej : Nat := 0
     for i in [:cases.size] do
       let c := cases[i]!
       let checkRes := checkParsedSbiPolicy c.policy
@@ -2988,6 +3028,8 @@ def runCheckSbiPolicy (path : String) : IO UInt32 := do
         if admitted then nonFmAdm := nonFmAdm + 1 else nonFmRej := nonFmRej + 1
       | .maskCond _ =>
         if admitted then maskCondAdm := maskCondAdm + 1 else maskCondRej := maskCondRej + 1
+      | .escalation _ =>
+        if admitted then escAdm := escAdm + 1 else escRej := escRej + 1
       let reasonJson : Lean.Json := match checkRes with
         | .ok () => .null
         | .error r => .str r
@@ -3031,6 +3073,10 @@ def runCheckSbiPolicy (path : String) : IO UInt32 := do
         batchProved := batchProved.push (.str s!"{maskCondAdm} admitted masked-conditioning policy case(s) satisfy NumenomicsPlan.SbiMaskCondRef.checkMaskCondContract_sound")
       if maskCondRej > 0 then
         batchProved := batchProved.push (.str s!"{maskCondRej} rejected masked-conditioning policy case(s) failed NumenomicsPlan.SbiMaskCondRef.checkMaskCondContract admission")
+      if escAdm > 0 then
+        batchProved := batchProved.push (.str s!"{escAdm} admitted SBI escalation policy case(s) satisfy NumenomicsPlan.SbiEscalationRef.checkSbiEscalationContract_sound")
+      if escRej > 0 then
+        batchProved := batchProved.push (.str s!"{escRej} rejected SBI escalation policy case(s) failed NumenomicsPlan.SbiEscalationRef.checkSbiEscalationContract admission")
     let receipt := Lean.Json.mkObj [
       ("status", .str (if ok then "ACCEPTED" else "REJECTED")),
       ("mode", .str "check-sbi-policy"),
