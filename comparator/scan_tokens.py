@@ -27,6 +27,7 @@ FORBIDDEN_TOKENS: tuple[str, ...] = (
     "bv_decide",
     "unsafe",
     "opaque",
+    "partial",
     "implemented_by",
     "extern",
     "maxHeartbeats",
@@ -800,9 +801,23 @@ def _collect_scan_files(
     dirs: Sequence[str],
     globs: Sequence[str],
     files: Sequence[str],
+    targets: Sequence[str] = (),
 ) -> list[pathlib.Path]:
+    resolved_dirs = list(dirs)
+    resolved_files = list(files)
+    for rel_target in targets:
+        p = root / rel_target
+        _assert_no_symlink_components(root, p)
+        if p.is_symlink():
+            raise RuntimeError(f"Symlink forbidden under scanned path: {p}")
+        if p.is_dir():
+            resolved_dirs.append(rel_target)
+        elif p.is_file():
+            resolved_files.append(rel_target)
+        else:
+            raise RuntimeError(f"Scan target does not exist: {p}")
     found: set[pathlib.Path] = set()
-    for rel_dir in dirs:
+    for rel_dir in resolved_dirs:
         d = root / rel_dir
         _assert_no_symlink_components(root, d)
         if not d.is_dir():
@@ -826,7 +841,7 @@ def _collect_scan_files(
                 raise RuntimeError(f"Symlink forbidden under scanned path: {p}")
             if p.is_file():
                 found.add(p.resolve())
-    for rel_file in files:
+    for rel_file in resolved_files:
         p = root / rel_file
         _assert_no_symlink_components(root, p)
         if p.is_symlink():
@@ -840,7 +855,7 @@ def _collect_scan_files(
 def _cmd_scan(args: argparse.Namespace) -> int:
     root = args.root.resolve()
     try:
-        paths = _collect_scan_files(root, args.dir, args.glob, args.file)
+        paths = _collect_scan_files(root, args.dir, args.glob, args.file, args.targets)
     except RuntimeError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
@@ -910,6 +925,12 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     scan_p = sub.add_parser("scan", help="Scan Lean files for forbidden tokens")
+    scan_p.add_argument(
+        "targets",
+        nargs="*",
+        default=[],
+        help="Optional positional directories or Lean files relative to --root",
+    )
     scan_p.add_argument(
         "--root",
         type=pathlib.Path,
