@@ -10,6 +10,7 @@ import NumenomicsPlan.SbiAdvancedRef
 import NumenomicsPlan.SbiGpuArtifactRef
 import NumenomicsPlan.SbiSymmetryChartRef
 import NumenomicsPlan.SbiDagFlowRef
+import NumenomicsPlan.SbiHighDRef
 import NumenomicsPlan.Audit
 
 /-!

@@ -10,15 +10,16 @@ import NumenomicsPlan.SbiAdvancedRef
 import NumenomicsPlan.SbiGpuArtifactRef
 import NumenomicsPlan.SbiSymmetryChartRef
 import NumenomicsPlan.SbiDagFlowRef
+import NumenomicsPlan.SbiHighDRef
 
 /-!
 # `NumenomicsPlan.Audit` — Full Axiom Audit
 
 Verifies that EVERY public theorem across `NumenomicsPlan` (`Core`, `ContractCore`, `DiffRef`,
 `InferencePlan`, `RewriteWitness`, `SbiDiffRef`, `SbiEncoderRef`, `SbiMafRqsRef`,
-`SbiAdvancedRef`, `SbiGpuArtifactRef`, `SbiSymmetryChartRef`, `SbiDagFlowRef`) depends ONLY on
-standard Lean 4 / Mathlib axioms (`propext`, `Classical.choice`, `Quot.sound`) — zero custom or
-non-standard axioms.
+`SbiAdvancedRef`, `SbiGpuArtifactRef`, `SbiSymmetryChartRef`, `SbiDagFlowRef`, `SbiHighDRef`)
+depends ONLY on standard Lean 4 / Mathlib axioms (`propext`, `Classical.choice`, `Quot.sound`)
+— zero custom or non-standard axioms.
 -/
 
 -- 1. NumenomicsPlan.Core
@@ -269,3 +270,28 @@ non-standard axioms.
 #print axioms NumenomicsPlan.SbiDagFlowRef.reverseEliminateFillIn_strictCausal
 #print axioms NumenomicsPlan.SbiDagFlowRef.fillIn_ABC_order_ACB_adds_AC
 #print axioms NumenomicsPlan.SbiDagFlowRef.fillIn_ABC_order_BAC_preserves_indep
+
+-- 13. NumenomicsPlan.SbiHighDRef (23 theorems)
+#print axioms NumenomicsPlan.SbiHighDRef.bisectStep_preserves_bracket
+#print axioms NumenomicsPlan.SbiHighDRef.bisectIter_preserves_bracket
+#print axioms NumenomicsPlan.SbiHighDRef.bisectIter_width_exact
+#print axioms NumenomicsPlan.SbiHighDRef.bisect54_abs_width_below_1e16
+#print axioms NumenomicsPlan.SbiHighDRef.bisectIter_contains_monotone_root
+#print axioms NumenomicsPlan.SbiHighDRef.lowRankQuadForm_nonneg
+#print axioms NumenomicsPlan.SbiHighDRef.diagQuadForm_nonneg
+#print axioms NumenomicsPlan.SbiHighDRef.diagQuadForm_pos_of_nonzero
+#print axioms NumenomicsPlan.SbiHighDRef.lowRankDiagQuadForm_nonneg
+#print axioms NumenomicsPlan.SbiHighDRef.lowRankDiagQuadForm_strict_pos
+#print axioms NumenomicsPlan.SbiHighDRef.lowRankDiagParams_lt_fullCholesky
+#print axioms NumenomicsPlan.SbiHighDRef.blockArrow_forbids_cross_subject
+#print axioms NumenomicsPlan.SbiHighDRef.goatTotalMass_pos_even_empty
+#print axioms NumenomicsPlan.SbiHighDRef.goatTokenMass_strictly_lt_total
+#print axioms NumenomicsPlan.SbiHighDRef.goatSinkOutput_strictly_damped
+#print axioms NumenomicsPlan.SbiHighDRef.goatTotalMass_perm
+#print axioms NumenomicsPlan.SbiHighDRef.goatWeightedSum_perm
+#print axioms NumenomicsPlan.SbiHighDRef.rqs_head_ratio_gt_10x
+#print axioms NumenomicsPlan.SbiHighDRef.checkHighDFlowContract_sound
+#print axioms NumenomicsPlan.SbiHighDRef.checkHighDFlowContract_rejects_unmixed_coupling
+#print axioms NumenomicsPlan.SbiHighDRef.checkHighDFlowContract_rejects_saturated_scale_clamp
+#print axioms NumenomicsPlan.SbiHighDRef.checkHighDFlowContract_rejects_non_train_stage0
+#print axioms NumenomicsPlan.SbiHighDRef.stageLedger_concat
