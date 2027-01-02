@@ -1160,5 +1160,222 @@ theorem checkOmelyanMn2Gate_requires_frozen (input : OmelyanMn2GateInput)
   unfold checkOmelyanMn2Gate
   simp [hunfrozen]
 
+/-! ### 4.3 `v0.11.0` Adaptive-Horizon `target_ess` & `W=4` Lockstep Gate (`checkTargetEssGate`) -/
+
+/-- Execution topology audited by the `v0.11.0` `target_ess` production gate. -/
+inductive TargetEssTopology where
+  | singleChainPerCore
+  | lockstepW4Mams
+  | gpuManyChain
+  deriving DecidableEq, Repr, Inhabited
+
+def TargetEssTopology.toWire : TargetEssTopology → String
+  | .singleChainPerCore => "SingleChainPerCore"
+  | .lockstepW4Mams => "LockstepW4Mams"
+  | .gpuManyChain => "GpuManyChain"
+
+def TargetEssTopology.ofWire? : String → Option TargetEssTopology
+  | "SingleChainPerCore" => some .singleChainPerCore
+  | "LockstepW4Mams" => some .lockstepW4Mams
+  | "GpuManyChain" => some .gpuManyChain
+  | _ => none
+
+theorem TargetEssTopology.ofWire?_toWire (t : TargetEssTopology) :
+    TargetEssTopology.ofWire? t.toWire = some t := by
+  cases t <;> rfl
+
+/-- Adaptive-horizon extension mode audited by `checkTargetEssGate`. -/
+inductive TargetEssExtensionMode where
+  | discardAndDouble
+  | independentPilot
+  | boundedGeometric
+  deriving DecidableEq, Repr, Inhabited
+
+def TargetEssExtensionMode.toWire : TargetEssExtensionMode → String
+  | .discardAndDouble => "DiscardAndDouble"
+  | .independentPilot => "IndependentPilot"
+  | .boundedGeometric => "BoundedGeometric"
+
+def TargetEssExtensionMode.ofWire? : String → Option TargetEssExtensionMode
+  | "DiscardAndDouble" => some .discardAndDouble
+  | "IndependentPilot" => some .independentPilot
+  | "BoundedGeometric" => some .boundedGeometric
+  | _ => none
+
+theorem TargetEssExtensionMode.ofWire?_toWire (m : TargetEssExtensionMode) :
+    TargetEssExtensionMode.ofWire? m.toWire = some m := by
+  cases m <;> rfl
+
+/-- Soundness receipt classification tag emitted by `checkTargetEssGate`:
+`ZeroBiasPrecommitted` for `DiscardAndDouble | IndependentPilot`, and
+`BoundedChunkExtension` for `BoundedGeometric`. -/
+inductive TargetEssReceiptTag where
+  | zeroBiasPrecommitted
+  | boundedChunkExtension
+  deriving DecidableEq, Repr, Inhabited
+
+def TargetEssReceiptTag.toWire : TargetEssReceiptTag → String
+  | .zeroBiasPrecommitted => "ZeroBiasPrecommitted"
+  | .boundedChunkExtension => "BoundedChunkExtension"
+
+def TargetEssReceiptTag.ofWire? : String → Option TargetEssReceiptTag
+  | "ZeroBiasPrecommitted" => some .zeroBiasPrecommitted
+  | "BoundedChunkExtension" => some .boundedChunkExtension
+  | _ => none
+
+theorem TargetEssReceiptTag.ofWire?_toWire (tag : TargetEssReceiptTag) :
+    TargetEssReceiptTag.ofWire? tag.toWire = some tag := by
+  cases tag <;> rfl
+
+/-- Classify the optional-stopping soundness receipt tag from `extension_mode`. -/
+def classifyTargetEssReceiptTag : TargetEssExtensionMode → TargetEssReceiptTag
+  | .discardAndDouble => .zeroBiasPrecommitted
+  | .independentPilot => .zeroBiasPrecommitted
+  | .boundedGeometric => .boundedChunkExtension
+
+theorem classifyTargetEssReceiptTag_zeroBias_iff (m : TargetEssExtensionMode) :
+    classifyTargetEssReceiptTag m = .zeroBiasPrecommitted ↔
+      (m = .discardAndDouble ∨ m = .independentPilot) := by
+  cases m <;> simp [classifyTargetEssReceiptTag]
+
+theorem classifyTargetEssReceiptTag_boundedGeometric :
+    classifyTargetEssReceiptTag .boundedGeometric = .boundedChunkExtension := rfl
+
+/-- Minimum required superchain count for each topology (`≥ 2` for `LockstepW4Mams`,
+`≥ 1` otherwise). -/
+def targetEssMinSuperchains : TargetEssTopology → Nat
+  | .lockstepW4Mams => 2
+  | .singleChainPerCore => 1
+  | .gpuManyChain => 1
+
+/-- Per-topology lane-count invariant (`== 4` for `LockstepW4Mams`, `== 1` for
+`SingleChainPerCore`, `≥ 1` for `GpuManyChain`). -/
+def targetEssLanesValid (topo : TargetEssTopology) (lanes : Nat) : Bool :=
+  match topo with
+  | .lockstepW4Mams => decide (lanes = 4)
+  | .singleChainPerCore => decide (lanes = 1)
+  | .gpuManyChain => decide (1 ≤ lanes)
+
+theorem targetEssLanesValid_iff (topo : TargetEssTopology) (lanes : Nat) :
+    targetEssLanesValid topo lanes = true ↔
+      ((topo = .lockstepW4Mams → lanes = 4) ∧
+       (topo = .singleChainPerCore → lanes = 1) ∧
+       (topo = .gpuManyChain → 1 ≤ lanes)) := by
+  cases topo <;> simp [targetEssLanesValid]
+
+/-- Locked wire input specification for `checkTargetEssGate` (1-for-1 with `numenomics#392`). -/
+structure TargetEssGateInput where
+  topology : TargetEssTopology
+  extensionMode : TargetEssExtensionMode
+  targetEss : Nat
+  topologyFrozenInWarmup : Bool
+  metricFrozenInWarmup : Bool
+  noMidChunkPeeking : Bool
+  nMin : Nat
+  nMax : Nat
+  maxExtensions : Nat
+  safetyX1000 : Nat
+  nSuperchains : Nat
+  lanesPerSuperchain : Nat
+  rhatThresholdX1000 : Nat
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Executable `v0.11.0` `target_ess` + `W=4` lockstep production gate reference checker. -/
+def checkTargetEssGate (input : TargetEssGateInput) : Bool :=
+  decide (100 ≤ input.targetEss) &&
+  input.topologyFrozenInWarmup &&
+  input.metricFrozenInWarmup &&
+  input.noMidChunkPeeking &&
+  decide (50 ≤ input.nMin) &&
+  decide (input.nMin ≤ input.nMax) &&
+  decide (input.maxExtensions ≤ 6) &&
+  decide (1000 ≤ input.safetyX1000) &&
+  decide (targetEssMinSuperchains input.topology ≤ input.nSuperchains) &&
+  targetEssLanesValid input.topology input.lanesPerSuperchain &&
+  decide (1000 < input.rhatThresholdX1000) &&
+  decide (input.rhatThresholdX1000 ≤ 1050)
+
+theorem checkTargetEssGate_admitted_iff (input : TargetEssGateInput) :
+    checkTargetEssGate input = true ↔
+      (100 ≤ input.targetEss ∧
+       input.topologyFrozenInWarmup = true ∧
+       input.metricFrozenInWarmup = true ∧
+       input.noMidChunkPeeking = true ∧
+       50 ≤ input.nMin ∧
+       input.nMin ≤ input.nMax ∧
+       input.maxExtensions ≤ 6 ∧
+       1000 ≤ input.safetyX1000 ∧
+       targetEssMinSuperchains input.topology ≤ input.nSuperchains ∧
+       targetEssLanesValid input.topology input.lanesPerSuperchain = true ∧
+       1000 < input.rhatThresholdX1000 ∧
+       input.rhatThresholdX1000 ≤ 1050) := by
+  unfold checkTargetEssGate
+  simp [Bool.and_eq_true, decide_eq_true_eq, and_assoc]
+
+theorem checkTargetEssGate_rejects_mid_chunk_peeking (input : TargetEssGateInput)
+    (hpeek : input.noMidChunkPeeking = false) :
+    checkTargetEssGate input = false := by
+  unfold checkTargetEssGate
+  simp [hpeek]
+
+theorem checkTargetEssGate_rejects_unfrozen_topology (input : TargetEssGateInput)
+    (hunfrozen : input.topologyFrozenInWarmup = false) :
+    checkTargetEssGate input = false := by
+  unfold checkTargetEssGate
+  simp [hunfrozen]
+
+theorem checkTargetEssGate_rejects_unfrozen_metric (input : TargetEssGateInput)
+    (hunfrozen : input.metricFrozenInWarmup = false) :
+    checkTargetEssGate input = false := by
+  unfold checkTargetEssGate
+  simp [hunfrozen]
+
+theorem checkTargetEssGate_rejects_low_target_ess (input : TargetEssGateInput)
+    (hlow : input.targetEss < 100) :
+    checkTargetEssGate input = false := by
+  unfold checkTargetEssGate
+  have hnot : ¬ (100 ≤ input.targetEss) := by omega
+  simp [hnot]
+
+theorem checkTargetEssGate_rejects_w4_single_superchain (input : TargetEssGateInput)
+    (htopo : input.topology = .lockstepW4Mams) (hsup : input.nSuperchains < 2) :
+    checkTargetEssGate input = false := by
+  cases h : checkTargetEssGate input with
+  | false => rfl
+  | true =>
+    have hge := ((checkTargetEssGate_admitted_iff input).mp h).2.2.2.2.2.2.2.2.1
+    rw [htopo] at hge
+    simp [targetEssMinSuperchains] at hge
+    omega
+
+theorem checkTargetEssGate_rejects_w4_wrong_lanes (input : TargetEssGateInput)
+    (htopo : input.topology = .lockstepW4Mams) (hlanes : input.lanesPerSuperchain ≠ 4) :
+    checkTargetEssGate input = false := by
+  cases h : checkTargetEssGate input with
+  | false => rfl
+  | true =>
+    have hv := ((checkTargetEssGate_admitted_iff input).mp h).2.2.2.2.2.2.2.2.2.1
+    rw [htopo] at hv
+    simp [targetEssLanesValid] at hv
+    exact (hlanes hv).elim
+
+theorem checkTargetEssGate_rejects_rhat_out_of_range (input : TargetEssGateInput)
+    (hbad : input.rhatThresholdX1000 ≤ 1000 ∨ 1050 < input.rhatThresholdX1000) :
+    checkTargetEssGate input = false := by
+  cases h : checkTargetEssGate input with
+  | false => rfl
+  | true =>
+    have hr := ((checkTargetEssGate_admitted_iff input).mp h).2.2.2.2.2.2.2.2.2.2
+    omega
+
+theorem checkTargetEssGate_rejects_excess_extensions (input : TargetEssGateInput)
+    (hexc : 6 < input.maxExtensions) :
+    checkTargetEssGate input = false := by
+  cases h : checkTargetEssGate input with
+  | false => rfl
+  | true =>
+    have hle := ((checkTargetEssGate_admitted_iff input).mp h).2.2.2.2.2.2.1
+    omega
+
 
 end NumenomicsPlan.DiffRef

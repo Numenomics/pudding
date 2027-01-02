@@ -99,7 +99,10 @@ tests = [
     ("structural reject: empty array", ["check-structural", str(fix / "diffref/bad_empty_array.json")], 1, "PARSE_ERROR"),
     # 8. check-sampler-gates
     ("sampler-gates: 14-case v0.10.0 ESS+ASIS & OmelyanMn2 batch", ["check-sampler-gates", str(fix / "diffref/sampler_gates_good_batch.json")], 0, None),
+    ("sampler-gates: 12-case v0.11.0 target_ess_gate batch", ["check-sampler-gates", str(fix / "diffref/target_ess_gate_good_batch.json")], 0, None),
     ("sampler-gates reject: drifted ESS+ASIS sharpness threshold", ["check-sampler-gates", str(fix / "diffref/sampler_gates_bad_mismatch.json")], 1, "SAMPLER_GATE_DIFF_MISMATCH"),
+    ("sampler-gates reject: drifted target_ess_gate peeking verdict", ["check-sampler-gates", str(fix / "diffref/target_ess_gate_bad_mismatch.json")], 1, "SAMPLER_GATE_DIFF_MISMATCH"),
+    ("sampler-gates reject: drifted target_ess_gate receipt tag", ["check-sampler-gates", str(fix / "diffref/target_ess_gate_bad_tag_mismatch.json")], 1, "SAMPLER_GATE_DIFF_MISMATCH"),
     ("sampler-gates reject: missing expected_kernel", ["check-sampler-gates", str(fix / "diffref/sampler_gates_bad_missing_expected.json")], 1, "PARSE_ERROR"),
     ("sampler-gates reject: strict deny_unknown_fields", ["check-sampler-gates", str(fix / "diffref/sampler_gates_bad_unknown_field.json")], 1, "PARSE_ERROR"),
     ("sampler-gates reject: empty batch", ["check-sampler-gates", str(fix / "diffref/sampler_gates_bad_empty_batch.json")], 1, "PARSE_ERROR"),

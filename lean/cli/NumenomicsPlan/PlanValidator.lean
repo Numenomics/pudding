@@ -1230,6 +1230,8 @@ Every case strictly requires its `expected_kernel` / `expected_admitted` verdict
 inductive SamplerGateDiffCase where
   | essAsisGate (name : String) (input : EssAsisGateInput) (expectedKernel : SelectedKernel)
   | omelyanMn2Gate (name : String) (input : OmelyanMn2GateInput) (expectedAdmitted : Bool)
+  | targetEssGate (name : String) (input : TargetEssGateInput) (expectedAdmitted : Bool)
+      (expectedReceiptTag : Option TargetEssReceiptTag)
   deriving DecidableEq, Repr, Inhabited
 
 structure SamplerGateDiffBatch where
@@ -1262,6 +1264,33 @@ def evalSamplerGateCase (idx : Nat) : SamplerGateDiffCase → DiffEvalResult
       ],
       mismatchMsg := if ok then none else
         some s!"case {idx} ({name}, omelyan_mn2_gate): expected admitted={expAdm}, got {actual}" }
+  | .targetEssGate name input expAdm expTag? =>
+    let actualAdm := checkTargetEssGate input
+    let actualTag := classifyTargetEssReceiptTag input.extensionMode
+    let admOk := actualAdm == expAdm
+    let tagOk := match expTag? with
+      | none => true
+      | some expTag => actualTag == expTag
+    let ok := admOk && tagOk
+    let baseFields : List (String × Lean.Json) := [
+      ("case", Lean.toJson idx), ("name", .str name), ("op", .str "target_ess_gate"),
+      ("topology", .str input.topology.toWire),
+      ("extension_mode", .str input.extensionMode.toWire),
+      ("expected_admitted", .bool expAdm), ("actual_admitted", .bool actualAdm),
+      ("actual_receipt_tag", .str actualTag.toWire),
+      ("matched", .bool ok)
+    ]
+    let fields := match expTag? with
+      | none => baseFields
+      | some expTag => baseFields ++ [("expected_receipt_tag", .str expTag.toWire)]
+    { idx, op := "target_ess_gate", matched := ok,
+      detail := Lean.Json.mkObj fields,
+      mismatchMsg := if ok then none else
+        match expTag? with
+        | some expTag =>
+          some s!"case {idx} ({name}, target_ess_gate): expected admitted={expAdm}, receipt_tag={expTag.toWire}, got admitted={actualAdm}, receipt_tag={actualTag.toWire}"
+        | none =>
+          some s!"case {idx} ({name}, target_ess_gate): expected admitted={expAdm}, got {actualAdm}" }
 
 def parseSamplerGateCase (idx : Nat) (j : Lean.Json) : Except String SamplerGateDiffCase := do
   let ctx := s!"cases[{idx}]"
@@ -1303,6 +1332,47 @@ def parseSamplerGateCase (idx : Nat) (j : Lean.Json) : Except String SamplerGate
     }
     let expAdm ← parseExactBool s!"{ctx}.expected_admitted" (← getField ctx obj "expected_admitted")
     .ok (.omelyanMn2Gate name input expAdm)
+  | "target_ess_gate" =>
+    checkAllowedKeys ctx obj [
+      "op", "topology", "extension_mode", "target_ess",
+      "topology_frozen_in_warmup", "metric_frozen_in_warmup", "no_mid_chunk_peeking",
+      "n_min", "n_max", "max_extensions", "safety_x1000",
+      "n_superchains", "lanes_per_superchain", "rhat_threshold_x1000",
+      "expected_admitted"
+    ] ["name", "expected_receipt_tag"]
+    let name ← parseCaseName ctx idx obj
+    let topoStr ← parseExactString s!"{ctx}.topology" (← getField ctx obj "topology")
+    let topology ← match TargetEssTopology.ofWire? topoStr with
+      | some t => .ok t
+      | none => .error s!"{ctx}.topology: unknown topology '{topoStr}' (expected SingleChainPerCore, LockstepW4Mams, or GpuManyChain)"
+    let modeStr ← parseExactString s!"{ctx}.extension_mode" (← getField ctx obj "extension_mode")
+    let extensionMode ← match TargetEssExtensionMode.ofWire? modeStr with
+      | some m => .ok m
+      | none => .error s!"{ctx}.extension_mode: unknown extension_mode '{modeStr}' (expected DiscardAndDouble, IndependentPilot, or BoundedGeometric)"
+    let input : TargetEssGateInput := {
+      topology,
+      extensionMode,
+      targetEss := ← parseExactNat s!"{ctx}.target_ess" (← getField ctx obj "target_ess"),
+      topologyFrozenInWarmup := ← parseExactBool s!"{ctx}.topology_frozen_in_warmup" (← getField ctx obj "topology_frozen_in_warmup"),
+      metricFrozenInWarmup := ← parseExactBool s!"{ctx}.metric_frozen_in_warmup" (← getField ctx obj "metric_frozen_in_warmup"),
+      noMidChunkPeeking := ← parseExactBool s!"{ctx}.no_mid_chunk_peeking" (← getField ctx obj "no_mid_chunk_peeking"),
+      nMin := ← parseExactNat s!"{ctx}.n_min" (← getField ctx obj "n_min"),
+      nMax := ← parseExactNat s!"{ctx}.n_max" (← getField ctx obj "n_max"),
+      maxExtensions := ← parseExactNat s!"{ctx}.max_extensions" (← getField ctx obj "max_extensions"),
+      safetyX1000 := ← parseExactNat s!"{ctx}.safety_x1000" (← getField ctx obj "safety_x1000"),
+      nSuperchains := ← parseExactNat s!"{ctx}.n_superchains" (← getField ctx obj "n_superchains"),
+      lanesPerSuperchain := ← parseExactNat s!"{ctx}.lanes_per_superchain" (← getField ctx obj "lanes_per_superchain"),
+      rhatThresholdX1000 := ← parseExactNat s!"{ctx}.rhat_threshold_x1000" (← getField ctx obj "rhat_threshold_x1000")
+    }
+    let expAdm ← parseExactBool s!"{ctx}.expected_admitted" (← getField ctx obj "expected_admitted")
+    let expTag? ← match obj.get? "expected_receipt_tag" with
+      | none => .ok none
+      | some jTag => do
+        let tagStr ← parseExactString s!"{ctx}.expected_receipt_tag" jTag
+        match TargetEssReceiptTag.ofWire? tagStr with
+        | some tag => .ok (some tag)
+        | none => .error s!"{ctx}.expected_receipt_tag: unknown receipt tag '{tagStr}' (expected ZeroBiasPrecommitted or BoundedChunkExtension)"
+    .ok (.targetEssGate name input expAdm expTag?)
   | other => .error s!"{ctx}.op: unknown sampler gate op '{other}'"
 
 def parseSamplerGatesBatchString (text : String) : Except String SamplerGateDiffBatch := do
@@ -1370,8 +1440,8 @@ private def structuralDiffAssumedList : Array Lean.Json := #[
 ]
 
 private def samplerGatesAssumedList : Array Lean.Json := #[
-  .str "Rust caller serialized exact scaled integer (mean_f_lik_evals_x1000), step count, boolean, and kernel enum inputs faithfully from the sampler configuration under test",
-  .str "Runtime sampler honors warmup-only freeze discipline and symmetric energy-error guard preconditions as declared"
+  .str "Rust caller serialized exact scaled integer (mean_f_lik_evals_x1000, safety_x1000, rhat_threshold_x1000), step/horizon/superchain count, boolean, and kernel/topology/stopping-policy enum inputs faithfully from the sampler configuration under test",
+  .str "Runtime sampler honors warmup-only freeze discipline, pre-committed chunk/no-mid-chunk-peeking stopping rules, independent per-lane execution for lockstep superchains, and symmetric energy-error guard preconditions as declared"
 ]
 
 private def planClaimedByOptimizer : Array Lean.Json := #[
@@ -1400,7 +1470,7 @@ private def structuralDiffClaimedByOptimizer : Array Lean.Json := #[
 ]
 
 private def samplerGatesClaimedByOptimizer : Array Lean.Json := #[
-  .str "Floating-point symplectic integration accuracy, ESS/ASIS slice-stepping trajectories, IEEE-754 rounding, and finite-sample MCMC mixing diagnostics outside the exact discrete/integer gate predicates checked in DiffRef"
+  .str "Floating-point symplectic integration accuracy, ESS/ASIS slice-stepping trajectories, IEEE-754 rounding, nested-Rhat/ESS numerical estimation, and finite-sample MCMC mixing diagnostics outside the exact discrete/integer gate predicates checked in DiffRef"
 ]
 
 private def describeProvedClaims (infos : Array NodeInfo) (outputs : Array Nat) : Array Lean.Json :=
@@ -1770,7 +1840,7 @@ def runCheckSamplerGates (path : String) : IO UInt32 := do
       ("mismatch_count", Lean.toJson errors.size),
       ("results", .arr results),
       ("proved_if_assumptions_hold", .arr (if ok then #[
-        .str "Every sampler gate verdict matches the proved Lean 4 DiffRef decision soundness theorems: NumenomicsPlan.DiffRef.selectEssAsisOrWalnuts_eq_essAsis_iff & selectEssAsisOrWalnuts_fail_closed_production (exact warmup-only threshold 7500/1000 = 7.5), and NumenomicsPlan.DiffRef.checkOmelyanMn2Gate_admitted_iff & checkOmelyanMn2Gate_requires_frozen"
+        .str "Every sampler gate verdict matches the proved Lean 4 DiffRef decision soundness theorems: NumenomicsPlan.DiffRef.selectEssAsisOrWalnuts_eq_essAsis_iff & selectEssAsisOrWalnuts_fail_closed_production (exact warmup-only threshold 7500/1000 = 7.5), NumenomicsPlan.DiffRef.checkOmelyanMn2Gate_admitted_iff & checkOmelyanMn2Gate_requires_frozen, and NumenomicsPlan.DiffRef.checkTargetEssGate_admitted_iff & classifyTargetEssReceiptTag_zeroBias_iff"
       ] else #[])),
       ("assumed", .arr samplerGatesAssumedList),
       ("claimed_by_optimizer", .arr samplerGatesClaimedByOptimizer),

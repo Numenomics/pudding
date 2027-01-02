@@ -1,0 +1,24 @@
+{
+  "schema": "sampler-gates-diff/v1",
+  "cases": [
+    {
+      "name": "target_ess_drifted_receipt_tag",
+      "op": "target_ess_gate",
+      "topology": "GpuManyChain",
+      "extension_mode": "BoundedGeometric",
+      "target_ess": 400,
+      "topology_frozen_in_warmup": true,
+      "metric_frozen_in_warmup": true,
+      "no_mid_chunk_peeking": true,
+      "n_min": 50,
+      "n_max": 2000,
+      "max_extensions": 4,
+      "safety_x1000": 1200,
+      "n_superchains": 2,
+      "lanes_per_superchain": 8,
+      "rhat_threshold_x1000": 1010,
+      "expected_admitted": true,
+      "expected_receipt_tag": "ZeroBiasPrecommitted"
+    }
+  ]
+}
