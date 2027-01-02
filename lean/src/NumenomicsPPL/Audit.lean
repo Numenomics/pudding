@@ -32,11 +32,8 @@ import NumenomicsPPL.DistributionsV010
 import NumenomicsPPL.V010StructuralPasses
 import NumenomicsPPL.KroneckerGpV010
 import NumenomicsPPL.V010OmelyanSymplectic
-<<<<<<< HEAD
 import NumenomicsPPL.VacuityWitnesses
-=======
 import NumenomicsPPL.V011TargetEssStopping
->>>>>>> 0e9bd98 (feat(NumenomicsPPL,comparator): add v0.11.0 target_ess optional-stopping, W=4 lockstep, MN2 MAMS & nested-Rhat proofs (57 theorems))
 
 /-!
 # NumenomicsPPL axiom audit

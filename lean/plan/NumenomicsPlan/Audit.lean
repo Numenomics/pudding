@@ -91,6 +91,21 @@ or non-standard axioms.
 #print axioms NumenomicsPlan.DiffRef.selectEssAsisOrWalnuts_above_threshold_fallback
 #print axioms NumenomicsPlan.DiffRef.checkOmelyanMn2Gate_admitted_iff
 #print axioms NumenomicsPlan.DiffRef.checkOmelyanMn2Gate_requires_frozen
+#print axioms NumenomicsPlan.DiffRef.TargetEssTopology.ofWire?_toWire
+#print axioms NumenomicsPlan.DiffRef.TargetEssExtensionMode.ofWire?_toWire
+#print axioms NumenomicsPlan.DiffRef.TargetEssReceiptTag.ofWire?_toWire
+#print axioms NumenomicsPlan.DiffRef.classifyTargetEssReceiptTag_zeroBias_iff
+#print axioms NumenomicsPlan.DiffRef.classifyTargetEssReceiptTag_boundedGeometric
+#print axioms NumenomicsPlan.DiffRef.targetEssLanesValid_iff
+#print axioms NumenomicsPlan.DiffRef.checkTargetEssGate_admitted_iff
+#print axioms NumenomicsPlan.DiffRef.checkTargetEssGate_rejects_mid_chunk_peeking
+#print axioms NumenomicsPlan.DiffRef.checkTargetEssGate_rejects_unfrozen_topology
+#print axioms NumenomicsPlan.DiffRef.checkTargetEssGate_rejects_unfrozen_metric
+#print axioms NumenomicsPlan.DiffRef.checkTargetEssGate_rejects_low_target_ess
+#print axioms NumenomicsPlan.DiffRef.checkTargetEssGate_rejects_w4_single_superchain
+#print axioms NumenomicsPlan.DiffRef.checkTargetEssGate_rejects_w4_wrong_lanes
+#print axioms NumenomicsPlan.DiffRef.checkTargetEssGate_rejects_rhat_out_of_range
+#print axioms NumenomicsPlan.DiffRef.checkTargetEssGate_rejects_excess_extensions
 
 -- 4. NumenomicsPlan.InferencePlan
 #print axioms NumenomicsPlan.groupWhitening_map_run_base
