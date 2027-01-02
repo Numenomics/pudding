@@ -11,15 +11,16 @@ import NumenomicsPlan.SbiGpuArtifactRef
 import NumenomicsPlan.SbiSymmetryChartRef
 import NumenomicsPlan.SbiDagFlowRef
 import NumenomicsPlan.SbiHighDRef
+import NumenomicsPlan.SbiSpinorNonFmRef
 
 /-!
 # `NumenomicsPlan.Audit` — Full Axiom Audit
 
 Verifies that EVERY public theorem across `NumenomicsPlan` (`Core`, `ContractCore`, `DiffRef`,
 `InferencePlan`, `RewriteWitness`, `SbiDiffRef`, `SbiEncoderRef`, `SbiMafRqsRef`,
-`SbiAdvancedRef`, `SbiGpuArtifactRef`, `SbiSymmetryChartRef`, `SbiDagFlowRef`, `SbiHighDRef`)
-depends ONLY on standard Lean 4 / Mathlib axioms (`propext`, `Classical.choice`, `Quot.sound`)
-— zero custom or non-standard axioms.
+`SbiAdvancedRef`, `SbiGpuArtifactRef`, `SbiSymmetryChartRef`, `SbiDagFlowRef`, `SbiHighDRef`,
+`SbiSpinorNonFmRef`) depends ONLY on standard Lean 4 / Mathlib axioms (`propext`,
+`Classical.choice`, `Quot.sound`) — zero custom or non-standard axioms.
 -/
 
 -- 1. NumenomicsPlan.Core
@@ -295,3 +296,25 @@ depends ONLY on standard Lean 4 / Mathlib axioms (`propext`, `Classical.choice`,
 #print axioms NumenomicsPlan.SbiHighDRef.checkHighDFlowContract_rejects_saturated_scale_clamp
 #print axioms NumenomicsPlan.SbiHighDRef.checkHighDFlowContract_rejects_non_train_stage0
 #print axioms NumenomicsPlan.SbiHighDRef.stageLedger_concat
+
+-- 14. NumenomicsPlan.SbiSpinorNonFmRef (20 theorems)
+#print axioms NumenomicsPlan.SbiSpinorNonFmRef.intCauchySchwarz_list
+#print axioms NumenomicsPlan.SbiSpinorNonFmRef.mobiusDenom_pos
+#print axioms NumenomicsPlan.SbiSpinorNonFmRef.mobiusConfNum_pos
+#print axioms NumenomicsPlan.SbiSpinorNonFmRef.mobius1d_left_involution
+#print axioms NumenomicsPlan.SbiSpinorNonFmRef.mobius2d_noncommutative
+#print axioms NumenomicsPlan.SbiSpinorNonFmRef.checkHuginnLoopContract_sound
+#print axioms NumenomicsPlan.SbiSpinorNonFmRef.checkHuginnLoopContract_rejects_stochastic_eval
+#print axioms NumenomicsPlan.SbiSpinorNonFmRef.checkHuginnLoopContract_rejects_param_halting
+#print axioms NumenomicsPlan.SbiSpinorNonFmRef.checkHuginnLoopContract_rejects_posthoc_unroll
+#print axioms NumenomicsPlan.SbiSpinorNonFmRef.huginn_params_lt_untied
+#print axioms NumenomicsPlan.SbiSpinorNonFmRef.gilbertDecay_monotone_freq
+#print axioms NumenomicsPlan.SbiSpinorNonFmRef.gilbertDecay_strict_monotone_freq
+#print axioms NumenomicsPlan.SbiSpinorNonFmRef.gilbertDecay_nope_eq_base
+#print axioms NumenomicsPlan.SbiSpinorNonFmRef.checkEncoderModality_sound
+#print axioms NumenomicsPlan.SbiSpinorNonFmRef.checkEncoderModality_rejects_positional_on_sets
+#print axioms NumenomicsPlan.SbiSpinorNonFmRef.checkNonFmContract_sound
+#print axioms NumenomicsPlan.SbiSpinorNonFmRef.checkNonFmContract_rejects_cmf_normalized
+#print axioms NumenomicsPlan.SbiSpinorNonFmRef.checkNonFmContract_rejects_hybrid_ratio_normalized
+#print axioms NumenomicsPlan.SbiSpinorNonFmRef.checkNonFmContract_rejects_hybrid_ratio_high_kl
+#print axioms NumenomicsPlan.SbiSpinorNonFmRef.checkNonFmContract_rejects_raw_eqm_multimodal
