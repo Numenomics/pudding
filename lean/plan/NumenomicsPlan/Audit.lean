@@ -12,6 +12,7 @@ import NumenomicsPlan.SbiSymmetryChartRef
 import NumenomicsPlan.SbiDagFlowRef
 import NumenomicsPlan.SbiHighDRef
 import NumenomicsPlan.SbiSpinorNonFmRef
+import NumenomicsPlan.SbiMaskCondRef
 
 /-!
 # `NumenomicsPlan.Audit` — Full Axiom Audit
@@ -19,7 +20,7 @@ import NumenomicsPlan.SbiSpinorNonFmRef
 Verifies that EVERY public theorem across `NumenomicsPlan` (`Core`, `ContractCore`, `DiffRef`,
 `InferencePlan`, `RewriteWitness`, `SbiDiffRef`, `SbiEncoderRef`, `SbiMafRqsRef`,
 `SbiAdvancedRef`, `SbiGpuArtifactRef`, `SbiSymmetryChartRef`, `SbiDagFlowRef`, `SbiHighDRef`,
-`SbiSpinorNonFmRef`) depends ONLY on standard Lean 4 / Mathlib axioms (`propext`,
+`SbiSpinorNonFmRef`, `SbiMaskCondRef`) depends ONLY on standard Lean 4 / Mathlib axioms (`propext`,
 `Classical.choice`, `Quot.sound`) — zero custom or non-standard axioms.
 -/
 
@@ -318,3 +319,21 @@ Verifies that EVERY public theorem across `NumenomicsPlan` (`Core`, `ContractCor
 #print axioms NumenomicsPlan.SbiSpinorNonFmRef.checkNonFmContract_rejects_hybrid_ratio_normalized
 #print axioms NumenomicsPlan.SbiSpinorNonFmRef.checkNonFmContract_rejects_hybrid_ratio_high_kl
 #print axioms NumenomicsPlan.SbiSpinorNonFmRef.checkNonFmContract_rejects_raw_eqm_multimodal
+
+-- 15. NumenomicsPlan.SbiMaskCondRef (16 theorems)
+#print axioms NumenomicsPlan.SbiMaskCondRef.quadForm2x2_schur_completion
+#print axioms NumenomicsPlan.SbiMaskCondRef.quadForm2x2_pos_of_schur
+#print axioms NumenomicsPlan.SbiMaskCondRef.schur_variational_lb
+#print axioms NumenomicsPlan.SbiMaskCondRef.shrinkage_diag_strict_pos
+#print axioms NumenomicsPlan.SbiMaskCondRef.maskedDot_invariant_on_missing
+#print axioms NumenomicsPlan.SbiMaskCondRef.maskedSum_invariant_on_missing
+#print axioms NumenomicsPlan.SbiMaskCondRef.maskedDotPairs_perm
+#print axioms NumenomicsPlan.SbiMaskCondRef.maskedCount_le_length
+#print axioms NumenomicsPlan.SbiMaskCondRef.maskedCount_pos_of_true
+#print axioms NumenomicsPlan.SbiMaskCondRef.disjointMasks_iff
+#print axioms NumenomicsPlan.SbiMaskCondRef.disjointMasks_symm
+#print axioms NumenomicsPlan.SbiMaskCondRef.disjointMasks_count_le
+#print axioms NumenomicsPlan.SbiMaskCondRef.checkMaskCondContract_sound
+#print axioms NumenomicsPlan.SbiMaskCondRef.checkMaskCondContract_rejects_overlap
+#print axioms NumenomicsPlan.SbiMaskCondRef.checkMaskCondContract_rejects_empty_target
+#print axioms NumenomicsPlan.SbiMaskCondRef.checkMaskCondContract_rejects_simformer_normalized
