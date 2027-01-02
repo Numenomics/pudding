@@ -37,6 +37,7 @@ import NumenomicsPPL.V011ConformalMobius
 import NumenomicsPPL.VacuityWitnesses
 import NumenomicsPPL.V011TargetEssStopping
 import NumenomicsPPL.V011NeuralMcmc
+import NumenomicsPPL.V011IftOtsu
 
 /-!
 # NumenomicsPPL axiom audit
@@ -1367,3 +1368,75 @@ Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms NumenomicsPPL.witness_h1_householder_barker_epistemic_mixture
 #print axioms NumenomicsPPL.witness_h5a_indep_mtm
 #print axioms NumenomicsPPL.witness_h4_freezeGuard_rotated_hmc
+
+-- V011IftOtsu (IFT VJP, BDF1/BDF2 A-Stability, Exact 1D Otsu, Rank1Batch SYRK/GEMM)
+#print axioms NumenomicsPPL.ift_forward_tangent_eq_local
+#print axioms NumenomicsPPL.ift_forward_tangent_eq
+#print axioms NumenomicsPPL.ift_jacobian_eq_neg_inv_mul
+#print axioms NumenomicsPPL.ift_forward_jvp_eq
+#print axioms NumenomicsPPL.ift_transpose_inv_eq
+#print axioms NumenomicsPPL.ift_vjp_identity_local
+#print axioms NumenomicsPPL.ift_vjp_identity
+#print axioms NumenomicsPPL.ift_vjp_of_adjoint_solve
+#print axioms NumenomicsPPL.ift_vjp_adjoint_pairing
+#print axioms NumenomicsPPL.ift_zero_initial_guess_sensitivity
+#print axioms NumenomicsPPL.residualEnergy_hasFDerivAt
+#print axioms NumenomicsPPL.newton_armijo_directional_deriv
+#print axioms NumenomicsPPL.newton_armijo_strict_descent
+#print axioms NumenomicsPPL.bdfGamma_values_1_to_5
+#print axioms NumenomicsPPL.bdfAlpha_values_1_to_5
+#print axioms NumenomicsPPL.bdf1_denom_ne_zero
+#print axioms NumenomicsPPL.bdf1_A_stable
+#print axioms NumenomicsPPL.bdf1_strict_damping
+#print axioms NumenomicsPPL.bdf1_L_stable
+#print axioms NumenomicsPPL.bdf2_rootMap_re_identity
+#print axioms NumenomicsPPL.bdf2_rootMap_re_pos_of_norm_lt_one
+#print axioms NumenomicsPPL.bdf2_rootMap_re_nonneg_of_norm_le_one
+#print axioms NumenomicsPPL.bdf2_leading_coeff_ne_zero
+#print axioms NumenomicsPPL.bdf2_A_stable
+#print axioms NumenomicsPPL.bdf2_strict_damping
+#print axioms NumenomicsPPL.bdf2_zero_stability_roots
+#print axioms NumenomicsPPL.bdf2_L_stable_root_bound
+#print axioms NumenomicsPPL.bdf1_order1_consistency_and_error
+#print axioms NumenomicsPPL.bdf2_order2_consistency_and_error
+#print axioms NumenomicsPPL.forwardEuler_not_A_stable
+#print axioms NumenomicsPPL.bdf3_not_A_stable
+#print axioms NumenomicsPPL.otsuWeight_sum_one
+#print axioms NumenomicsPPL.otsuMean_eq_weighted_sum
+#print axioms NumenomicsPPL.otsu_variance_decomposition
+#print axioms NumenomicsPPL.otsu_variances_nonneg
+#print axioms NumenomicsPPL.otsuBetweenVar_le_totalVar
+#print axioms NumenomicsPPL.otsuEtaSq_bounds
+#print axioms NumenomicsPPL.otsuEtaSq_eq_one_iff
+#print axioms NumenomicsPPL.otsuMean_affine
+#print axioms NumenomicsPPL.otsuTotalVar_affine
+#print axioms NumenomicsPPL.otsuBetweenVar_affine
+#print axioms NumenomicsPPL.otsuWithinVar_affine
+#print axioms NumenomicsPPL.otsuEtaSq_affine_invariant
+#print axioms NumenomicsPPL.otsuEtaSq_sign_flip_invariant
+#print axioms NumenomicsPPL.otsuValleyGap_pos_affine_invariant
+#print axioms NumenomicsPPL.otsu_equispaced_totalVar
+#print axioms NumenomicsPPL.otsu_equispaced_betweenVar
+#print axioms NumenomicsPPL.otsu_equispaced_etaSq_le
+#print axioms NumenomicsPPL.otsu_equispaced_n20_below_thresholds
+#print axioms NumenomicsPPL.otsu_bimodal_n20_above_thresholds
+#print axioms NumenomicsPPL.rank1BatchGram_eq_sum_outer
+#print axioms NumenomicsPPL.rank1BatchGram_isSymm
+#print axioms NumenomicsPPL.rank1BatchGram_posSemidef
+#print axioms NumenomicsPPL.rank1EffGram_posSemidef
+#print axioms NumenomicsPPL.rank1BatchLin_eq_sum
+#print axioms NumenomicsPPL.rank1BatchConst_eq_sum
+#print axioms NumenomicsPPL.rank1NaiveEnergy_eq_batchEnergy
+#print axioms NumenomicsPPL.rank1NaiveEnergy_eq_effGram
+#print axioms NumenomicsPPL.rank1NaiveGrad_eq_batchGrad
+#print axioms NumenomicsPPL.rank1NaiveEnergy_hasFDerivAt
+#print axioms NumenomicsPPL.rank1BatchEnergy_hasFDerivAt
+#print axioms NumenomicsPPL.expAffine_weight_prec_sq
+#print axioms NumenomicsPPL.expAffineLogNorm_eq_gemv_t
+#print axioms NumenomicsPPL.expAffine_chain_rule_gemv_t
+#print axioms NumenomicsPPL.expAffine_totalLogDensity_hasFDerivAt
+#print axioms NumenomicsPPL.rank1Batch_soundRewrite
+#print axioms NumenomicsPPL.witness_ift_vjp_sqrt
+#print axioms NumenomicsPPL.witness_bdf2_vs_bdf3_stability
+#print axioms NumenomicsPPL.witness_otsu_unimodal_vs_bimodal
+#print axioms NumenomicsPPL.witness_rank1_batch_syrk
