@@ -341,7 +341,9 @@ jobs:
             --require-decl NumenomicsPlan.SbiMaskCondRef.quadForm2x2_pos_of_schur \
             --require-decl NumenomicsPlan.SbiMaskCondRef.checkMaskCondContract_sound \
             --require-decl NumenomicsPlan.SbiEscalationRef.tsnpe_l1_exact \
-            --require-decl NumenomicsPlan.SbiEscalationRef.checkSbiEscalationContract_sound
+            --require-decl NumenomicsPlan.SbiEscalationRef.checkSbiEscalationContract_sound \
+            --require-decl NumenomicsPlan.SbiConformalMobiusRef.mobius_ball_norm_identity \
+            --require-decl NumenomicsPlan.SbiConformalMobiusRef.conformal_mobius_sq_det_cancellation
 
       - name: Save slean build cache
         if: steps.resolve-slean.outputs.using_slean == 'true' && steps.cache-slean-build.outputs.cache-hit != 'true'
@@ -523,7 +525,9 @@ jobs:
             --require-decl NumenomicsPlan.SbiMaskCondRef.quadForm2x2_pos_of_schur \
             --require-decl NumenomicsPlan.SbiMaskCondRef.checkMaskCondContract_sound \
             --require-decl NumenomicsPlan.SbiEscalationRef.tsnpe_l1_exact \
-            --require-decl NumenomicsPlan.SbiEscalationRef.checkSbiEscalationContract_sound
+            --require-decl NumenomicsPlan.SbiEscalationRef.checkSbiEscalationContract_sound \
+            --require-decl NumenomicsPlan.SbiConformalMobiusRef.mobius_ball_norm_identity \
+            --require-decl NumenomicsPlan.SbiConformalMobiusRef.conformal_mobius_sq_det_cancellation
 
       - name: Save Lean build cache
         if: github.ref == 'refs/heads/main' && steps.cache-lean-build.outputs.cache-hit != 'true'

@@ -14,6 +14,7 @@ import NumenomicsPlan.SbiHighDRef
 import NumenomicsPlan.SbiSpinorNonFmRef
 import NumenomicsPlan.SbiMaskCondRef
 import NumenomicsPlan.SbiEscalationRef
+import NumenomicsPlan.SbiConformalMobiusRef
 
 /-!
 # `NumenomicsPlan.Audit` — Full Axiom Audit
@@ -21,8 +22,9 @@ import NumenomicsPlan.SbiEscalationRef
 Verifies that EVERY public theorem across `NumenomicsPlan` (`Core`, `ContractCore`, `DiffRef`,
 `InferencePlan`, `RewriteWitness`, `SbiDiffRef`, `SbiEncoderRef`, `SbiMafRqsRef`,
 `SbiAdvancedRef`, `SbiGpuArtifactRef`, `SbiSymmetryChartRef`, `SbiDagFlowRef`, `SbiHighDRef`,
-`SbiSpinorNonFmRef`, `SbiMaskCondRef`, `SbiEscalationRef`) depends ONLY on standard Lean 4 /
-Mathlib axioms (`propext`, `Classical.choice`, `Quot.sound`) — zero custom or non-standard axioms.
+`SbiSpinorNonFmRef`, `SbiMaskCondRef`, `SbiEscalationRef`, `SbiConformalMobiusRef`) depends ONLY
+on standard Lean 4 / Mathlib axioms (`propext`, `Classical.choice`, `Quot.sound`) — zero custom
+or non-standard axioms.
 -/
 
 -- 1. NumenomicsPlan.Core
@@ -354,3 +356,16 @@ Mathlib axioms (`propext`, `Classical.choice`, `Quot.sound`) — zero custom or 
 #print axioms NumenomicsPlan.SbiEscalationRef.checkSbiEscalationContract_rejects_gaussian_base_heavy_target
 #print axioms NumenomicsPlan.SbiEscalationRef.checkSbiEscalationContract_rejects_high_khat_psis
 #print axioms NumenomicsPlan.SbiEscalationRef.checkSbiEscalationContract_rejects_zero_beta_tsnpe
+
+-- 17. NumenomicsPlan.SbiConformalMobiusRef (11 theorems)
+#print axioms NumenomicsPlan.SbiConformalMobiusRef.vecNormSq_linComb
+#print axioms NumenomicsPlan.SbiConformalMobiusRef.mobius_ball_norm_scalar_identity
+#print axioms NumenomicsPlan.SbiConformalMobiusRef.mobius_ball_norm_identity
+#print axioms NumenomicsPlan.SbiConformalMobiusRef.mobius_maps_open_ball_to_open_ball
+#print axioms NumenomicsPlan.SbiConformalMobiusRef.conformal_ratio_radial_cancellation
+#print axioms NumenomicsPlan.SbiConformalMobiusRef.conformal_mobius_exponent_sub
+#print axioms NumenomicsPlan.SbiConformalMobiusRef.conformal_mobius_sq_det_cancellation
+#print axioms NumenomicsPlan.SbiConformalMobiusRef.conformal_mobius_2d_volume_preserving
+#print axioms NumenomicsPlan.SbiConformalMobiusRef.isotropic_scale_preserves_ratio
+#print axioms NumenomicsPlan.SbiConformalMobiusRef.isotropic_scale_preserves_order
+#print axioms NumenomicsPlan.SbiConformalMobiusRef.per_feature_norm_amplifies_noise_counterexample
